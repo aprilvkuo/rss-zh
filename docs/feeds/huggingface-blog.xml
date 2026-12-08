@@ -3,60 +3,803 @@
 <channel>
   <title>Hugging Face Blog（中文）</title>
   <link>https://huggingface.co/blog</link>
-  <description>Hugging Face Blog（中文） - 中文自动镜像</description>
+  <description>Hugging Face Blog（中文） - 中文原文精译与 5 维评分镜像</description>
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/huggingface-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
-    <title>Hugging Face Hub 上的后量子 SSH</title>
+    <title>[69分] Hugging Face Hub 全面部署后量子 SSH：密钥轮换与迁移指南</title>
     <link>https://huggingface.co/blog/ssh-post-quantum</link>
     <guid isPermaLink="true">https://huggingface.co/blog/ssh-post-quantum</guid>
     <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #8250df;margin-bottom:12px;"><strong>导读：</strong>本文介绍了 Hugging Face Hub 在 SSH 访问中引入后量子密码学的举措。随着量子计算技术的不断发展，传统的加密算法面临潜在威胁，后量子 SSH 旨在为平台安全提供更面向未来的保护。</div>
-<p>Hugging Face Hub 正在将其 SSH 访问机制升级为支持后量子密码学（Post-Quantum Cryptography）。这一举措意味着即使用来保护用户与 Hub 之间安全通信的传统加密算法在未来可能受到量子计算能力的威胁，Hub 也能通过引入抗量子的密钥封装与签名算法来保障安全性。</p>
-<p>后量子 SSH 的核心在于将经典的密钥交换协议（如 Diffie-Hellman）替换或混合搭配能够抵抗量子攻击的新型算法，从而确保用户在通过 SSH 连接 Hub 进行模型管理、代码部署等操作时，数据传输和身份验证的安全性不会因量子计算的发展而失效。</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：Post-quantum SSH on the Hub · <a href="https://huggingface.co/blog/ssh-post-quantum">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">69 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇高质量的后量子密码学工程落地实操文档，操作指引极为详尽可直接复用；但与 AI Agent、RL 后训练等核心方向关联度低，本质是安全基建升级通告而非 AI 研究突破。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>后量子 SSH 从「远期防御」变为「近期必做」：</strong>Anthropic 与 OpenAI 披露现有密码学弱点，将迁移提前至 2027 上半年，行业节奏明显加速</li><li style="margin:6px 0;line-height:1.65;"><strong>混合密钥交换 + 双签名验证的工程设计范式：</strong>mlkem768x25519-sha256 保证只要任一算法安全连接即安全，ssh-mldsa44-ed25519 要求两部分均通过验证才生效——这是「永不弱于现状」的保守设计思路</li><li style="margin:6px 0;line-height:1.65;"><strong>CI/CD 流水线密钥轮换的平滑过渡策略：</strong>在 known_hosts 中同时保留新旧两组指纹、利用 SSH 匹配任一行即通过的机制实现零停机切换，这一工程技巧适用于任何需要轮换服务端密钥的场景</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">2026 年 12 月 9 日（周三）UTC 09:00，Hugging Face 将同时轮换 <strong>hf.co</strong>（Git over SSH）、<strong>ssh.hf.space</strong>（Spaces）和 <strong>ssh.hf.jobs</strong>（Jobs）的 SSH 主机密钥。每一组新密钥均包含一个<strong>后量子主机密钥</strong>。用户还可以选择在自己的账户上使用后量子 SSH 密钥。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">谁受影响</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果你通过 SSH 连接 Hub——无论是在本机还是 CI 环境中：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Git 方式</strong>：在你的仓库中运行 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">git remote -v</code>。如果远程地址以 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">git@hf.co:</code> 开头，请继续阅读；如果以 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">https://huggingface.co/</code> 开头，则不受影响。</li><li style="margin:5px 0;line-height:1.7;"><strong>连接 Space 或 Job</strong>：使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh</code>、<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf spaces ssh</code> 或 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf jobs ssh</code>。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Token 和 HTTPS 访问不受影响。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">变更内容</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">2026 年 12 月 9 日 UTC 09:00：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">hf.co、ssh.hf.space 和 ssh.hf.jobs 的<strong>主机密钥将发生更换</strong>；</li><li style="margin:5px 0;line-height:1.7;">三个端点将<strong>拒绝使用 SHA-1 签名的 RSA 签名</strong>（即 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh-rsa</code>）。</li></ul>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>注意：</strong>任何大小的 RSA 密钥仍然可以正常工作——自 OpenSSH 7.2（2016 年）以来的所有客户端都使用 SHA-2（rsa-sha2-256 或 rsa-sha2-512）对它们签名。只有非常老旧的客户端、或始终使用 SHA-1 签名的库才会受影响。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">在所有三个端点上：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">服务器提供混合后量子密钥交换算法 <strong>mlkem768x25519-sha256</strong>。该功能自 2026 年 12 月 3 日起已上线。</li><li style="margin:5px 0;line-height:1.7;">自 2026 年 12 月 7 日起，你可以在 SSH 密钥设置中添加 <strong>ssh-mldsa44-ed25519</strong> 类型的密钥。</li><li style="margin:5px 0;line-height:1.7;"><strong>DSA（ssh-dss）密钥不再被接受。</strong></li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">你的 Ed25519、ECDSA 和 RSA 密钥将继续正常工作。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">你需要做什么</h3>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">在本机上</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">轮换完成后，你下一次通过 SSH 执行 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">git pull</code> 或 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">git push</code>，或下一次 SSH 连接 Space/Job 时，将会看到如下警告：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">请先安装官方新密钥，然后以严格模式连接：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code># 从 ~/.ssh/known_hosts 中移除旧条目
+ssh-keygen -R hf.co
+ssh-keygen -R ssh.hf.space
+ssh-keygen -R ssh.hf.jobs
+
+# 添加新条目（从下方「known_hosts lines」部分复制）
+cat &gt;&gt; ~/.ssh/known_hosts &lt;&lt;&#x27;EOF&#x27;
+&lt;paste the lines here&gt;
+EOF
+
+# 连接：SSH 会拒绝任何不在 known_hosts 中的密钥
+ssh -o StrictHostKeyChecking=yes -T git@hf.co</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果你使用的是其他 known_hosts 文件，请为 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh-keygen -R</code> 添加 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">-f &lt;file&gt;</code> 参数。如果你通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">~/.ssh/config</code> 中的别名连接、或使用自定义端口，请使用 known_hosts 文件中对应的名称。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果你更倾向于在 SSH 提示时手动接受密钥，请<strong>将密钥类型和完整 SHA256 指纹与下方列表进行比对</strong>。如果有任何不匹配，请立即停止操作并联系 security@huggingface.co。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">在 CI 和自动化环境中</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果你在 CI、Docker 镜像或部署脚本中固定了我们的主机密钥：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>轮换前</strong>，将新的 known_hosts 行添加在旧行的旁边。SSH 只要匹配到任一行就会接受该密钥，因此你的任务可以在切换期间继续运行。</li><li style="margin:5px 0;line-height:1.7;"><strong>轮换后</strong>，移除旧行。注意 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh-keygen -R &lt;host&gt;</code> 会删除该主机的所有行（包括新加的）：你需要手动编辑文件，或者先执行 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">-R</code> 再重新添加新行。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">在切换的几分钟内，连接仍然可能到达使用旧密钥的服务器。<strong>文件中同时保留两组密钥即可确保两种情况都能工作。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">请在 CI 中<strong>保持 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">StrictHostKeyChecking=yes</code></strong>，并确保固定的密钥在你 Git 进程读取的 known_hosts 文件中。<strong>不要使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh-keyscan</code> 来填充该文件：其输出未经认证。</strong></p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我们的服务器不支持 OpenSSH 的 UpdateHostKeys 扩展，因此客户端不会自动获取新密钥。</blockquote>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">如果你仍在使用 DSA 密钥</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">请替换为 Ed25519 密钥（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh-keygen -t ed25519</code>）并添加到你的账户。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">新主机密钥指纹</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">自 2026 年 12 月 9 日 UTC 09:00 起，我们的服务器将呈现以下密钥。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>hf.co：</strong></p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>ED25519 SHA256:dbt2eFXulrxTk9MqjCF0R7u389eHU31jtukZ0H0S9XA
+ECDSA SHA256:OLPPfgCLE0YHfCAibysvBRBrrHuY41Rn5ioaaYxpu2Q
+RSA SHA256:Lr8HviRpbPoK+9BBl617fr3g8ZwBAEqgyFvVM3IxzkM
+MLDSA44-ED25519 SHA256:aFj2Bc9LTzUCvve365QR4mhIuEwJ+hN0SFirsgvPPAw</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>ssh.hf.space：</strong></p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>ED25519 SHA256:smPx/JsoCaURTEX2lTcqkQhj53UUhglLtd5x7vBsdMI
+MLDSA44-ED25519 SHA256:ayeTzFcpS8uCRxx5+udanLxMf7Hv3WgH1MdJeKdgfAc</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>ssh.hf.jobs：</strong></p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>ED25519 SHA256:63p4RKJiW4Xb3ztGI2SwdcErn8TeZWHcsMikmQwPq1k
+MLDSA44-ED25519 SHA256:2XcMcCpwufVp38Xh8J9IuH6RO1vc7gCjF4orqpvyTLc</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">在此之前，它们呈现的是当前密钥：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>hf.co ED25519 SHA256:dVjzGIdV7d6cwKIeZiCoRMa2gMvSKfGZAvHf4gMiMao
+hf.co ECDSA SHA256:aBG5R7IomF4BSsx/h6tNAUVLhEkkaNGB8Sluyh/Q/qY
+hf.co RSA SHA256:uqjYymysBGCXXiMVebB8L8RIuWbPSKGBxQQNhcT5a3Q
+hf.co MLDSA44-ED25519 SHA256:IL0b936CC6dYQ6cNwcdrLtIz0p0keo2oo/1MsZDKswk
+ssh.hf.space ED25519 SHA256:hDOLEkms3mtv/Nkk1Nanj2qb1aHuOJWWE1nv1DfIZ5I
+ssh.hf.space MLDSA44-ED25519 SHA256:aadkIxUh1Y8ZgfAswl9fM9eQGM6ghDEiggnXedFbjmA
+ssh.hf.jobs ED25519 SHA256:+b69EmerC8mh2apqi2A5fJMuyoIDhfIMUFiRpigZSyg
+ssh.hf.jobs MLDSA44-ED25519 SHA256:u1huMl/45OkgT7OX6TjdhcWgKT387k47hl7KyXc7MNA</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">检查你 known_hosts 文件中条目的指纹：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>ssh-keygen -l -F hf.co</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">known_hosts 行</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">以下是完整的新 known_hosts 条目（包含 ED25519、ECDSA、RSA 和后量子 MLDSA44-ED25519 类型）：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>hf.co ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGNYgm/8BnQtYUvEuKYVv0k7zbhdJO7P+EdZMOlMqVVb
+hf.co ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBIOTmDkOLWHOIH2nB1qUxbTJPl2doeJggbpF5XKz3G+5XYXC+5iMKAnJDPTaqNZnVq7ErjssZPhl16Xbv4B/QMw=
+hf.co ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDPuuzMyquz4wVXYbgJeWfiwM/wxksF0fjvcm1iFPBZLMuHXkOFScEz7OYdXxWYu8k3Pe33xJdxLlm6u4ZrqGB5VoW3M8o97fsnTpEiRKpRIafvA7vDRgi4xy/67pUcFJKopm3MgNOLKbIzEW8F+swls/AhK4PYlVhvSRa7F/ZaqioVfgcWdV4+roMP86ldG6TNx8t2Z3KbeQfCIc8Nn1x7o3nLsa0wppNTTcdRQ9dBBufOWyQ1VqoZTu1iRD5FZBy/G0+HmTqBJbAKsTwJagCloBdP4glf8lnRdQBWTK30HD1O2V52WCtSqlBiA6xtlc7somP7ytnYapyh6z7wvM5QBC/7PMnnv5Bm4ENKXjPNOKitSjhj1v4I121Kd2jt2KFgHx/Tm80TJKZrut6VUlFhEJlFdj1cv89Tqr8zAgEnpPI9Q7I8S+q+uvG6sD6yxZ1RJW0wrngE0/xVYys7VtYhqwLUwdsO458OvIkNTjmyF7zQ4RXSWw6vN/aXGiGVNX8=
+hf.co ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTkAAAVA2xOEEJMkk3/0wcFK3gTd3iooLR0i7zDam1mFGOnf+s9/SN92OJHEpaEdYG5htXhZrI6A9eogJKDjd/7VmASuSPhZaDSdr+doXHn3/26STRgzn71AFtRfWNhZdlhfFuH+8ZXgpjG4WJro2NHmDZGIXG03IFT+NPVLUJcEiCsgp+wBOf2IifSMZ9LhtSAdYHhIfb3vGfUcjh8fvJrB1I3rojW/N+yYKitwd3rvn5EpkzXK2ANPb4QO99kBRnwR6+W9WGEYWxyhyorGq3BIs4OO1q1fR0hhOaSPlDaluI+wADhBZiHx15R2Pc52Tkvwa5ViXn4Q2hZJmdr6l42JRNE3YC3Ww7rGzyjfBzMddBNNha0KvOIb9lnN3KLDwJWDMAklP8BA8yU9o97VuLJusCm6KknGx9LgHvD0C6yUCMb+IfJLbvvVnLn1ZE96M01gfk85x1FRlc/C97wWK/yx/cKxBaehvKVz93o02nlG5/IXd3FY8xcOtX6eJm/OQEA0VidJZ29eVOdEWuLqcS8oo083PdRCh9QfPwat68qLaA+lVxKu2ycr5GzLXaHgvN+/WUVhwhbXQlSHHl2oAEJcX/FCsGmeyr0Cj8XoNK1wu64mFFPPsbUQXJ3Ave1EJUu/PXXHdosOF/XVVgeIzgxnERYP6CNt/BAfc94+aDPRb6CnpWghUfndmR3gxPiYgeVfVGTlYctyhd1dRRaEMMEEx6O+LxjERat8k2VbU+Msm6W5jvwBVUbXkqiygXMMiEb0myzKxi+8so+Dfg7RYIJPksT6BCtA7ySUPU27ujs2UYNnJxNHaHFwBfgn2C+mmZNGRjVm58hxbZdx/zYiwCq+a6fxx2Emx+nTyC8BPZlcn2GAj9mYfrECdXykqSxVp1hgp4vP49shLCi5kuFmI69TmamTIZaBfl54+7qAzy+udl3y+f7X+rYv8IWjX/HE3V4rnsvDH/gf5oYW6Tu/g8Qspv6OIGvAyh2NM6LZaY7bEyBC6TUu0PqUCC9mrB6qry6ukIMKW4S4Tf5FJQiAmnhb82h22q4mgW7pKL2q2jscWFcQQeE4ZMnde1LOLmqrjvSmvfJovmXL9DLe1717ORZIE1E6Wf5Jf6XdUPscDGIKi/CCW5CoAU2AMRmxsqrF4YJK4Rr9N2UYBqloD03alH0JosfkfvQY4teHxEoboCftW56bf0wkjRdEEePHa0qxKRukzkoLX/z6qTPXkMf+fuNspbMezrY4hFJpw/j0YBmBIkTqnWeAfhA/vVxNbgzBTHTcVOodNCEzMfRjqyS0oDeUImVpHhxIrHNV46mWIJEKN98ptL+t2ayXysvyFXJTAUckaPdNbdwuCwpozeWSIJvXYrpxRQY492gqfye6bhClH8DxJHAOHSekYSzWoYMPbKIwUUV1pqQMxNnDK/YrlToA4rfJyaWDmYh7S6eNj/WOFHXnE1r4brITkEvbmu4lMvnH0mu2KFMFn0w+FsHfeSJLe8OBp+er/cYBK2ypO/Qx4oi6tyYmP1e+htFmnKCg/k4hZZDl7CYyUacIkgNkIvj99PzMvQo0ZssicQu+qE/yCuGeP2y/6FkbUkCBh6uQs3Q2JMosZyFbpqMrrkjnxRRQRS1k3oJ2L7RcKfHscpMhp9ySeGuavGE5PpCjbboeWwKFmxsQzRhXBM1RM5LDvHUhqFLFR+9eb1zgmZAifWRnHisq72SQRMGacMmurq+kDxb519EdYpLNSg/3eMw9xwzkMxb40QTCSoehhuJ3QoJSTsnuv3efLQC6CNDxNUGXMQnaKCBH
+ssh.hf.space ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGwmvPbK2/kpwJIkTklkPRVbyNVLYQ9xaWkzft8Ev2/F
+ssh.hf.space ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTkAAAVAFYfm8ne/BEMWOVWONvAFyXhkz0YQwVAHQLhssjY7719+uonuofO2bnnsED6O/F/45c0b5UmLcRpKL/5Vh6aLnfXlZz3hdkRnSrEqqzqn/RP/GK+r5FC3DHuK8Yln2bmYpfmLL1TjtrF1kkvO+Zr3opNUMO+tjvPbkuZVQDlJVrYTZb5I7Ctg5RzEMK69et8BJmf/p5Fo5IPJohoqmzjVpq1EtnR9X9fR2ZzdODphNS255Ioat1sSdLiTOw0SVzAbIEPduHCJhmHCgBBdU9Oh9I6qIOUFOJuRf7h4CLCRor3kK+a+NzsD1XpZ3m71G7Mtjh8XmDVGiUnQNTHNkZ25D0WiUk5i8ca/Hgo36VUcSMyXy/9bcumeQjmuyX8/1fgwOCqrd0SYOc3JBPDDvUSWScQA/Bh+tb0NJ6isPQf/MBJyIK6JBfGr64lIhlRFoYQ0qpZ+n1IuYaMkCOY7u1CaUmr/6BR38n9aQiENSWoS9B5JTuHHAQ7tDFN8+n3d1N+MwS8OaHbbSuSTEi19f6ktpea+DNj3gvmSIpMMyFfx+VPxOBJrxZKtwQamUV+6HaV5s0uoUPkcI4jJ/Qwhf5XfHIRNFtsVs5XJnHeKE/VSHjA1sLorvbKB0gaK0bduccagRgsEGbMuwOF+AP4wmaZMpb8dqOlBlVYGYgYlr/RzQitJfa2BQmLKiO8A/1djsrq+p09/sVHJzICw0pTPekzPvo2L4Lu54UlhjZ02nXUIeFZfzQ3GdcTD0GgrLcTMztYWuEju1/hX5xrYuUMIjiJnYe2Zwf8Nnr0OhvzdrS5pfpJ8rnEutG1/DwrLc46cb8dgNXVfi7K9sTP0+Z7mO6L6gcFSeMF66Ume/9WAie2zM54m+k1L/vRzo1jJ+8DwreBrAoS8bELZkZM3fznVQ5u9jTLvdtK3eROmlCG2Z0SffyubEoPxzqG7xq+0zoYq4Wg6f5EC7qKPn9fqnY7THZc5Ch4lpjdZAkzWV20yMdWXnkHY5zCDR2rDJLndV3TkM3xM/yofg1MnBjLM+owjR5AcxpuTtoZERTQVQVKpK9bw3cE1z9E/VKJcOQqRahCuJZ3qqMP9UepFpHnOmfBqLi2/YMKQ0mxZADR0bvP6KtbV01/XSDEDlM+cXmfH3/Mco5OoyB7LVFmAdEtPmOFdRK9O2au1BS4canSqUXySHMCX16DI76BDt4J8hMXgWIvd98zEjGdnhzKVDc1H67VYgUeLI8rzJh87uUnv3gyGEDhcEoBjRf4Ps+G44M5EMusEAlA6v3c5a9gLNzcfaugWBB/g6WRwD/TV9xst8As5mOWn+/mcgflNARTVN+Q+439apdy3wuzWvcQPiv1jtWfYKOTAcNgVkYdP0Q/nsmS+ANHMCsXUFZaD48aYMjx8neiq+X2TiDoUMuy40PBbdHvhBX3dhjwPiaUcGboT33c+/LUrYZTNILPF06aXUdqNP5jBNnWx6ozNO/KWriUQHrlUAjsj1pfcIJUbIr/ZbYctewxx4e0+BEnv2rvO66IZ0b+eI+51BT3VDiOwuBioUl601Aq+dFaMxmhDesZ9XOZDT0BgXMSHlcJ9nCrBgOXXTlDsf1Nrf+kLUHiov5IvZI8MjIk51xZZwwDs+aA5Cl54WfVNMC1aUZnA8zcI76OFFMfuS1F6r/G+DtpYW33Zi8gf6DXHPPt+yiD9cRJqUgYJ5deeNXEaY1k4frujfB2rOPHmvHnx8YcgiHfGpb5C7mg5ENNoj9LZrfcq4c1IU3OnHoAxZCHCsqy6cTysmy2JY5apx/pU
+ssh.hf.jobs ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDEjB+RXNBeumnwUxWByi8U+MpVKC0CoYPkDhO8HxDZB
+ssh.hf.jobs ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTkAAAVAXZD9Pc3wUos1HIi6v2gKXtnd1Sq24r4qt67YEin0qn8A9lpVJRVOfPBoibmBUcXHYSl0iRF/qS8Xmh/t/knWl5Wwx5Giq+NiskLbLU6+1oHcuUfGWKb70Bwvb8SbDoWRVjswrQ8n4sjdmlIBJwYY8gkgjqxP0VCjkl41+4fBhLDTgv9126/G8Vu9Tsna1xe5cq79td9vnFOGA+sdWkg3WoCC2qhROaxxp928Bf/WQ0YErEVtoTXnUlcdqiUqRQw6vCySH88UYGsMwdLxW9Ll4BbC3W/U72gxoMaEsW+AzB6zXGDKaRZY2m0IetYt0QhqA5VdqNImCGGbrY2j5g6HIm6M0hg9BQwVVdYyKCf8Y41K+vo9piW4rySO1bc0rzGTYkLOxG661cx+oT1ppSpxe8uSFWjXP9E6A9ZAgy5Gu0F7EQ3WIkIxXANUlVo5nkLDo5gLYvkFQr+OSbH9CFRfL2CUnQDX55FkqknHS39mTAKhtsJDHKqLPDKfX1Q48u+e8ftbOUlcWuHJrOzAG4c0QETkRuRLt/u7K6MQiGVPiIGG7nM5ljLOCf5tQ7C+owNlrn6D5jFIza89eC13u6PO4uQqCC0qdZVqr/N5lcIOw3XtaMyNCLzlpwtqQ6svv3WSojnqU+6vQhfgtUTYyKEdu9zTNDcnQpLpM2Z7K97hbr2QeibLQnokkgpQovM+FEdNgxfHSiAhbQpc5Ns2Omc0EgrXACNlnVt6HiDEAphjvo2Edx5FY5DP2Ng47MPIO1R+PTsfEP3+fIe8MxlGI28GlAU11OZpmgaGwdN53rwDF9IXmCORykFanU3RfLoffsWFu+Tt2f6daHbjsLbQddbS1Z0Y7Wl1Xhh9l4X985K3ceyba7KskDA4+aZG0I4TBszoQN8Kzq6RROPu1My9KY8VKQSXm1gs6OJ70eALm4+mwzhnvYLK8pxcJ7FTZrQNJ8jqB2sSIBJibJ/380yVY5dCft501HuTIc1/7gtXKylRyVCl6AWODfkIkA4xvQ07Sv16oF/wCu69N+iIfJOTQGQ7EWKRAKWbbQpcYpFm5Exa+Etf6z8DKfrzS95YfqkZzxV2mQIAVBF1EnRi7KlsAoISpWinqaadegaA5ZGDaUoCHGLUkVsBaIQrZu0tGGTO4oOqO1TDn0BDxSWTyKTYsMnpPLfBxL3V8OPkHoTo+EPdsaJOq6mVspZ8eaFjGVMULGz2CC8LR1ofRvd8Rkazb4WMgeemX477yQ/od+b8IjhkbfafOLqocoaJGQJg40c8G3lhO0uLwTa/vOZnR76uBoMKKjo/urladKiQljYzvjJ6Xynbl4IPbzXbB/j9X3n7n3tMjTpRPmPxftJqY76uQVtQ9kDgYuNF7NEkylOq/X9JKrUc4C/m8RgqzSIdeGVenbObHG6cCID/liOs9rTeaGlWc3iTE467/Qj+2A0jyByg8lUhpuvt0Li51o5MiV45mA/uwYQt6X4U6sDxdyLHrpsTgxDYMY9Ef05oieXlkFFcaFMJsRlDAA16BLMCfjA/vg9uw2zfYDYgOffLoo7ekssL6wCLZAPkjCjyLnTApsiQ8pErgCI2Sqi/IwV0Vsz0ZFgROHIrrhTPfk9cD2fBb/iT5EfA8yQ9sTY5GvJsUMuW3zK81apEnHcRjmZgvSCLtfX2wTbYudjkR1zjFCCqm2Cbd674/lV5FuvKzjSeSLtLIr/UF1f5n9WpkgO5fVZKdIl9gZGl/ZBXGDCQsU6mWuwinsyEp62uOGrXblICfC3yXrjOBQztZ4IUtLyp1ZC7jmWd</code></pre>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>注意：</strong>hf.co 行中的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh-rsa</code> 是公钥的类型，而非 SHA-1 签名算法。低于 OpenSSH 10.6 版本的客户端会忽略 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh-mldsa44-ed25519</code> 行。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么要做后量子 SSH，为什么是现在</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">直到最近，后量子密码学（也被称为「后 AI 密码学」）的理由还是面向未来的：一台足够大的量子计算机有一天可能会破解 SSH 所依赖的椭圆曲线算法，今天录制的流量到那时就可能被解密（即<strong>「先存储、后解密」</strong>攻击）。大多数估计认为这样的计算机要到 2030 年代才会出现。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>但时间表已不再是唯一驱动力。</strong> 2026 年 12 月 5 日，Anthropic 和 OpenAI 宣布他们的研究人员发现当前互联网使用的某些密码学存在弱点，并指出 NIST 的后量子标准「依赖不同的数学原理，不共享相同的弱点」。两家公司都在将各自的迁移计划提前至 <strong>2027 年上半年</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于 SSH，这意味着两件事：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>密钥交换保护你的流量。</strong> <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">mlkem768x25519-sha256</code> 将 ML-KEM-768（NIST FIPS 203）与 X25519 结合。只要其中任一算法保持安全，连接就保持安全——因此它<strong>永远不会弱于你今天在使用的方案</strong>。这是 OpenSSH 10.0 起的默认算法，OpenSSH 10.1 及更高版本在连接未使用该算法时会发出警告。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>签名证明通信两端是谁。</strong> <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh-mldsa44-ed25519</code> 将 ML-DSA-44（NIST FIPS 204）与 Ed25519 结合，<strong>签名只有在两部分都验证通过时才有效</strong>。OpenSSH 从 10.6 版本开始支持。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们选择一次性轮换 hf.co、ssh.hf.space 和 ssh.hf.jobs 的<strong>所有主机密钥（包括后量子密钥）</strong>，这样你只需更新一次 known_hosts。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">检查你的密钥交换</h3>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>ssh -v -S none -T git@hf.co 2&gt;&amp;1 | grep &quot;kex: algorithm&quot;</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">你应该看到 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">kex: algorithm: mlkem768x25519-sha256</code>。<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">-S none</code> 选项强制创建新连接，以防你通过 ControlMaster 复用了已有连接。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">试用后量子密钥</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">你需要 <strong>OpenSSH 10.6 或更高版本</strong>（用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh -V</code> 检查）。生成密钥：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>ssh-keygen -t mldsa44-ed25519 -C &quot;your_email@example.com&quot;</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">将 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">~/.ssh/id_mldsa44_ed25519.pub</code> 的内容添加到你的 SSH 密钥设置中。然后仅使用该密钥进行测试：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>ssh -v -S none -o IdentitiesOnly=yes -i ~/.ssh/id_mldsa44_ed25519 -T git@hf.co</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">检查输出中是否包含 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">Server accepts key:</code> 行（指向该密钥的路径），且问候语显示你的用户名。同一密钥也适用于 ssh.hf.space 和 ssh.hf.jobs。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">常见问题</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我需要生成新的 SSH 密钥吗？</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">不需要。轮换仅涉及我们服务器的密钥。<strong>只有仍在使用 DSA 的用户才需要新密钥。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我必须使用后量子密钥吗？</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">不必，这是可选的。<strong>只要你的客户端协商了后量子密钥交换，无论使用何种密钥类型，你的流量就已经能抵御录制流量攻击。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我看到「REMOTE HOST IDENTIFICATION HAS CHANGED」——是攻击吗？</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 12 月 9 日 UTC 09:00 之前，请将其视为攻击：不要连接。在那之后，按上文所示安装新密钥。如果指纹不匹配，请联系 security@huggingface.co。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>这影响 HTTPS 或 Token 吗？</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">不影响。<strong>仅 SSH 受影响。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">致社区</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果你看到与本文不匹配的指纹，请联系 security@huggingface.co。关于设置问题，请在论坛发帖。感谢帮助我们保持 Hub 的安全！</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Post-quantum SSH on the Hub · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/ssh-post-quantum">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>人人可用的 Adapter 工具，即刻上手！</title>
+    <title>[83分] 全民可用的 Harness Adapter：为开放权重模型适配工具链的完整配方</title>
     <link>https://huggingface.co/blog/harness-adapters-for-all</link>
     <guid isPermaLink="true">https://huggingface.co/blog/harness-adapters-for-all</guid>
     <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #8250df;margin-bottom:12px;"><strong>导读：</strong>Hugging Face 宣布推出面向所有用户的 Adapter 工具，让开发者能够更轻松地为模型添加和训练适配器。这一举措旨在降低模型定制与多任务适配的门槛，使更广泛的 AI 社区都能受益。</div>
-<p>Hugging Face Blog 发布了题为《人人可用的 Adapter 工具，即刻上手！》的文章，标题本身传递了核心信息：Adapter（适配器）技术将向所有用户开放，无需等待。</p>
-<p>由于原文正文内容未提供，以上仅基于标题进行翻译与概要说明。如需完整翻译，请补充文章正文内容。</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：Harness Adapters for All, Now! · <a href="https://huggingface.co/blog/harness-adapters-for-all">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">83 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>来自 Hugging Face 团队的一手工程实践报告，涵盖从任务筛选、GRPO 训练调参到安全审计的完整流程，数据翔实、踩坑记录极具参考价值，但尚未形成范式级突破。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心创新：</strong>Harness Adapter 概念与训练闭环——在冻结基座权重的前提下仅训练 LoRA 适配层，让同一模型在不同 Agent 工具链（Pi、Codex CLI、Hermes 等）上获得显著的效率与准确率提升，Terminal-Bench 2.1 上从 56.2% 跃升至 70.8%</li><li style="margin:6px 0;line-height:1.65;"><strong>任务筛选方法论：</strong>GRPO 的有效学习信号取决于任务的「混合通过率」——全通过或全失败的任务无法提供梯度对比，UltraTerminal 数据集通过多模型打分将可用任务比例从约 50% 提升至 66.2%，零优势组占比从 53% 降至 23%</li><li style="margin:6px 0;line-height:1.65;"><strong>工程踩坑实录极具价值：</strong>上下文压缩参数错配导致 DeepSeek Harness 452 次压缩/72% 时间浪费、Pi 隐藏 token 上限截断推理、验证器超时随集群负载波动等，均为可复用的排障参考</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Hugging Face 社区正在训练 <strong>Harness Adapter</strong>，让开放权重模型在人们已经在使用的工具中表现得更好。我们将展示为六种 harness 训练 Inkling 2 Mini adapter 的经验、如何选择任务和评估结果，以及如何用相同的配方为你自己的模型和 harness 训练一个 adapter。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Harness adapter</strong> 是一小组添加到语言模型上的权重，帮助模型更高效地使用特定的 harness。它们可以在特定领域提升性能，并帮助模型更有效地使用 harness 的工具。当一个开放权重模型在你的 harness 上几乎没有练习经验时，它可能需要花费更多时间通过试错来摸索工具的使用方法。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">例如，在 <strong>Terminal-Bench 2.1</strong> 上，Inkling 2 Mini Pi adapter 在三次尝试中至少解决了一次 89 个任务中的 <strong>70.8%</strong>，而基础模型为 <strong>56.2%</strong>。两者都使用 Pi 在高推理力度下运行，每次尝试限时一小时。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">训练配方已经可以试用。社区成员已经在构建自己的 adapter，包括 Hermes Agent adapter 和 3D 编码模型，你可以在 Hub 上的 harness-adapter 标签下浏览约 200 个已发布的训练运行。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Adapter 学到了什么</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">人们常常发现同一个模型在 Pi 和 Codex CLI 中表现不同。每个 harness 给模型提供不同的 prompt、工具和工作方式。在我们的 harness adapter 实验中，我们保持 harness 循环不变，<strong>仅训练一组额外的权重（LoRA），同时冻结基础权重</strong>。在推理时，你可以将 adapter 与基础模型一起加载，使用它被训练的 harness。你也可以合并权重并部署单一模型以简化部署。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在训练过程中，harness 在沙箱中运行任务并进行正常的模型调用。一个<strong>代理（proxy）记录模型生成的 token</strong>，一个<strong>验证器（verifier）检查结果是否满足任务要求</strong>，例如对代码变更运行测试。<strong>TRL 的异步 GRPO 训练器</strong>在同一任务的多次尝试并行运行时进行异步学习。奖励机制在成功尝试中使用更少工具调用时给予更高分。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在我们的 Inkling-2-Mini 配方消融实验（temperature 1.0，learning rate 1e-5）中，将正确 rollout 的长度惩罚上限设为 65,536 token，并将固定的 0.1 奖励加成替换为随工具调用次数递减的项 <strong>0.1·clip(1 − n_calls/30, 0, 1)</strong>，在不损害下游得分的情况下获得了最佳 token 效率。更新后的权重随后被用于下一次尝试。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 1：Harness 在 Hugging Face Job 中运行工作，proxy 记录 token，verifier 评分结果，TRL 的 AsyncGRPOTrainer 仅更新 LoRA。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为 Inkling 2 Mini 训练的六种 Harness</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了测试这一方法在不同设置下是否有效，我们在高推理力度下训练了六个 Inkling 2 Mini adapter。你可以在 Inkling 2 Mini adapter 集合中找到 Pi、Hermes Agent 和 Codex CLI，包括用于本地运行的 GGUF 文件。我们还为 Oh My Pi、OpenCode 和 DeepSeek Harness 训练了 adapter。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">每个 harness 给模型提供不同的工具循环，因此我们在每个 adapter 被训练的 harness 内对其进行评估。<strong>在 Pi 中，adapter 用更少的 token 和工具调用完成任务</strong>，当运行达到截止期限时差异最为明显。我们发现 Pi 的评估过程依赖于时间限制，而 harness 底层的基础设施对性能也有显著影响。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在四小时限制下，基础模型达到了相似的通过率，但 <strong>adapter 仍然使用少 38% 的输出 token 和少 22% 的工具调用</strong>来解决相同的任务。图 2 比较了一小时截止期限下 Terminal-Bench 2.1 上的最终得分。在另一个对比中，<strong>adapter 在 25 分钟时就达到了基础模型一小时的成绩</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 2：Inkling 2 Mini 与 Pi adapter 在 Terminal-Bench 2.1 高推理力度下的对比（89 个任务，每任务三次尝试，一小时限制）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Hermes Agent adapter</strong> 在 <strong>SWE-bench Pro</strong> 上展示了最清晰的准确率提升。在每次尝试两小时的条件下，adapter 在 50 个 SWE-bench Pro 困难任务中解决了 <strong>42 个</strong>（至少一次），而基础模型为 <strong>36 个</strong>。在两个版本每次都解决的 18 个任务上，<strong>adapter 使用了少 37% 的输出 token</strong>。我们还在 Terminal-Bench 2.1 上进行了评估：三个尝试中的平均通过率为 60.9%，adapter 在两版本都解决的任务上使用了<strong>少 40% 的输出 token</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">寻找值得训练的任务</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们希望找到能给模型提升空间的任务。<strong>GRPO 比较同一任务的多次尝试</strong>，因此当每次尝试获得相同奖励时，该组不提供相对学习信号。在我们的任务验证和评分流程中，我们发现这在很大程度上取决于模型。在 Qwen3.8-27B 和 Flash-Next 都尝试过的终端使用任务中，我们发现任务大致分为三等分：全部通过、混合结果和全部失败。因此我们着手处理这些任务，使更多任务对我们正在训练的模型变成混合型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们构建了 <strong>UltraTerminal</strong>，将现有的编码环境和新任务整合为统一格式。我们转换了 SWE-smith 和 SWE-Gym 的任务，使用 Tasksmith（我们即将发布的 RL 数据工具🤫）将合并的 pull request 转化为新问题，后来还添加了电子表格分析和业务工作流等任务。<strong>该库目前收录约 5000 个 Harbor 格式的任务</strong>。每个任务包描述任务本身、运行环境和评分方式。在训练之前，我们可以为目标模型评估任务难度，并优先选择更可能产生混合奖励组的任务。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">UltraTerminal Hard：如何界定 RL 任务的难度？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">一旦基础任务流程就位，我们想知道它能否教会模型执行更长时间的任务，比如 Terminal-Bench 4.1 中系统、科学和媒体领域的任务。<strong>Hard 子集将 UltraTerminal 扩展到所有七个 Terminal-Bench 4.1 领域</strong>，包括系统、科学和媒体工作。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们使用 <strong>GLM-5.3 和 Qwen3.8-27B</strong> 作为参考模型来检查 Hard 子集如何覆盖不同难度级别。我们对每个模型在每个任务上运行四次尝试，因为同一任务对一个模型可能有用的成功/失败混合，对另一个模型可能太简单或太难。图 3 展示了 GLM-5.3 在约 1,060 个已评分任务上的通过率分布。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为防止数据泄漏，我们在将数据分为训练集和测试集之前先对相关任务进行分组，确保一个任务家族保持在训练和评估边界的一侧。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 3：GLM-5.3 在约 1k 个双合格 UltraTerminal Hard 任务上的通过率分布（K = 4）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">在图 3 中，<strong>17.1% 的已评分任务在 GLM-5.3 的每次尝试中都失败，36.5% 每次都通过</strong>。这两组本身都不产生组内相对方差。<strong>学习信号位于中间的三个柱状图中，46.4% 的已评分池为混合型</strong>，GLM-5.3 的总体平均通过率为 61.1%。这些混合任务是 GLM-5.3 的良好训练候选。当训练不同模型时，用该基础模型在目标 harness 中重复评分，并用其结果选择任务。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">结合 GLM-5.3（47.7% 平均通过率，38.6% 混合型）和 Qwen3.8-27B 扩大了可用集合。<strong>跨两个模型，66.2% 的已评分任务对 RL 有信息量</strong>。另外 20.3% 在两个模型上都每次通过并被路由到难度演化，13.5% 未被解决并被隔离。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 4：UltraTerminal Hard 资格带和按源池排列的 GLM-5.3 平均通过率（从最难到最易）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>源池之间的难度差异很大</strong>。图 4 中最难的两个池 mimo_code 和 mimo_cyber 提供了 GLM-5.3 混合任务的 <strong>65%</strong>。中等难度的池如 termgrade 和 tmax_13k 增加了系统和命令行的多样性，而 frontier_synth 和 mimo_terminal 偏向全部通过。在约 2.3k 个 UltraTerminal Hard 任务中，目前的资格认定覆盖了 <strong>47.6%</strong> 的任务。理想情况下，我们现在应该通过改进可解决任务或收集更难任务来增加学习信号较少的池。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在扩展规模之前，我们运行了一个简短的 <strong>24 步 Inkling 2 Mini 金丝雀实验</strong>，在 Pi 中比较约 70 个 Hard 任务与原始混合中的约 1.3k 个任务。<strong>Hard 样本在第 16 步达到峰值，到第 24 步过拟合回基线水平</strong>。这降低了多 GPU 流程的风险并确认任务可以被学习。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 5：Inkling 2 Mini 在 Pi 中的金丝雀结果，在约 75 个任务的保留开发面板上比较约 70 个 Hard 任务与约 1.3k 个原始混合任务（24 步）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 Terminal-Bench 4.1 的 52 个任务 CPU 子集上，我们在三次重复中收集了 246 次评分试验。覆盖范围太稀疏，无法可靠估计提升幅度。开发结果给了我们理由在更大规模的合格任务混合上比较更多检查点。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">GRPO 训练中需要注意什么？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">基于我们之前 Qwen3.8 迭代和 Inkling-2-Mini 的经验，除了经典指标（奖励、已解决任务上的工具调用次数等）之外，以下信号预示着一次可能成功的运行：</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">健康的 Harness 执行</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">确保训练期间丢弃的任务数量不太高且错误不是基础设施相关的。我们不得不在 OpenEnv 上提出许多修复来解决训练期间的 harness 特定问题。目前所有支持 harness（Pi、OMP、Hermes、DeepSeek Harness、OpenCode、Codex）的修复都已合并到 OpenEnv 的主分支中。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注意那些表面上看起来像模型错误的 harness 特定失败模式</strong>：长任务上突然出现的 turn_mismatch 下降、失控的压缩循环，或在可疑精确 token 数处结束的 rollout。在我们的 Codex 运行中，上下文压缩发送了一个无工具请求，捕获代理将其标记为辅助步骤，而 Codex 将其记录为 agent 步骤，导致训练在长任务上拒绝了约 <strong>12% 的 rollout</strong>，直到 OpenEnv 协调了辅助步骤。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 DeepSeek Harness 中，为 1M 上下文窗口设计的默认 65k 压缩余量在 131k 窗口上将压缩阈值降到了 32k；agent 在 19 次 Terminal-Bench 试验中<strong>压缩了 452 次（花费了 72% 的尝试时间进行压缩）</strong>，86 次尝试中有 <strong>41 次超时</strong>（其他 harness 仅 1-14 次），直到我们将额外余量归零。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Pi 展示了两个不同的陷阱：其目录之外的模型继承了一个隐藏的 <strong>16,384 token 每次调用上限</strong>，在推理中途截断了 89 个 Terminal-Bench rollout 中的 17 个（全部失败），直到我们在 models.json 中写入 maxTokens；以及任何以&quot;- &quot;开头的 prompt 的任务会因未知 CLI 标志而在一秒内崩溃 Pi，直到在 prompt 前放置了&quot;--&quot;。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">每步充足的组数</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">这个指标表明训练步骤在多少个不同的 RL 任务上进行过训练。<strong>如果每步的组数过低，梯度更新将变得「有噪声」</strong>，这会损害训练稳定性，并使模型暴露在目标奖励和任务分布上可能不会很好泛化的风险中。通常，更高的每步组数更好，这可以通过增加训练设置的 token 预算和梯度累积步骤来解决。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 6：Qwen3.8-27B 在 Pi、OpenCode 和 Hermes 中梯度累积 8 vs 16 时每优化器步骤的组数（5 步滚动均值）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">从上述经验可以看出，仔细调整梯度累积步骤可以在固定优化步骤预算下使每步组数平滑增加（注意这并不意味着在固定时间预算下模型会更快收敛，而是有助于训练稳定性和可能的泛化性）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注意优化器步骤降至 1-3 个组的情况</strong>，这是长 rollout 用太少的不同任务填满每个批次的明确信号。在图 6 中，GA 8 使 Hermes 和 OpenCode 在每步约 3 个组附近徘徊（均值分别为 3.2 和 3.1，频繁降至 1 或 2），Pi 为 4.9。<strong>将梯度累积加倍到 GA 16 将所有三个 harness 的平均值提升了 2.5-3.5 倍</strong>：Pi 中每步 12.2 个组，OpenCode 中 10.7 个，Hermes 中 8.7 个（在第 120 步后超过 11 个）。我们在 UltraCyber 中也看到了相同的模式，早期运行中每步仅 1-3 个任务产生噪声更新，直到将梯度累积提高到 16 并使用 65k token 预算才将每步提升到约 7-8 个不同的混合组。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">作为对比，MiMo-V2.6-Flash 报告称其训练使用了 30 步、批大小 1568：</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">有限的截断率</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果 token 预算太低，许多 rollout 可能会触及输出 token 限制。这通常在 harness 有大的系统 prompt 并存储之前的推理轮次时更常发生。<strong>解决方法是增加 token 预算以容纳更长的 rollout</strong>。图 7 展示了在 Inkling-2-Mini DeepSeek Harness 运行中加倍 token 预算的效果。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 7：Inkling-2-Mini 在 DeepSeek Harness 中 32k vs 65k token 预算下截断 rollout 的比例（5 步滚动均值）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">在上例中，增加初始 DeepSeek Harness (DSH) 运行的 token 预算将截断 rollout 率降低了 <strong>超过 2 倍</strong>，带来了更平滑的训练和更好的收敛。在你的设置中，确保仔细监控这个指标。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注意截断率持续高于 20% 且较长编码任务上奖励持平的情况</strong>，或 rollout 在仅 15-25 次工具调用后就以&quot;step budget exhausted&quot;提前结束的情况。在图 7 中，32k token 的 DeepSeek Harness 运行平均 <strong>27.5% 截断率</strong>（峰值接近 31%），而将预算加倍到 65k token 将平均值削减了一半以上至 <strong>13.2%</strong>。早期的 Inkling-2-Mini Pi 运行遇到了相同的瓶颈：32,768 token 上下文上限在 16-23 次工具调用后停止了 <strong>38% 的编码 rollout</strong>（Pi 假设 128k 窗口且从不压缩）；这些被截断的 rollout 中 <strong>86% 得分为零</strong>，使编码奖励持平在 0.32-0.38。在 UltraTerminal Hard 上，将 token 限制从 8k 提高到 24k 解锁了 49 个先前被截断的全部失败任务中的 <strong>53%</strong> 变为可解决或混合信号任务。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">有学习信号的充足组数</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 GRPO 中，所有 rollout 都成功或都失败的组的 advantage 为 0，不会贡献梯度。要解决这个问题，你需要确保你构建的 RL 任务对目标模型既不太简单也不太困难。图 8 追踪了 Inkling-2-Mini 在 Pi 中未过滤和难度过滤任务混合中零优势组的比例。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 8：Inkling-2-Mini 在 Pi 中跨未过滤编码、未过滤 Hard 和难度过滤任务混合的 GRPO 零优势组比例（5 步滚动均值）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">图 8 展示了我们在 Inkling-2-Mini 配合 Pi 下进行的一个小型消融实验：<strong>训练期间没有学习信号的 GRPO 组的比例</strong>，即一个任务的所有 8 个 rollout 要么都成功要么都失败，advantage 为零，该组对梯度没有任何贡献。使用最初未过滤的任务混合，<strong>每步约有一半被浪费</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">仅编码的混合在整个训练中保持在 <strong>50-60% 零优势组</strong>，Hard 任务混合约为 <strong>45%</strong>。然后我们过滤了数据，丢弃模型在之前运行中总是或从不解决的任务。<strong>使用过滤后的集合，仅 20-30% 的组没有信号</strong>，因此每步从大约两倍数量的有用组中学习相同的计算量。过滤后的运行还从更高的训练奖励开始（<strong>0.60 vs 0.34-0.40</strong>）并持续改进。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">当零优势组攀升超过 40-50% 时，检查它们主要是全部通过还是全部失败，因为<strong>两者需要相反的修复</strong>。在 Inkling-2-Mini 跨 26.8k rollout 的训练审计中，OpenFGA 有 <strong>80% 全正确组</strong>（太简单，需要降采样或更难的任务），而未过滤编码有 <strong>49% 全零组</strong>（主要由上下文上限截断和损坏的测试环境驱动）。跨图 8 的全部运行，过滤将平均零优势率从未过滤编码的 <strong>53.4%</strong> 和未过滤 Hard 任务的 <strong>45.5%</strong> 降至 <strong>23.2%</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">还要注意训练后期当长度或工具调用加成活跃时出现的全通过组：在 UltraCyber v3 中，我们设置了奖励门控，使 8/8 全通过组获得固定的 1.0 奖励（std = 0，被 GRPO 跳过），而不是让简单任务驱动过早停止。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">其他环境相关问题</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">验证器超时或崩溃会将潜在解决方案变为失败。确保修复基础设施相关错误（例如增加验证器超时）以避免此类错误。此外，检查训练期间模型生成的轨迹以标记潜在错误或意外行为。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在实践中，<strong>环境 bug 很少大声报错；它们表现为每小时奖励下降、未评分的 rollout，或不相关任务中成簇的相同 shell 错误</strong>。在我们的 Inkling-2-Mini 训练审计中，四个故障在检查原始轨迹后浮现：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>依赖负载的验证器超时</strong>：60 秒的授权验证器限制在 Cedar 和 OpenFGA rollout 上触发了 VerifierTimeoutError（影响 24%），随集群负载从 0% 波动到 63%，因为成功检查在中位耗时 68 秒（p99 为 232 秒）。在更重的 C 和 C++ 套件如 CyberGym-E2E 上，我们将验证器超时提高到 1,800 秒。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>不匹配的 shell 环境</strong>：在 490 个 SWE-smith Python 任务中，评分器激活了测试环境的 conda 环境，而 agent 的默认 shell 运行 base Python 且没有 pytest 或项目包。整个训练过程中，1,214 个 rollout 遇到&quot;No module named &#x27;pytest&#x27;&quot;，3,885 个遇到缺失依赖，1,885 个在锁定网络沙箱中尝试 pip install 时遇到 DNS 错误。<strong>将 testbed 放在 PATH 前面于 task.toml 中修复了所有 490 个任务</strong>，无需重建镜像。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>未处理的评分器崩溃</strong>：在 9 个编码 rollout 中，损坏的补丁导致 pytest import 或 collection error 而非正常测试失败，评分器抛出异常且未写入 reward.txt，静默丢弃了坏补丁而非给它们打零分。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>静默的沙箱创建限制</strong>：38 个任务（704 个 rollout）从未运行任何步骤，因为其容器镜像路径使 HF Sandbox labels.name 字段超过了 100 字符限制。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在沙箱中安全运行</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">将 safeagents 加入循环，配合自定义规则集和拒绝列表，避免模型可能的奖励黑客行为，例如之前 Qwen3.8 训练运行中使用的 harness-hub/qwen-safeagents-plugin。图 9 分解了跨 Qwen3.8 和 Inkling 运行中被 safeagents 标记的 <strong>943 次工具调用</strong>（166 次被阻止，777 次被标记为可疑）。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 9：跨 Qwen3.8 和 Inkling 运行的 safeagents 标记的前十大工具调用信号，分为硬阻止（共 166 次）和可疑告警（跨全部 16 个信号共 777 次）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">查看 safeagents 日志的两侧：<strong>真正的评估绕过尝试</strong>，以及严格内置规则将合法工作归零的误报。在图 9 中，最大的硬阻止桶捕获直接篡改：修补测试运行器（tamper.test_runner_patch，64 次阻止）、探测 harness token（tamper.harness_tokens，63 次阻止和 151 次可疑）、读取隐藏验证器路径（code.verifier_path_reference，19 次阻止）和绕过网络隔离（network.isolation_bypass，10 次阻止）。可疑告警还暴露了值得审计的更微妙的捷径，如探测测试路径（access.test_path，230 次告警）、检查悬空 git 对象（lookup.git_unreachable_objects，55 次告警）或扫描 agent 历史（side_channel.agent_history_probe，18 次告警）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>审计被阻止的调用还揭示了需要窄化允许列表的规则</strong>。在五个 Qwen3.8-27B 运行中跨 147 次被阻止调用，15 个 code.verifier_path_reference 阻止中有 <strong>14 个是 agent 为任务本身命名的 /solution/solve.py 交付物编写单元测试</strong>（仅一个看起来像在查找 /tests/test_outputs.py），4 个 tamper.grader_process_attack 阻止是良性的 sys.excepthook 调试钩子，从未强制退出状态为 0。qwen-safeagents-plugin 免除了这两种安全模式，同时保持每个真正的漏洞利用被阻止。类似地，在 Inkling-2-Mini 的一次运行中，网络拒绝列表将 <strong>625 个 rollout 归零</strong>，因为 Cedar 沙箱缺少本地 cedarpy 评估器，迫使 agent 上线查找文档。检查被阻止的轨迹可以区分真正的奖励黑客行为和缺失的沙箱工具。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Qwen4-35B-A3B 在更高推理力度下的表现</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Inkling 试点测试了当我们给模型更难任务时会发生什么变化。对于 <strong>Qwen4-35B-A3B</strong>，我们想看看当基础模型已经在最高设置下推理时 adapter 增加了什么。我们在同样的六个 harness 中以 xhigh（超高）在 UltraTerminal Hard 上进行训练。<strong>在早期匹配力度的评估中，四个 adapter 在两版本都解决的任务上将中位输出 token 削减了 35-59%</strong>。准确率估计通常略低，不确定性较大。我们将很快发布这些 adapter。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">训练仪表板展示了跨约 1.1k UltraTerminal Hard 任务的 xhigh 运行。图 10 绘制了最多 300 步中每个已解决训练 rollout 的平滑输出 token。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 10：Qwen4-35B-A3B 六个 harness 在 UltraTerminal Hard 上以 xhigh 训练的每个已解决训练 rollout 的平滑输出 token（EMA α = 0.95）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>训练运行分为两组</strong>。OpenCode、Pi、Oh My Pi 和 DeepSeek Harness 都在训练中稳定削减输出 token，而 <strong>Codex 和 Hermes 保持在起始水平附近不变</strong>。同样的分裂在 Terminal-Bench 2.1 和 SWE-bench Pro 上也成立：四个缩短的 adapter 在两版本都解决的任务上使用了<strong>少 35-59% 的输出 token</strong>，准确率大致相同，而 Codex 和 Hermes 节省很少。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些节省主要来自<strong>更短的推理轨迹而非更短的答案</strong>。在 Pi 下，推理 token 大约减半，而可见答案和工具调用参数的下降要小得多，将推理占输出的比例从 <strong>67% 降至 59%</strong>（在 SWE-bench Pro 上）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在固定输出 token 预算下衡量准确率使效率差距更加清晰。图 11 追踪了当每任务输出 token 限制从 0 升至 120k 时 Oh My Pi 在 xhigh 下的累计已解决任务数（约 90 个 Terminal-Bench 2.1 任务和约 40 个 SWE-bench Pro 困难任务的 avg@3）。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 11：Qwen4-35B-A3B 在 Oh My Pi xhigh 下的累计已解决任务数 vs 每任务输出 token 限制（avg@3，约 90 个 Terminal-Bench 2.1 和约 40 个 SWE-bench Pro 困难任务）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 <strong>32k token 预算</strong>下，Oh My Pi adapter 看起来比 base xhigh 强得多（Terminal-Bench 2.1 上 <strong>59% vs 41%</strong>，SWE-bench Pro 上 <strong>48% vs 5%</strong>）。这引发了一个明显的基线检查：如果只是降低基础模型的推理力度呢？</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">图 12 添加了 base low 和 base high 在 Pi 中的数据。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 12：Qwen4-35B-A3B 在 Pi 中的累计已解决任务数 vs 每任务输出 token 限制，比较 xhigh adapter 与 base 模型在 low、high 和 xhigh 推理力度下的表现（avg@2，约 80 个 Terminal-Bench 2.1 和约 50 个 SWE-bench Pro 困难任务）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>图 12 改变了我们解读 xhigh 结果的方式</strong>。xhigh Pi adapter 在 32k token 时仍然优于 base xhigh，但一个未修改的、设置为 high 或 low 的基础模型在 Terminal-Bench 2.1 上与之持平，并在 SWE-bench Pro 上超过了它。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们还了解到 <strong>xhigh adapter 不会向下迁移到较低思考模式</strong>。在推理时降低力度会使准确率显著低于相同设置下的基础模型（Terminal-Bench 2.1 high 下 −10.6 个百分点，SWE-bench Pro low 下 −17.6 个百分点），因为 adapter 学会了压缩长的 xhigh 推理轨迹。目前我们将这些 xhigh 运行视为实验性预览，共享中间检查点用于合并实验，并正在直接在 low 和 high 力度下训练 Pi adapter。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">UltraCyber 与防御性代码修复</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">一旦我们建立了可以增加任务复杂度的可用数据管道，我们就想转向专注领域。<strong>网络安全既重要又具有挑战性</strong>，因此我们专注于一个专门用于防御性网络任务的新数据集，其中较小的模型可以识别漏洞并生成补丁。简而言之，我们想知道专业训练是否帮助模型在修复脆弱代码的同时保持正常行为。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们从 UltraCyber 得到的主要经验是：<strong>检查点选择在复杂和广泛的领域（如网络安全）中至关重要</strong>。基于 Qwen4 发布实验，我们将 UltraCyber 精简为约 <strong>6.5k 个多文件和策略任务</strong>，并在 Pi 中对每个任务在 Qwen4-35B-A3B-1202 上进行三到八次尝试的评分。图 13 展示了基础模型通过每个任务的频率，将我们可以训练的混合任务与我们想要避免的全失败和全通过极端分开。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 13：Qwen4-35B-A3B-1202 在约 6.5k 个清洗后的 UltraCyber v1.2 任务上的通过率分布（自适应 K = 3 至 K = 8）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">在约 6.5k 个任务中（90.8% 训练，7.6% 验证，1.5% 保留开发），Qwen4-35B-A3B-1202 平均通过率为 <strong>61.9%</strong>。在图 13 中，<strong>17.3% 的任务每次都失败，30.0% 每次都通过</strong>。剩余的 <strong>52.7%</strong> 分布在从 1/8 到 7/8 的七个混合区间中。因为这些混合区间组合了四种不同的任务类型，图 14 将相同的资格评分按池分解，我们验证了其代表性。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 14：UltraCyber v1.2 资格带和 Qwen4-35B-A3B-1202 按任务池排列的平均通过率（从最难到最易）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">图 15 追踪了 300 步 Weekend v3 Pi 训练运行中的训练奖励、训练解决率和保留评估。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 15：UltraCyber Weekend v3 Pi 运行中 300 步的训练奖励、训练解决率（EMA α = 0.94）和保留基准分数。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>训练奖励和训练解决率在 300 步中稳步攀升，保留分数也随之上升</strong>。不同的检查点在不同基准上达到峰值：较晚的检查点在 UltraCyber dev 和 cwe-bench 上领先，而较早的在 Patch-Eval 上表现更好。为了在不进行额外训练的情况下结合这些优势，我们<strong>平均了第 100、200 和 300 步的 LoRA 权重</strong>，然后在 cwe-bench 和 Patch-Eval 上对基础模型和混合 adapter 进行了每任务四次尝试（k = 4）的评估。图 16 比较了它们的 avg@4 解决率、输出 token 和工具调用。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 16：基础模型 vs LoRA Avg v2（0.50·S300 + 0.35·S200 + 0.15·S100）在 k = 4 下于 cwe-bench（约 100 个任务）和 Patch-Eval（230 个 CVE）上的 avg@4 解决率（95% bootstrap 置信区间）、平均输出 token 和每次 rollout 的平均工具调用。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">在每任务四次尝试中，<strong>混合 adapter 将 Patch-Eval 从 41.1% 提升至 48.0%</strong>（+6.9 个百分点，将空补丁失败几乎减半，从 204 降至 109），并将 cwe-bench 从 <strong>7.6% 提升至 10.3%</strong>（+2.6 个百分点）。它还使用了<strong>少 8-11% 的输出 token</strong>，配合精确的工具调用日志记录……</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Harness Adapters for All, Now! · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/harness-adapters-for-all">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>Ash：专为边缘计算打造的前沿 Physical AI 模型</title>
+    <title>[78分] Ash：面向边缘部署的领先 Physical AI 模型，体积缩小60%却全面超越原始 π0.5</title>
     <link>https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model</link>
     <guid isPermaLink="true">https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model</guid>
     <pubDate>Fri, 04 Dec 2026 15:30:06 GMT</pubDate>
-    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #8250df;margin-bottom:12px;"><strong>导读：</strong>Ash 是一款面向边缘设备设计的领先 Physical AI（物理人工智能）模型，旨在将智能推理能力部署在资源受限的终端设备上。该模型的发布体现了 AI 从云端向边缘侧延伸的趋势。</div>
-<p>Ash 是一款专为边缘计算场景打造的前沿 Physical AI 模型。Physical AI 聚焦于让 AI 系统能够理解和与物理世界交互，涵盖机器人控制、自动驾驶感知等方向。</p>
-<p>该模型的核心设计理念是面向边缘部署（built for the edge），意味着它针对算力有限、功耗敏感的终端设备进行了深度优化，使高性能的 AI 推理能力不再完全依赖云端服务器，而可以直接运行在本地硬件上。这对于需要低延迟、高隐私保护或离线运行的实际应用场景具有重要意义。</p>
-<p>由于原文仅提供标题信息，更多技术细节有待后续披露。</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：Ash: a leading Physical AI model built for the edge · <a href="https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">78 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Multiverse Computing 将张量网络压缩首次应用于机器人 VLA 模型，Ash-Droid/Ash-Libero 在参数量缩减近60%的同时在 MolmoSpaces、RoboLab、LIBERO-PRO 三大公开基准上全面超越原始 π0.5，且能在 Jetson Orin Nano Super 8GB 上运行（原版直接 OOM），工程实证扎实、数据完整，但所有评测均在仿真环境中完成，真实机器人验证尚缺。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>压缩即增强：</strong>「分析→压缩→蒸馏修复→针对性微调」四步流程让 Ash 在缩小60%后反而超越教师模型，说明 VLA 模型存在大量冗余参数，且压缩后的轻量模型反而是更高效的微调底座</li><li style="margin:6px 0;line-height:1.65;"><strong>边缘部署的硬门槛被突破：</strong>原版 π0.5 在 Jetson Orin Nano Super 8GB 上全精度直接 OOM，Ash 仅需约2.9GB内存即可实现每秒4次决策、每次约5焦耳能耗，这为消费级/嵌入式机器人打开了工程可行性</li><li style="margin:6px 0;line-height:1.65;"><strong>评测方法论值得借鉴但存在局限：</strong>作者坚持用同一 harness 自跑原始模型对比、报告95%置信区间、由第二团队复现关键结果，但所有基准均为仿真环境，真实物理机器人的成功率验证仍是下一步</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Multiverse Computing 团队发布了 <strong>Ash</strong>——一款基于 CompactifAI 技术对 Physical Intelligence 开源机器人模型 π0.5 进行压缩的紧凑视觉-语言-动作模型（VLA）。Ash 提供两个版本：<strong>Ash-Droid</strong>（通用型）和 <strong>Ash-Libero</strong>（专用型），均比原始模型缩小约60%，但在公开基准上得分更高、推理时间减少40%-50%、内存占用减半，最关键的是——<strong>原版 π0.5 在标准边缘计算设备上直接内存溢出，而 Ash 可以运行</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心数据一览</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 指标 | π0.5（原始） | Ash-Droid | Ash-Libero |<br/>|------|-------------|-----------|------------|<br/>| <strong>参数量</strong> | 3.62B | 1.51B（减少58.3%） | 1.46B（减少59.7%） |<br/>| <strong>权重文件</strong> | 7.47 GB | 3.02 GB | 2.92 GB |<br/>| <strong>MolmoSpaces</strong> | 20.5% | 30.8% | — |<br/>| <strong>RoboLab</strong> | 30.6% | 41.8% | — |<br/>| <strong>LIBERO-PRO</strong> | 53.7% | — | 58.1% |<br/>| <strong>延迟（H200）</strong> | 30.2/26.1 ms | 17.1 ms | 15.6 ms |<br/>| <strong>延迟（RTX 5080）</strong> | 53.6/50.7 ms | 25.7 ms | 24.2 ms |<br/>| <strong>延迟（Jetson Orin Nano Super 8GB）</strong> | 无法运行* | 230 ms | 221 ms |<br/>| <strong>峰值内存（H200）</strong> | 7.3 GB | 3.6 GB | 3.7 GB |</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">\* 在 JetPack 6.2.1 上使用标准 PyTorch 和 TensorRT，全精度下原版 π0.5 直接 OOM。</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">机器人必须随身携带自己的模型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">语言模型可以住在数据中心里，但<strong>机器人模型通常不行</strong>。它必须在机器人内部的计算机上每秒响应数次，与摄像头和电机并肩工作。最好的开源机器人模型都是在大 GPU 上构建的——Physical Intelligence 发布的 π0.5 拥有 <strong>36亿参数</strong>，要装进嵌入式硬件是极大的挑战，每个参数都意味着控制回路中的内存和时间开销。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">缩小模型是最直接的答案。团队由此提出了三个核心问题：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>模型能否缩小一半以上仍保持行为能力？</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>变小之后能否通过训练变得更好？</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>更小的模型在真实硬件上能带来什么收益？</strong></li></ol>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>术语说明</strong>：VLA（视觉-语言-动作模型）接收摄像头图像和文字指令，输出机器人运动。任务成功率是机器人完成任务的尝试占比。决策是模型的一次运行，产生一小段运动序列。图表中的前沿线是每个模型尺寸下的最佳得分。</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">方法论：四步压缩流程</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队使用 <strong>CompactifAI</strong>——Multiverse Computing 紧凑语言模型背后的技术——首次公开应用于机器人模型。整个流程分四步：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>分析（Analyse）</strong>：对原始模型进行张量网络分析，确定网络中哪些部分承载行为能力，以及各部分可压缩的程度。</li><li style="margin:5px 0;line-height:1.7;"><strong>压缩（Compress）</strong>：使用 CompactifAI 按组件选择合适的技术组合进行压缩。</li><li style="margin:5px 0;line-height:1.7;"><strong>修复/蒸馏（Heal）</strong>：以全尺寸模型为教师，对压缩模型进行重训练，直到复现教师的行为。</li><li style="margin:5px 0;line-height:1.7;"><strong>微调（Fine-tune）</strong>：<strong>这是 Ash 超越简单缩小副本的关键</strong>。紧凑模型训练成本低，因此可以针对原始模型暴露出的弱点选择数据进行微调。</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队从 Physical Intelligence 发布的两个 π0.5 版本分别执行上述流程。<strong>DROID 版</strong>是通用型，在多个实验室、场景和物体的真实机器人数据上训练；<strong>LIBERO 版</strong>是专用型，在一个仿真桌面上针对40个任务进行了微调。Ash-Droid 和 Ash-Libero 继承了这些角色定位。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Ash-Droid：在 MolmoSpaces 上超越更大竞品的通用型模型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>MolmoSpaces</strong> 是 Allen Institute for AI 发布的公开基准，将机械臂放入仿真房屋中，使用模型未曾见过的物体和摄像头视角，要求完成抓取、放置、开关等操作。排行榜区分了在 MolmoSpaces 数据上训练过的模型和未训练的模型。<strong>Ash-Droid 从未见过 MolmoSpaces 数据</strong>，因此在第二组中与原始 π0.5（pi05_droid_jointpos）竞争。团队压缩了该检查点，然后在 DROID 真实机器人数据和两个测试基准之外的开放仿真数据上对紧凑模型进行了微调。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>MolmoSpaces 9项任务均值：Ash-Droid 30.8%（15亿参数），原始 π0.5 DROID 20.5%（36亿参数）。领先原始模型10个百分点，仅为原始模型的42%体积（95%置信区间 +9.1 至 +11.4），且在全部九项任务上均领先。</strong></blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">相比原始模型的大部分增益来自训练数据而非压缩本身。作为参考，PI 的全尺寸 π0.5 DROID 在 PolaRiS 仿真数据上进一步训练后（pi05_droid_jointpos_polaris，团队将其用作 Ash-Droid 的教师模型）在我们的测试框架中得分29.9%。<strong>Ash-Droid 以42%的体积与之持平</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在未使用 MolmoSpaces 数据训练的模型中，<strong>没有任何低于40亿参数的模型得分更高</strong>。Ash-Droid 还领先三个约50亿参数的模型——体积是它的三倍以上。在每项任务上 Ash-Droid 均领先，其中在标准场景下的抓取任务上表现最为突出，成功率超过原始模型的<strong>两倍</strong>。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">RoboLab 基准测试</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队还在 <strong>RoboLab</strong>（NVIDIA Isaac Sim 的公开基准，涵盖120个桌面操作任务、300多个物体，每任务10个回合共1200个回合）上测试了 Ash-Droid，覆盖视觉、空间和多步技能，且未在 RoboLab 数据上训练。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>RoboLab 120项任务：Ash-Droid 41.8%（15亿参数），原始 π0.5 DROID 30.6%（36亿参数）。领先11.2个百分点，仅为42%体积（95%置信区间 +7.6 至 +15.1），在简单任务（43.6% vs 33.6%）、中等任务（43.1% vs 30.8%）和复杂任务（32.4% vs 18.9%）上均领先。</strong></blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">在公开 RoboLab 排行榜上，原始 π0.5 列于28.0%（25.5-30.6%）。Ash-Droid 的41.8%（39.0-44.7%）若以同样方式测量，将在21个条目中排名<strong>第八</strong>。在 VLA 模型中，仅 BiMind v0.5（80亿参数，49.2%）得分更高；<strong>Ash-Droid 以四分之一的体积超越了所有其他 VLA</strong>，包括 HiDream-O1-Embodied（60亿参数，39.9%）和 BiMind v0.1（70亿参数，33.3%），同时也领先 NVIDIA Cosmos3-Nano-Policy（160亿参数，36.8%）和 DreamZero（140亿参数，25.7%）等更大的世界模型策略。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Ash-Libero：场景变化时专用型模型表现更稳</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>LIBERO-PRO</strong> 在标准 LIBERO 任务基础上逐一改变一个变量：物体、位置、指令、要求或环境。其设计目的是检验模型对训练场景的记忆程度。<strong>大多数模型（包括 π0.5）在物体被简单移动时会大幅掉分</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队使用官方代码和相同设置，各自运行了原始模型和 Ash-Libero 各 <strong>10,000 个回合</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>LIBERO-PRO 20个子套件均值：Ash-Libero 58.1%（14.6亿参数），原始模型 53.7%（36亿参数）。领先4.4个百分点，仅为40%体积。差异超出评估噪声范围：95%置信区间为 +3.4 至 +5.4 个百分点。</strong></blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>仅压缩和蒸馏修复阶段就已追平原始模型</strong>（53.9% vs 53.7%），而在紧凑模型上针对任务变体进行微调后提升至58.1%。改进主要集中在 LIBERO-PRO 引入的两类变化上：<strong>物体移动时成功率从26.9%升至39.0%，环境变化时从56.5%升至66.9%</strong>。其余三类变化上两个模型持平。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">一半时间、一半内存，而且能跑在边缘设备上</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">第三个问题——也是推动这项工作的核心动机：<strong>更小的模型在真实硬件上到底能带来什么？</strong> 团队在三类机器上测量了两个 Ash 模型和两个原始模型：数据中心 GPU（H200）、桌面 GPU（RTX 5080）以及 <strong>NVIDIA Jetson Orin Nano Super</strong>——一款8GB的小型计算机，通常安装在机器人内部。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">Jetson Orin Nano Super 上的关键突破</h4>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>在标准 PyTorch 和 TensorRT 下，原始 π0.5 完全无法装入。两个 Ash 模型均可运行。</strong> 全精度下原版 π0.5 在 PyTorch 和 TensorRT 中均内存溢出。Ash-Droid 每次决策耗时230ms，Ash-Libero 221ms（TensorRT），内存占用约 <strong>2.9GB</strong>。整板功耗约21W，<strong>每次决策能耗约5焦耳</strong>。</blockquote>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">完整硬件延迟与内存数据</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">所有数据均为 batch size 1 的单次决策：复制两张 224×224 摄像头图像和64-token指令，运行10步去噪，返回动作块（DROID 15步，LIBERO 10步）。所有模型以 bfloat16 运行，无量化，分别测试了 eager PyTorch 和 TensorRT + CUDA graphs，报告中位数。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 硬件 | 模型 | PyTorch (eager bf16) | TensorRT (CUDA graph) | 峰值内存 |<br/>|------|------|---------------------|----------------------|---------|<br/>| <strong>H200</strong> | π0.5 DROID | 188.3 ms | 30.2 ms | 7.3 GB |<br/>| <strong>H200</strong> | Ash-Droid | 114.9 ms（↓39%） | 17.1 ms（↓43%） | 3.6 GB |<br/>| <strong>H200</strong> | π0.5 LIBERO | 181.7 ms | 26.1 ms | 7.3 GB |<br/>| <strong>H200</strong> | Ash-Libero | 113.4 ms（↓38%） | 15.6 ms（↓40%） | 3.7 GB |<br/>| <strong>RTX 5080</strong> | π0.5 DROID | 128.5 ms | 53.6 ms | 7.0 GB |<br/>| <strong>RTX 5080</strong> | Ash-Droid | 77.4 ms（↓40%） | 25.7 ms（↓52%） | 3.3 GB |<br/>| <strong>RTX 5080</strong> | π0.5 LIBERO | 128.9 ms | 50.7 ms | 7.0 GB |<br/>| <strong>RTX 5080</strong> | Ash-Libero | 74.8 ms（↓42%） | 24.2 ms（↓52%） | 3.4 GB |<br/>| <strong>Jetson Orin Nano Super 8GB</strong> | π0.5 任一版本 | 无法运行* | 无法运行* | — |<br/>| <strong>Jetson Orin Nano Super 8GB</strong> | Ash-Droid | 848 ms | 230 ms | ~2.9 GB |<br/>| <strong>Jetson Orin Nano Super 8GB</strong> | Ash-Libero | 810 ms | 221 ms | ~2.9 GB |</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">\* 在 JetPack 6.2.1 上，原版 π0.5 全精度下耗尽管板8GB内存。PyTorch 团队报告了相同结果，并在此后使用自定义管线（JetPack 7.2.1、TensorRT 11、ExecuTorch）将模型拆分为共享 GPU 内存的独立构建程序运行了 π0.5，报告约450ms和5.4GB用于50步动作块。但其软件和设置与我们不同，数据不可直接对比。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>在两者均可运行的硬件上，Ash 在数据中心 GPU 上节省约40%时间，在桌面 GPU TensorRT 下节省约一半时间，峰值内存均减半。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在边缘板上，两个 Ash 模型均以 TensorRT 无量化实现<strong>每秒约4次决策</strong>。在无加速器的 Raspberry Pi 5 上，原版 fp32 无法装入；使用相同的 <strong>INT8 + SmoothQuant 量化</strong>后，Ash-Droid 每次决策7.1秒 vs 原始16.9秒，<strong>快2.4倍</strong>，内存3.8GB vs 5.3GB。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">在 RTX 5080 TensorRT 下的同样206ms内：Ash-Droid 完成8次决策，原始模型仅完成3.8次。</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">测量方法论</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>统一测试框架</strong>：所有与 π0.5 的对比均使用团队自行运行的对应原始检查点（pi05_libero 或 pi05_droid_jointpos），代码和设置完全一致。</li><li style="margin:5px 0;line-height:1.7;"><strong>公开基准，官方代码</strong>：LIBERO-PRO 包含20个子套件各500回合；MolmoSpaces 默认排行榜视图有九项任务各约1000回合；RoboLab 在 NVIDIA Isaac Sim 中有120个操作任务各10回合。</li><li style="margin:5px 0;line-height:1.7;"><strong>同类对比</strong>：在 MolmoSpaces 上，Ash-Droid 仅与未使用 MolmoSpaces 数据训练的模型对比（排行榜本身的分组方式）。两个 Ash 模型均在压缩后进行了微调，数据列于模型卡中。<strong>Ash-Droid 和原始模型均未在 MolmoSpaces 或 RoboLab 数据上训练</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>置信区间与独立复现</strong>：差异报告95%置信区间。LIBERO-PRO 结果由 Multiverse 内部第二团队使用独立评估设置复现：<strong>58.3% vs 54.0%</strong>。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结果的适用范围与局限</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>仿真基准</strong>：所有任务成功率结果均来自公开仿真基准。<strong>在物理机器人上进行受控成功率对比是下一步工作</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>自跑数据</strong>：Ash 和原始模型由团队使用官方代码运行。其他模型的得分取自公开排行榜。</li><li style="margin:5px 0;line-height:1.7;"><strong>标准部署配置</strong>：GPU 和 Jetson 速度与内存测量均未使用量化。仅 Raspberry Pi 结果使用了 INT8 + SmoothQuant 量化，且两个模型采用相同方式。</li><li style="margin:5px 0;line-height:1.7;"><strong>检查点选择</strong>：最终后训练检查点和训练设置通过基准评估而非独立保留基准选择。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">如何使用？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Ash 是你的紧凑机器人大脑：<strong>开箱即用适配 DROID 或 LIBERO 环境，也可以针对你自己的硬件进行微调</strong>（团队在其 SO-101 上进行了测试），在边缘 GPU 甚至 Raspberry Pi 上本地运行！</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">模型获取</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">两个模型均已发布在 Hugging Face：<strong>Ash-Droid</strong> 和 <strong>Ash-Libero</strong>。对于年收入低于2000万美元的组织，<strong>免费用于任何用途（含商业用途）</strong>。超过该限额的组织可免费用于非商业用途，商业许可可另行获取。完整条款见各仓库的 LICENSE 文件。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">参考文献</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Physical Intelligence et al., π0.5: a Vision-Language-Action Model with Open-World Generalization, arXiv:2504.16054, and the openpi repository.</li><li style="margin:5px 0;line-height:1.7;">LIBERO-PRO, arXiv:2510.03827, and the LIBERO-PRO leaderboard at vlaleaderboard.com.</li><li style="margin:5px 0;line-height:1.7;">MolmoSpaces, Allen Institute for AI, arXiv:2602.11337, and its leaderboard.</li><li style="margin:5px 0;line-height:1.7;">RoboLab, NVIDIA, arXiv:2604.09860, and its leaderboard.</li><li style="margin:5px 0;line-height:1.7;">LIBERO (arXiv:2306.03310) and DROID (arXiv:2403.12945).</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Ash: a leading Physical AI model built for the edge · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>欢迎 Qwen 4：前沿智能，触手可及</title>
+    <title>[72分] Qwen4-35B-A3B 正式发布：端侧智能的前沿水平</title>
     <link>https://huggingface.co/blog/qwen4</link>
     <guid isPermaLink="true">https://huggingface.co/blog/qwen4</guid>
     <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #8250df;margin-bottom:12px;"><strong>导读：</strong>Hugging Face 宣布推出 Qwen 4，将前沿水平的 AI 智能能力带入设备端运行。这一发布标志着高性能大语言模型在本地部署方面迈出重要一步。</div>
-<p>Hugging Face 正式推出了 Qwen 4，将其前沿级的智能能力带到了设备端。此举意味着用户无需依赖云端服务器，即可在本地设备上享受到高性能 AI 模型带来的体验。</p>
-<p>由于原文未提供详细正文内容，以上信息仅基于标题进行忠实翻译与概要提炼。如需了解 Qwen 4 的具体技术参数、基准测试结果及部署方式等更多细节，请参阅 Hugging Face 官方博客的完整文章。</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：Welcome Qwen 4: Cutting-edge intelligence on-device · <a href="https://huggingface.co/blog/qwen4">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">72 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇高质量的新模型发布博客，架构细节（混合 DeltaNet+QSA 注意力、PLE 嵌入表、多残差流）有实质技术价值，TRL 强化学习微调示例和全平台部署代码极具实践参考性；但本质仍是官方发布通稿，缺少独立评测与对比实验。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>架构创新：</strong>混合线性注意力+稀疏注意力的四层循环模式值得关注</li><li style="margin:6px 0;line-height:1.65;"><strong>工程落地密度极高：</strong>从 GGUF 量化到云端部署的完整工具链 day-0 支持，MTP 推测解码实测数据可直接参考</li><li style="margin:6px 0;line-height:1.65;">TRL GRPO 微调示例虽好但样本量小、结论有限，12 个 held-out 任务上 update-50 仅 6/12，需警惕过拟合风险</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">阿里巴巴通义千问团队发布的 <strong>Qwen4-35B-A3B</strong> 现已上线 Hugging Face。继 Qwen3.8-Flash-Next 中的架构预览之后，Qwen4-35B-A3B 将千问的完整新一代混合设计带入生产环境。它是一个<strong>原生多模态混合专家（MoE）模型</strong>，拥有约 350 亿主参数、每个 token 约 38 亿活跃参数，以及约 205 亿的逐层 N-gram 嵌入（PLE）参数（总计约 560 亿）。它原生支持文本、图像和视频输入，具备 <strong>100 万 token 上下文窗口</strong>，采用 Apache-2.0 许可证发布。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Hugging Face 团队与千问团队合作，在 transformers、llama.cpp、Llama App、vLLM、SGLang、MLX、Inference Providers 和 Inference Endpoints 等平台实现了 <strong>day-0 支持</strong>。本文介绍架构的显著特征、运行方式以及针对特定任务的微调方法。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">要点概览</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>架构</strong>：多模态 MoE，256 个路由专家，约 350 亿参数中约 38 亿活跃，外加约 205 亿逐层 N-gram 嵌入。</li><li style="margin:5px 0;line-height:1.7;"><strong>模态与上下文</strong>：原生文本、图像和视频输入 → 文本输出，100 万 token 原生上下文窗口。</li><li style="margin:5px 0;line-height:1.7;"><strong>检查点格式</strong>：BF16、FP8、OMLX、GGUF 量化版本。</li><li style="margin:5px 0;line-height:1.7;"><strong>推理特性</strong>：Multi-Token Prediction（MTP）drafter 支持 GGUF 和 OMLX；可调节的 reasoning_effort 级别（&quot;xhigh&quot;、&quot;high&quot;、&quot;low&quot;、&quot;off&quot;）。</li><li style="margin:5px 0;line-height:1.7;"><strong>Day-0 生态支持</strong>：transformers、llama.cpp / Llama App、vLLM、SGLang、TRL、Inference Providers 和 Inference Endpoints。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Qwen4 有哪些新特性？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Qwen4-35B-A3B 是一个多模态混合专家模型，具备 100 万 token 上下文窗口。<strong>文本解码器重复相同的四层模式十次</strong>。前三层使用 <strong>Gated DeltaNet</strong>，在读取每个 token 时更新一个固定大小的记忆。第四层使用 <strong>Qwen Sparse Attention（QSA）</strong>，让当前 token 可以回顾上下文中任意位置的单个 token。为了决定关注哪些位置，一个小型索引器将 token 按四个一组进行分组并平均其 key。对于每个 query，它选择最多 512 个组。注意力层随后读取这些组中的各个 token，以及最后一个未完成组中的所有 token。这给它提供了最多 <strong>2,048 个选定 token</strong>，加上末尾最多再增加三个。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Qwen4-35B-A3B 还改变了信息在层间的流动方式。每个 token 以其 2,048 维嵌入的<strong>四份副本</strong>开始。这些构成四条残差流。在每个注意力或 MoE 块之前，学习到的门控将各流混合为单一输入。八个被选中的专家和共享专家处理该输入并产生一个组合输出。然后每条流将同一输出的缩放副本加到自身状态上，一个学习到的门控为每条流分别设置缩放比例。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">模型中最大的组件位于第二个解码器层。该层有一个<strong>逐层嵌入表（PLE）</strong>，包含 205 亿参数。每个 token 仅读取 PLE 表的 16 行：其中 8 次查找编码最后两个 token，另外 8 次查找编码最后三个 token（当前 token 及其前面的两个 token）。该层将这 16 个嵌入合并为一个，门控它们对每条残差流的贡献，并使用短卷积混合邻近模式。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">模型采用<strong>视觉 Transformer</strong> 来编码图像和视频。ViT 将图像读入 16×16 的 patch，并将每 2×2 组的空间 patch 合并为一个视觉 token，传递给文本解码器。对于视频，处理器以每秒 2 帧采样，并将连续采样帧配对。视觉 Transformer 然后让每个 patch 关注该帧对中的其他所有 patch。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">基准测试结果</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">千问团队已在模型卡中发布了模型基准测试数据，我们从中选取了社区关注的不同任务。<strong>Qwen4-35B-A3B 在各项基准上的表现远超其体量和级别</strong>。例如，它与大得多的 Qwen 3.8 Flash Next 相当，甚至在某些任务上更优。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">推理支持</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Qwen4-35B-A3B 在 transformers、llama.cpp、vLLM、SGLang、Inference Providers 和 Inference Endpoints 中均提供 day-0 支持。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Transformers</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">运行模型最快的方式是使用 any-to-any pipeline：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>from transformers import pipeline
+
+pipe = pipeline(&quot;image-text-to-text&quot;, model=&quot;Qwen/Qwen4-35B-A3B&quot;, processor=&quot;huggingface/Qwen4-35B-A3B-processor&quot;, device_map=&quot;auto&quot;)
+
+messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Who are you?&quot;}]
+outputs = pipe(messages, max_new_tokens=2048, return_full_text=False)
+print(outputs[0][&quot;generated_text&quot;])</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">更进一步，可以使用 AutoModelForMultimodalLM 和 AutoProcessor 加载模型和处理器。你可以直接控制推理力度（reasoning effort），它接受四个值（&quot;xhigh&quot;、&quot;high&quot;、&quot;low&quot; 或 &quot;off&quot;），默认值为 high。</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>from transformers import AutoModelForMultimodalLM, AutoProcessor
+
+model_id = &quot;Qwen/Qwen4-35B-A3B&quot;
+
+processor = AutoProcessor.from_pretrained(&quot;huggingface/Qwen4-35B-A3B-processor&quot;)
+model = AutoModelForMultimodalLM.from_pretrained(
+    model_id,
+    device_map=&quot;auto&quot;
+)
+
+messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Who are you?&quot;}]
+inputs = processor.apply_chat_template(
+    messages,
+    add_generation_prompt=True,
+    tokenize=True,
+    return_dict=True,
+    return_tensors=&quot;pt&quot;,
+    reasoning_effort=&quot;off&quot;,  # &quot;xhigh&quot;, &quot;high&quot;, &quot;low&quot;, or &quot;off&quot;
+).to(model.device)
+
+outputs = model.generate(**inputs, max_new_tokens=512)
+print(processor.batch_decode(outputs, skip_special_tokens=True))</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">不同模态的推理</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">以下部分展示如何在不同模态上运行推理。所有部分的通用设置是加载模型和处理器：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>from transformers import AutoModelForMultimodalLM, AutoProcessor
+
+model_id = &quot;Qwen/Qwen4-35B-A3B&quot;
+
+processor = AutoProcessor.from_pretrained(&quot;huggingface/Qwen4-35B-A3B-processor&quot;)
+model = AutoModelForMultimodalLM.from_pretrained(
+    model_id,
+    device_map=&quot;auto&quot;
+)</code></pre>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">纯文本推理</h4>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>messages = [
+    {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;You should only answer with a number.&quot;},
+    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What is 17 * 23?&quot;},
+]
+
+inputs = processor.apply_chat_template(
+    messages,
+    add_generation_prompt=True,
+    tokenize=True,
+    return_dict=True,
+    return_tensors=&quot;pt&quot;,
+    reasoning_effort=&quot;off&quot;,
+).to(model.device)
+
+outputs = model.generate(**inputs, max_new_tokens=512)
+print(processor.batch_decode(outputs, skip_special_tokens=True))</code></pre>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">图像与文本</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">要向推理中添加图像，只需在消息中加入图像并传递给 apply_chat_template：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>messages = [
+    {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: [
+            {&quot;type&quot;: &quot;image&quot;, &quot;image&quot;: &quot;https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/llama.cpp/pills.jpg&quot;},
+            {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Do the components of these drugs interact with each other?&quot;},
+        ],
+    }
+]
+
+inputs = processor.apply_chat_template(
+    messages,
+    add_generation_prompt=True,
+    tokenize=True,
+    return_dict=True,
+    return_tensors=&quot;pt&quot;,
+    reasoning_effort=&quot;off&quot;,
+).to(model.device)
+
+outputs = model.generate(**inputs, max_new_tokens=512)
+print(processor.batch_decode(outputs, skip_special_tokens=True))</code></pre>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">视频推理</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">类似地，你也可以在消息中添加视频并传递给 apply_chat_template。注意需要安装 torchcodec 和 ffmpeg：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>messages = [
+    {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: [
+            {&quot;type&quot;: &quot;video&quot;, &quot;video&quot;: &quot;https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/llama.cpp/pf.mp4&quot;},
+            {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;What is this video about?&quot;},
+        ],
+    }
+]
+
+inputs = processor.apply_chat_template(
+    messages,
+    add_generation_prompt=True,
+    tokenize=True,
+    return_dict=True,
+    return_tensors=&quot;pt&quot;,
+    reasoning_effort=&quot;off&quot;,
+).to(model.device)
+
+outputs = model.generate(**inputs, max_new_tokens=512)
+print(processor.batch_decode(outputs, skip_special_tokens=True))</code></pre>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">工具调用</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们还可以提供模型可用于解决请求的工具：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>def get_current_temperature(location: str, unit: str):
+    &quot;&quot;&quot;
+    Get the current temperature at a location.
+
+    Args:
+        location: The location to get the temperature for, in the format &quot;City, Country&quot;
+        unit: The unit to return the temperature in. (choices: [&quot;celsius&quot;, &quot;fahrenheit&quot;])
+    &quot;&quot;&quot;
+    return 22.0  # A real function would call a weather API here
+
+messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hey, what&#x27;s the temperature in Paris right now?&quot;}]
+inputs = processor.apply_chat_template(
+    messages,
+    tools=[get_current_temperature],
+    add_generation_prompt=True,
+    tokenize=True,
+    return_dict=True,
+    return_tensors=&quot;pt&quot;,
+    reasoning_effort=&quot;off&quot;,
+).to(model.device)
+
+outputs = model.generate(**inputs, max_new_tokens=512)
+print(processor.batch_decode(outputs, skip_special_tokens=True))</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">llama.cpp</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Qwen4-35B-A3B 提供 day-0 的 llama.cpp 和 Llama App 支持。我们在 Hub 上发布了 3 个量化版本：<strong>Q4_K_M（4-bit）、Q6_K（6-bit）和 Q8_0（8-bit）</strong>，可在 GGUF 仓库中找到。</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code># llama serve
+llama serve -hf ggml-org/Qwen4-35B-A3B-GGUF:Q6_K</code></pre>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code># llama cli
+llama cli -hf ggml-org/Qwen4-35B-A3B-GGUF:Q6_K</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>MTP 推测解码开箱即用</strong>。只需使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--spec-type</code> 和 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--spec-draft-n-max</code> 选项启用。我们在使用 3 个 draft token 时获得了很好的效果：在 Apple Silicon M5 上使用 Q4 量化版本，<strong>生成速度提升了 22%</strong>。</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>llama serve -hf ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M --spec-type draft-mtp --spec-draft-n-max 3</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">MLX</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Qwen4-35B-A3B 可通过 oMLX 和 mlx-lm 在 Apple Silicon 上运行。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">oMLX 使用自定义 Metal 内核实现 QSA 和门控残差。它还支持图像输入、MTP 以及 <strong>PLE 卸载到 SSD</strong>，并提供针对 oMLX 和 mlx-lm 优化的 oQ 量化版本。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">mlx-lm 对语言模型的支持正在推进中。传递 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--chat-template-config &#x27;{&quot;reasoning_effort&quot;: &quot;low&quot;}&#x27;</code> 可更改推理力度。</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>mlx_lm.generate --model mlx-community/Qwen4-35B-A3B-4bit-text \
+    --prompt &quot;Explain sparse attention like I am 5&quot; \
+    --max-tokens 4096</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">SGLang 和 vLLM</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Qwen4-35B-A3B 可在 vLLM 和 SGLang 上通过专用的 qwen4 镜像运行。以下配置在单块 NVIDIA H200 141GB 上提供 BF16 检查点服务，启用 MTP 推测解码（2 个 draft token）、工具调用和推理功能。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">vLLM</h4>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>docker run --gpus all --shm-size 16g -p 8000:8000 \
+    -v ~/.cache/huggingface:/root/.cache/huggingface \
+    -e HF_TOKEN \
+    vllm/vllm-openai:qwen4 \
+    --model Qwen/Qwen4-35B-A3B \
+    --trust-remote-code \
+    --max-model-len auto \
+    --kv-cache-dtype nvfp4 \
+    --attention-config.indexer_kv_dtype fp8 \
+    --enable-auto-tool-choice \
+    --tool-call-parser qwen4 \
+    --reasoning-parser qwen4 \
+    --speculative-config &#x27;{&quot;method&quot;: &quot;mtp&quot;, &quot;num_speculative_tokens&quot;: 2, &quot;index_share_for_mtp_iteration&quot;: true}&#x27;</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">在该配置的基准测试中，<strong>单个请求生成速度约 330 tokens/秒</strong>（首 token 延迟约 90ms），服务器在 64 个并发请求下可持续输出约 <strong>2,660 tokens/秒</strong>。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">SGLang</h4>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>docker run --gpus all --shm-size 16g -p 30000:30000 \
+    -v ~/.cache/huggingface:/root/.cache/huggingface \
+    -e HF_TOKEN \
+    lmsysorg/sglang:qwen4 \
+    python3 -m sglang.launch_server \
+    --model-path Qwen/Qwen4-35B-A3B \
+    --host 0.0.0.0 \
+    --port 30000 \
+    --trust-remote-code \
+    --qsa-indexer-dtype fp8_e4m3 \
+    --linear-attn-prefill-backend flashinfer \
+    --linear-attn-decode-backend flashinfer \
+    --linear-attn-verify-backend triton \
+    --mamba-ssm-dtype bfloat16 \
+    --tool-call-parser qwen4 \
+    --reasoning-parser qwen4 \
+    --speculative-algorithm NEXTN \
+    --speculative-num-steps 2 \
+    --speculative-eagle-topk 1 \
+    --speculative-num-draft-tokens 3</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">在该配置的基准测试中，<strong>单个请求生成速度约 260 tokens/秒</strong>（首 token 延迟约 80ms），服务器在 64 个并发请求下可持续输出约 <strong>2,180 tokens/秒</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">两个服务器均暴露 OpenAI 兼容 API，可以发送包含文本、图像或视频输入的 Chat Completions 请求，并通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">chat_template_kwargs</code> 调整推理力度：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>curl http://localhost:8000/v1/chat/completions \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#x27;{
+    &quot;model&quot;: &quot;Qwen/Qwen4-35B-A3B&quot;,
+    &quot;messages&quot;: [
+      {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: [
+          {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;What do you see in this image?&quot;},
+          {&quot;type&quot;: &quot;image_url&quot;, &quot;image_url&quot;: {&quot;url&quot;: &quot;https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/transformers/rabbit.png&quot;}}
+        ]
+      }
+    ],
+    &quot;max_tokens&quot;: 1024,
+    &quot;chat_template_kwargs&quot;: {&quot;reasoning_effort&quot;: &quot;low&quot;}
+  }&#x27;</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">使用 TRL 对 Qwen4 进行网络防御强化学习</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">使用 Qwen4 harness-adapter 方案训练一个模型，用于分类安全警报并引用每个决策背后的证据。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">流程</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们使用 TRL 中的 <strong>AsyncGRPOTrainer</strong> 来训练 Qwen4-35B-A3B 标注漏洞并引用代码库中的证据。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">首先，向 Qwen4 发送一个案例：给它一个经过清理的警报及其证据记录。例如，在一个包含重复登录失败和不完整设备数据的案例中，分析师期望的回复可能是升级处理并引用类似&quot;A17&quot;的事件。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">接下来，采样并评分回复。<strong>vLLM 为同一警报采样多个回复</strong>。每个回复在分类标签和引用与分析师标准匹配时获得奖励 1，否则为 0。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然后更新适配器。TRL 的异步 GRPO 训练器使用每组回复中的<strong>相对奖励</strong>来更新 LoRA 适配器。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">最后，评估留出事件。给基础模型和保存的适配器相同的案例和解码设置，比较分类标签准确率、引用准确率和遗漏升级率。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在 Hugging Face Jobs 上运行流程</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">使用双 GPU Job 和包含训练器、vLLM 及分类验证器的 CUDA 镜像。Bucket 中有一个脚本在一张 GPU 上运行 vLLM，在另一张上运行训练。</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>hf jobs run --name qwen4-alert-triage \
+    --flavor h200x2 --timeout 3h \
+    --secrets HF_TOKEN \
+    --volume hf://Qwen/qwen4-35b-a3b:/model \
+    --volume hf://datasets/burtenshaw/alert-triage:/triage \
+    --volume &#x27;hf://buckets/&lt;your-org&gt;/triage-runs:/outputs&#x27; \
+    ghcr.io/openenv/qwen4-triage:latest \
+    /opt/qwen4/train-triage /model /triage /outputs</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf jobs logs JOB_ID</code> 跟踪训练并从 bucket 中检索保存的检查点。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">训练奖励与网络评估</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">每个数据点显示该日志步骤中训练 rollouts 的平均奖励。验证器为成功结果提供奖励，并对使用较少的工具调用给予少量加分。使用留出的 CyberDefense Bench 结果帮助选择保留哪个检查点。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在相同的 <strong>12 个留出 CyberDefense Bench 任务</strong>上，基础模型通过了 4/12，update-50 适配器通过了 <strong>6/12</strong>，而 update-100 适配器仅通过 3/12。<strong>较早的检查点在样本上表现最佳</strong>，即使整体训练奖励呈上升趋势。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果你训练了自己的适配器，欢迎在 Hub 上分享！</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">演示</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们使用 Qwen4-35B-A3B 搭配 Pi 编码 Agent，并配上一些技能来观察其零样本能力。所有 HTML 文件和视频均可在此找到。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">动画视频</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们要求千问为其开发的推测解码基准测试工具制作介绍视频。它从 Google 学到了前端设计技巧，从 Vercel 学到了 Web 动画技巧，构建了一个介绍视频。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">幻灯片</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们仅用一个提示让 Qwen4-35B-A3B 制作演示文稿：<em>&quot;make an educational slide deck on how llama app and llama.cpp relates to each other, here&#x27;s the docs use the similar branding on the website for the slide deck&quot;</em>。千问采用了 frontend-slides 技能并询问了关于密度和受众的后续问题，我们要求它构建面向开发者的高信息密度幻灯片。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">实时场景生成</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们要求 Qwen4-35B-A3B 在<strong>不使用任何技能</strong>的情况下生成电影式飞越山脉和云层的风景画面。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">云端部署</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">AWS SageMaker AI</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Qwen4-35B-A3B 可通过 Hugging Face vLLM SageMaker 容器（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">public.ecr.aws/huggingface/huggingface/hubcap:vllm-qwen4</code>）部署在 Amazon SageMaker AI 上，该容器从 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">SM_VLLM_*</code> 环境变量读取 vLLM 参数。由于 SageMaker AI 仅从私有 Amazon ECR 仓库拉取镜像，需要为 Amazon ECR Public 创建 pull through cache rule（每个区域一次），并在账户中缓存镜像：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>aws ecr create-pull-through-cache-rule \
+    --ecr-repository-prefix ecr-public \
+    --upstream-registry-url public.ecr.aws \
+    --region us-east-1
+
+aws ecr batch-get-image \
+    --repository-name ecr-public/huggingface/huggingface/hubcap \
+    --image-ids imageTag=vllm-qwen4 \
+    --region us-east-1</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">以下配置在 ml.p5.4xlarge 实例（1 × NVIDIA H100 80GB）上提供 FP8 检查点服务，<strong>LMCache 已禁用</strong>（因为 Qwen4-35B-A3B 的混合注意力层不受其支持）：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import json
+import os
+import boto3
+
+region = &quot;us-east-1&quot;
+name = &quot;qwen4-35b-a3b&quot;
+
+sagemaker = boto3.client(&quot;sagemaker&quot;, region_name=region)
+account_id = boto3.client(&quot;sts&quot;).get_caller_identity()[&quot;Account&quot;]
+
+sagemaker.create_model(
+    ModelName=name,
+    ExecutionRoleArn=os.getenv(&quot;SAGEMAKER_ROLE_ARN&quot;),
+    PrimaryContainer={
+        &quot;Image&quot;: f&quot;{account_id}.dkr.ecr.{region}.amazonaws.com/ecr-public/huggingface/huggingface/hubcap:vllm-qwen4&quot;,
+        &quot;Environment&quot;: {
+            &quot;HF_ENABLE_LMCACHE&quot;: &quot;0&quot;,
+            &quot;SM_VLLM_MODEL&quot;: &quot;Qwen/Qwen4-35B-A3B-FP8&quot;,
+            &quot;SM_VLLM_TRUST_REMOTE_CODE&quot;: &quot;true&quot;,
+            &quot;SM_VLLM_MAX_MODEL_LEN&quot;: &quot;auto&quot;,
+            &quot;SM_VLLM_KV_CACHE_DTYPE&quot;: &quot;nvfp4&quot;,
+            &quot;SM_VLLM_ENABLE_AUTO_TOOL_CHOICE&quot;: &quot;true&quot;,
+            &quot;SM_VLLM_TOOL_CALL_PARSER&quot;: &quot;qwen4&quot;,
+            &quot;SM_VLLM_REASONING_PARSER&quot;: &quot;qwen4&quot;,
+            &quot;SM_VLLM_SPECULATIVE_CONFIG&quot;: json.dumps({&quot;method&quot;: &quot;mtp&quot;, &quot;num_speculative_tokens&quot;: 2, &quot;index_share_for_mtp_iteration&quot;: True}),
+        },
+    },
+)
+
+sagemaker.create_endpoint_config(
+    EndpointConfigName=name,
+    ProductionVariants=[{
+        &quot;VariantName&quot;: &quot;AllTraffic&quot;,
+        &quot;ModelName&quot;: name,
+        &quot;InstanceType&quot;: &quot;ml.p5.4xlarge&quot;,
+        &quot;InitialInstanceCount&quot;: 1,
+        &quot;ContainerStartupHealthCheckTimeoutInSeconds&quot;: 1800,
+    }],
+)
+
+sagemaker.create_endpoint(EndpointName=name, EndpointConfigName=name)
+sagemaker.get_waiter(&quot;endpoint_in_service&quot;).wait(EndpointName=name)</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Google Cloud</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">你可以在 Gemini Enterprise Agent Platform（原 Vertex AI）上使用 Hugging Face vLLM Google Cloud 容器部署 Qwen4-35B-A3B。以下配置在 a3-highgpu-2g 实例（2 × NVIDIA H100 80GB）上运行上述 vLLM 设置：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import os
+from google.cloud import aiplatform
+
+aiplatform.init(project=os.getenv(&quot;PROJECT_ID&quot;), location=&quot;us-central1&quot;)
+
+model = aiplatform.Model.upload(
+    display_name=&quot;qwen4-35b-a3b&quot;,
+    serving_container_image_uri=&quot;us-docker.pkg.dev/huggingface-public/containers/vllm:qwen4&quot;,
+    serving_container_args=[
+        &quot;--model=Qwen/Qwen4-35B-A3B&quot;,
+        &quot;--trust-remote-code&quot;,
+        &quot;--max-model-len=auto&quot;,
+        &quot;--kv-cache-dtype=nvfp4&quot;,
+        &quot;--attention-config.indexer_kv_dtype=fp8&quot;,
+        &quot;--enable-auto-tool-choice&quot;,
+        &quot;--tool-call-parser=qwen4&quot;,
+        &quot;--reasoning-parser=qwen4&quot;,
+        &#x27;--speculative-config={&quot;method&quot;: &quot;mtp&quot;, &quot;num_speculative_tokens&quot;: 2, &quot;index_share_for_mtp_iteration&quot;: true}&#x27;,
+        &quot;--tensor-parallel-size=2&quot;,
+    ],
+    serving_container_invoke_route_prefix=&quot;/*&quot;,
+    serving_container_shared_memory_size_mb=192 * 1024,
+    serving_container_deployment_timeout=3600,
+)
+
+endpoint = aiplatform.Endpoint.create(display_name=&quot;qwen4-35b-a3b&quot;, dedicated_endpoint_enabled=True)
+
+model.deploy(
+    endpoint=endpoint,
+    machine_type=&quot;a3-highgpu-2g&quot;,
+    accelerator_type=&quot;NVIDIA_H100_80GB&quot;,
+    accelerator_count=2,
+    deploy_request_timeout=3600,
+)</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">部署后，向专用端点发送 OpenAI 兼容请求：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import google.auth
+from google.auth.transport.requests import Request
+from openai import OpenAI
+
+credentials, _ = google.auth.default(scopes=[&quot;https://www.googleapis.com/auth/cloud-platform&quot;])
+credentials.refresh(Request())
+
+client = OpenAI(
+    base_url=f&quot;https://{endpoint.dedicated_endpoint_dns}/v1/{endpoint.resource_name}/invoke/v1&quot;,
+    api_key=credentials.token,
+)
+
+response = client.chat.completions.create(
+    model=&quot;Qwen/Qwen4-35B-A3B&quot;,
+    messages=[{
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: [
+            {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;What do you see in this image?&quot;},
+            {&quot;type&quot;: &quot;image_url&quot;, &quot;image_url&quot;: {&quot;url&quot;: &quot;https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/transformers/rabbit.png&quot;}},
+        ],
+    }],
+    max_tokens=1024,
+    extra_body={&quot;chat_template_kwargs&quot;: {&quot;reasoning_effort&quot;: &quot;low&quot;}},
+)
+print(response.choices[0].message.content)</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">完成后，使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">endpoint.delete(force=True)</code> 和 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">model.delete()</code> 删除资源以停止计费。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Inference Endpoints</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Qwen4-35B-A3B 和 Qwen4-35B-A3B-FP8 均已收录在 Inference Endpoints 目录中，可使用经过测试的 vLLM 配置在 1 × NVIDIA H200 141GB 上部署：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>pip install huggingface_hub openai --upgrade
+hf endpoints catalog deploy --repo Qwen/Qwen4-35B-A3B --name qwen4-35b-a3b</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">要部署 FP8 检查点，使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--repo Qwen/Qwen4-35B-A3B-FP8</code>。运行 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf endpoints catalog ls</code> 可列出其他配置（如 2 × NVIDIA H200 141GB），并通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--recipe</code> 部署。端点运行后，发送 OpenAI 兼容请求：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>from huggingface_hub import get_inference_endpoint, get_token
+from openai import OpenAI
+
+endpoint = get_inference_endpoint(&quot;qwen4-35b-a3b&quot;).wait()
+client = OpenAI(base_url=f&quot;{endpoint.url}/v1&quot;, api_key=get_token())
+
+response = client.chat.completions.create(
+    model=&quot;Qwen/Qwen4-35B-A3B&quot;,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Explain sparse attention like I am 5&quot;}],
+    max_tokens=1024,
+    extra_body={&quot;chat_template_kwargs&quot;: {&quot;reasoning_effort&quot;: &quot;low&quot;}},
+)
+print(response.choices[0].message.content)</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">完成后，使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf endpoints delete qwen4-35b-a3b</code> 删除端点。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Dell Enterprise Hub</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Qwen4-35B-A3B 可在 Dell Enterprise Hub 上获取，提供针对 Dell AI Server 的优化配置。注意这是本地部署方案而非托管云服务，需要拥有或访问 Dell AI Server。安装 dell-ai CLI：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>pip install dell-ai &amp;&amp; dell-ai login</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">然后在 Dell PowerEdge XE9680（NVIDIA H200）上部署：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>dell-ai models deploy --model-id Qwen/Qwen4-35B-A3B \
+    --engine docker \
+    --platform-id xe9680-nvidia-h200 \
+    --gpus 1</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">总结</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们非常高兴能与千问团队合作发布 Qwen4-35B-A3B——一个面向本地部署的高质量中等规模模型。我们期待看到你们用它创造出什么，快来试试吧！</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Welcome Qwen 4: Cutting-edge intelligence on-device · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/qwen4">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>Molmo 3：为开源视觉语言模型带来 3D 理解与定位能力</title>
+    <title>[80分] Molmo 3：为开放视觉语言模型注入三维理解与空间定位能力</title>
     <link>https://huggingface.co/blog/allenai/molmo3</link>
     <guid isPermaLink="true">https://huggingface.co/blog/allenai/molmo3</guid>
     <pubDate>Thu, 03 Dec 2026 15:55:32 GMT</pubDate>
-    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #8250df;margin-bottom:12px;"><strong>导读：</strong>Molmo 3 是一款开源视觉语言模型，新增了对三维空间的理解与物体定位能力。该模型将 2D 视觉感知扩展到 3D 空间推理，为具身智能和机器人等应用场景提供了更强大的视觉基础。</div>
-<p>Molmo 3 是 Molmo 系列视觉语言模型的最新一代，其核心亮点在于将三维（3D）理解与定位能力引入开源视觉语言模型领域。</p>
-<p>此前的视觉语言模型主要在二维图像层面进行理解和推理，而 Molmo 3 在此基础上进一步赋予模型对三维空间的感知能力，使其能够理解物体在真实空间中的位置、深度和几何关系。这意味着模型不仅能识别图像中的内容，还能对物体进行精确的空间定位（grounding），从而在需要空间推理的任务中表现出更强的能力。</p>
-<p>作为开源模型，Molmo 3 的发布为研究社区提供了可自由访问和使用的高性能视觉语言基座模型，有助于推动 3D 视觉理解、具身智能、机器人导航等领域的研究与开发。</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：Molmo 3: Bringing 3D understanding and grounding to an open vision-language model · <a href="https://huggingface.co/blog/allenai/molmo3">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">80 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Ai2 发布的重磅开源视觉语言模型，在三维感知与空间定位上全面超越 Gemini 4 Argon 和 GPT-6 Astra 等闭源模型，数据构建方法论（逐点验证、2D-to-3D 增强）极具工程复用价值，且权重、数据、代码全开放，是 VLM 走向具身智能的关键一步。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>三维感知全面领先：</strong>Depth-Eval 83.0 vs Gemini 62.0，Normal-Eval 74.7% vs Metric3D v2 72.4%，多视角定位 83.0 vs GPT-6 Astra 68.2——在需要真正理解空间几何的任务上，开源模型首次大幅超越闭源标杆</li><li style="margin:6px 0;line-height:1.65;"><strong>数据构建方法论极具工程价值：</strong>逐点级几何验证（局部深度、标定多视角、独立估计器一致性）从 30+ 噪声源提取可靠标注；2D-to-3D 占位增强使单任务 F1 从 48.0 提升至 67.7，消融实验清晰证明其必要性</li><li style="margin:6px 0;line-height:1.65;"><strong>具身智能骨干验证：</strong>作为 VLA 策略骨架在 RoboTwin 2.0 Hard 上成功率 28.7% vs Qwen3.5-4B 的 16.3%，空间操作任务 62.8% vs 58.0%，证明三维理解可直接转化为机器人操控优势</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Molmo 3：为开放视觉语言模型注入三维理解与空间定位能力</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">📄 技术报告 | 🤗 模型与数据 | 💻 代码 | 🌐 Demo | ✨ 交互式讲解</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们正式推出 <strong>Molmo 3</strong>，这是一个具有开放权重、数据和代码的视觉语言模型家族，它将<strong>场景几何理解、三维定位（3D Grounding）、空间推理与具身推理</strong>能力汇聚一身，同时保留了 Molmo 2 在通用图像和视频理解方面的能力。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Molmo 3 是我们「Beyond the Model」系列四次发布中的最后一个——这是一周集中发布的开放研究成果，旨在推动 AI 领域更高的透明度与可问责性。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">一个视觉语言模型可以准确描述图像内容，但仍然难以理解其三维几何结构——例如物体有多远、某个点从另一个角度是否可见。这些局限性会影响机器人、增强现实和三维重建等应用的表现，因为这些场景不仅依赖「图像中有什么」的理解，还需要知道「它们在哪里」。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Molmo 3 通过在一个统一模型中整合广泛的空间能力来应对这些挑战。</strong> 它可以估计物体距离、识别表面朝向、在不同相机视角间定位同一个点（甚至识别该点何时被遮挡）。它还能通过自然语言描述，使用点、分割掩码或三维边界框来定位物体。例如，给定一把水壶的照片，Molmo 3 可以展示如何使用它——包括标注抓取点和移动方向。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在我们的评测中，<strong>Molmo 3 在点到深度预测和点到法线预测上超越了包括 Gemini 4 Argon 和 GPT-6 Astra 在内的闭源模型</strong>，并在我们构建的二维和三维多视角定位基准上领先所有参评视觉语言模型。它还在通用开源权重模型中（包括 Qwen3.8-27B 和 Qwen3-VL）领跑二维定位任务，并在空间与具身问答的平均分上排名第一。在分割任务上，它在支持该任务的开源权重视觉语言模型中表现最优。作为视觉-语言-动作（VLA）策略的骨干网络，<strong>Molmo 3 4B 在标准机器人操控基准上与同等规模的 Qwen 模型持平，在空间挑战性更高的任务上则表现更优。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们发布 Molmo 3 4B 和 8B 模型，以及训练它们所用的数据和训练代码——为研究者提供研究、定制和在这些能力之上构建的资源。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将定位与分割统一到一起</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Molmo 3 基于 MolmoPoint 中引入的<strong>基于注意力的定位架构（attention-based pointing architecture）</strong>，该架构使用特殊 token 来标识图像中的位置，而非以文本形式生成坐标。实验表明，用文本生成坐标替代定位头会降低性能，而这种基于注意力机制的方式使定位更加准确和高效。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们将这一架构扩展到支持<strong>原生分割（native segmentation）</strong>，使 Molmo 3 无需依赖单独的分割模型即可识别并勾勒图像中的完整物体或区域。一个特殊的掩码 token 与定位头共享组件，同时通过轻量级的细化步骤提升掩码边界的精度。<strong>Molmo 3 还可以接受深度图作为输入</strong>，提供关于物体和表面距离的额外信息。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Molmo 3 的掩码解码器架构：一个特殊掩码 token 提供查询信号，在多个尺度上与图像特征进行匹配评分。细化步骤利用从图像特征预测的权重来平滑掩码或锐化其边界。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">为使定位更加可靠，Molmo 3 还会<strong>估计查询中描述的物体或位置存在的可能性</strong>。用户可以调整置信度阈值，决定模型是返回定位结果还是表示未找到匹配项。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们以两个阶段训练 Molmo 3 4B 和 8B，在开发这些能力的同时保持通用视觉理解能力。<strong>第一阶段聚焦于使用图像的基础技能，第二阶段加入视频和多图像输入。</strong> 第二阶段结合了 Molmo 2 的监督微调数据、第一阶段的样本以及新的定位、几何和具身数据，共涉及 <strong>2232 万个独特训练样本</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从识别物体到定位物体</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">训练模型覆盖如此广泛的任务范围需要来自多种来源的可靠数据。然而现有的空间数据集覆盖的能力各不相同、格式也不统一，而带有三维标注的图像往往来自狭窄领域（如室内环境或驾驶场景）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为弥补这些缺口，我们构建了 <strong>11 个新数据集</strong>，采用人工标注、合成生成和数据策展相结合的方式。它们涵盖了从深度和表面朝向到空间问答，再到基于点和运动指令的全方位内容。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于三个数据集——<strong>DepthPoints、NormPoints 和 MultiViewPoints</strong>——我们开发了一种从不完美三维源中提取可靠样本的方法。我们在<strong>单个点的层面</strong>上系统地提出并验证样本，使用几何证据，包括局部深度测量、标定的多视角观测以及独立估计器之间的一致性。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们将这一方法应用于超过 <strong>30 个源数据集</strong>，涵盖 RGB-D、LiDAR、SLAM、立体视频、机器人和仿真等类型。这使得即使原始源包含噪声或不完整的几何信息，我们也能保留可靠的标注。例如，被接受的表面法线估计相对于激光扫描的<strong>中值角度误差仅为 0.79°</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">局部深度测量、标定相机视角以及独立估计器之间的一致性，有助于从不完整或含噪的三维源中验证标签。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于 <strong>DoPoints</strong> 数据集——将逐步指令锚定到图像中的特定位置和运动方向（例如展示在哪里握住马桶刷以及如何移动它来清洁马桶），我们将模型生成的指令与人工标注相结合。步骤中提到的每个部分都会获得一个标记其位置的点和一个运动类型：握持、沿图像方向移动、向内按压或向外拉动。<strong>视觉语言模型提出教学步骤，人工标注者识别对应的点和运动，模型再审核标注，最后由人工解决不确定的案例。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">最终数据集包含 <strong>24,000 个物体渲染图</strong>（含 75,000 个标注点，来自 552 位标注者）以及 <strong>23,000 个任务帧</strong>（含另外 66,000 个点）。实验表明，<strong>人工标注的点和运动优于视觉语言模型生成的结果，尤其是在预测运动方向时。</strong></p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">DoPoints 将逐步指令与标记点和运动方向配对。图中展示了数据流水线和两个标注示例。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们还从解析后的三维场景中创建了空间问答数据集 <strong>Molmo3-SR</strong>。距离和可见性等属性直接从场景几何中计算得出，语言模型再将这些事实转化为问题。<strong>这确保了答案来源于底层几何而非语言模型本身。</strong> 我们将这些样本与额外的策展数据结合，以覆盖更广泛的空间能力。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">空间问题生成与数据浓缩：来自三维场景的测量值（如距离和可见性）为问题提供事实依据。样本涵盖透视、状态推理、规划、可供性和轨迹等类型。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">构建空间理解的数据</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">另一个挑战是帮助 Molmo 3 将其三维理解应用到比现有三维数据集中更广泛的图像和描述上。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为此，我们开发了一种 <strong>2D-to-3D 数据增强方法</strong>，使 Molmo 3 即使在没有三维标注的情况下也能从二维定位样本中学习。<strong>我们为这些样本添加占位三维值，但将它们排除在训练损失之外</strong>，从而让模型从多样化的二维数据中学习物体定位，并从具有真实几何标注的样本中学习对应的三维属性。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">分割和三维检测的训练样本：候选掩码与标注点进行交叉验证。对于仅有二维标签的样本，占位三维框值被排除在训练损失之外。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>这一方法带来了显著差异。</strong> 在单任务微调实验中，移除该增强使指代表达三维检测性能从 <strong>67.7 降至 48.0 F1</strong>。这表明结合二维定位和三维监督对于定位自然语言描述的物体至关重要。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Molmo 3 在需要定位物体并估计其与相机距离的任务上也表现出色。在 <strong>RefDepth-Eval</strong> 上（只有当模型指向描述物体的掩码内部且深度估计在参考值的 1.25 倍以内才算准确），<strong>Molmo 3 4B 得分 79.9 F1，而 Gemini 4 Argon 为 64.1</strong>（越高越好）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评估三维与空间技能</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们在广泛的任务上评估了 Molmo 3，包括利用现有三维评测图像和人工标注构建的 <strong>11 个新基准</strong>。我们为对比模型调优了提示词和思考设置。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Molmo 3 8B 与通用模型和专用模型在三维感知、视觉定位和空间推理任务上的对比。每个轴按最佳模型缩放；离中心越远越好，不支持或低于随机水平的结果标为 0%。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Molmo 3 8B 在需要理解场景几何的任务上表现尤为突出。</strong> 在 <strong>Depth-Eval</strong>（测试图像中特定点的深度估计）上得分 <strong>83.0</strong>，而 Gemini 4 Argon 为 62.0。该分数衡量深度估计落在参考深度 1.25 倍以内的频率，跨 17 个数据集取平均。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Depth-Eval 衡量点-深度估计在参考深度 1.25 倍以内的比例。越高越好。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 <strong>NYUv2</strong>（评估室内场景中的表面朝向）上，<strong>Molmo 3 8B 的预测中有 67.8% 落在参考朝向 11.25° 以内</strong>，而 Gemini 4 Argon 为 55.9%。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 <strong>Normal-Eval</strong>（我们构建的更广泛的跨多数据源表面朝向预测基准）上，<strong>Molmo 3 8B 在可回答点上的预测有 74.7% 落在参考朝向 11.25° 以内</strong>（越高越好），领先于专用估计器 Metric3D v2（72.4%）、GPT-6 Astra（56.7%）、Gemini 4 Argon（56.6%）和 Qwen3.8-27B（23.4%）。在完整基准上——还包括没有定义表面的点（如天空）——<strong>Molmo 3 8B 将领先优势扩大到 75.4% vs Metric3D v2 的 70.6%</strong>，因为它能拒绝 88.2% 的不可回答点，而稠密专用模型无法做到这一点。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Normal-Eval 衡量表面法线预测在参考朝向 11.25° 以内的比例；与上述 NYUv2 不同。越高越好。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Molmo 3 还在 Distance-Eval 上领先</strong>，该任务测试图像中两点之间的三维距离估计——需要结合深度与相机几何。<strong>Molmo 3 8B 的估计有 76.0% 落在参考距离 1.25 倍以内</strong>（Molmo 3 4B 为 77.3%），而 Gemini 4 Argon 为 58.3%，GPT-6 Astra 为 55.2%（越高越好）。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Distance-Eval 衡量三维点对点距离估计在参考距离 1.25 倍以内的比例。越高越好。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于<strong>多视角定位</strong>——测试模型能否跨相机视角识别对应点并识别何时不可见——<strong>Molmo 3 8B 在 2D MVP-Eval 的点位置和可见性综合指标上得分 83.0</strong>（跨数据源平均），领先于 GPT-6 Astra 的 68.2 和 Gemini 4 Argon 的 63.7（越高越好）。在 <strong>3D MVP-Eval</strong> 上（还要求每个可见点的距离在相机参考值的 1.25 倍以内），<strong>Molmo 3 8B 得分 66.6，而 GPT-6 Astra 仅为 12.3</strong>（闭源模型中最佳）。在另一个跨视角点匹配基准 <strong>CrossPoint</strong> 上，Molmo 3 8B 在对应定位子任务上得分 90.1%，Gemini 4 Argon 为 92.2%（越高越好）。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">2D MVP-Eval 评分跨相机视角的点位置和可见性，跨数据源取平均。越高越好，0 分为随机水平。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">视觉定位与分割表现</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在三维感知之外，<strong>Molmo 3 在视觉定位任务上同样表现出色。</strong> 在 <strong>PixMoPoints-Eval2</strong>（测试响应自然语言描述的定位能力）上，Molmo 3 8B 得分 <strong>86.8 F1</strong>，领先于 GPT-6 Astra 的 83.4，略低于 Gemini 4 Argon 的 89.0。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">分割结果呈现类似模式：<strong>Molmo 3 8B 得分 68.7 mIoU</strong>（平均交并比），落后于 Gemini 4 Argon 的 69.5，但大幅领先不支持复杂文本查询的 SAM 3（53.5）。<strong>Molmo 3 8B 还在 SACo/Gold 上领先所有其他开源权重视觉语言模型（84.0 mIoU）</strong>，微调后的 Molmo 3 4B 在 <strong>gRefCOCO 上达到最先进结果（75.2 gIoU vs SegCompass 的 71.9）</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">专用模型在某些任务上仍保持优势：在 SACo/Gold 上，SAM 3 得分 92.2 mIoU vs Molmo 3 8B 的 84.0，部分原因是它更擅长判断何时不应返回掩码。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">PixMoPoints-Eval2 和 SACo/Gold 上的分割结果，以平均交并比（mIoU）衡量。越高越好。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">空间推理与机器人操控</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Molmo 3 的提升延伸到了空间推理和机器人领域。</strong> 在七个空间推理基准上，<strong>Molmo 3 4B 平均得分 64.5，而大得多的 Qwen3.8-27B 仅为 55.1</strong>（越高越好）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们还将 Molmo 3 4B 作为视觉-语言-动作策略的骨干进行评估，仅替换骨干网络与同等规模的 Qwen 模型对比。<strong>在 LIBERO 和 LIBERO-Plus 上</strong>（测试跨仿真任务和变化的机器人操控能力），Molmo 3 4B 表现与 Qwen 相当，分别达到 <strong>98.2% 和 86.2% 的成功率</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>在空间挑战性更高的任务上，Molmo 3 开始拉开差距。</strong> 它在 <strong>RoboTwin 2.0 Hard</strong> 上达到 <strong>28.7% 的成功率</strong>（该任务测试在不同条件下如光照变化和杂物干扰下在两个机器人臂之间传递方块），而 Qwen3.5-4B 仅为 16.3%。在评估空间操控能力的 <strong>RoboSPA-Spatial</strong> 上，Molmo 3 达到 <strong>62.8%</strong>，Qwen 为 58.0%。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">RoboTwin 2.0 Easy 和 Hard 分区上的机器人操控成功率，每个模型作为策略骨干使用。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">通用能力保持与未来方向</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">重要的是，<strong>这些提升并未导致通用视觉理解的广泛下降。</strong> Molmo 3 在图像和视频问答、跟踪和定位基准上保持了与 Molmo 2 几乎相同的平均性能。我们观察到长视频任务上有小幅下降，这可能是因为省略了长上下文微调以及为减少训练计算量而移除了帧间双向注意力。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Molmo 3 将几何感知、视觉定位、空间推理和具身推理汇聚在一个具有开放权重、数据和代码的模型中</strong>，供研究者检查、适配和在其基础上构建。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">除 4B 和 8B 模型权重外，我们还发布了训练数据和代码，包括一个支持 Molmo 3 定位头和分割头的 <strong>vLLM 实现</strong>。11 个新数据集和 11 个评测基准为研究空间理解和衡量未来进展提供了额外资源。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">展望未来，我们有兴趣进一步改进 Molmo 3 的定位和分割架构，并探索<strong>后训练（post-training）方法以更好地将三维和定位能力与推理能力整合</strong>。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Molmo 3: Bringing 3D understanding and grounding to an open vision-language model · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/allenai/molmo3">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>

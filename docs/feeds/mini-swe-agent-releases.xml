@@ -3,65 +3,141 @@
 <channel>
   <title>mini-swe-agent Releases（中文）</title>
   <link>https://github.com/SWE-agent/mini-swe-agent/releases</link>
-  <description>mini-swe-agent Releases（中文） - 中文自动镜像</description>
+  <description>mini-swe-agent Releases（中文） - 中文原文精译与 5 维评分镜像</description>
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/mini-swe-agent-releases.xml" rel="self" type="application/rss+xml"/>
   <item>
-    <title>mini-swe-agent v2.4.6</title>
+    <title>[21分] mini-swe-agent v2.4.6：修复计费调用解析失败时的成本限额计数问题</title>
     <link>https://github.com/SWE-agent/mini-swe-agent/releases/tag/v2.4.6</link>
     <guid isPermaLink="false">tag:github.com,2008:Repository/1010318950/v2.4.6</guid>
     <pubDate>Thu, 23 Jul 2026 03:12:33 GMT</pubDate>
-    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #0969da;margin-bottom:12px;"><strong>核心更新要点</strong><ul><li>修复了 agents 模块中计费调用解析失败时未正确计入 cost_limit 的问题</li></ul></div>
-<p>本次为补丁版本，仅包含一项修复：针对 agents 模块，修正了那些虽然解析失败但仍应被计费的调用，确保其正确计入 cost_limit（成本上限）统计。该修复由 @EnesYilmazcode 在 PR #915 中提交。</p>
-<p>完整变更日志请参见 v2.4.5...v2.4.6。</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：v2.4.6 · <a href="https://github.com/SWE-agent/mini-swe-agent/releases/tag/v2.4.6">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">21 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">发版解读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>2</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>3</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一个极小的 bugfix 补丁，仅修复了一个与成本限额计费相关的边界情况，无架构变更、无新功能、无技术深度可言。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>单点修复：</strong>解析失败的计费调用此前未计入 cost_limit，可能导致预算超支</li><li style="margin:6px 0;line-height:1.65;"><strong>工程实践启发：</strong>在 Agent 调用链路中，「失败但已产生费用」的请求容易被遗漏计数，属于资源管控的常见盲区</li><li style="margin:6px 0;line-height:1.65;"><strong>信号极弱：</strong>v2.4.5→v2.4.6 仅含一条 PR（#915），无其他变更，可快速略过</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">发版中文说明</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心更新要点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>修复计费调用解析失败时的成本限额计数逻辑</strong>：此前，当 Agent 发起的 API 调用虽然已产生费用但响应解析失败时，该笔费用未被正确计入 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">cost_limit</code>，可能导致实际花费超出用户设定的预算上限。本版本修正了这一边界情况，确保所有已计费的调用（无论是否解析成功）均纳入成本限额统计。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">详细变更说明</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>fix(agents): count billed calls that fail to parse against cost_limit</strong>（PR #915，作者 @EnesYilmazcode）</li><li style="margin:5px 0;line-height:1.7;"><strong>问题背景</strong>：mini-swe-agent 在运行过程中会跟踪 API 调用的累计费用，并在达到 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">cost_limit</code> 时停止进一步调用以控制开销。然而，当一次已计费的请求因响应格式异常等原因解析失败时，该笔费用此前未被累加到已用预算中。</li><li style="margin:5px 0;line-height:1.7;"><strong>影响</strong>：在极端情况下，用户设定的成本限额可能被突破，造成意外的资源消耗。</li><li style="margin:5px 0;line-height:1.7;"><strong>修复方式</strong>：将解析失败的已计费调用同样计入 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">cost_limit</code> 的累计值，保证预算管控的完整性。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">本次发版仅包含上述单一修复，无新增功能、API 变更或其他改动。版本跨度为 v2.4.5 → v2.4.6。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：v2.4.6 · <a href="https://github.com/SWE-agent/mini-swe-agent/releases/tag/v2.4.6">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>mini-swe-agent v2.4.5 发布说明</title>
+    <title>[18分] mini-swe-agent v2.4.5 发布：两项 Bug 修复</title>
     <link>https://github.com/SWE-agent/mini-swe-agent/releases/tag/v2.4.5</link>
     <guid isPermaLink="false">tag:github.com,2008:Repository/1010318950/v2.4.5</guid>
     <pubDate>Mon, 06 Jul 2026 16:12:43 GMT</pubDate>
-    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #0969da;margin-bottom:12px;"><strong>核心更新要点</strong><ul><li>修复配置文件读取时受系统区域设置影响的问题，现统一以 UTF-8 编码读取</li><li>修复模型调用中格式错误的 tool-call 错误被错误地标记为截断（truncation）的问题</li></ul></div>
-<p>本次 v2.4.5 版本包含两项重要修复。</p>
-<p>一、配置读取修复：此前在部分非 UTF-8 区域设置下，配置文件可能无法正确读取。现已改为无论系统语言环境如何，均强制以 UTF-8 编码读取配置文件，确保跨平台一致性。（贡献者：@EnesYilmazcode，PR #892）</p>
-<p>二、模型 tool-call 错误处理修复：当工具调用（tool-call）返回格式错误的响应时，此前会被错误地归类为输出截断（truncation），导致开发者难以定位真实问题。现已修正该分类逻辑，使错误信息更加准确。（贡献者：@klieret，PR #896）</p>
-<p>完整变更日志详见 v2.4.4...v2.4.5 对比。</p>
-<p>新贡献者：感谢 simple-zy 提交 issue #894。</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：v2.4.5 · <a href="https://github.com/SWE-agent/mini-swe-agent/releases/tag/v2.4.5">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">18 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">发版解读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>2</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>3</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>纯修补丁版本，仅含两个 bugfix（UTF-8 编码读取和 tool-call 错误掩码问题），无任何新功能或架构变更，属于日常维护级别更新，可快速略过。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>两项修复均属防御性补丁：</strong>UTF-8 强制读取解决跨平台 locale 差异导致的配置文件解析失败；tool-call 错误不再被误判为截断，提升错误诊断准确性</li><li style="margin:6px 0;line-height:1.65;"><strong>工程实践启发：</strong>mini-swe-agent 作为 AI coding agent 工具链一环，其 tool-call 错误处理与截断判断的区分对构建可靠 Agent 系统有参考价值——错误归因不当会导致重试策略失效</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">发版中文说明</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心更新要点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>配置文件编码修复</strong>：强制以 UTF-8 读取配置文件，不再依赖系统 locale 设置（#892）</li><li style="margin:5px 0;line-height:1.7;"><strong>Tool-call 错误处理修正</strong>：格式错误的 tool-call 响应不再被错误地标记为截断输出（#896）</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">详细变更说明</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>fix(config): 强制 UTF-8 读取配置文件</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">此前版本在非 UTF-8 locale 环境下（如某些 Windows 系统或旧版 Linux 配置）可能无法正确解析配置文件。本次修复移除了对系统默认编码的依赖，统一使用 UTF-8 解码，确保跨平台一致性。该修复由 @EnesYilmazcode 提交。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>fix(models): 不再将畸形 tool-call 错误掩码为截断</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">当模型返回格式不正确的 tool-call 内容时，之前的逻辑会将其误判为输出被截断（truncation），这可能导致上层调用方采取错误的重试或处理策略。修复后，系统能正确区分「格式错误」和「真正截断」两种情况，便于针对性处理。该修复由 @klieret 提交，issue #894 由 simple-zy 提出。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>完整变更日志</strong>：v2.4.4 → v2.4.5</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：v2.4.5 · <a href="https://github.com/SWE-agent/mini-swe-agent/releases/tag/v2.4.5">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>mini-swe-agent v2.4.4</title>
+    <title>[23分] mini-swe-agent v2.4.4：修复启动横幅编码崩溃与基准测试线程安全问题</title>
     <link>https://github.com/SWE-agent/mini-swe-agent/releases/tag/v2.4.4</link>
     <guid isPermaLink="false">tag:github.com,2008:Repository/1010318950/v2.4.4</guid>
     <pubDate>Thu, 02 Jul 2026 16:51:56 GMT</pubDate>
-    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #0969da;margin-bottom:12px;"><strong>核心更新要点</strong><ul><li>修复启动横幅 Emoji 在非 UTF-8 终端输出时导致导入崩溃的问题</li><li>修复基准测试中工作线程间共享配置被意外修改的并发问题</li></ul></div>
-<p>本次为补丁版本，包含两项修复。</p>
-<p>1. 移除了启动横幅中的 Emoji 字符。此前在非 UTF-8 编码的标准输出环境下，该 Emoji 会导致模块导入失败（贡献者：@EnesYilmazcode，PR #886）。</p>
-<p>2. 在 get_sb_environment 基准测试函数中，修复了多个工作线程共享同一配置对象时被意外修改的问题，避免了并发执行时的竞态条件（贡献者：@EnesYilmazcode，PR #887）。</p>
-<p>本次版本欢迎了新贡献者 @EnesYilmazcode 的首次提交。完整变更日志请参见 v2.4.3...v2.4.4。</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：v2.4.4 · <a href="https://github.com/SWE-agent/mini-swe-agent/releases/tag/v2.4.4">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">23 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">发版解读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>3</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>纯 bugfix 补丁版本，两个小修复均无技术深度展开，属于日常维护性质，可快速略过。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>启动横幅编码崩溃：</strong>非 UTF-8 stdout 环境下 emoji 导致 import 失败，属于典型的国际化/编码边界问题</li><li style="margin:6px 0;line-height:1.65;"><strong>基准测试线程安全：</strong>共享配置在多线程 worker 中被意外修改，提示并发场景下配置隔离的重要性</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">发版中文说明</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心更新要点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>修复启动横幅 emoji 在非 UTF-8 环境下导致导入崩溃的问题</strong>（PR #886）：移除了 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">startup-banner</code> 中的 emoji 字符，该字符在 stdout 编码非 UTF-8 时会引发 import 阶段异常。</li><li style="margin:5px 0;line-height:1.7;"><strong>修复基准测试中共享配置跨线程被意外修改的问题</strong>（PR #887）：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">get_sb_environment</code> 函数不再在多 worker 线程间共享并变更同一配置对象，避免了并发竞态。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">详细变更说明</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>1. 启动横幅编码兼容性修复</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">移除 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">startup-banner</code> emoji 输出逻辑。在部分系统环境中（如 Windows CMD 默认编码、CI 容器中未设置 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">LANG</code>/<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">LC_ALL</code> 等），Python 进程的 stdout 编码可能不是 UTF-8，此时包含 emoji 的字符串会在 import 阶段直接抛出 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">UnicodeEncodeError</code>，导致整个模块无法加载。该修复保证了在任何终端编码环境下模块均可正常导入。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>2. 基准测试多线程配置隔离</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">get_sb_environment</code>（用于构建 Sandbox 评测环境）中，原先多个 worker 线程共享同一个配置字典并各自修改，导致线程间互相干扰、测试结果不稳定。修复后每个线程使用独立的配置副本，确保基准测试的并行执行具有确定性和可复现性。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">其他信息</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">本次版本贡献者 @EnesYilmazcode 为首次参与项目贡献（PR #886）。</li><li style="margin:5px 0;line-height:1.7;">完整变更日志：v2.4.3 → v2.4.4。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：v2.4.4 · <a href="https://github.com/SWE-agent/mini-swe-agent/releases/tag/v2.4.4">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>mini-swe-agent v2.4.3 发布说明</title>
+    <title>[32分] mini-swe-agent v2.4.3 发布：启动命令修复与配置校验增强</title>
     <link>https://github.com/SWE-agent/mini-swe-agent/releases/tag/v2.4.3</link>
     <guid isPermaLink="false">tag:github.com,2008:Repository/1010318950/v2.4.3</guid>
     <pubDate>Mon, 29 Jun 2026 15:19:19 GMT</pubDate>
-    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #0969da;margin-bottom:12px;"><strong>核心更新要点</strong><ul><li>修复：修正启动命令（startup_command）以字典形式传递给 env.execute() 函数的问题</li><li>增强：新增对空配置覆盖键的拒绝校验，防止无效配置项被提交</li><li>本次版本共合并两项社区贡献，欢迎两位新贡献者的首次参与</li></ul></div>
-<p>【修复】在 run 模块中，startup_command 此前未以字典（dict）格式传入 env.execute() 函数，可能导致执行异常。本次由 @Ethan-Kuang-6666 在 #880 中修复该问题。</p>
-<p>【增强】为避免空键值造成配置覆盖错误，现已增加校验逻辑：当配置覆盖的 key 为空时将直接拒绝。该改进由 @CodingFeng101 在 #883 中提交。</p>
-<p>【新贡献者】@Ethan-Kuang-6666 与 @CodingFeng101 分别在 #880 和 #883 中完成了他们的首次代码贡献，感谢社区参与。</p>
-<p>完整变更记录请查阅：v2.4.2...v2.4.3。</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：v2.4.3 · <a href="https://github.com/SWE-agent/mini-swe-agent/releases/tag/v2.4.3">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">32 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">发版解读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>6</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>纯 bugfix + 小增强补丁版本，无架构变更或新能力，属于常规维护迭代，速览即可</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>修复内容：</strong>启动命令传参格式修正——startup_command 需以 dict 而非其他类型传入 env.execute()，说明此前存在接口契约不一致问题</li><li style="margin:6px 0;line-height:1.65;"><strong>配置校验加固：</strong>拒绝空 key 的配置覆盖项，防止无效配置静默生效导致运行时不可预期行为</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发：</strong>两个社区贡献者首次提交即解决核心问题，反映项目对社区 PR 的开放度较高；但版本本身无范式级信号</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">发版中文说明</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心更新要点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Bugfix</strong>：修复 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">run</code> 模块中启动命令传参方式错误——将 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">startup_command</code> 以 dict 格式传递给 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">env.execute()</code> 函数（PR #880）</li><li style="margin:5px 0;line-height:1.7;"><strong>增强</strong>：拒绝空的配置覆盖键（config override keys），提升配置解析的健壮性（PR #883）</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">详细变更说明</h3>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">修复项</h4>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>startup_command 传参修正</strong>（#880 by @Ethan-Kuang-6666）：此前 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">run</code> 流程中调用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">env.execute()</code> 时，<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">startup_command</code> 未以字典形式传入，可能导致环境执行异常。本次修复确保该参数严格以 dict 类型传递，符合接口契约。</li></ul>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">增强项</h4>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>空配置覆盖键拒绝</strong>（#883 by @CodingFeng101）：新增对配置覆盖（config override）键名的校验逻辑，若 key 为空则直接拒绝。此改动可防止用户或自动化流程误传空键导致配置静默失效或产生难以排查的运行时错误。</li></ul>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">新贡献者</h4>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">@Ethan-Kuang-6666 在 #880 中完成首次贡献</li><li style="margin:5px 0;line-height:1.7;">@CodingFeng101 在 #883 中完成首次贡献</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">完整变更记录：v2.4.2 → v2.4.3</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：v2.4.3 · <a href="https://github.com/SWE-agent/mini-swe-agent/releases/tag/v2.4.3">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>mini-swe-agent v2.4.2</title>
+    <title>[16分] mini-swe-agent v2.4.2：programbench 运行器镜像版本升级</title>
     <link>https://github.com/SWE-agent/mini-swe-agent/releases/tag/v2.4.2</link>
     <guid isPermaLink="false">tag:github.com,2008:Repository/1010318950/v2.4.2</guid>
     <pubDate>Thu, 18 Jun 2026 21:37:06 GMT</pubDate>
-    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #0969da;margin-bottom:12px;"><strong>核心更新要点</strong><ul><li>将 programbench runner 中的镜像版本升级至 v6</li></ul></div>
-<p>本次为一次小型更新，主要变更是将 programbench 所使用的 Docker 镜像从旧版本升级至 v6。该变更由 @klieret 在 PR #867 中完成。</p>
-<p>完整变更记录：v2.4.1 → v2.4.2</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：v2.4.2 · <a href="https://github.com/SWE-agent/mini-swe-agent/releases/tag/v2.4.2">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">16 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">发版解读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>2</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>3</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>纯运维补丁，仅将 programbench 评测镜像从旧版升级到 v6，无任何技术洞察、架构变更或新功能，属于例行维护可直接跳过。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>变更本质：</strong>CI/评测基础设施版本对齐：本次唯一改动是将 programbench runner 使用的 Docker 镜像升级至 v6（PR #867），不涉及任何代码逻辑或 API 变化。</li><li style="margin:6px 0;line-height:1.65;"><strong>与 mini-swe-agent 核心能力的关系：</strong>mini-swe-agent 是一个轻量级软件工程 Agent，而 programbench 是其评测基准之一；镜像升级通常意味着底层依赖环境更新，但发版说明未披露具体差异。</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发有限：</strong>对于关注 mini-swe-agent 框架设计或 SWE-Agent 技术路线的读者，此版本无增量信息价值；仅对维护者有运维参考意义。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">发版中文说明</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心更新要点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">programbench runner 使用的 Docker 镜像升级至 v6（由 @klieret 提交，PR #867）</li><li style="margin:5px 0;line-height:1.7;">无其他功能变更、Bug 修复或 API 调整</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">详细变更说明</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本次 v2.4.2 是一个极小规模的维护版本，发版说明中明确标注为&quot;Small release to bump image versions in programbench runner&quot;。唯一的实质变更为：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>镜像版本升级</strong>：programbench 评测运行器所使用的容器镜像从先前版本升级至 v6。此变更仅涉及评测环境的依赖和基础配置更新，不影响 mini-swe-agent 本身的代码逻辑、接口定义或运行时行为。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">完整的变更记录可通过对比 v2.4.1...v2.4.2 查看，其中仅包含上述单一 PR。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：v2.4.2 · <a href="https://github.com/SWE-agent/mini-swe-agent/releases/tag/v2.4.2">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>

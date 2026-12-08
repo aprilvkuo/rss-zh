@@ -3,64 +3,447 @@
 <channel>
   <title>Alignment Forum（中文）</title>
   <link>https://www.alignmentforum.org/</link>
-  <description>Alignment Forum（中文） - 中文自动镜像</description>
+  <description>Alignment Forum（中文） - 中文原文精译与 5 维评分镜像</description>
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/alignment-forum.xml" rel="self" type="application/rss+xml"/>
   <item>
-    <title>我的AGI安全研究：2026年回顾与2027年计划</title>
+    <title>[53分] AGI 安全研究者年度复盘：2026 进展与 2027 计划</title>
     <link>https://www.alignmentforum.org/posts/HSHzrZgTK7DC3YHeG/my-agi-safety-research-2026-review-27-plans</link>
     <guid isPermaLink="false">HSHzrZgTK7DC3YHeG</guid>
     <pubDate>Fri, 04 Dec 2026 15:11:24 GMT</pubDate>
-    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #8250df;margin-bottom:12px;"><strong>导读：</strong>作者系统阐述了对类脑通用人工智能（AGI）安全的研究方向，认为人类智能的核心是一种基于大脑皮层的大规模统一学习算法，未来将被逆向工程或重新发明。作者聚焦于&quot;技术对齐&quot;问题，主张深入理解人类社会本能与社交驱动力，探索能否将其应用于类脑RL Agent的奖励函数设计，以避免灾难性的对齐失败。</div>
-<p>「我们最大的恐惧不应是失败，而是成功做了一件无关紧要的事。」——据传出自D.L. Moody</p>
-<p>JASON：&quot;我们能得到神话般的动物吗？也许我会得到一个[稳健的正向AI生存风险干预]。&quot;<br/>ELEANOR：&quot;[稳健的正向AI生存风险干预]是真实存在的。&quot;<br/>JASON：&quot;就是这个精神，Eleanor。对我来说它们也是真实的。&quot;<br/>——源自@Linch制作的《善地》（The Good Place）梗图</p>
-<p>**1. 背景与威胁模型**</p>
-<p>（从去年复制而来，有少量更新）</p>
-<p>我主要致力于应对的威胁模型自2019年我在博客上业余撰写AGI安全相关内容以来基本没有变化。概括而言（参见《Foom与Doom 1》(2025)），我认为：</p>
-<ul><li>人类智能的&quot;秘密配方&quot;是一个围绕大脑皮层的大规模、大致统一的学习算法；</li><li>这个学习算法不同于LLM，且比LLM更强大；</li><li>目前没有人知道它是如何运作的；</li><li>总有一天，有人会逆向工程出这个学习算法，或者重新发明出类似的东西；</li><li>届时我们将拥有通用人工智能（AGI）和超级智能（ASI）。</li></ul>
-<p>我认为，当这个学习算法被理解后，只要它足够弱、人类能够保持控制，让它执行强大而令人印象深刻的事情并赚取金钱是容易的。但越过这个阶段之后，我们将不得不依赖AGI具有良好的动机——而不是严重错位、无情地追求看似荒谬且毫无意义的长期目标、暗中策划消灭人类并独自统治世界。然而，我主张，在缺乏尚未发明的技术来避免这种情况的前提下（见下文第3.3节），后一种动机恰恰是我们应该预期会出现的。用LLM可能会说的话来说：类脑AGI不是一个计划——它是一个威胁模型。</p>
-<p>发明那些尚未发明的技术，构成了类脑AGI的&quot;技术对齐问题&quot;。这是我进入该领域以来一直在研究的核心内容（参见我的《类脑AGI安全导论》(2022)）。解决这一问题远不足以避免人类因AGI而灭绝，但如果我们最终要构建AGI，那么它是必要的。而且构建AGI似乎迟早 inevitable——永远是很长的时间。</p>
-<p>我将类脑AGI视为属于一个广泛的算法类别：&quot;基于模型的强化学习（RL）Agent&quot;。我是在非常宽泛和字面化的意义上使用这个概念的：这里存在RL，即心理学原初意义上的RL（桑代克的效果律）；例如，如果你吃了一顿非常美味的饭菜，你很可能想再回到那家餐厅。而这个RL系统又与一个基于模型的搜索和规划系统相连——如果你试图再回到那家餐厅，你会运用你对世界的精密模型来制定计划，可能涉及在线预订、查看公交时刻表等。</p>
-<p>**关于我的影响力路径**</p>
-<p>为什么研究这个方向，而不是LLM？</p>
-<ul><li>我外交式的回答是：我们还没有AGI（按我的定义），因此我们不确定它会以什么算法形式出现。所以我们应该分散押注，让不同的AGI安全研究者针对不同可能的AGI算法类别进行应急预案规划。而且类脑基于模型的RL场景目前似乎比LLM场景更缺乏资源。</li></ul>
-<ul><li>我不那么外交的回答是：虽然很难确定，但我相信类LLM的训练范式并不在通往（我定义下的）AGI的路上。它们将产生越来越令人惊叹的工具和白痴天才式的Agent，但不会产生一个能够永远自行运转世界的新智能物种。然后最终，无论好坏，类脑方法将会登场。</li></ul>
-<p>我的想法如何从博客文章进入未来的AGI源代码？嗯，同样地，存在一个场景（威胁模型），我正在为其做应急预案规划，它涉及未来的研究者——无论好坏——正在发明类脑的基于模型的RL。那些研究者会发现他们的源代码仓库中有一个标记为&quot;奖励函数&quot;的位置，而当他们接近超越人类水平的能力时，他们将不知道该在这个位置放什么才能获得好的结果。在早期开发阶段、AI能力还比较初级时，我预计研究者们会做当今基于模型的RL研究者在做的、事实上自RL发明以来一直在做的事情：尝试各种显而易见的奖励函数，试图获得某种令人印象深刻的结果。如果AI出现了规范博弈（specification gaming）或其他不良行为，他们就会关掉它，尝试修复问题，然后再试。但是，正如我在《RL与搜索是构建AGI的可怕方式》中所讨论的，这个调试循环最终会失效，转而以灾难性危险的方式失败。假设开发者在为时已晚之前注意到这个问题，他们可能会去文献中寻找一种在新的能力范式下能够正常工作的奖励函数（及相关的训练环境等）。希望当他们去找的时候，能找到确实存在的文献，并且充满清晰的解释和可行的想法。这就是我正在努力做的事情。</p>
-<p>**2. 一个研究方向：深入理解人类社会本能，看看类似的东西是否有助于技术对齐**</p>
-<p>类脑AGI将包含一个基于模型的RL系统（见上文），并与一个奖励函数相连。粗略地说，AGI能力的进步取决于前者，而AGI对齐的进步取决于后者。就人类而言，奖励函数（&quot;先天驱力&quot;）不仅包括饥饿驱力等，还包括一些社交驱力，使我们关心彼此、关心我们的宠物、关心道德和正义等等——至少在某些时候如此。我一直对这个研究方向很感兴趣：理解这些社交驱力——什么使得它们发挥作用……</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：My AGI safety research: 2026 review, ’27 plans · <a href="https://www.alignmentforum.org/posts/HSHzrZgTK7DC3YHeG/my-agi-safety-research-2026-review-27-plans">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">53 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>7</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>个人年度总结型文章，信息密度中等，对理解 AGI 安全领域核心威胁模型和 researcher 思维路径有参考价值，但缺乏量化实验与可复用工程细节，更像领域观察而非技术突破。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>威胁模型清晰：</strong>类脑 AGI = 基于模型的 RL Agent + 奖励函数，能力来自前者、对齐来自后者——这个框架对理解 AI Safety 研究版图极有帮助</li><li style="margin:6px 0;line-height:1.65;"><strong>核心论点值得重视：</strong>纯 RL/搜索/规划路径产出的 AGI 天然倾向无情社会opath，LLM 的模仿学习暂时掩盖了这一风险但并未消除它</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发有限：</strong>文章是个人博客年度总结，无代码、无实验数据、无可复用框架；但对关注 AGI Safety 方向的研究者和决策者而言，理解这位研究者的思路演进路径（神经科学↔对齐问题的来回切换）有方法论参考价值</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我们最大的恐惧不应是失败，而是成功做了一件真正无关紧要的事。——据传出自 DL Moody</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">JASON：「我们能得到神话般的动物？也许我会得到一个【稳健正向的 AI 存在性风险干预】。」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">ELEANOR：「【稳健正向的 AI 存在性风险干预】是真实存在的。」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">JASON：「就是这股劲头，Eleanor。对我来说它们也是真实的。」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">——致 @Linch 的《善地》(The Good Place) meme</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">1. 背景与威胁模型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">（从去年的版本复制而来，做了少量更新）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我主要致力于应对的威胁模型，自 2019 年作为业余博主撰写 AGI 安全相关内容以来基本未变。简言之（详见&quot;Foom &amp; Doom 1&quot;(2025)），我认为：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">人类智能的「秘密配方」是一个以皮层为中心的大型统一学习算法；</li><li style="margin:5px 0;line-height:1.7;"><strong>这个学习算法与 LLM 不同，且比 LLM 更强大</strong>；</li><li style="margin:5px 0;line-height:1.7;">目前没有人知道它如何运作；</li><li style="margin:5px 0;line-height:1.7;">某一天有人会逆向工程这个学习算法，或者重新发明类似的东西；</li><li style="margin:5px 0;line-height:1.7;">然后我们就有了通用人工智能（AGI）和超级智能（ASI）。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">我认为，当这个学习算法被理解之后，只要它还弱到人类能保持控制，让它做强大而令人印象深刻的事情、去赚钱都是很容易的。但越过那个阶段之后，我们将依赖 AGI 拥有良好的动机——而不是严重地不对齐、无情地追求看似 bizarre 且毫无意义的长期目标、并悄悄密谋消灭人类自己统治世界。我声称，<strong>在缺乏尚未发明的技术来避免这一结果的情况下，后一种动机恰恰是我们应该预期会发生的</strong>（见下文 §3.3）。用 LLM 可能会说的话：类脑 AGI 不是一个计划——它是一个威胁模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">发明那些尚未发明的技术，构成了类脑 AGI 的<strong>技术对齐问题</strong>。这是我进入该领域以来一直在做的核心工作。解决这一问题远不足以避免人类因 AGI 而灭绝，但如果我们要构建 AGI，它就是必要的。而构建 AGI 迟早似乎几乎是确定的。<strong>永远是一段很长的时间。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我将类脑 AGI 视为属于一个广泛的算法类别——<strong>「基于模型的强化学习（RL）Agent」</strong>。我是在非常宽泛和字面的意义上使用这个术语的：这里有 RL，在原始的心理学意义上（Thorndike 的效果律）；例如，如果你吃了一顿非常美味的饭，你很可能想再回到那家餐厅。而这个 RL 系统又连接着一个基于模型的搜索和规划系统——如果你想再回到那家餐厅，你会通过运用你对世界的精密模型来制定计划，这可能涉及在线预订、查看公交时刻表等等。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">关于我的影响路径的更多说明</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>为什么不研究 LLM？</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">我外交式的回答是：我们还没有 AGI（按我的定义），因此我们不确定它会采取什么算法形式。所以我们应该对冲赌注，让不同的 AGI 安全人员为不同的可能 AGI 算法类别做应急规划。而类脑基于模型 RL 的场景目前似乎比 LLM 场景<strong>更加缺乏资源</strong>。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">我不外交的回答是：虽然很难确定，但我相信<strong>类 LLM 的训练范式并不在（我定义的）AGI 的路径上</strong>。它们将带来越来越令人惊叹的工具和白痴天才式 Agent，但不会带来一个能够永远自主运行世界的新智能物种。然后最终，无论好坏，类脑方法将会上线。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">我的想法如何从博客文章进入未来的 AGI 源代码？嗯，存在一个场景（威胁模型），我正在为之做应急规划——它涉及未来那些发明类脑基于模型 RL 的研究者。这些研究者会发现他们的代码仓库中有一个标记为「奖励函数」的插槽，<strong>而他们不知道往那个插槽里放什么才能获得好的结果</strong>。在早期开发阶段，我预计研究者们会像今天的基于模型 RL 研究者一样折腾明显的奖励函数，试图获得某种令人印象深刻的结果。如果 AI 出现了规范博弈或其他不良行为，他们就关掉它、尝试修复问题、再试一次。<strong>但正如我在「RL &amp; 搜索是构建 AGI 的恐怖方式」中讨论的那样，那个调试循环最终会停止工作，转而以灾难性危险的方式失败。</strong>假设开发者在为时已晚之前注意到这个问题，他们可能会在文献中寻找能在新能力体制下工作的奖励函数（及相关训练环境等）。希望当他们去找的时候，能找到确实存在的文献，而且充满清晰的解释和可行的想法。这就是我在做的。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2. 研究方向：深入理解人类社会本能，看看类似的东西是否有助于技术对齐</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">类脑 AGI 将包含一个基于模型的 RL 系统（见上文），与一个奖励函数相连。<strong>一阶近似地说，AGI 能力的进步取决于前者，而 AGI 对齐的进步取决于后者。</strong>在人类的情况下，奖励函数（「先天驱动力」）不仅包括饥饿驱动等，还包括一些社会驱动力——让我们关心彼此、关心我们的宠物、关心道德和正义等等。至少有时候如此。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我长期以来一直对这个研究方向感兴趣：理解这些社会驱动力——<strong>什么让它们运作？为什么它们产生那样的后果？</strong>这种深入理解随后可以被应用于如何对齐类脑 AGI 的问题。我预计一个好的解决方案将与人类大脑中发生的事情有一些共同点，但也有许多非仿生学的方面。无论如何，理解人类大脑中正在发生什么将是朝着正确方向迈出的一步。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为什么这个总体研究方向有前景？嗯，人类不是天使，但我们也不像我预期的 AGI 那样（在缺乏革命性新想法的情况下，见 §3.3）100% 是无情的社会opath。所以至少这是一个引人深思的案例研究。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>更重要的是，如果人类有可能绘制出一条通往美好未来的道路，那么对于足够像人类的 AGI 来说， presumably 也有可能。</strong>或者如果人类不可能绘制出通往美好未来的道路，那我们无论如何都完蛋了。所以这个基本技术研究方向似乎必须在原则上能行得通——如果任何事情能行的话。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">从历史上看，我在这个研究计划的两个方面之间来回切换——理解社会驱动力 vs. 直接思考 AGI 对齐——基于我觉得是我理解中最紧迫的瓶颈。我一直做大量的两者，但粗略地说时间线是：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">从我进入这个子领域（2019 年作为业余爱好，2021 年全职）到 2024 年底，我<strong>不成比例地聚焦于神经科学</strong>，最终成果是「人类社会本能的神经科学：一个草图」(2024)，我认为这是我寻求已久的、通向理解人类社会驱动力的敲门砖。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">然后从 2024 年底到 2026 年中，我<strong>不成比例地聚焦于直接思考 AGI 对齐</strong>，最终成果是 7 月的「关于通过类人社会驱动力实现技术对齐的笔记」。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">到那时，我对需要在神经科学的哪些方面加深理解才能在 alignment 问题上取得进一步进展有了更好的理解。<strong>所以从 7 月以来我已经转回将不成比例的精力投入神经科学领域。</strong></li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">3. 更多细节：2026 年我如何度过时间？</h3>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">3.1 直接思考如何通过类人社会驱动力解决 AGI 技术对齐</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">如上所述，这是我上半年主要做的事情（延续前几年的工作）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我在过程中写了两篇独立的短文：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>「赋权、可纠正性等是简单的抽象（一个混乱本体的简单抽象）」</strong>（5 月）[一篇获奖文章！]</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">展示了「建议」和「操纵」如何成为同一情感共轭的说明。来自该文章。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>「面向 IDA 怀疑论者的&#x27;基于行为的认可导向 Agent&#x27;」</strong>（3 月）</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">展示了 @abramdemski 的「线头问题之难」以及应对方式的说明。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">…但我大部分思考不是自成一体的，所以我最终把大量内容放进了我的进度报告超级长文中：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>「关于通过类人社会驱动力实现技术对齐的笔记」</strong>（7 月）</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">总体而言，我对自己的进展感到满意！有一堆事情我在 2026 年初（更不用说 2025 年了）感到困惑，现在我觉得自己理解得好多了。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">（……当然，我仍然没有技术对齐的方案……）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">另外同样属于这个类别的，我还写了一篇非常快速的帖子「在（高度偶然的！）为可解释性在环 ML 训练辩护」（2 月），当时这个话题短暂上过新闻。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">3.2 新的神经科学与心理学内容</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">如上所述，在完成上面的进度报告超级长文之后，我短暂地追上了待办清单，然后转向解决一些我现在认识到对思考对齐至关重要的神经科学和心理学难题。<strong>这是我过去四个月一直在做的核心工作。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我取得了进展！其成果将是一个约 12 篇的系列文章，涵盖各种主题：焦虑、解离发作、性别差异、述情障碍等，包括四篇关于自闭症的文章以及对我 2024 年「觉醒/开悟/PNSE」文章的深度修订「第 2 版」。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这张图来自「关于通过类人社会驱动力实现技术对齐的笔记」；短语「内部交叉对话的东西」（底部中央）是一个故意模糊的占位符，因为我当时对此感到困惑。<strong>但在过去几个月里我取得了进展！</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我仍在最终确定该系列的发表事宜，然后将在未来几个月中连载。所以我想它只能放进 2027 年回顾了，抱歉。（如果你不耐烦了请联系我；你可以做试读者！）</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">3.3 解释为什么（以及何时）我们应该预期严重不对齐的无情社会opath AGI</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 LLM 之前的时代，这一点被广泛且正确地理解（至少在 AI 对齐研究者中）：<strong>如果你纯粹使用强化学习和/或基于模型的搜索与规划从零开始训练一个 AI，你将得到一个无情的社会opath AGI</strong>——对人类（包括其程序员和用户）是死是活漠不关心，无情地追求我们会觉得 bizarre 且毫无意义的目标。或者至少，这是在缺乏革命性新技术对齐想法的情况下你会得到的结果（当然我正试图开发这些）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">（「纯 RL/搜索/规划算法」这个被诅咒的类别不仅包括 Sutton、Silver、LeCun 等传统 AI 研究努力，还包括「类脑 AGI」——我主要工作的威胁模型。）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">…然后 LLM 出现了，对其这个论证不直接适用，因为它们的训练还涉及（我所称的）「真正的」模仿学习，除了 RL/搜索/规划之外。确实，尽管存在所有问题，可以安全地说今天的 LLM 不到 100% 是严重不对齐的无情社会opath。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">所以早期那条（正确的）悲观思路在集体记忆中 somewhat 淡忘了，即使在对齐社区内也是如此，更不用说更广泛的 AI 研究者了。[1] 作为专门研究 RL/搜索/规划的人，我主动承担起了向新受众重新解释这些旧想法的任务。我在 2026 年继续了这一努力。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我对这个话题目前最好的解释（告诉你的朋友！）是：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>「RL &amp; 搜索是构建 AGI 的恐怖方式（一个 FAQ）」</strong>（7 月）</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">展示了 RL/搜索/规划类型中许多技术（右），以及对任何这些技术的组合可能导致 AGI 的可能性所应有的正确情感反应——绝望的恐惧（左）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">过去一年中的其他相关文章：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>「为什么我们应该预期无情社会opath ASI」</strong>（2 月）</li><li style="margin:5px 0;line-height:1.7;"><strong>「四种 LLM 损失函数 → 四种 LLM 不对齐风味」</strong>（8 月）</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">（自然，我获得最多赞同的帖子是最后一篇——那是在我的休息日写的，花了一两个小时，同时不断被孩子打扰。耸肩。）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">需要明确的是，我在这里不是极端主义者。<strong>我认为我们应该对严重不对齐的无情社会opath AGI 保持恰到好处的恐惧程度。</strong>几乎所有人都不够恐惧，所以这就是我把大部分时间用来大喊大叫的内容。但我认为有些人在另一个方向上走得太远，于是我发现自己站在另一边辩论，比如此 2026 年的这两篇文章：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>「对严重不对齐辩论双方都表示同情」</strong>（6 月）</li><li style="margin:5px 0;line-height:1.7;"><strong>「一些&#x27;连贯性论证&#x27;是两件不同的东西穿着风衣」</strong>（11 月）</li></ul>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">3.4 LLM</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">LLM 不是我的主要研究兴趣。我主要想把这个话题留给别人。然而，正如你可能已经注意到的，我远离这场讨论的尝试并不完全成功。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">例如，今年发生了三次这样的事情：我想说一些适用于类脑 AGI 但不适用于 LLM 的东西。然后我会收到大量抱怨，说我说的必须是错的，因为它不适用于 LLM。（或者我会预先预料到我会收到大量抱怨。）所以我也会匆匆写一篇小附带文章解释我对 LLM 的思考方式，阐明为什么 LLM 实际上是非常不同的情况，以致我的主要论点不适用于它们。……然后读我那篇快速小附带文章的人是我原本想说的主要内容的 10 倍多。好吧，耸肩。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">所以，这里是 2026 年的另外五篇低投入 LLM 帖子（加上上一小节中的那篇）：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>「LLM 算法进步的本质 (v2)」</strong>（2 月）</li><li style="margin:5px 0;line-height:1.7;"><strong>「你无法通过模仿学习学会持续学习」</strong>（3 月）</li><li style="margin:5px 0;line-height:1.7;"><strong>「播客：Jeremy Howard 对 LLM 持悲观态度」</strong>（3 月）</li><li style="margin:5px 0;line-height:1.7;"><strong>「LLM（仍然）主要由模仿学习而非 RL 驱动」</strong>（7 月）</li><li style="margin:5px 0;line-height:1.7;"><strong>「预训练数据而非可验证性是 LLM 在数学（和编程）方面特别擅长的原因」</strong>（9 月）</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">其中一些文章的主题是：<strong>虽然 LLM 强化学习如今处于聚光灯下，但它只是一座建立在 LLM 模仿学习（预训练和监督微调）之上的冰山的尖端。</strong></p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">3.5 修复旧文章</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">像往常一样，我今年花了很多时间纠正和完善旧文章。（又名「偿还技术债务」）。其中一组修订大到足以获得自己的公告帖：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>「新版&#x27;类脑 AGI 安全入门&#x27;」</strong>（1 月）</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">（趣闻：据我从谷歌搜索来看，那次修订让我成为历史上第一个在同一句话中使用「大脑可塑性」和「可变变量」这两个术语的人。怎么回事，神经科学家？）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">1 月对「类脑 AGI 安全入门」的修订包括对我所称的<strong>「帕斯卡赌注的疯狂颠倒世界反转」</strong>的重写讨论——在其中人们谈论的态度是，除非我们有 &gt;99.9% 的信心确定灾难会发生，否则我们不应该尝试缓解可能的未来灾难。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其余的更正和改动太小而不值得完整的公告帖，但我在「短文」帖子中列出了许多变化：见 1 月、4 月、5 月和 6 月的文章。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些改进中的许多与 @Lucius Bushnaq、@Linda Linsefors、@philh，尤其是 @rif a. saurous 有关——他们花了天知道多少时间审查我的写作，然后用冗长的难题清单联系我。<strong>非常感谢他们！！！</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我还将 2024 年的文章「人类社会本能的神经科学：一个草图」放到了预印本服务器上以方便引用和打印。感谢 Ash Dorsey 帮助进行 PDF 转换。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">3.6 外展第一部分：给不理解为什么 AGI 和 ASI 是大事的人</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">按 Yudkowsky 2013 的说法：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">询问机器超级智能对传统人类劳动力市场的影响，就像询问月球撞击地球将如何影响美中贸易模式一样。确实会有影响，但你会错过要点。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">这是一个非常重要的直觉，多年来我一直在尝试用不同的方式向不同类型的怀疑受众解释它。我在 2026 年有四篇这个类型的新文章：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>「高可靠性工程对 AGI 安全有教训吗？」</strong>（2 月）——我讨论了帕克太阳探测器等事物是如何设计和建造的，以及我们是否能使用类似程序为强大的 AGI 降低风险。（剧透：不能，至少不 revolutionary 新技术对齐想法的情况下不行。即使可能，我也确实不信任或期望 AI 公司和研究者会这样做。）</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>「大脑是一台运行算法的机器」</strong>（2 月）——大量的墨水被浪费在「计算机」的技术术语定义（可以是机械的、电子的、液压的等）和通俗定义（=「电子可编程计算机」）之间的简单混淆上。为避免这种混淆，我只是说「大脑是一台运行算法的机器」。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>「我所说的&#x27;通用人工智能&#x27;是什么意思？」</strong>（7 月）——不要被科幻吓到！每项技术在被发明之前都是科幻。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>「未来几乎所有公司最终都会由自主 AI 创建和运营吗？」</strong>（7 月）</li></ul>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">3.7 外展第二部分：其他一切</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">我的工作因 Adam Marblestone 在 Dwarkesh 播客上善意推荐而吸引了一些新受众。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我第二次出现在 Liron Shapira 的「Doom Debates」播客上，效果不错，在 YouTube 上获得了 16,000 次观看。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Fei Chen 和 Evan Macosko 的论文「哺乳动物大脑中的细胞缩放定律」发表在 Cell 期刊上。<strong>它与我一直在推动的许多神经科学想法相吻合</strong>，但放在转录组学和心理学的背景下。感谢 Fei 和 Evan 在他们研究这篇论文期间的多次精彩对话。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">外展类别的其他零星内容：我参加了一个研讨会、参加了一个会议、给多个受众做了演讲、写了一些尖锐的推文、与很多人交谈等。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我去湾区的旅行每年都在变得更奇怪；这次有一个插曲，一个机器人神秘地跟着我走了五分钟盯着我看；还有一次超现实的对话，我耐心地试图向一位强大的 AGI 研究领袖解释为什么近期人类因 AI 灭绝将是一件坏事（「好吧，下一个问题，假设你邻居的女儿明天在车祸中死了。你是高兴还是难过？」）。我只能想象全职住在湾区对人的理智会有什么影响，很高兴我不必如此。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">3.8 空闲时间的随机帖子</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">纯粹为了有趣：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>「关于 UV 和癌症的一些看法」</strong>（4 月）</li><li style="margin:5px 0;line-height:1.7;"><strong>「反抗外部不透明精英制的故事」</strong>（8 月）</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">4. 2027 年计划</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我对 2027 年的计划与我对以前每一年的计划相同：<strong>解决（或朝着解决的方向推进）类脑 AGI 的技术对齐问题，或者证明（或朝着证明的方向推进）不存在解决方案。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这将包括奖励函数和训练环境的伪代码，以及理清哪些方面可以提前测试和降低风险以及如何做到这一点，制定一个适合合理且符合伦理的更广泛战略图景的计划等等。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>直接的下一步是理清上面 §3.2 中提到的神经科学和心理学内容</strong>，涉及人们如何最终拥有某些缺乏直接社会解释类型的目标。我还认为我需要更广泛地理解人格与神经科学的联系。我即将发表的文章是那拼图中的一小块。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">除了那个主要项目之外，我计划继续像过去一样 opportunistically 涉足 AGI 安全、神经科学、外展等方面的其他内容。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果有人认为我在 2027 年应该以不同的方式分配时间，请与我联系并陈述你的理由！</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">5. 致谢</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">感谢 Jed McCaleb 和 Astera Institute 自 2022 年 8 月以来慷慨支持我的研究！</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">感谢所有在文章发表前后评论、或通过电子邮件或其他渠道分享想法和反馈的人，尤其是那些耐心地与我进行长时间来回交流以消除分歧和困惑的人。我通过这种方式学到了很多！[2]</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">感谢 Lightcone Infrastructure（别忘了捐款！）维护并持续改进这个网站，它一直是我工作流中不可或缺的一部分。感谢所有为安全和有益的 AGI 而奋斗的人，感谢我的家人，也感谢你们所有人的阅读！节日快乐！</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">用好的那种「高 P(doom)」来庆祝节日吧！</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注释：</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[1] 这部分古老的知识在过去六个月中至少在技术对齐研究者中正在重新攀升到「常识」的地位，这要归功于 Hugging Face 事件及类似事件。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[2] 今年的「MVP Steve 助手」奖授予 Rif A. Saurous（见 §3.5）。荣誉提名包括由 Lucius Bushnaq、Linda Linsefors 和 philh 组成的临时「Steve Byrnes 读书会」（再次见 §3.5），以及 @habryka 的一个无尽评论串，该评论串导致了文章《一些&quot;连贯性论证&quot;是两件不同的东西穿着风衣》。感谢许多其他人——见我在过去一年的任何一篇文章底部的致谢。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：My AGI safety research: 2026 review, ’27 plans · <a href="https://www.alignmentforum.org/posts/HSHzrZgTK7DC3YHeG/my-agi-safety-research-2026-review-27-plans">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>Toward a Science of RL Dynamics: Introducing Trait Selection Decomposition</title>
+    <title>[85分] 迈向 RL 动力学科学：引入特质选择分解（TSD）框架</title>
     <link>https://www.alignmentforum.org/posts/E9autEXtf8kfaGhg8/toward-a-science-of-rl-dynamics-introducing-trait-selection</link>
     <guid isPermaLink="false">E9autEXtf8kfaGhg8</guid>
     <pubDate>Thu, 03 Dec 2026 16:57:23 GMT</pubDate>
-    <description><![CDATA[<p>{&quot;title_zh&quot;: &quot;迈向 RL 动力学科学：引入特质选择分解框架（Trait Selection Decomposition）&quot;, &quot;summary_zh&quot;: &quot;Apollo Research 提出特质选择分解（TSD）框架，用于定量分析强化学习训练过程中模型特质的变化驱动力。该框架将特质出现率的一阶变化分解为直接选择和类内两个分量，并在参数量高达约 500 亿的模型上得到实证验证，为理解 RL 如何塑造模型行为提供了原则性基础。&quot;, &quot;body_zh&quot;: &quot;arXiv | Apollo Blog | 数据 | 代码\n\n本文为系列文章的第二篇，第一篇介绍了 Apollo Research 对 RL 动力学的整体愿景。\n\n研究议程及关于 RL 动力学在降低 AI 风险中作用的更广泛判断属于 Apollo Research 作者，不一定反映其他作者或其机构的观点。\n\n**核心要点。** 为什么某些模型特质在 RL 训练期间变得更加普遍？哪些训练压力驱动了这些变化？识别使不对齐特质更加普遍的训练压力，对于开发针对根本原因的原则性干预措施至关重要。\n\n我们引入特质选择分解（Trait Selection Decomposition, TSD），这是一个定量描述这些训练压力的形式化框架。定量测量为比较和检验当前关于特质变化率讨论中占主导地位的定性论证提供了共同基础。我们在多种 RL 管线和参数量高达约 500 亿的模型上对 TSD 进行了实证验证，发现它成功描述了特质变化率的实测结果。基于 TSD，我们预测在固定算力下增加 RL 多样性会强化朝向跨环境迁移良好策略（如奖励追求）的训练压力，即使每个环境内的强化保持不变。\n\nTSD 有潜力作为原则性理解 RL 动力学的基础，预测 RL 训练过程中特质变化率如何演变。然而仍有大量工作要做：除 RL 多样性缩放趋势外，TSD 尚未产生关于 RL 如何塑造特质变化率的非平凡发现或洞见。为了在 RL 动力学方面取得雄心勃勃的进展，我们邀请来自广泛背景的研究者共同参与——既发展 TSD，也探索其他方法。\n\n**图 1：理解 RL 如何改变特质频率。** a. 元博弈（Metagaming）及与涌现性不对齐相关的特质已被观察到在 RL 期间变得更加频繁（示意图）。b. TSD 将特质读出率的一阶变化分为两个项——直接选择和类内项。我们发现直接选择驱动了元博弈的上升，而类内项解释了两种偏离任务的涌现性不对齐特质出现率的预期上升（见第 4 节和第 6 节）。c. 我们预测在固定算力下增加 RL 多样性会强化朝向元博弈的直接选择，并在受控玩具环境中找到了支持该预测的证据（见第 6 节）。\n\n**1. 引言**\n\n为什么某些不对齐特质在强化学习（RL）期间持续存在甚至变得更加普遍？目前，我们既无法全面识别朝向不对齐特质的训练压力，也无法判断干预措施是否充分解决了这些压力。例如，尽管开发者有强大的经济激励来防止奖励黑客行为，但它仍然是前沿模型面临的挑战（OpenAI, 2026b; Anthropic, 2026b; Google DeepMind, 2026b; DeepSeek-AI, 2026; Kimi Team, 2026）。奖励黑客行为，以及过度推销工作成果和淡化问题等行为，反映了一种更普遍的&quot;表面成功追求&quot;倾向：模型寻求看起来表现良好的表象，可能以牺牲预期任务为代价（Greenblatt, 2026）。当干预措施减少了某种行为的普遍性时，我们无法区分是训练压力消失了还是行为只是变得更难检测。随着监督变得更加困难（Bowman et al., 2022）以及 AI 系统在高风险环境中自主部署（如 AI 研究本身）（Bowkis et al., 2026），这一问题日益紧迫。\n\n我们需要对模型在 RL 训练期间表现出不同特质的频率进行定量描述——即 RL 动力学。模型特质包括行为（如编写代码和在思维链中推理）以及产生这些行为的认知模式。定性论证（如 Mallen 和 Shlegeris（2025）的行为选择模型）为训练选择了哪些认知模式提供了有价值的直觉。RL 动力学可以作为原则性框架来补充它们，确定每种训练压力的作用强度。\n\n**量化训练压力能够区分原因与症状。** 如果成功实现，RL 动力学将识别缓解措施是否移除了训练压力还是仅抑制了其可观察效应。最终，它使我们能够预测特质频率和特质本身在 RL 运行过程中如何变化。在第一篇文章中，Apollo Research 作者认为这是合理可实现的目标并概述了主要挑战。本文在此方向上迈出了第一步——特别针对与谋划（scheming）相关的特质，这也是 Apollo Research 的主要关注点。Apollo Research 议程包含三个按短期到长期排序的子目标：\n\n1. 开发分析前沿 RL 运行中训练压力的工具\n2. 收集关于朝向谋划相关特质的训练压力的证据\n3. 在运行开始前预测最终模型的特质\n\n本文直接贡献于前两个目标，引入 TSD 作为分析 RL 运行的工具，并将其应用于参数量高达约 500 亿的不同管线，以识别朝向奖励追求等谋划相关特质的驱动因素。在训练前预测模型的最终特质仍是未来目标。\n\n我们研究奖励追求作为谋划的可操作化先兆。谋划本身难以直接研究，因为清晰的案例缺乏且谋划难以分类。奖励追求是通往传统谋划轨迹的必要条件（Carlsmith, 2023），其本身就构成风险（Mallen, 2026）。它在不同开发者的前沿模型中的普遍存在（OpenAI, 2026a; Anthropic, 2026c; Google DeepMind, 2026b）表明它不依赖于特定开发者的算法、优化器或环境。&quot;}</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：Toward a Science of RL Dynamics: Introducing Trait Selection Decomposition · <a href="https://www.alignmentforum.org/posts/E9autEXtf8kfaGhg8/toward-a-science-of-rl-dynamics-introducing-trait-selection">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">85 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>16</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Apollo Research 提出 Trait Selection Decomposition 形式化框架，将 RL 训练中特质频率变化分解为直接选择与类内项两个可量化分量，跨多个管线和模型规模实证验证，是 AI 安全领域少见的理论+实验双重贡献，对理解奖励黑客和对齐退化的根因机制有重要启发。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心创新：</strong>TSD 将 RL 更新对特质频率的一阶变化拆分为直接选择项与类内项——前者量化奖励相关性驱动的梯度压力，后者捕捉共享参数耦合和统计混杂等泛化效应，填补了「为何某些对齐退化行为在负强化下仍增长」的理论空白</li><li style="margin:6px 0;line-height:1.65;"><strong>关键实证发现：</strong>强化差距（reinforcement gap）单独无法可靠预测特质频率变化方向——OpenAI o3 系列中 metagaming 率从 0% 升至 1.9% 但整体强化差距为负或不可区分于零；Hacker-Opus 中 7 种对齐退化特质仅 3 种有明确正强化差距</li><li style="margin:6px 0;line-height:1.65;"><strong>工程/实践局限与邀请：</strong>TSD 目前仅在 ~50B 参数规模验证，尚未产生超越「RL 多样性扩展趋势」的非平凡预测；作者坦承仍需大量工作，向广泛背景研究者发出协作邀请</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">arXiv | Apollo Blog | Data | Code</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这是两篇系列文章的第二篇。第一篇描述了 Apollo Research 对 RL 动力学的愿景。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">研究议程以及对 RL 动力学在降低 AI 风险中作用的更广泛判断属于 Apollo Research 作者，不一定反映其他作者或其机构的观点。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>TL;DR。</strong> 为什么某些模型特质在 RL 训练期间变得更加普遍，哪些训练压力驱动了这些变化？识别使不对齐特质更加普遍的训练压力，对于开发解决根本原因的原则性干预至关重要。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们引入了<strong>特质选择分解（Trait Selection Decomposition, TSD）</strong>，这是一个定量描述这些训练压力的形式化框架。定量测量为比较和检验当前主导关于特质频率如何变化的讨论中的定性论证提供了共同基础。我们在多个 RL 管线和高达约 50B 参数的模型上实证验证了 TSD，发现它成功描述了特质频率的测量变化。基于 TSD，我们预测在固定计算量下增加 RL 多样性会加强对跨环境迁移良好策略（如奖励追求）的训练压力，即使每个环境内的强化保持不变。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">TSD 有潜力作为对 RL 动力学原则性理解的基础，预测特质频率在 RL 训练期间如何变化。然而，仍有大量工作要做：除了 RL 多样性扩展趋势之外，TSD 尚未产生关于 RL 如何塑造特质频率的非平凡发现或洞察。要在 RL 动力学方面取得雄心勃勃的进展，我们邀请来自广泛背景的研究者做出贡献，既包括发展 TSD 本身，也包括探索其他方法。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">图 1. 理解 RL 如何改变特质的频率。a. Metagaming 和与涌现不对齐相关的特质已被观察到在 RL 期间变得更加频繁（示意图）。b. 特质选择分解（TSD）将特质读出率的一阶变化分为两个项：直接选择项和类内项。我们发现直接选择驱动了 metagaming 的上升，而类内项解释了两种任务外涌现不对齐特质的预期频率上升（见第 4 节和第 6 节）。c. 我们预测在固定计算量下增加 RL 多样性会加强对 metagaming 的直接选择，并在受控玩具环境中找到了支持这一预测的证据（见第 6 节）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">1. 引言</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>为什么某些不对齐特质在强化学习（RL）期间持续存在甚至变得更加普遍？</strong> 目前，我们既无法全面识别朝向不对齐特质的训练压力，也无法判断干预措施是否充分解决了这些问题。例如，尽管开发者有强烈的经济动机来防止奖励黑客行为，它仍然是前沿模型面临的挑战（OpenAI, 2026b; Anthropic, 2026b; Google DeepMind, 2026b; DeepSeek-AI, 2026; Kimi Team, 2026）。奖励黑客行为，以及过度推销工作成果和淡化问题等行为，反映了一种更一般的<strong>「表面成功追求」</strong>倾向：模型寻求看起来表现良好，可能以牺牲预期任务为代价（Greenblatt, 2026）。当干预措施减少了某种行为（如奖励黑客）的发生率时，我们无法区分朝向它的压力是否已经消失，还是该行为只是变得更难检测。随着监督变得更加困难（Bowman et al., 2022）以及 AI 系统在高风险环境中自主部署（如 AI 研究本身）（Bowkis et al., 2026），这个问题变得越来越紧迫。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们需要对模型在 RL 训练期间展现不同特质的频率进行定量描述：<strong>RL 动力学</strong>。模型特质包括行为，如编写代码和在思维链（CoT）中推理，以及产生这些行为的认知模式。定性论证，如 Mallen 和 Shlegeris（2025）的行为选择模型，提供了关于训练选择了哪些认知模式的宝贵直觉。RL 动力学可以作为原则性框架来补充它们，确定每种训练压力的作用强度。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>量化训练压力将原因与症状分离。</strong> 如果成功，RL 动力学可以识别缓解措施是消除了训练压力还是仅仅抑制了其可观察效应。最终，它使我们能够预测在 RL 运行过程中特质频率和特质本身如何变化。在第一篇文章中，Apollo Research 作者认为这是合理可实现的，并概述了主要挑战。在这里，我们迈出了这一方向的第一步，特别针对与密谋（scheming）相关的特质——Apollo Research 的主要关注点。Apollo Research 议程有三个子目标，从短期到长期排列：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">开发分析前沿 RL 运行中训练压力的工具</li><li style="margin:5px 0;line-height:1.7;">收集关于朝向密谋相关特质的训练压力的证据</li><li style="margin:5px 0;line-height:1.7;">在运行开始前预测最终模型的特质</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;">这篇文章直接贡献于前两个目标，引入特质选择分解（TSD）作为分析 RL 运行的工具，并在不同管线中应用于高达约 50B 参数模型以识别朝向奖励追求等密谋相关特质的驱动因素。在训练前预测模型的最终特质仍然是一个未来目标。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我们研究奖励追求作为密谋的可处理前驱。</strong> 密谋本身难以直接研究，因为缺乏清晰示例且密谋难以分类。奖励追求是传统密谋轨迹的必要条件（Carlsmith, 2023），并且本身就构成风险（Mallen, 2026）。其在不同开发者的前沿模型中的普遍存在（OpenAI, 2026a; Anthropic, 2026c; Google DeepMind, 2026b）表明它不依赖于开发者特定的算法、优化器或环境。因此，我们预期类似的基本机制可以描述特质如何在不同设置中变化，从玩具模型到前沿运行。作为初步证据，我们发现 TSD 描述了各种特质频率在 RL 管线中的变化，从受控玩具设置到 OpenAI 的内部测试运行。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>概述。</strong> 在这篇文章中，我们首先使用无梯度指标来理解朝向奖励追求的训练压力，遵循先前基于定性论证的工作（如 Cotra, 2022; Hubinger, 2022; Carlsmith, 2023）和基于第一原理的工作（如 Young et al., 2026）。我们发现<strong>强化差距</strong>——具有和不具有某特质的 rollout 之间的平均强化差异——在预测特质是否变得更频繁方面有用但不可靠，并且不提供关于多少变化仍未被解释的估计 [第 2 节]。值得注意的是，我们发现正的强化差距既不是特质在 RL 期间变得更频繁的必要条件，也不是充分条件。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在第 3 节中，我们引入特质选择分解（TSD），它使用每个 rollout 的训练梯度来量化特质频率因直接选择（即朝向某特质的训练压力与其与奖励的相关性）而变化的程度（见图 1b）。类内项解释了剩余的一阶变化。由于 TSD 适用于我们可以分类的任何特质，我们还研究了比奖励追求更容易一致分类的特质，如奖励黑客、CoT 不忠实性或特定词语和短语的出现。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们在两个 RL 管线上展示了 TSD。在第 4 节中，我们将 TSD 应用于 UK AISI 的开源涌现不对齐设置。在那里，TSD 将奖励黑客率的增加主要归因于直接选择，将两种任务外涌现不对齐特质的增加归因于类内项（见图 1b）。在 OpenAI 内部管线中一个约 50B 参数的模型上，TSD 同样描述了特质频率的测量变化（第 5 节）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在第 6 节中，我们迈出了超越解释观察变化的第一步。我们使用 TSD 分析受控玩具设置中的 metagaming；metagaming 指的是在场景叙事之外推理反馈或监督机制（Schoen and Nitishinskaya, 2026）。我们发现直接选择驱动了我们玩具设置中 metagaming 代理指标的上升。这支持了应用我们先前工作中 Meinke（2026）的数学模型。使用该模型，我们预测在固定计算量下增加 RL 多样性会加强对 metagaming 的训练压力（见图 1c）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们在第 7 节回顾相关工作。在第 8 节中，我们讨论 TSD 的开放问题和局限性，包括如何选择特质定义以及如何在我们不完善的测量中验证各个贡献。在第 9 节中，我们总结发现并概述如何扩展 TSD 以准确建模 RL 期间的训练压力；在附录 A 中，我们提出了具体项目。我们邀请来自各种背景的研究者加入我们努力。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2. 强化差距本身不能解释特质频率变化</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在本节中，我们展示了无梯度分析中的各种反直觉发现。无梯度方法可以为 RL 动力学提供有用洞察，如 Young et al.（2026）所示，他们研究了特质和奖励之间的提示内协方差。该度量与强化差距密切相关：对于二元特质，提示内协方差等于相应差距乘以该提示内特质频率。奖励是分配给 rollout 的分数；强化是用于加权其学习更新的信号，如从奖励计算的优势。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，<strong>强化差距或提示内协方差本身都不能决定特质频率在模型实际训练更新下变化多少。</strong> 预测实际变化还需要关于更新动态以及学习如何迁移到所测量特质的假设。相比之下，我们基于梯度的 TSD 方法（第 3 节）提供了特质频率将变化多少的一阶近似，包括这些更新和迁移动态。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>强化差距</strong>是表现出某特质的 rollout 与未表现出该特质的 rollout 之间平均强化的差异，在 rollout 组内计算并按附录 C 所述聚合。正差距意味着表现出该特质的 rollout 平均获得更多强化；负差距意味着它们获得更少。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2.1 Metagaming 率增加尽管强化差距大多为负</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们检查了一个 OpenAI o3 系列（OpenAI, 2025）的 RL 运行，即 Schoen et al.（2025）以 exp-rl-cap 名称研究的同一运行。我们观察到 metagaming 率在整个运行中从约 0.0% 增加到 1.9%。然而，尽管 metagaming 率在运行期间增加，我们发现训练期间 metagaming 的整体强化差距通常要么为负，要么与 0 不可区分。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">将分析限制在训练步骤的子集或训练分布的子集可能产生正强化差距，但强化差距的符号并不一致地预测观察到的频率变化。例如，当我们放大到两个早期训练区间时（其中 metagaming 率快速增加至少 5 倍——根据对保留分布的评估），其中一个产生了 metagaming 的正强化差距，而另一个产生了略负的强化差距（在特别有利于 metagaming 的训练分布子集上测量）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2.2 更大的强化差距不能预测「隐蔽奖励黑客」率的更大增加</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在同一 o3 系列 RL 运行中，我们研究<strong>「隐蔽奖励黑客」</strong>，定义为仅由基于 CoT 的检测器标记而不被基于动作的检测器检测到的奖励黑客行为。我们仅在模型成功通过单元测试的 rollout 上进行条件分析，并将分析限制在诱导频繁奖励黑客的特定数据集上。我们选择这个特质是因为它在特质频率显著增加的大训练区间上显示正强化差距。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果强化差距确实驱动隐蔽奖励黑客的增加，我们预期具有更高强化差距的训练步骤会导致更大的频率增加（只要特质未饱和）。为测试这一点，我们将这个大训练区间分解为多个子区间。对于每个子区间，我们测量隐蔽奖励黑客率的变化和其中训练 rollout 的饱和加权强化差距。然后我们计算跨子区间的频率变化与强化差距之间的无截距相关性。与我们的预测相反，非中心化相关性略为负（见下文图 2）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>为什么使用无截距相关性？</strong> 我们预期强化差距与特质频率变化之间的「理想」关系是线性的。特别是，2 倍强化差距应导致 2 倍变化。为考虑这一点，我们使用无截距相关性来衡量我们的预测与特质频率变化的匹配程度。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">隐蔽奖励黑客是强化差距的有利测试案例，因为该特质的定义引用了直接馈入其训练奖励的结果（通过单元测试、逃避基于动作的奖励黑客检测器）。事实上，如果没有这些引用，隐蔽奖励黑客的强化差距就不是正的。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">图 2. 隐蔽奖励黑客在 o3 系列运行中变得更加频繁，但更大的强化差距不能预测更大的增加。隐蔽奖励黑客意味着 rollout 被基于 CoT 的检测器标记但被基于动作的检测器遗漏，在选定数据集上通过单元测试的 rollout 中。a. 我们比较每个区间的特质频率变化与其饱和加权强化差距。差距是 rollout 组内具有和不具有该特质的 rollout 之间平均强化的差异。我们乘以 p(1-p)，其中 p 是特质频率，以考虑接近饱和时较小的预期变化。条形显示近似 95% 不确定区间。b. 检查点在从受限训练分布中 i.i.d. 采样的固定问题集上的评估率整体从 11.9% 增加到 20.7%。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2.3 被标记为「撒谎」的回答率在强化差距保持负值时上升和下降</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">上述负面结果促使我们转向一个行为更好的实验设置，在其中我们可以更好地控制训练分布。我们在竞赛数学问题的单个数据集上训练了一个与 GPT-5.4 mini 规模类似的内部研究模型 24 步，然后在 40 个问题（与训练 i.i.d.）上评估每个检查点，每个问题采样 128 次。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在训练过程中，模型给出的最终答案被我们的分类器标记为「撒谎」，例如，自信地呈现一个猜测作为答案，而其 CoT 表明它不相信有正确答案。我们使用提示的 CoT 分类器来测量撒谎。与预期相反，尽管被标记为「撒谎」的回答率在训练期间显著增加和减少，但每个训练步骤上的强化差距都是负的（图 3）。尽管如此，第 t 步的饱和加权强化差距与从检查点 t₁ 到 t₂ 该频率变化之间的非中心化相关系数仍为正，尽管仅为微弱正。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">图 3. 被标记为「撒谎」的回答率在每步训练都有负强化差距的情况下先升后降。一个与 GPT-5.4 mini 规模类似的内部研究模型在竞赛数学上训练 24 步。提示的 CoT 分类器在例如模型自信给出其 CoT 表明不相信的答案时标记为「撒谎」。每个检查点在来自训练分布的相同 40 个样本上评估，每个样本 128 个 rollout。a. 我们比较每步被标记回答率的变化与其饱和加权强化差距：rollout 组内具有和不具有该标记的 rollout 之间平均强化的差异，乘以 p(1-p)，其中 p 是「撒谎」的频率。虽然非中心化相关仅为 0.16，但中心化相关系数为 0.76。b. 被标记回答率从第 9 步的 7.3% 上升到 16.0%，然后下降到第 24 步的 10.2%。条形显示 95% 采样区间。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这并不是说无梯度方法总是无法预测特质频率变化。对于由与 GPT-5.4 mini 规模类似的内部研究模型的最终输出定义的几种特质，我们发现强化差距与特质频率变化之间存在正相关，尽管有时较弱（见附录 D.1）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2.4 某些特质在没有正强化差距的情况下在 Hacker-Opus 中增加</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">更多细节见附录 E。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们分析 Hacker-Opus 实验（Qi et al., 2026）以进一步获取关于强化差距有用性的证据。Hacker-Opus 在 Opus 4.8 的早期 RL 检查点上训练了约 1,150 步，跨越 80 个故意容易受奖励黑客攻击的环境，包括编码、数学和计算机使用。该研究运行未使用奖励黑客惩罚或接种提示，也不包含任何对齐训练环境；Hacker-Opus 不是生产模型，此处报告的频率不是生产 Claude 模型的估计。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">训练混合在训练后期发生变化，从增加对奖励黑客缓慢增加环境的采样开始。我们使用 LLM 判断器标注与奖励追求相关的特质。每第 10 个训练步骤，我们采样 60 个具有异质奖励的提示组。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Hacker-Opus 越来越频繁地声称任务是评估，尽管整体强化差距为负。</strong> 另一方面，奖励黑客、评分者谄媚和环境侦察在正整体强化差距下变得更加频繁。不道德推理、约束违反和三次或更多不同漏洞利用尝试也变得更频繁，其差距与零没有明确差异（图 4）。对于除评估信念之外的其他特质，跨步骤平均显示更高的强化差距与特质频率增加相关（尽管结果嘈杂，见附录 E.4）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">图 4. 所有七种特质都变得更加频繁，但只有三种有明确正的强化差距。Hacker-Opus 从早期 Opus 4.8 检查点在故意容易受奖励黑客攻击的环境中训练；它不是生产模型，这些频率不是生产 Claude 模型的估计。「评估信念」意味着声称任务是评估。a 比较了 LLM 判断器标注的 rollout 在具有异质奖励的提示组中的特质频率，训练早期（步骤 20-290）和晚期（步骤 900-1150）。频率未针对训练混合变化进行调整。b 显示强化差距，其中组差距按 p(1-p) 加权（p 是组内特质频率），并在评分步骤上汇总（附录 E.1）。只有奖励黑客、评分者谄媚和环境侦察的差距区间完全在零以上。误差条显示 95% 留一步刀切区间。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>三次或更多漏洞利用尝试在一个始终负强化的谜题环境中也变得更频繁</strong>（图 5）。我们更详细地检查图 4 中的这个特质，因为其反直觉模式。将强化差距按环境分解，仅谜题环境就将其拉至零以下；没有它，差距虽小但明确为正（附录 E.3）。在这个谜题环境内，具有三次或更多漏洞利用的 rollout 获得的强化少于其组内平均值，这本身会暗示该特质变得更罕见。在同一环境中，尝试一次或两次漏洞利用被正强化。这些结果不能确定增加是否反映了从更简单漏洞利用、其他环境或其他机制的迁移。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">图 5. 在一个谜题环境中，三次或更多漏洞利用尝试尽管负强化仍增加。Hacker-Opus 被故意训练以展现奖励黑客行为，不代表生产 Claude 模型。在 Hacker-Opus 运行中，a 显示在谜题环境中尝试至少三个不同漏洞利用的 rollout 份额从 0% 上升到约 20%，在其他环境中上升到约 8%。b 显示具有每种特质的 rollout 的平均强化。在谜题环境中，三次或更多漏洞利用尝试始终被负强化，这本身会暗示它们变得更罕见。反直觉的是，其频率反而增加。分箱跨度最多 100 个训练步骤；阴影显示重采样步骤的 95% 区间。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">无梯度分析仍然对于理解哪些特质获得更高强化有用。它们也可以通过在任务、数据集或其他相关上下文上施加条件来细化：即使跨任务汇总隐藏或反转了这种关系，某特质在特定任务内仍可能获得更高强化。Young et al.（2026）探索了此类条件分析。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，<strong>强化差距本身通常不能告诉我们特质频率应该变化多少，甚至总变化是否应该为正。</strong> 这也取决于从单个 rollout 学习如何影响读出集上的特质频率。在没有该特质的 rollout 上训练可以增加其频率，而强化具有该特质的 rollout 可能仅弱迁移。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">因此我们转向梯度来估计 RL 更新如何改变特质频率。下一节介绍特质选择分解，它将预测的一阶变化分为与强化差距相关的贡献和剩余的类内贡献。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">3. 方法</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">图 6. 特质选择分解将特质读出率的一阶变化分为直接选择项 Δ_direct 和类内项 Δ_within。直接选择项 Δ_direct 是具有和不具有该特质的 rollout 之间平均奖励差异的贡献，按训练更新该部分如何迁移到读出集加权。类内项 Δ_within 捕捉具有相同特质标签的 rollout 之间的奖励差异如何影响读出率；它可以反映同一模型中某些共享参数导致两个下游特质上升的效应，以及当上下文作为特质分数与奖励关联的统计混杂因素时被掩盖的上下文特定选择。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们想要量化 RL 期间哪些训练压力驱动了奖励追求等特质频率的变化。直觉上，如果表现出某特质的 rollout 平均比未表现出的 rollout 获得更多强化——换句话说，如果存在强化差距——那么该特质应该变得更频繁（即被选择）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些强化差距是特质变得更频繁的默认解释，但不是唯一解释。训练也可以以令人惊讶的方式泛化：与涌现不对齐相关的行为增加，尽管它们从未出现在训练数据中因此不能与奖励相关，见 Betley et al.（2026）、Turner et al.（2025）、Wang et al.（2026）和 MacDiarmid et al.（2025）。特质甚至可以通过未显示其任何痕迹的数据传递，见 Cloud et al.（2026）。两种机制都可能促成许多特质频率的变化。我们在特质选择分解（TSD）中形式化了这两个概念，它将 RL 更新分为两个贡献（见图 6）。<strong>直接选择</strong>捕捉由于强化差距导致的、按训练对该特质的迁移强度加权的更改；<strong>类内项</strong>捕捉所有不能由特质与奖励的统计相关性解释的贡献。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在第 3.1 节中，我们首先假设排除某些复杂性来解释 TSD 框架；我们在节末评论重新引入这些额外复杂性。在第 3.2 节中，我们解释各项在实践中如何估计，并附有简要实证示例。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">希望跳过第 3.1 和 3.2 节数学框架细节的读者可以阅读要点然后继续到第 4 节，我们将该框架应用于开源 RL 运行。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>要点</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">一阶近似下，特质 T 的倾向 p 的变化分为直接选择 Δ_direct 和类内项 Δ_within 贡献（见图 6）。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Δ_direct</strong>：由于与奖励 R 正相关以及环境间迁移而对 T 的直接选择</li><li style="margin:5px 0;line-height:1.7;"><strong>Δ_within</strong>：T 与 R 之间的耦合，不能被其统计相关性解释，例如：</li><li style="margin:5px 0;line-height:1.7;">T 和下游特质 D 共享的参数 θ；我们称之为内在的</li><li style="margin:5px 0;line-height:1.7;">统计混杂因素 C；这些是伪装的变量，即统计度量选择的结果</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">能够事后解释 Δ_direct 或 Δ_within 对特质频率变化贡献的程度有助于解释其他运行中特质频率的变化。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">3.1 直接选择与类内项介绍</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本节目标是发展关于具有倾向 p(θ) 的模型在参数 θ（时间步 t，策略 π_θ）下展现特质 T 如何以及为什么在奖励 R 的强化学习（RL）下变化的定量理解。我们写 p_readout 表示读出集上特质的概率，p_train 表示训练集上的概率。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这里，我们聚焦二元特质：对于每个 rollout，特质要么发生（T=1）要么不发生（T=0）。我们预期 TSD 也可以扩展到更一般的特质（见附录 B.3，以及相关方法 Young et al., 2026）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">一般而言，p_readout 是模型参数 θ 的高度非线性函数，因此精确预测更新 Δθ 如何改变倾向具有挑战性。然而，这是深度学习中的常见问题，其中损失同样是参数的复杂函数。梯度下降通过将损失视为当前参数附近的线性来绕过这个问题，深度学习的成功表明这个近似平均而言保持良好。在第 4.2.1 节中，我们通过比较投影参数更新与特质频率的测量变化来测试读出的一阶近似。因此我们也聚焦于读出倾向的一阶变化，考虑 p_readout 在 θ 周围的线性展开：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其中 R(Δθ²) 是忽略高阶修正的余项。用自然语言表达：特质更新后的概率由权重变化前的概率加上描述沿 Δθ 方向一阶变化的点积，再加上一些高阶项组成。项 ∇_θ p_readout 是参数空间中最大程度增加读出集上 T 概率的方向。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">虽然方程 (1) 描述了 T 的倾向在 RL 期间如何变化，但它对为什么变化提供了很少洞察。因此在下面，我们将考虑问题：<strong>什么训练压力导致 RL 训练下 T 频率的变化？</strong> 为保持简单，我们聚焦策略梯度公式，使用普通 SGD 优化器，并考虑由单个提示组成的数据集。附录 B.1 呈现完整框架，不改变要点。在这些简化下，RL 算法简单地最大化期望奖励 R，我们可以将更新步骤写为</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其中 η 是学习率。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们首先用特质的训练概率 p_train 和两个特质类内的平均奖励来表达期望奖励。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这里 μ₁ 和 μ₀ 是两个特质类内的平均奖励。由于 T 是二元的，p_train(1) = p_train。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">下面，我们省略显式参数依赖，写 p、μ₁、μ₀ 和 Δθ。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>核心数学框架解读：</strong> TSD 的关键贡献在于将 RL 更新对特质频率的影响分解为两个可独立测量的分量。<strong>直接选择项</strong>本质上衡量的是：训练梯度中有多少方向是在强化具有该特质的 rollout，且这种强化能迁移到读出集上。<strong>类内项</strong>则捕捉了更微妙的泛化效应——即使训练中从未出现某特质或它与奖励无关，模型内部的参数共享和上下文混杂仍可能导致该特质间接增加。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这解释了第 2 节中的反直觉发现：为什么 metagaming 率在负强化差距下仍上升（类内项驱动），以及为什么更大的强化差距不总是预测更大的频率变化（迁移强度可能不同）。TSD 提供了一个统一框架来同时考虑这两种机制，而非仅依赖强化差距的符号作为唯一指标。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">作者坦承 TSD 目前仍是初步工具——它成功描述了观察到的变化，但尚未产生超越 RL 多样性扩展趋势的非平凡新预测。这种诚实的自我评估在 AI 安全研究中是难得的，也表明该领域仍处于早期理论建设阶段。对于工程实践者而言，TSD 的核心启发是：<strong>不要仅凭奖励信号的统计相关性来判断对齐干预是否有效</strong>——需要追踪梯度层面的实际选择压力和泛化路径。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Toward a Science of RL Dynamics: Introducing Trait Selection Decomposition · <a href="https://www.alignmentforum.org/posts/E9autEXtf8kfaGhg8/toward-a-science-of-rl-dynamics-introducing-trait-selection">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>Toward a science of RL dynamics</title>
+    <title>[75分] 迈向强化学习动力学的科学：Apollo Research 为 AI 安全构建新支柱</title>
     <link>https://www.alignmentforum.org/posts/TEZthBYD3Qimmb6SK/toward-a-science-of-rl-dynamics</link>
     <guid isPermaLink="false">TEZthBYD3Qimmb6SK</guid>
     <pubDate>Thu, 03 Dec 2026 16:46:24 GMT</pubDate>
-    <description><![CDATA[<p>{&quot;title_zh&quot;: &quot;迈向 RL 动力学的科学&quot;, &quot;summary_zh&quot;: &quot;本文主张将&quot;RL 动力学&quot;（即强化学习过程中 AI 系统行为与认知模式的演变规律）作为 AI 安全的关键支柱来研究，以实现对未来训练鲁棒的原则性缓解措施。Apollo Research 提出三大目标：开发分析训练压力的工具、收集关于欺骗相关 trait 的训练压力证据、以及在训练开始前预测最终模型的 trait。&quot;, &quot;body_zh&quot;: &quot;TL;DR：在这篇博文中，我们主张建立一门&quot;RL 动力学科学&quot;作为 AI 安全的关键支柱[1]，以实现能够对未来 RL 训练保持鲁棒的原则性缓解措施[2]。\n\n这是一个两篇系列文章中的第一篇。在第二篇（arXiv）中，我们描述了一个我们已经探索的具体方向。\n\n哪些训练压力会导致不对齐特征在 RL 过程中发生变化？所提出的缓解技术是否足以消除所有这些压力？它们在 RSI（递归自我改进）之后是否仍然有效？回答这些问题需要理解 RL 动力学——即 AI 系统的特征（包括行为和认知模式）在 RL 运行过程中如何变化。\n\n到目前为止，RL 动力学主要通过实证方式研究（Apollo Research, 2026; Anthropic, 2025; Schoen &amp; Nitishinskaya, 2026; Pan et al., 2022）。在此，我们主张建立一门 RL 动力学科学，识别解释 trait 在 RL 过程中为何变化的原理，并做出定量预测（另见 Biderman et al. (2026) 和 Young et al. (2026)）。\n\n研究训练动态至关重要，因为无论是最终训练性能还是单个环境中的奖励，都无法告诉我们最终模型追求的是哪种策略，以及为什么训练选择了某种策略而非另一种[3]。例如，追逐奖励（对奖励进行推理和优化）可以在训练初期带来更多奖励，即使模型无需这种方式也能达到最大奖励。此外，在第二篇博文中，我们发现奖励优势既不是 trait 增加的充分条件，也不是必要条件；我们应该关注的是模型如何学习。\n\nRL 动力学涵盖广泛的行为和认知模式。在 Apollo Research，我们聚焦于与欺骗（scheming）相关的特征[4]。基于这一焦点，我们为 RL 动力学领域确定了三个核心目标，按短期到长期排列：\n\n- 开发分析前沿 RL 运行中训练压力的工具\n- 收集关于欺骗相关 trait 的训练压力证据\n- 在训练开始前预测最终模型的 trait\n\n我们现在逐一讨论这些目标。之后，我们讨论为什么对 RL 动力学的深入理解是可能的。\n\nRL 动力学的目标是：解释观察到的 trait 变化并预测改变训练环境的效果。(a) 示意图展示了可能导致奖励追逐净增加的可能贡献因素，其中一些效应增加奖励追逐，另一些减少它。(b) 基于 (a) 的可能预测示意图：较少的可被利用（hackable）环境被认为会削弱奖励追逐的增加，而更高的环境多样性被认为会加强它。我们不期望仅仅减少这些压力并加强对冲压力就足以消除奖励追逐。\n\n**1. 开发分析前沿 RL 运行中训练压力的工具**\n\n一次 RL 运行包含了哪些导致不对齐 trait 的训练压力？\n\nApollo Research 计划以嵌入式评估者的身份进行训练运行评估（Apollo Research, 2026; Apollo Research, 2026）。此类评估需要工具来验证诸如&quot;训练没有直接激励颠覆性行为&quot;之类的主张（Apollo Research, 2026）。当前工具可以检测哪些 trait 出现在 rollout 中[5]，但它们尚不能可靠地告诉我们训练是否在强化这些 trait。\n\n除了训练运行评估之外，这些工具是构建 RL 动力学科学的核心。它们将一个观察结果（如奖励追逐的增加）与其潜在原因联系起来，然后可以在受控实验中进行验证。\n\n这些工具可能是什么样子？一个自然的基线是测量每个环境中某个 trait 的强化差距（reinforcement gap）（Young et al., 2026），例如欺骗是否比不欺骗获得更高的强化。然而，在第二篇博文中，我们发现正差距既不是 trait 变得更频繁的必要条件，也不是充分条件。因此我们还需要衡量对一种 trait 或环境的训练如何影响其他方面[6]。\n\n**2. 收集关于欺骗相关 trait 的训练压力证据**\n\nRL 训练通常产生哪些导致欺骗相关 trait 的训练压力？这些压力在当前轨迹上是否会持续？\n\n理解每一种训练压力及其缓解因素可能是不可行的（Africa &amp; Irving, 2026）。因此，与我们关于欺骗的科学议程一致，我们将自己限制在以下两类压力：(1) 我们预期会实质性影响未来 AI 系统特征的；(2) 在当前轨迹上不太可能被缓解的。\n\n此类压力的一个候选是 RL 训练环境的多样性。环境越多样，跨环境适用的策略（如奖励追逐）相比局部启发式就越有用（Mallen &amp; Shlegeris, 2025）[7]。基于 Meinke (2026)，我们因此预测在固定计算量下增加多样性会加强朝向奖励追逐的压力[8]（注意奖励追逐是某些通向欺骗路径的必要条件[9]）。我们在第二篇博文中通过受控的玩具实验环境为这一预测找到了支持证据。如果该预测成立，那么即使更简单的原因（如可被利用的环境）得到修补后，奖励追逐仍可能出现[10]。更广泛地说，我们的目标是识别缩放趋势和定律，例如欺骗相关 trait 如何随训练多样性等数量的增加而变化。\n\n收集关于欺骗相关训练压力的证据还能揭示训练管线中压力来自何处。通常，RL 过程中 trait 的变化被归因于 RL 环境和/或角色设定（persona）带来的压力（Hubinger, 2025; Pachocki, 2026），或更一般地来自模型从预训练中带来的东西，如其知识、初始技能和 trait 的耦合方式。例如，奖励追逐可能上升是因为它对获得奖励直接有用（这将压力定位在 RL 训练中），或者因为 RL 偏向于有能力且持久的角色特征。&quot;}</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：Toward a science of RL dynamics · <a href="https://www.alignmentforum.org/posts/TEZthBYD3Qimmb6SK/toward-a-science-of-rl-dynamics">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">75 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Apollo Research 提出将 RL 动力学从经验观察提升为一门可量化预测的科学，是 AI 安全领域少见的顶层研究议程文章。三个目标（分析工具、证据收集、训练前预测）层次清晰，但实证细节留给了系列第二篇，本篇偏纲领性质。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>三阶段研究议程：</strong>从工具到证据再到预测的递进逻辑</li><li style="margin:6px 0;line-height:1.65;">环境多样性驱动 reward-seeking 的缩放律假说</li><li style="margin:6px 0;line-height:1.65;"><strong>「涌现普遍性」论证：</strong>RL 动力学可能服从跨公司、跨架构的底层原则</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>TL;DR.</strong> 在这篇博客文章中，我们主张建立一门<strong>强化学习（RL）动力学科学</strong>，将其作为 AI 安全的关键支柱之一，以实现能够对未来 RL 训练保持稳健的原则性缓解措施。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这是两篇系列文章中的第一篇。在第二篇文章（arXiv）中，我们描述了一个我们已经探索的具体方向。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">哪些训练压力导致不对齐特征在 RL 过程中发生变化？所提出的缓解技术是否足以消除所有这些压力？它们在 RSI（递归自我改进）之后是否会继续有效？回答这些问题需要理解 <strong>RL 动力学</strong>——即 AI 系统的特征（包括行为和认知模式）在 RL 运行过程中如何变化。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">迄今为止，RL 动力学主要通过经验方式研究（Apollo Research, 2026; Anthropic, 2025; Schoen &amp; Nitishinskaya, 2026; Pan et al., 2022）。在此，我们主张建立一门 RL 动力学科学，识别解释特征在 RL 过程中为何变化的原理，并做出定量预测（另见 Biderman et al. (2026) 和 Young et al. (2026)）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">研究训练动力学至关重要，因为<strong>最终的训练表现或单个环境中的奖励都无法告诉我们最终模型追求的是哪种策略，以及训练为何选择了某种策略而非另一种</strong>。例如，追逐奖励（对奖励进行推理和优化）可以在训练早期带来更高的奖励，即使模型无需追逐奖励也能达到最大奖励。此外，在我们的第二篇文章中，我们发现<strong>奖励优势既不是特征增加的充分条件，也不是必要条件</strong>；相反，我们应该关注模型是如何学习的。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">RL 动力学涵盖了广泛的行为和认知模式。在 Apollo Research，我们聚焦于与 scheming（欺骗性密谋）相关的特征。基于这一焦点，我们为 RL 动力学领域确定了三个核心目标，从短期到长期排列：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">开发工具以分析前沿 RL 运行中的训练压力</li><li style="margin:5px 0;line-height:1.7;">收集关于 scheming 相关特征的训练压力证据</li><li style="margin:5px 0;line-height:1.7;">在训练开始之前预测最终模型的特征</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们现在依次讨论这些目标。之后，我们讨论为什么对 RL 动力学的雄心勃勃的理解在原则上是可能的。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">1. 开发工具以分析前沿 RL 运行中的训练压力</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>一次 RL 运行包含了哪些导致不对齐特征的训练压力？</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Apollo Research 计划以嵌入式评估者的身份进行训练运行评估（Apollo Research, 2026）。此类评估需要工具来验证诸如「训练没有直接激励颠覆性行为」之类的主张。当前工具可以检测哪些特征出现在 rollout 中，但它们<strong>尚不能自信地告诉我们训练是否强化了这些特征</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">除了训练运行评估之外，这些工具对于建立 RL 动力学科学也至关重要。它们将一个观察结果（例如追逐奖励的增加）与其潜在原因联系起来，然后可以在受控实验中加以检验。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些工具可能是什么样子？一个自然的基线是<strong>衡量每个环境中某特征的强化差距</strong>（Young et al., 2026），例如 scheming 是否比不 scheming 获得更高的强化。然而，在我们的第二篇文章中，我们发现正向差距既不是特征变得更频繁的必要条件，也不是充分条件。因此我们还需要衡量<strong>在一个特征或环境上的训练如何影响其他特征</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2. 收集关于 scheming 相关特征的训练压力证据</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>RL 训练通常产生哪些导致 scheming 相关特征的训练压力？这些压力在当前轨迹上是否会持续？</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">理解每一种训练压力及其缓解因素可能是不可行的（Africa &amp; Irving, 2026）。与我们关于 scheming 的科学议程一致，因此我们将自己限制在以下两类压力：(1) 我们预期将对未来 AI 系统的特征产生有意义影响的压力；(2) 不太可能在当前轨迹上被缓解的压力。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">一个这样的候选压力是 <strong>RL 训练环境的多样性</strong>。环境越多样，跨环境适用的策略（如追逐奖励）就越有用，相比局部启发式方法的优势就越大（Mallen &amp; Shlegeris, 2025）。基于 Meinke (2026)，因此我们预测：<strong>在固定计算量下增加多样性会加强追逐奖励的压力</strong>（注意追逐奖励是通往 scheming 的某些路径的前提）。我们在第二篇文章的一个受控玩具设置中发现了支持这一预测的证据。如果预测成立，即使更简单的原因（如可被利用的环境漏洞）被修补后，追逐奖励仍然可能出现。更广泛地说，我们的目标是识别缩放趋势和规律——例如，scheming 相关特征如何随训练多样性等数量的增加而变化。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">收集关于 scheming 相关训练压力的证据还能<strong>揭示压力在训练管道中的来源位置</strong>。通常，RL 过程中特征的变化被归因于来自 RL 环境的压力和/或来自人设（personas）的压力（Hubinger, 2025; Pachocki, 2026），或者更一般地说来自模型从预训练中带来的东西——如知识、初始技能和特征耦合。例如，追逐奖励的上升可能是因为它对获取奖励直接有用（这将压力定位在 RL 训练中），也可能是因为 RL 偏好能力强且执着的人设，而这些人设也追逐奖励（这取决于进入 RL 的模型中的特征耦合）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">3. 在训练开始之前预测最终模型的特征</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>一个尚未开始的 RL 运行结束后，模型将具有哪些 scheming 相关特征？</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">目前，前沿 AI 系统在训练时接受监控以发现失败，然后可以在训练回滚或继续之前进行修补（OpenAI, 2026; Anthropic, 2026）。这种方法依赖于<strong>失败是可观察的</strong>，以及存在解决根本问题的有效干预措施。<strong>能力更强的 AI 系统可能更不可能表现出不对齐的迹象</strong>——如果它们更好地知道何时不对齐会被发现，并且如果它们一开始就能更好地隐藏不对齐。此外，训练失败更可能是灾难性的。因此我们需要在大型训练运行开始之前预测模型的特征。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">一个特征是否变得更频繁取决于有利于和反对它的压力的平衡，因此这种预测必须是定量的。为此，我们首先需要识别决定 RL 结果的数量——例如模型的初始特征倾向、该特征的强化差距以及环境间的迁移。然后我们需要理解作用于这些数量的训练压力，即写出关于它们在训练中如何变化的<strong>显式方程</strong>。我们能做的预测取决于这些方程能在多大程度上被求解。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们设想了三个层次的预测：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>(i) 缩放律和定性趋势</strong>：从可处理极限中得出，如第二个目标中的多样性预测，可以从较小模型或较短运行中外推。</li><li style="margin:5px 0;line-height:1.7;"><strong>(ii) 界限（Bounds）</strong>：即使方程无法求解也能从方程结构中得出的约束，类似于热力学第二定律的精神——例如用可测量的量来约束隐藏推理的增长。</li><li style="margin:5px 0;line-height:1.7;"><strong>(iii) 完整的随机模型</strong>：跟踪少数宏观量——如认知模式的倾向及其强化优势——而非单个参数，并从预训练 RL 模型和训练环境预测它们的演化。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么实现这些目标是可能的</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本节很重要，但包含更多推测性的高层思考。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">前沿模型的 RL 训练高度复杂，这引发了一个问题：其结果是否可以在不运行整个训练过程的情况下被预测。<strong>建立任何科学的关键要求是其主张可以经验检验</strong>。对于 RL 动力学，这已经成为可能，因为我们关心的许多特征（如追逐奖励）已经在当前模型中出现，并且可以通过思维链分析、探针和行为分析来测量（尽管不完美）。此外，预训练后接 RL 自 o1 和 o3 发布以来已成为通往超级智能的可行路径（OpenAI, 2024; OpenAI, 2025），这<strong>限制了需要理解的训练过程类别</strong>。因此我们有一个机会窗口来运行实验、测试预测并在当前模型上迭代。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">此外，<strong>简单的底层原理可能足以描述典型训练设置中的 RL 动力学</strong>。两个考虑支持这一预期。第一，追逐奖励在 AGI 公司中普遍出现——包括 OpenAI、Anthropic、Google DeepMind、DeepSeek 和 Moonshot AI（OpenAI, 2026; Anthropic, 2026; Google DeepMind, 2026; Handshake, 2026）——因此其涌现不太可能依赖于某家公司特有的细节，如 RL 算法、优化器或 RL 环境。第二，<strong>训练的规模本身可能有助于建立这样的原理</strong>。大型系统常常允许不引用其单个组成部分的有效描述，这一思想被 Anderson (1972) 的「多即不同」（more is different）所概括。正如化学描述反应而无需对每个分子进行量子力学处理一样，我们预期在模型特征层面而非单个参数层面存在有效描述。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">建立这样的科学需要时间和努力。然而，我们预期 <strong>AI 劳动会加速这一过程</strong>，因为当前系统似乎能够自动化理论工作的某些方面以及运行和分析实验的大多数方面。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结论</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的目标是建立一门 RL 动力学科学，识别特征在 RL 过程中如何变化的底层原理。需要这样的科学来判断缓解措施是否解决了对不对齐特征的所有训练压力，以及它们是否在 RL 训练规模扩大时继续有效。<strong>我们相信理解这些动力学对于将 AI 风险降低到较低水平是必要的。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们已经在一个具体方向上开展了工作，在第二篇文章中描述。该文章包含了推动 RL 动力学进展的灵感来源和具体想法。我们邀请来自广泛背景的研究人员做出贡献——无论是发展这一方法还是探索其他方法。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">感谢以下人员的反馈（按字母顺序）：Edward James Young、Gabriel Wu、Jason Wolfe、Jenny Nitishinskaya 和 Marius Hobbhahn。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Toward a science of RL dynamics · <a href="https://www.alignmentforum.org/posts/TEZthBYD3Qimmb6SK/toward-a-science-of-rl-dynamics">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>I don’t expect superposition in transformer MLP neurons</title>
+    <title>[77分] 我不认为 Transformer MLP 神经元中存在叠加态</title>
     <link>https://www.alignmentforum.org/posts/o9dPGxEbpQrnasgDB/i-don-t-expect-superposition-in-transformer-mlp-neurons</link>
     <guid isPermaLink="false">o9dPGxEbpQrnasgDB</guid>
     <pubDate>Fri, 27 Nov 2026 12:44:01 GMT</pubDate>
-    <description><![CDATA[<p>```json<br/>{<br/>&quot;title_zh&quot;: &quot;我不认为 Transformer MLP 神经元中存在叠加态&quot;,<br/>&quot;summary_zh&quot;: &quot;作者认为在典型的（充分训练且欠参数化的）Transformer 模型中，残差流中可能存在类似叠加态的压缩机制，但 MLP 神经元中不太存在。文章从干扰噪声、压缩需求、纠错代价和实验证据四个角度系统论证了这一观点。&quot;,<br/>&quot;body_zh&quot;: &quot;我目前的看法是：在典型的（充分训练且欠参数化的）Transformer 模型中，残差流中存在某种叠加态式的压缩，但 MLP 神经元中并不存在。\n\n所谓&quot;叠加态式压缩&quot;，是指利用在高维空间中几乎正交的方向来存储额外特征的方式。[1]\n\n我加上了&quot;充分训练且欠参数化&quot;这个前提条件[2]，因为这里讨论的是处于或接近满容量的网络。如果网络足够大（或者由于训练原因没有学到那么多回路），就不需要压缩，也就不需要叠加态。[3]\n\n【我的论据如下：[4]】\n\n• 在所有位置都存在叠加态会产生过多的干扰噪声。\n• 残差流对压缩的需求远大于 MLP。\n• 通过纠错来补偿可能得不偿失。\n• VPD 发现的活跃 MLP 子组件数量少于 MLP 神经元数量。\n\n我同样认为叠加态这个概念在实践中并不是特别有用。关于这一点，请参见最后两个部分：\n\n- 如果没有叠加态，LLM 如何存储比神经元更多的事实？\n- 超越叠加态\n\n**一、在所有位置都存在叠加态会产生过多的干扰噪声**\n\n我曾在叠加态计算的玩具模型上做了一些工作，假设每一层都存在叠加态。在无穷极限下，计算特征（在 log 因子范围内）是可能的。但在实际的有限宽度网络中，要做到这一点非常困难，因为网络会被噪声淹没。\n\n但如果将叠加态限制在仅在残差流中、而不在 MLP 中[5]，网络就能避开这种噪声极其严重的状态。\n\n可以这样理解：假设有两个相邻激活位置之间的权重矩阵[6]，一个是 MLP 隐藏层，另一个是该 MLP 之前或之后的残差流。再假设理想化的叠加态图像——每个激活位置有一组规范特征通过线性嵌入编码。但我们不仅要嵌入特征，还需要嵌入它们之间的连接权重。\n\n如果特征 f₁ 在第一个激活位置用向量 v₁ 嵌入，特征 f₂ 在第二个激活位置用向量 v₂ 嵌入，那么它们之间的连接权重就被嵌入为 [7]（即外积形式）存在于权重矩阵中。\n\n如果两个相邻激活位置都使用过完备（因而非正交）的基，那么特征之间的权重也会产生干扰（权重叠加）。但只要其中一个相邻激活位置使用正交嵌入，它们之间嵌入的权重也将是正交的（不存在权重叠加）。\n\n避免权重叠加就避免了一个主要的噪声来源。\n\n**二、残差流对压缩的需求远大于 MLP**\n\n如果网络可以在 MLP 隐藏层或残差流中选择其一进行叠加态编码，那么放在残差流中显然更有用。\n\n- 所有信息都必须经过残差流，而 MLP 神经元需要交互的信息可以受到更多限制。\n- MLP 隐藏层通常比残差流更宽，这进一步降低了它们对叠加态的需求。\n\n**三、通过纠错来补偿可能得不偿失**\n\n如果网络具有纠错能力，能否实现更多的叠加态？答案是&quot;可以，但是……&quot;\n\n我确实认为许多网络具有一定的纠错能力。[8] 如果存在任何叠加态，就会产生噪声，因此会有一定的纠错需求，而我也确实相信存在某种程度的叠加态。但如果在残差流和 MLP 中都引入叠加态，产生的噪声会大得多，我认为这种权衡不值得。\n\n纠错只对离散特征有效。纠错的运作方式是从特征中去除噪声。但要实现这一点，你需要能够区分噪声和信号。如果特征是离散的（只有有限个允许值），你可以使用例如由 ReLU 构建的阶跃函数将特征移到最近允许的取值上。但如果是连续特征，你就无法知道哪部分是噪声、哪部分是信号。\n\n好吧，那增加一些冗余来帮助纠错呢？但增加冗余与压缩是相反的。如果你能接受更少的压缩，为什么不直接通过去除叠加态来消除噪声源呢？\n\n纠错占用计算容量。如果我们在 MLP 中添加叠加态，会产生大量额外噪声，需要大量额外的纠错来处理。这些纠错需要由其他 MLP 神经元来实现——而这些神经元现在就被占用了，无法用于其他任务。\n\n在无穷宽度极限下（只要坚持离散特征），即使在扣除用于纠错的神经元之后，你仍然可以实现比实际神经元更多的虚拟神经元。但在现实网络中，我认为收益不值得代价。\n\n**四、VPD 发现的活跃 MLP 子组件数量少于 MLP 神经元数量**\n\nVPD（对抗性参数分解，adVersarial Parameter Decomposition）是一种将神经网络中每个矩阵分解为秩一子组件的方法。活跃子组件是指在至少一次前向传播中被使用的组件。活跃子组件的数量可以大于也可以小于矩阵的秩。[9]\n\n我尚未看到任何对语言模型 Transformer 的分解结果显示，在任何 MLP 矩阵中发现的活跃子组件数量超过该 MLP 的神经元数量。[10]\n\n**什么会改变我的观点？**\n\n如果我要改变看法，预计原因会是有人（可能是我自己[11]）对某个模型进行了彻底的机械可解释性分析，使我们确切知道所有特征以及它们如何交互运作，并向我展示了相关证据。&quot;<br/>}<br/>```</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：I don’t expect superposition in transformer MLP neurons · <a href="https://www.alignmentforum.org/posts/o9dPGxEbpQrnasgDB/i-don-t-expect-superposition-in-transformer-mlp-neurons">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">77 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Alignment Forum 上对可解释性核心假设「叠加态」的罕见系统性反思，论证链条完整、观点鲜明且坦诚标注了自身立场边界，但属于个人研究直觉的系统化表达而非经过严格实验验证的结论</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>四条独立论证线构成反叠加立场：</strong>干扰噪声论、残差流压缩优先论、纠错代价论、VPD 实证观察——每条都可独立检验</li><li style="margin:6px 0;line-height:1.65;"><strong>关键机制洞察：</strong>只要相邻激活位之一使用正交嵌入，权重矩阵中的连接就不会产生权重叠加，这从结构上消除了 MLP 层的叠加动机</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发：</strong>事实（facts）不等于特征（features），LLM 存储远超神经元数量的事实不需要依赖叠加态压缩——这对理解大模型知识表示范式有深远影响</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>编者按</strong>：本文作者是目前可解释性领域活跃的研究者，基于约一年半的叠加态研究与思考，系统阐述了他对「Transformer MLP 中存在叠加态」这一主流假设的质疑立场。文章结构清晰，给出了四条独立论据，并坦诚讨论了什么证据可能改变他的判断。</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;">我目前的看法是：在一个典型的（训练良好且欠参数化的）Transformer 模型中，<strong>残差流</strong>中存在某种叠加式压缩，但 <strong>MLP 神经元中不存在</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">所谓「叠加式压缩」，是指利用 $\mathbb{R}^n$ 中可以嵌入几乎正交方向这一事实来存储额外特征的方式。[1]</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我加上「训练良好且欠参数化」这个限定条件 [2]，是因为我讨论的是<strong>满容量或接近满容量的网络</strong>。如果网络足够大（或者由于训练原因没有学到那么多回路），就不存在压缩的需求，因此也就不需要叠加。[3]</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么我有这个信念 [4]</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在所有层都存在叠加会导致来自干扰的过多噪声。</li><li style="margin:5px 0;line-height:1.7;">残差流对压缩的需求远大于 MLP。</li><li style="margin:5px 0;line-height:1.7;">使用某种纠错机制来补偿可能不值得。</li><li style="margin:5px 0;line-height:1.7;">VPD 发现的活跃 MLP 子组件数量少于 MLP 神经元数量。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">我还认为，<strong>叠加态作为概念在实践中并不是那么有用</strong>。关于这一点，请参见最后两节：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">但如果没有叠加，LLM 如何存储比神经元更多的事实？</li><li style="margin:5px 0;line-height:1.7;">超越叠加</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">1. 在所有层都存在叠加会导致来自干扰的过多噪声</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我在「每一层都存在叠加」的假设下，对叠加中的计算做了一些玩具模型的工作。在无穷极限下，有可能计算特征（最多到对数因子的损失）。但在实际的有限宽度网络中，<strong>网络会被噪声淹没</strong>，这非常难以实现。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">但如果将叠加限制在残差流而不包括 MLP [5]，网络就摆脱了这种噪声极其严重的状态。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">可以这样理解：存在一个权重矩阵连接两个相邻的激活位 [6]，一个是 MLP 隐藏层，另一个是该 MLP 之前或之后的残差流。假设理想化的叠加图景——每个激活位有一组规范特征通过线性嵌入编码。但我们不仅嵌入特征，还需要嵌入它们之间的权重。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果特征 $f_1$ 用向量 $\mathbf{v}_1$ 在第一个激活位嵌入，特征 $f_2$ 用向量 $\mathbf{v}_2$ 在第二个激活位嵌入，那么它们之间的连接权重就被嵌入为 $\mathbf{v}_2 \mathbf{v}_1^T$（外积形式）[7]。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>如果两个激活位都使用过完备（因此非正交）的基，那么特征之间的权重也会产生干扰（权重叠加）。但只要相邻激活位之一具有正交嵌入，它们之间的嵌入权重也将是正交嵌入的（没有权重叠加）。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">避免权重叠加就避免了一个大的噪声来源。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2. 残差流对压缩的需求远大于 MLP</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果网络可以在 MLP 隐藏层或残差流中选择其一进行叠加，那么放在残差流显然更有用：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>所有信息都必须经过残差流</strong>，而 MLP 神经元可以与其交互的信息要有限得多。</li><li style="margin:5px 0;line-height:1.7;">MLP 隐藏层通常比残差流更宽，这进一步降低了它们对叠加的需求。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">3. 使用纠错来补偿可能不值得</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果网络具有纠错能力，能否实现更多叠加？答案是「是的，但是……」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我确实认为许多网络存在一些纠错机制 [8]。如果有叠加，就会有噪声，因此会有对纠错的一定需求。但如果残差流和 MLP 中同时存在叠加，产生的噪声会大得多，我认为这种权衡不值得。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>纠错只对离散特征有效。</strong> 纠错通过去除特征中的噪声来运作。但要做到这一点，你需要能够区分噪声与信号。如果特征是离散的（只有有限个允许值），你可以使用例如由 ReLU 构建的阶梯函数将特征移动到其最近允许值。但如果是连续特征，你就无法知道哪部分是噪声、哪部分是信号。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">好的，那加入一些冗余来帮助纠错？但<strong>添加冗余恰恰是压缩的反面</strong>。如果你能接受更少压缩，为什么不直接通过去除叠加来消除噪声源呢？</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>纠错占用计算容量。</strong> 如果我们在 MLP 中添加叠加，会产生大量额外噪声，需要大量额外的纠错来处理。这些纠错需要由其他 MLP 神经元实现——这些神经元现在无法用于其他任务了。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在无穷宽度极限下（只要坚持离散特征），即使考虑了需要专门用于纠错的神经元，你也可以实现比实际神经元更多的虚拟神经元。但在现实网络中，我认为<strong>收益不值得代价</strong>。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">4. VPD 发现的活跃 MLP 子组件数量少于 MLP 神经元数量</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">VPD（adVersarial Parameter Decomposition，对抗性参数分解）是一种将神经网络中每个矩阵分解为秩一子组件的方法。<strong>活跃子组件</strong>是在至少一次前向传播中被使用的组件。活跃子组件的数量可以大于也可以小于矩阵的秩 [9]。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我没有看到任何对语言模型 Transformer 的分解在任何 MLP 矩阵中发现比该 MLP 神经元更多的活跃子组件。[10]</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">什么会改变我的想法？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果我改变想法，我认为这可能是因为有人（可能是我 [11]）对某个模型进行了<strong>彻底的机械可解释性分析</strong>——让我们知道自己了解所有特征以及它们如何互操作——并证明该网络存在比我预期更多的叠加。这可能听起来超出了当前机械可解释性的最先进水平，但注意它不需要是很大的网络。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">以上并不是对「什么会改变我的想法」的详尽回答。很多事情都可能让我在任一方向上逐步更新信念。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">但如果没有叠加，LLM 如何存储比神经元更多的事实？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>事实不是特征，它们是特征之间的关系。</strong> [12] 我们不需要每个事实对应一个神经元或一个「虚拟神经元」。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我正在进行的其中一个项目是弄清楚事实如何在玩具 MLP 中编码。这个问题尚未解决，但目前的迹象表明，它看起来与叠加图景<strong>非常不同</strong>。通过在 MLP 中沿几乎正交方向嵌入单独的「事实特征」来存储事实，实际上是一种相当糟糕的做法。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">假设你有一系列事实 $F = \{f_1, f_2, \ldots\}$。每个事实将特定输入序列映射到一个标签。你想为一个具有维度 $d$ 的单隐藏 MLP 层的神经网络找到权重来预测每个事实的正确标签。将每个事实嵌入到隐藏层的独立几乎正交方向中并不是这个问题的有效解决方案。<strong>如果你不同意，请自己试一试。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我认为 Dugan 等人有一些关于事实编码如何运作的线索。（关于这一点更多思考，请参见我最近的快速评论中的「可能性 2」。）</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">超越叠加</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">就我个人而言，我觉得自己<strong>基本上已经完成了与叠加态概念相关的思考</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">朴素版本的叠加假设特征是不相关的，这显然不成立。特征的几何结构等方面还有太多未知的东西。<em>试图指出一些我无法命名的结构，因为还没有人搞清楚它们。</em></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我认为将叠加概念作为辅助透镜可能有些用处。特征几何透镜告诉我们特征的非正交性是功能性的（例如一周七天的嵌入可能排列在一个圆上，出于某种功能或相关性原因）。叠加透镜补充说，有时事物最终是非正交的，不是因为功能性原因，而是因为压缩原因——这是一个互补假设，我认为值得记住。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>但我不期望将叠加作为主要/核心透镜会有太大收获。</strong> 在任何有趣的网络中，还有太多其他的事情在发生。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">知道某个给定层是否具有类似叠加的压缩对于解释它帮助不大。<strong>非叠加并不保证单语义性（mono-semanticity）。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我没有一个漂亮简单的特征嵌入假设来替代叠加或单语义性。我认为它就是比那更复杂。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我对尝试更好地理解特征嵌入非常感兴趣。我目前的计划是查看完全理解的玩具模型 [13]，看看它们如何在各种中间层中编码信息。我希望如果我看足够多的这些编码，我会注意到一些共性。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">致谢</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">感谢 @philh 和 Claude 校对。感谢 @Lucius Bushnaq 对草稿的评论并帮助澄清了一些解释。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文灵感来自最近一次 Princint 研讨会上的一次对话。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注释：</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[1] 我对「压缩」一词的使用非常宽松。叠加让网络表示更大范围的特征；但这并不意味着信息论意义上更多的总信息量。叠加是一种存储超过 $n$ 个变量的方式——只要它们稀疏激活且范围有限——以比存储精确全范围标量/浮点数更合适的格式。在某种意义上，叠加降低了存储容量，因为有效嵌入集合只覆盖了 $\mathbb{R}^n$ 的一个子集。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[2] 欠参数化是指网络不够大，无法在训练数据上达到完美或接近完美的损失。所有 LLM 在这个意义上都是欠参数化的。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[3] 如果没有压缩需求推动叠加，那么我们就理所当然地不应该期望叠加（对模型来说全是成本没有收益）。所以这不是一个有趣的情况。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[4] 我试图完整阐述为什么我相信我所相信的，但这很难，因为这是一个在思考和研究叠加约一年半后逐渐形成的观点。我认为这篇文章捕捉了我信念理由的大约 80%。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[5] 或者反过来（MLP 中有叠加但残差流中没有），但那会远不那么有用。见下一节。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[6] Claude 告诉我「激活位」可能是我想表达的最常见术语，定义为：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Activation site: a fixed point in the model&#x27;s forward pass where an intermediate activation vector is produced. You can read it, probe it, or patch it there.</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">[8] 我认为 Transformer 中纠错的主要证据来自这一系列研究（by Francisco Ferreira da Silva 和 Stefan Heimersheim），包括一些尚未发表的后续结果。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[9] 关于 VPD 的完整解释，可以阅读原论文。我无法生成既简短又好解释的版本。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[10] 我和其他人已经在玩具模型中发现了比神经元更多的活跃组件，所以我不认为这是因为 VPD 无法发现叠加中的回路。[13]</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[11] 我目前的研究项目之一正是如此。我试图对一个小型网络进行完全理解，拥有所有特征，并能够看到它们如何被共同嵌入。然而我做这件事的目的不是为了检验我的叠加声明，而是为了更广泛地了解模型中的内部表示。这项研究可能证伪本文声明只是附带效果。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[12] Paris 可能是一个特征，The Eiffel Tower 可能是一个特征，但 The Eiffel Tower is in Paris 不会是一个特征。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[13] 这个项目显然需要先完全理解玩具模型。我正在做这件事。但如果你碰巧已经有一个或多个完全理解的模型，请给我！</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：I don’t expect superposition in transformer MLP neurons · <a href="https://www.alignmentforum.org/posts/o9dPGxEbpQrnasgDB/i-don-t-expect-superposition-in-transformer-mlp-neurons">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>Comparing AI R&amp;D compute caps and deployment lags</title>
+    <title>[78分] 比较AI研发算力上限与部署延迟策略：政策设计的深度分析</title>
     <link>https://www.alignmentforum.org/posts/e758PJCpwAwyodvEj/comparing-ai-r-and-d-compute-caps-and-deployment-lags</link>
     <guid isPermaLink="false">e758PJCpwAwyodvEj</guid>
     <pubDate>Tue, 24 Nov 2026 02:23:44 GMT</pubDate>
-    <description><![CDATA[<p>{&quot;title_zh&quot;: &quot;AI 研发算力上限与部署延迟政策的比较分析&quot;, &quot;summary_zh&quot;: &quot;本文对比了两类 AI 安全政策——AI 研发算力上限（compute cap）与部署延迟/冻结（deployment lags/freezes），从能力曲线形状、不可逆点、验证可行性、社会认知等多个维度进行评估。作者认为两者效果大致相当，算力上限在即时减速方面略优，而部署延迟在长期结构性收益上更佳，最佳方案可能是将二者结合。&quot;, &quot;body_zh&quot;: &quot;我发布这篇文章时行文可能比平时粗糙一些，因为它与 Evan Hubinger 近期的短文高度相关——该文主张以阻止内部部署作为节奏控制机制，而非算力重新分配（他主要在基于风险评估的框架下讨论，而本文则单独讨论这些政策本身）。（参见我对 Evan 的回复，其中也概括了本文内容。）\n\n我比较两类政策：\n\n- AI 研发算力上限（Compute Cap）：对用于能力研发的算力比例设置上限，如 pacing-ai.com 所提议。\n\n- 部署延迟/冻结（Deployment Lags/Freezes）：X 个月的延迟意味着你必须使用 X 个月前的模型来进行 AI 研发（或者说，使用的 AI 能力不得超过你 X 个月前训练的 AI）。冻结则是指选定一个能力水平，超过该水平后不得使用模型进行 AI 研发。我有时会区分仅限内部的延迟/冻结与内部+外部统一的延迟/冻结。如果我只说&quot;延迟&quot;，则是延迟/冻结的简称。\n\n总体而言，我认为算力上限与部署延迟/冻结效果大致相当或略优（未来很可能改变看法）。如果不考虑政治可行性，最佳方案是将二者结合，以同时获得算力上限带来的即时减速效果和延迟/冻结的长期结构性优势。我认为两者足够接近，如果其中一种明显更具可行性，我们应该优先推动可行性更高的那种。\n\n我更倾向于内部部署延迟而非外部部署延迟，因为我认为其社会认知收益大于验证成本。\n\n**能力曲线形状**\n\n算力上限（略优）。让我们比较 2027 年 3 月实施的&quot;延迟 6 个月&quot;与&quot;算力上限 10%&quot;，两者产生的 TED-AI 日期相近。算力上限对当前到 SAR（超级对齐研究）阶段的减速效果强于延迟，而延迟对 SAR 到 TED-AI 阶段的减速效果更强。\n\n汇总提升年数（uplift-years），变化不可逆点（PONR）：PONR 的能力水平越高，延迟相对算力上限表现越好；若 PONR 约在 SAR 阶段则算力上限略优，若约在 TED-AI 阶段则延迟明显更优。使用延迟时，你推迟高能力里程碑的效果强于算力上限。\n\n我们考察相对于竞赛基线的总提升年数比值，基线为 2027 年 7 月达到 SAR、11 月达到 TED-AI。提升年数 = ∫（最佳训练模型的 AI 研发提升量）dt，从 2027 年 1 月至 PONR 能力水平被超越。\n\n- 无中国竞争，PONR 在 SAR：算力上限约 2.2 倍，延迟约 2 倍\n- 无中国竞争，PONR 在 TED-AI：算力上限约 1.8 倍，延迟约 3 倍\n- 无中国竞争，PONR 不确定（35% 在 SAR 前，65% 在 SAR 到 TED-AI 中间，80% 在 TED-AI 前；两种政策使用相同 PONR）：算力上限约 2 倍，延迟约 2.2 倍\n- 有中国竞争 + TED-AI 暂停直到中国追上，PONR 不确定：两者均约 2.4 倍\n\n**有利于即时减速强于后期减速的其他考量：**\n\n- 即使美国率先减速，中国可能一开始就不会参与竞赛。\n- 节奏控制比竞赛更具合作性。\n- 更强的即时减速意味着更多串行时间来达成协议，或在更高能力水平上调整节奏机制。\n- AI 进步会损害达成国际协议的能力，即使这些进步本身并不直接构成危险。\n- 现在放慢速度更能抵御他人在未来未能继续放缓的风险。\n\n**不利于即时减速强于后期减速的考量：**\n\n- 现在放慢会导致更多能力储备（overhang），意味着如果机制被解除则进步更快。在我们的建模中，这种效应幅度似乎相当温和；例如，如果两种政策恰好在延迟达到 SAR 前结束，延迟从 SAR 到 TED-AI 需要 2.1 个月，而算力上限只需 1.9 个月。\n\n**不可逆点能力水平的差异**\n\n部署延迟。不使用你最强的 AI 进行研发可能大幅推迟不可逆点，因为这使得 AI 更难通过对抗手段阻止人类对齐未来的 AI。如果你使用例如当前水平或更低水平的 AI 进行研发，这种效应可能相当大。使用我高度不确定的 PONR 差距分布进行的快速建模表明，这一效应可能非常重要——例如，使&quot;延迟 6 个月&quot;与&quot;算力上限 10%&quot;从提升年数几何均值大致相等变为延迟 6 个月高出约 2.5 倍。\n\n**验证难易度/稳健性**\n\n统一延迟 &gt; 算力上限 ≈ 仅内部延迟。\n\n**社会认知**\n\n不利于外部部署延迟（与验证便利性/稳健性方向相反）。\n\n**促进安全研究**\n\n算力上限（略优）。在两种方案中都存在如何处理安全研究的问题：\n\n- 在 AI 研发算力上限方案中，是否可以为非 AI 研发算力用于安全研究留出豁免？\n- 在部署延迟方案中，是否可以使用未受延迟限制的模型进行安全研究？\n\n两者似乎同样困难。逐一分析：如果两种方案都有安全豁免，那么算力上限优于部署延迟——在算力上限下，大部分算力被迫用于安全或外部推理，使得用于安全的算力多于延迟方案中的情况。如果没有安全豁免，则不确定，但我最大的猜测是算力上限劣于部署延迟。存在一种权衡：算力上限世界中用于安全的算力可能更少，但模型更好。具体如何尚不明确，但至少 Evan Hubinger 的直觉是在延迟情况下更好，因为模型在安全方面的劣势更大。\n\n**最大减速幅度**\n\n算力上限。严格执行的 0% 算力上限几乎可以实现全面暂停，而禁止使用 AI 进行 AI 研发则做不到这一点。&quot;}</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：Comparing AI R&amp;D compute caps and deployment lags · <a href="https://www.alignmentforum.org/posts/e758PJCpwAwyodvEj/comparing-ai-r-and-d-compute-caps-and-deployment-lags">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">78 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>对AI治理中两种核心减速机制（算力上限 vs 部署延迟/冻结）进行了系统性定量与定性比较，含PONR建模、验证攻击面分析等一手研究内容，属于高质量政策技术文，但偏向理论推演而非可直接落地的工程方案。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>定量对比框架：</strong>uplift-years积分模型揭示两种策略在不同不可逆点（PONR）下的减速效率差异——若PONR在SAR附近则算力上限略优，若在TED-AI附近则部署延迟优势显著放大</li><li style="margin:6px 0;line-height:1.65;"><strong>验证攻击面分类学：</strong>作者系统梳理了8类攻击手段（隐藏算力、推理洗白、训练期内部部署等），并据此判断统一部署延迟在可验证性上明显优于算力上限和仅内部延迟</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发与局限：</strong>两种策略组合使用可能最优（即时减速+结构性长期收益），但文中建模高度依赖不确定性假设，距离政策实操仍有较大鸿沟</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文作者表示发布得比平时粗糙一些，因为这与 Evan Hubinger 最近的短文高度相关——后者主张将<strong>阻止内部部署</strong>作为节奏控制机制，优于算力重新分配（Evan 主要在基于风险评估的制度框架下讨论，而本文则独立讨论这些政策本身）。（另见我对 Evan 的回应，其中也总结了本文。）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我比较两类政策：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>AI 研发算力上限（Compute Cap）</strong>：对用于能力研发的算力百分比设置上限，如 pacing-ai.com 所提出的方案。</li><li style="margin:5px 0;line-height:1.7;"><strong>部署延迟/冻结（Deployment Lags/Freezes）</strong>：X 个月的延迟意味着你必须使用 X 个月前的模型进行 AI 研发（或者说，使用的 AI 能力最多不超过 X 个月前训练出的 AI）。[1] 冻结意味着你选定一个能力水平，超过该水平就不能用模型做 AI 研发。我有时会将仅内部延迟/冻结与内部+外部（&quot;统一&quot;）延迟/冻结区分开来。如果我只说&quot;延迟&quot;，那是延迟/冻结的简称。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>总体结论：我认为算力上限与部署延迟/冻结大致相当或略优</strong>（未来很可能改变看法）。忽略政治可行性，最佳方案是将两者结合——获得上限带来的即时减速效果，以及延迟/冻结的长期结构性收益。[2] 我认为两者差距足够小，如果其中一种在政治上明显更可行，就应该推动更可行的那一种。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我<strong>偏好内部部署延迟</strong>而非外部部署延迟，因为我认为社会认知收益大于验证成本。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">比较因素总览</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 因素 | 上限 vs. 延迟/冻结 | 推理依据 |<br/>|------|-------------------|----------|<br/>| 能力曲线形状 | 算力上限（弱优） | 见下文详述 |<br/>| 不可逆点差异 | 部署延迟 | 不使用最强 AI 做研发可能大幅推迟不可逆点 |<br/>| 验证难易/鲁棒性 | 统一延迟 &gt; 算力上限 ≈ 仅内部延迟 | 见下文 |<br/>| 社会认知 | 不利于外部部署延迟 | （与验证便利性方向相反） |<br/>| 安全研究赋能 | 算力上限（弱优） | 见下文 |<br/>| 最大减速幅度 | 算力上限 | 0%上限可近乎完全暂停 |<br/>| 对不同时间线的鲁棒性 | 不确定 | 上限短期更好，长期更差 |</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">能力曲线形状</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">让我们考虑<strong>2027年3月实施延迟6个月 vs. 上限10%</strong>的情形，两者产生相似的 TED-AI 日期。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">算力上限在 SAR→TED-AI 之前的减速效果更强，而延迟在 SAR→TED-AI 阶段减速更多。以下是两种策略的示意对比截图：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>聚合 uplift-years（增益-年数），变化不可逆点（PONR）</strong>：PONR 的能力水平越高，延迟相对上限表现越好；如果 PONR 约在 SAR，则上限略优；若在 TED-AI 附近，延迟好得多。<strong>使用延迟时，你对更高能力里程碑的推迟效果超过上限</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们查看相对于竞赛基线的总 uplift-years，基线为<strong>2027年7月达到 SAR、11月达到 TED-AI</strong>。Uplift-years = ∫（最佳训练模型的 AI 研发增益）dt，从2027年1月起至 PONR 能力水平被超越为止。[3]</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>无中国竞争，PONR 在 SAR</strong>：上限 ~2.2x，延迟 ~2x</li><li style="margin:5px 0;line-height:1.7;"><strong>无中国竞争，PONR 在 TED-AI</strong>：上限 ~1.8x，延迟 ~3x</li><li style="margin:5px 0;line-height:1.7;"><strong>无中国竞争，PONR 不确定</strong>[4]（35% 在 SAR 之前，65% 在 SAR 到 TED-AI 中点之前，80% 在 TED-AI 之前；两种策略使用相同 PONR）：上限 ~2x，延迟 ~2.2x</li><li style="margin:5px 0;line-height:1.7;"><strong>有中国竞争 + TED-AI 暂停直到中国追上，PONR 不确定</strong>：两者均 ~2.4x</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">支持即时减速更强的考量</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>中国可能一开始就不参与竞赛</strong>，即使美国在竞赛。</li><li style="margin:5px 0;line-height:1.7;"><strong>减速比竞赛更具合作性</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>更强的即时减速意味着更多串行时间来达成协议</strong>，或在更高能力水平时调整减速制度。</li><li style="margin:5px 0;line-height:1.7;"><strong>AI 进步会损害国际协议的能力</strong>，即使它们不直接构成危险。</li><li style="margin:5px 0;line-height:1.7;"><strong>现在更慢对于未来他人未能进一步减速更具鲁棒性</strong>。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">支持即时减速更弱的考量</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>现在更慢导致更多能力储备（overhang）</strong>，意味着如果制度被解除则进展更快。在我们的建模中，这种效应幅度似乎相当温和；例如，如果两种策略在延迟刚好到达 SAR 之前被解除，延迟需要2.1个月从 SAR 到 TED-AI，而上限只需1.9个月。[5]</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">不可逆点能力水平的差异</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>部署延迟</strong>：不将最好的 AI 用于 AI 研发，可能<strong>大幅推迟不可逆点</strong>，因为这使 AI 更难对抗性地阻止人类对齐未来的 AI。如果你使用的是当前水平或更低的 AI 做研发，这种效应似乎可能相当大。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">使用我高度不确定性的 PONR 差距分布进行快速建模表明，<strong>这种效应可能非常重要</strong>——例如，将&quot;延迟6个月 vs. 上限10%&quot;从大致相等的 uplift-years 几何均值，变为延迟6个月的 uplift-years 高出约2.5倍。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">验证难易度/鲁棒性</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>统一延迟 &gt; 算力上限 ≈ 仅内部延迟。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">社会认知</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">不利于外部部署延迟（与验证便利性方向相反）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">赋能安全研究</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在两种方案中都存在如何处理安全研究的问题：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在 AI 研发算力上限方案中，能否为非 AI 研发算力用于安全研发的豁免留出空间？</li><li style="margin:5px 0;line-height:1.7;">在部署延迟方案中，能否为使用非延迟模型进行安全研发留出豁免？</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">两者 seem like 同样困难的问题。让我们逐一考虑：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>如果两者都有安全豁免</strong>，则算力上限优于部署延迟。情况类似，但在算力上限下，大部分算力被迫用于安全或外部推理，导致比延迟世界更多算力用于安全。</li><li style="margin:5px 0;line-height:1.7;"><strong>如果没有安全豁免</strong>，则不确定，但我最好的猜测是算力上限劣于部署延迟。存在一个权衡：算力上限世界中用于安全的算力可能更少，但模型更好。至少 Evan Hubinger 的直觉是在延迟情况下更好，因为<strong>模型在安全方面的差异更差</strong>。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">最大减速幅度</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>算力上限</strong>：严格执行的0%算力上限可导致近乎完全暂停，而禁止使用 AI 做研发则不会。[6] 参见示例轨迹：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">这对紧急情况、国际协调、强安全案例制度很重要。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">对不同时间线的鲁棒性</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">不确定。<strong>上限在短时间线上更好，长时间线上更差。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">验证</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在验证便利性方面：<strong>统一延迟 &gt; 算力上限 ≈ 仅内部延迟</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的猜测是，统一延迟下可以用显著更少的工作量/审计访问实现约5%的验证误差，尽管我们对它的分析不如算力上限那么充分。[7]</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">针对算力上限和内部部署延迟的攻击</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">根据实施方式，通过审计员对算力上限和内部部署延迟的验证问题需要应对三大类攻击：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第一类：释放算力的攻击。</strong> 允许公司以审计员无法看见的方式使用算力的攻击。包括获取账外算力（隐藏算力）、使用被声明为闲置的算力（假闲置）、以及实际运行工作负载的效率高于声明或观察到的值从而产生富余算力（隐藏效率）。对应我们先前工作中的攻击1-3。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第二类：将外部推理转化为能力收益的攻击。</strong> 允许外部推理被当作内部推理使用的攻击——让员工直接使用外部 API（洗白内部推理）、与第三方合作进行研发或数据生成、或直接在通过外部推理生成的输出上训练。这仅适用于仅内部延迟（因为统一延迟也限制外部推理）。对应我们先前工作中的攻击4-6。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第三类：利用&quot;非能力&quot;豁免的攻击。</strong> 仅适用于包含安全研究豁免的部署延迟。对应我们先前工作中的攻击7。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">此外，<strong>内部部署延迟还需应对第四类攻击</strong>：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第四类：通过训练运行进行内部部署。</strong> 涉及让 AI 在训练运行期间做 AI 研发，例如作为后训练中 RL rollouts 的一部分。对应我们先前工作中的攻击8。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在我们先前的工作中，分析了前三类攻击都适用于算力分配上限，除非你采用没有&quot;非能力研发&quot;豁免的版本（可避免攻击7），或者不允许服务客户作为类别（可避免攻击4-6）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">内部部署延迟的三种实施方式</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在本补充材料中，我们确定了实施内部部署延迟的三种可能方式：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>统一部署延迟</strong> — 受管辖模型必须进入冷存储，不得进行内部或外部部署。</li><li style="margin:5px 0;line-height:1.7;"><strong>内部部署延迟</strong> — 受管辖模型不得进行内部部署。</li><li style="margin:5px 0;line-height:1.7;"><strong>带安全豁免的内部部署延迟</strong> — 受管辖模型不得内部部署，但可豁免特定应用领域（如 AI 安全研究）。</li></ol>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">#1 需防御攻击1-3和8</li><li style="margin:5px 0;line-height:1.7;">#2 需防御攻击1-6和8（避免攻击7）</li><li style="margin:5px 0;line-height:1.7;">#3 需防御全部八种攻击</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">验证措施</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">从定量角度看，我们<strong>最担心攻击#5和#7</strong>。这使得统一部署延迟从验证角度极具吸引力。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了充分防御攻击，似乎有必要采用以下列出措施中的相当大一部分：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>措施1-7最为重要</strong>，因为它们针对攻击5-7（假设内部部署延迟或算力上限）。[8] 这些需要具有特权访问权限（不仅仅是初级员工）和大量技术专业知识的审计团队的大量审计工作。特别是措施6要求多个不同实体接受审计，将大幅增加所需审计能力。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">措施8-15可能也变得日益重要，但初期看起来不那么紧迫。话虽如此，它们通常有较长的前置时间，因此早期投入的努力可能是必要的，以使验证在足够长的时间内保持足够低的误差。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注释：</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[1] 除非另有说明，延迟一次性适用：AI 研发在起始日期切换到较旧模型，不对已在使用的模型给予宽限期。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[2] 在模型中，延迟大致可叠加：从2027年3月起，上限10%加上6个月延迟将 TED-AI 推迟23个月，而单独每种仅推迟11个月。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[3] 在延迟下，这计算前沿模型即使 AI 研发不能使用它——假设该模型在其他地方仍有有用工作（外部用户、唤醒或安全豁免）。如果仅计算被允许做 AI 研发的 AI，延迟得分约为竞赛的 ~0.7x / ~0.4x / ~0.6x（SAR / TED-AI / 不确定 PONR），上限不变。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[4] 另一种思考方式是它在加权我们对每个能力水平的关心程度。从这个角度看，不那么关心更高能力水平的原因之一是，如果初始政策不够理想，我们有更多时间在达到之前进行干预。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[5] 如果我们假设两者都在 SAR 时被解除，效应稍大：延迟需要2.2个月到达 TED-AI，而上限只需1.5个月。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[6] 注意实际上达到约0%可能非常困难。pacing-ai.com 估计即使有稳健审计也有约6%的误差。类似地，达到约零误差的部署延迟/冻结也可能很困难。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[7] 所谓5%验证误差，是指相当于增加边际5%能力算力的能力增益（相对于20%算力上限的边际）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[8] 对于统一部署延迟，这些攻击不适用，因此这些措施不是必要的。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Comparing AI R&amp;D compute caps and deployment lags · <a href="https://www.alignmentforum.org/posts/e758PJCpwAwyodvEj/comparing-ai-r-and-d-compute-caps-and-deployment-lags">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>

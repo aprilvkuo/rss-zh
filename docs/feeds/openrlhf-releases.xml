@@ -3,70 +3,170 @@
 <channel>
   <title>OpenRLHF Releases（中文）</title>
   <link>https://github.com/OpenRLHF/OpenRLHF/releases</link>
-  <description>OpenRLHF Releases（中文） - 中文自动镜像</description>
+  <description>OpenRLHF Releases（中文） - 中文原文精译与 5 维评分镜像</description>
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/openrlhf-releases.xml" rel="self" type="application/rss+xml"/>
   <item>
-    <title>OpenRLHF v0.12.0 版本发布</title>
+    <title>[46分] OpenRLHF v0.12.0 发版说明：PPO 训练正确性修复与依赖升级</title>
     <link>https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.12.0</link>
     <guid isPermaLink="false">tag:github.com,2008:Repository/672415139/v0.12.0</guid>
     <pubDate>Fri, 27 Nov 2026 01:40:16 GMT</pubDate>
-    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #0969da;margin-bottom:12px;"><strong>核心更新要点</strong><ul><li>依赖升级：vLLM 升级至 0.34.0，DeepSpeed 升级至 0.20.1</li><li>PPO 多项修复：统一各 rank 的 rollout micro-batch 数量、EMA 以 fp32 累积以兼容 bf16 Actor、GAE 引导逻辑修正、均匀奖励组的 group_norm 优势值置零</li><li>数据层修复：DPO 默认 split 可正确加载独立评估文件，SFT 聊天 prompt 与 completion 独立归一化</li><li>奖励计算改进：remove_boxed 中正确提取 fbox 答案，数学奖励答案对连续千分位分隔符进行归一化</li><li>GEM 多轮对话示例中 AgentInstance.init 改为同步调用</li><li>文档更新：修复 README 中过期的 CLI 参数、徽章渲染及失效的文档链接</li></ul></div>
-<p>【依赖升级】<br/>vLLM 从先前版本升级至 0.34.0，DeepSpeed 升级至 0.20.1，确保与最新上游版本的兼容性与性能提升。</p>
-<p>【PPO 核心修复】<br/>1. 所有 rank 现在获得相同数量的 rollout micro-batch（#1434），解决分布式训练中因 batch 分配不均导致的潜在问题。<br/>2. EMA（指数移动平均）改为以 fp32 精度累积（#1419），确保 bf16 Actor 的 EMA 能正确跟踪模型参数，避免精度损失。<br/>3. group_norm 中对均匀奖励组的优势值严格置零（#1383），修正了奖励归一化逻辑。<br/>4. GAE（广义优势估计）引导改为从下一步策略动作开始计算（#1430），修正了优势函数的边界处理。</p>
-<p>【数据与奖励修复】<br/>- DPO 训练现在能以默认 split 正确加载独立的评估数据文件（#1428）。<br/>- SFT 聊天格式的 prompt 和 completion 现在独立归一化，避免交叉干扰（#1429）。<br/>- remove_boxed 函数可正确提取 fbox 格式的答案（#1374）。<br/>- 数学奖励答案中对连续出现的千分位分隔符组进行归一化处理（#1409）。</p>
-<p>【示例与文档】<br/>- GEM 多轮对话示例及 README 代码片段中 AgentInstance.init 已改为同步方式（#1387）。<br/>- README 中过期的 CLI 训练命令参数已修正（#1384），徽章渲染问题已修复，失效的文档链接已更新（#1436、#1437）。</p>
-<p>【新贡献者】<br/>本版本共有 9 位新贡献者首次提交代码，欢迎更多开发者参与 OpenRLHF 社区建设。</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：Release v0.12.0 · <a href="https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.12.0">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">46 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">发版解读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>8</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>以 bugfix 和文档修补为主的中规中矩版本，PPO 相关修复（GAE bootstrap、EMA fp32 累积、group_norm 零优势处理）涉及 RLHF 训练核心正确性值得关注，但缺乏新功能、架构变化和量化评测数据，整体信息密度偏低。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>PPO 训练管线三处关键正确性修复：</strong>GAE bootstrap 改用 next policy action（#1430）、EMA 以 fp32 累积避免 bf16 精度丢失（#1419）、均匀奖励组在 group_norm 下赋零优势值（#1383），这三项修复直接影响 RLHF 训练收敛质量，说明社区在实际使用中发现了此前版本的隐性 bug</li><li style="margin:6px 0;line-height:1.65;"><strong>依赖升级与数据层修正：</strong>vLLM 升至 0.34.0、DeepSpeed 升至 0.20.1；DPO 评估文件加载和 SFT chat prompt/completion 独立归一化的修复（#1428、#1429）解决了数据处理流程中的边界情况</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发：</strong>本次发版暴露出 OpenRLHF 在 PPO 实现细节上的成熟度仍在打磨阶段，尤其是 GAE bootstrap 策略和 EMA 精度问题属于 RLHF 工程实践中容易忽略的陷阱，对自研 RLHF 框架的团队有参考价值；但本版本无任何新算法或功能特性引入</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">发版中文说明</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心更新要点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>PPO 训练正确性修复</strong>：修正 GAE（Generalized Advantage Estimation）bootstrap 逻辑，改为从 next policy action 启动计算（#1430）；EMA（指数移动平均）改为 fp32 累积以避免 bf16 精度丢失导致无法追踪 actor 模型（#1419）；均匀奖励组在 group_norm 下被赋予精确零优势值而非近似值（#1383）</li><li style="margin:5px 0;line-height:1.7;"><strong>rollout micro-batch 对齐</strong>：确保所有 rank 获得相同数量的 rollout micro-batches，修复分布式 PPO 训练中可能出现的不一致问题（#1434）</li><li style="margin:5px 0;line-height:1.7;"><strong>依赖版本升级</strong>：vLLM 升级至 0.34.0，DeepSpeed 升级至 0.20.1（#1432）</li><li style="margin:5px 0;line-height:1.7;"><strong>数据处理修复</strong>：DPO 默认 split 可正确加载独立评估文件（#1428）；SFT chat prompt 与 completion 实现独立归一化（#1429）</li><li style="margin:5px 0;line-height:1.7;"><strong>奖励计算改进</strong>：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">remove_boxed</code> 函数正确提取 fbox 答案（#1374）；数学奖励答案中连续千位分隔符组被正确归一化（#1409）</li><li style="margin:5px 0;line-height:1.7;"><strong>AgentInstance 初始化同步化</strong>：GEM 多轮对话示例及 README 代码片段中 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">AgentInstance.init</code> 改为同步调用（#1387）</li><li style="margin:5px 0;line-height:1.7;"><strong>文档修复</strong>：修正 README 中过时的 CLI 标志、失效文档链接，并优化徽章渲染兼容性</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">详细变更说明</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>PPO 训练核心修复</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本次版本集中修复了三个影响 PPO 训练质量的 bug：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>GAE bootstrap 策略修正（#1430）</strong>：此前 GAE 的 bootstrap 值计算未正确从 next policy action 启动，可能导致优势估计偏差。修复后与标准 PPO 实现保持一致，对长序列生成任务的优势估计准确性有直接提升。</li></ol>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>EMA fp32 累积（#1419）</strong>：在 bf16 混合精度训练场景下，EMA 权重的累积如果也在 bf16 下进行，会因精度不足导致 EMA 无法有效追踪 actor 模型的变化。改为 fp32 累积后解决了该问题。</li></ol>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>group_norm 均匀奖励处理（#1383）</strong>：当一个 batch 内所有样本获得相同奖励时，<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">group_norm</code> 计算应返回精确的零优势值，而非因浮点运算产生非零残差，避免无意义的梯度更新。</li></ol>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>rollout micro-batch 一致性（#1434）</strong>：分布式训练中各 rank 需处理等量 rollout micro-batches，此前存在的数量不一致可能导致同步屏障异常或计算浪费。</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>依赖与数据层</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">vLLM 0.34.0 和 DeepSpeed 0.20.1 的升级带来推理引擎与分布式训练框架的最新特性及 bugfix。</li><li style="margin:5px 0;line-height:1.7;">DPO 评估数据加载修复确保使用默认 split 时能正确读取独立评估文件，此前存在文件匹配逻辑错误。</li><li style="margin:5px 0;line-height:1.7;">SFT 数据预处理中 prompt 和 completion 的归一化改为独立进行，避免两者交叉影响格式标准化结果。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>奖励函数改进</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">remove_boxed</code> 工具函数现在能正确提取 fbox（数学公式框）中的答案内容。</li><li style="margin:5px 0;line-height:1.7;">数学奖励计算中对连续出现的千位分隔符组进行归一化处理，提升数值型答案匹配的鲁棒性。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>其他变更</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">GEM 多轮对话示例中 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">AgentInstance.init</code> 从异步改为同步，简化使用流程并消除潜在的竞态条件。</li><li style="margin:5px 0;line-height:1.7;">多项 README 文档修复：过时 CLI 参数更新、死链清理、徽章渲染兼容性优化、推荐信息精简等。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Release v0.12.0 · <a href="https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.12.0">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>OpenRLHF v0.11.2 版本发布</title>
+    <title>[46分] OpenRLHF v0.11.2 发布：FlashREINFORCE 配置化与多项 PPO/SFT 修复</title>
     <link>https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.11.2</link>
     <guid isPermaLink="false">tag:github.com,2008:Repository/672415139/v0.11.2</guid>
     <pubDate>Mon, 14 Sep 2026 05:21:53 GMT</pubDate>
-    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #0969da;margin-bottom:12px;"><strong>核心更新要点</strong><ul><li>新增 FlashREINFORCE 配置支持（PPO），引入基于散度门控的 IS 校正机制</li><li>修复 PPO 训练中 k3 KL 梯度溢出问题，并将 reward shaping 精度提升至至少 FP32</li><li>修复 SFT 预训练损失掩码中终止位置的排除逻辑，并对齐跨 epoch 边界的 token 归一化</li><li>改进评估流程：SFT、DPO 和 RM 评估保留尾部批次，RM 与 DPO 指标按样本数加权计算</li><li>修复奖励服务 HTTP 副本轮转机制及数据集划分选择时的扫描问题</li></ul></div>
-<p>本次 v0.11.2 版本包含一项功能更新和九项缺陷修复。</p>
-<p>【新功能】<br/>PPO 模块新增 FlashREINFORCE 作为可选配置，支持基于散度门控的 IS（Importance Sampling）校正，进一步提升训练稳定性与效果。</p>
-<p>【重要修复】<br/>- PPO：防止 k3 KL 梯度溢出；将 reward shaping 计算精度至少提升至 FP32；在常规 checkpoint 恢复时保留最佳指标记录。<br/>- SFT：预训练损失掩码中正确排除终止位置；跨 epoch 边界对齐 token 归一化逻辑。<br/>- 评估（eval）：SFT、DPO 和 RM 评估过程中保留尾部批次，避免数据丢失；RM 和 DPO 指标改为按样本数加权计算，提升评估准确性。<br/>- 数据（data）：数据集划分选择时不再扫描已保存的数据集，提升效率。<br/>- 奖励服务（reward）：rollout 请求中正确轮转 HTTP 副本，改善负载均衡。</p>
-<p>【新贡献者】<br/>@jiangLLM 在本版本中提交了首次贡献（#1336）。</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：Release v0.11.2 · <a href="https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.11.2">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">46 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">发版解读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>11</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>7</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>常规补丁版本，FlashREINFORCE 作为可配置选项是亮点但缺乏细节，其余均为 bugfix；对正在使用 OpenRLHF 的工程师有实用价值但无范式级意义</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>FlashREINFORCE 配置化：</strong>从实验特性到正式选项：PR #1339/#1340 将 FlashREINFORCE 以 divergence-gated IS correction 形式集成到 PPO 流程中作为可选配置，说明该算法在 OpenRLHF 社区已趋于稳定，但发版说明未给出对比数据或适用场景指引</li><li style="margin:6px 0;line-height:1.65;"><strong>数值稳定性修复集群：</strong>k3 KL 梯度溢出防护（#1335）与 reward shaping 强制 FP32（#1334）表明 PPO 训练中低精度数值不稳定是实际痛点，这两个 fix 对大规模 RLHF 训练的可靠性有直接帮助</li><li style="margin:6px 0;line-height:1.65;"><strong>评估管线正确性补全：</strong>tail batch 保留（#1332）、RM/DPO 指标按样本加权（#1336）、SFT loss mask 排除终止位置（#1338）——这些修复看似琐碎但直接影响评测结论的可信度，属于「静默错误」类高危 bug</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">发版中文说明</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心更新要点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>FlashREINFORCE 作为 PPO 配置选项引入</strong>：以 divergence-gated importance sampling correction 方式集成，用户可在 PPO 训练中选择启用（PR #1339, #1340）</li><li style="margin:5px 0;line-height:1.7;"><strong>PPO 数值稳定性修复</strong>：防止 k3 KL 散度梯度溢出；reward shaping 计算强制提升至 FP32 精度</li><li style="margin:5px 0;line-height:1.7;"><strong>SFT 训练正确性修复</strong>：排除终止位置的预训练 loss mask；对齐跨 epoch 边界的 token 归一化逻辑</li><li style="margin:5px 0;line-height:1.7;"><strong>评估管线修复</strong>：SFT/DPO/RM 评估保留尾部 batch；RM 与 DPO 指标按样本数加权计算</li><li style="margin:5px 0;line-height:1.7;"><strong>基础设施改进</strong>：HTTP reward 副本轮转负载均衡；数据集 split 选择时避免扫描已保存数据集；checkpoint resume 时保留最优 metric</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">详细变更说明</h3>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">PPO 训练相关</h4>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">feat(ppo)</code> #1339, #1340：FlashREINFORCE 算法不再需要单独代码路径，而是作为 PPO 的一种配置选项存在。采用 divergence-gated IS correction 策略，即在重要性采样校正中引入散度门控机制，当策略偏离过大时自动调整校正强度。这降低了用户使用高效 RL 算法的集成门槛。</li><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">fix(ppo)</code> #1335：修复了 k3 KL 散度项在特定条件下梯度溢出（overflow）的问题。在 bf16/fp16 混合精度训练中，KL penalty 的梯度可能因数值范围过大导致训练崩溃，此修复增加了防护逻辑。</li><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">fix(ppo)</code> #1334：reward shaping 中间计算此前可能在低精度下执行，累积误差影响奖励信号质量。现强制将 reward shaping 提升至 FP32 进行计算后再降精度输出。</li><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">fix(ppo)</code> #1333：从常规 checkpoint 恢复训练时，之前记录的最优 metric（如 best reward、best KL）会丢失，导致 early stopping 或模型选择逻辑失效。现已修复为持久化保存最优指标。</li></ul>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">SFT 训练相关</h4>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">fix(sft)</code> #1338：预训练 loss mask 此前错误地将序列终止位置纳入计算，这会导致模型在终止 token 上产生不必要的梯度信号，影响生成质量。</li><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">fix(sft)</code> #1337：多 epoch 训练时，跨 epoch 边界的 token 归一化（normalization）存在不一致，可能导致某些 batch 的 loss scale 异常。</li></ul>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">评估管线相关</h4>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">fix(eval)</code> #1332：SFT、DPO 和 RM 的评估流程中，尾部不足一个完整 batch 的数据此前被丢弃，导致评估结果与全量数据有偏差。</li><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">fix(eval)</code> #1336：RM 和 DPO 的多指标聚合此前使用简单平均，未按各子集的样本数加权，当子集大小不均时会产生误导性的总体指标。</li></ul>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">基础设施与数据处理</h4>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">fix(reward)</code> #1329：HTTP reward model 的多个副本此前未做轮转（round-robin），可能导致负载集中在单一副本上。现已实现跨 rollout 请求的副本轮转分配。</li><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">fix(data)</code> #1330：在数据集 split 选择阶段，系统会扫描所有已保存的数据集文件，当数据集目录较大时造成不必要的 IO 开销和延迟。</li></ul>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">新贡献者</h4>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">@jiangLLM 首次贡献（PR #1336）</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Release v0.11.2 · <a href="https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.11.2">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>OpenRLHF v0.11.1 发布说明</title>
+    <title>[42分] OpenRLHF v0.11.1 发布：PPO 训练稳定性修复与反向 KL 梯度修正</title>
     <link>https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.11.1</link>
     <guid isPermaLink="false">tag:github.com,2008:Repository/672415139/v0.11.1</guid>
     <pubDate>Thu, 10 Sep 2026 14:35:17 GMT</pubDate>
-    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #0969da;margin-bottom:12px;"><strong>核心更新要点</strong><ul><li>修复 PPO 训练中 ICEPOP 过滤溢出比率时产生 NaN 的问题</li><li>修正 Actor 模块中基于温度缩放 logits 计算熵的逻辑</li><li>修复 DeepSpeed 在 PEFT 包装下 save_model 时 tied lm_head key 的匹配问题</li><li>修正反向 KL 散度梯度计算（KL-as-loss 路径下的公式及离策略重要性权重）</li><li>升级 vllm 至 0.29.0 版本</li></ul></div>
-<p>本次 v0.11.1 是一个以 Bug 修复为主的补丁版本，共包含 7 项修复和 1 项依赖升级。</p>
-<p>【PPO 相关修复】<br/>- ICEPOP 过滤器在溢出比率过滤时可能产生 NaN 值，现已修复（#1314）。<br/>- 终端过采样缓冲区在重启加载器前未排空的问题已修正，避免数据丢失（#1321）。<br/>- 动态过滤器耗尽时，已接受的 rollout 样本现在会被正确保留（#1312）。</p>
-<p>【模型与训练修复】<br/>- Actor 模块的熵计算现改为从温度缩放后的 logits 中获取，确保数值一致性（#1319）。<br/>- DeepSpeed 在 PEFT 包装模式下保存模型时，tied lm_head key 需通过后缀匹配来正确识别（#1316）。<br/>- KL-as-loss 路径下的反向 KL 梯度计算已修正，包括公式形式和离策略重要性权重两部分（#1309）。</p>
-<p>【其他修复】<br/>- Reward 模块：避免 HTTP reward 分片为空时出错（#1325）。<br/>- Agent 模块：多轮 rollout 的截断信号现在能正确传播（#1327）。</p>
-<p>【依赖升级】<br/>- vllm 升级至 0.29.0（#1328）。</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：Release v0.11.1 · <a href="https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.11.1">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">42 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">发版解读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>8</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>纯 bugfix 补丁版本，无新功能或架构变更；但修复了 PPO 训练中 NaN、反向 KL 梯度错误等影响训练正确性的实质问题，对正在使用该框架做 RLHF 的用户有直接参考价值。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>PPO 管线稳定性集中修复：</strong>本版本核心聚焦 PPO 训练中的数值稳定性与边界条件处理，包括 ICEPOP 过滤器溢出导致 NaN、动态过滤耗尽时 rollout 丢失、终端过采样缓冲区未排空等问题，说明 OpenRLHF 的 PPO 实现在复杂场景下仍有较多边界 case 需要打磨。</li><li style="margin:6px 0;line-height:1.65;"><strong>反向 KL 梯度修正值得关注：</strong>#1309 修复了 KL-as-loss 路径上的 reverse-KL 梯度的数学形式及 off-policy 重要性权重，这是一个影响训练正确性的关键 fix——如果用户之前用 reverse-KL 做 RLHF，当前版本的梯度计算才真正正确。</li><li style="margin:6px 0;line-height:1.65;"><strong>熵计算与 PEFT 兼容修复：</strong>entropy 改为从 temperature-scaled logits 计算（#1319），以及 DeepSpeed 下 PEFT wrapping 时 lm_head key 匹配修复（#1316），前者影响 PPO 中 entropy bonus 的准确性，后者解决 LoRA 微调场景下的模型保存问题。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">发版中文说明</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心更新要点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>PPO 训练 NaN 修复</strong>：当 ICEPOP 过滤器处理溢出比率时不再产生 NaN（#1314）</li><li style="margin:5px 0;line-height:1.7;"><strong>熵计算修正</strong>：actor 模块的 entropy 现在从 temperature-scaled logits 正确计算（#1319）</li><li style="margin:5px 0;line-height:1.7;"><strong>反向 KL 梯度修复</strong>：KL-as-loss 路径上的 reverse-KL 梯度数学形式及 off-policy 重要性权重已修正（#1309）</li><li style="margin:5px 0;line-height:1.7;"><strong>PPO 动态过滤与过采样缓冲区修复</strong>：动态过滤耗尽时保留已接受的 rollout（#1312）；重启 loader 前先排空终端过采样缓冲区（#1321）</li><li style="margin:5px 0;line-height:1.7;"><strong>Reward HTTP 分片空响应保护</strong>：避免空 HTTP reward shard 导致异常（#1325）</li><li style="margin:5px 0;line-height:1.7;"><strong>DeepSpeed + PEFT 模型保存修复</strong>：PEFT wrapping 下通过 suffix 匹配 tied lm_head key（#1316）</li><li style="margin:5px 0;line-height:1.7;"><strong>多轮 Agent rollout 截断传播</strong>：agent 模块正确传播 multi-turn rollout 的 truncation 状态（#1327）</li><li style="margin:5px 0;line-height:1.7;"><strong>vLLM 升级至 0.29.0</strong>（#1328）</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">详细变更说明</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>PPO 训练稳定性系列修复</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本版本集中解决了 PPO 管线中多个影响训练正确性和稳定性的问题：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">fix(ppo): avoid NaNs when ICEPOP filters overflow ratios</code> (#1314)：ICEPOP（一种在线过滤器）在处理比率溢出时会产生 NaN，导致训练崩溃。此修复确保溢出情况下数值计算安全。</li><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">fix(ppo): preserve accepted rollouts at dynamic-filter exhaustion</code> (#1312)：当动态过滤机制耗尽可用样本时，已被接受的 rollout 不再丢失，避免数据浪费和训练中断。</li><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">fix(ppo): drain terminal oversampling buffer before restarting the loader</code> (#1321)：在重启数据加载器之前，先将终端过采样缓冲区中的残留数据排空，防止数据丢失或状态不一致。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>数学正确性修复</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">fix(actor): compute entropy from temperature-scaled logits</code> (#1319)：PPO 中 entropy bonus 的计算现在基于温度缩放后的 logits，而非原始 logits，确保探索项的数值准确性。</li><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">Fix reverse-KL gradient on the KL-as-loss path</code> (#1309)：这是一个关键的数学修正——在使用 reverse-KL 散度作为 loss（而非 penalty）的路径中，梯度公式缺少了正确的数学形式和 off-policy 重要性权重。此修复确保使用 reverse-KL 约束的 RLHF 训练获得正确梯度信号。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>工程兼容性与鲁棒性</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">fix(reward): avoid empty HTTP reward shards</code> (#1325)：reward model 服务返回空分片时的防御性处理，避免下游管线崩溃。</li><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">fix(deepspeed): match tied lm_head key by suffix under PEFT wrapping in save_model</code> (#1316)：在 DeepSpeed + PEFT（如 LoRA）组合下保存模型时，tied lm_head 的权重 key 因 PEFT wrapping 导致名称变化而无法匹配。修复方案改为通过 suffix 匹配，确保正确保存。</li><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">fix(agent): propagate multi-turn rollout truncation</code> (#1327)：多轮对话 Agent 场景中，rollout 截断状态现在能正确传播到后续处理环节，避免训练数据中标记不一致。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>依赖升级</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">vLLM 推理引擎从先前版本升级至 0.29.0（#1328），带来上游性能改进和新特性支持。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>新贡献者</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本版本有 5 位新贡献者首次提交代码：@primorLee、@zoedsy、@amanyagami、@anas353、@Excelius-Wang。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Release v0.11.1 · <a href="https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.11.1">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>OpenRLHF v0.11.0 版本发布</title>
+    <title>[37分] OpenRLHF v0.11.0 发版说明：PPO 关键修复与代码简洁性治理</title>
     <link>https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.11.0</link>
     <guid isPermaLink="false">tag:github.com,2008:Repository/672415139/v0.11.0</guid>
     <pubDate>Thu, 13 Aug 2026 11:26:24 GMT</pubDate>
-    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #0969da;margin-bottom:12px;"><strong>核心更新要点</strong><ul><li>修复 dr_grpo n=1 保护逻辑及 masked_normalize 广播的潜在缺陷</li><li>支持 MultiTurnAgentExecutor 使用 eval_dataset 进行评估</li><li>修复 Qwen3.5 在 ZeRO-3 下冻结权重时 set_z3_leaf_modules 混合检测问题</li><li>PPO 训练修复：正确处理终止同步 rollout 批次，并在 balance_experiences 中保留不等长批次</li><li>升级 vLLM、DeepSpeed 和 Transformers 等核心依赖版本</li><li>新增 AGENTS.md 文档及 AI 助手 simplicity-first 技能指南</li></ul></div>
-<p>【缺陷修复】本次版本集中修复了多个关键问题：dr_grpo 在 n=1 时的保护逻辑缺失以及 masked_normalize 的广播错误已得到修正；MultiTurnAgentExecutor 现在可以正常使用 eval_dataset 进行评估；Qwen3.5 模型在 ZeRO-3 模式下冻结权重时，set_z3_leaf_modules 的混合检测问题已被解决。此外，PPO 训练流程中修复了两个批次处理缺陷——终止同步 rollout 批次的处理逻辑以及 balance_experiences 函数对不等长（ragged）批次的保留。</p>
-<p>【依赖升级】vLLM、DeepSpeed 和 Transformers 均已升级至最新版本，以保持与上游生态的兼容性和性能优化。</p>
-<p>【文档与代码质量】新增 AGENTS.md 文件及面向 AI 助手的 simplicity-first 技能说明文档；同时完成了 pre-commit 规范更新和 Tier 1/2 级别的代码清理工作，提升整体代码可维护性。</p>
-<p>【新贡献者】本次版本有三位新贡献者首次提交代码：@codewithyug06、@Functionhx 和 @ai-yang。完整变更日志请查阅 v0.10.4...v0.11.0。</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：Release v0.11.0 · <a href="https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.11.0">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">37 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">发版解读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>7</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>典型的维护性补丁版本，核心是 PPO rollout 流程的两个正确性修复和 Qwen3.5 ZeRO-3 兼容性修补，无新功能或架构变化；对正在使用 OpenRLHF 做 RLHF/PPO 训练的开发者有直接参考价值，但信息密度低、技术深度几乎为零。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>PPO 训练管线正确性修复值得关注：</strong>#1299 和 #1300 分别修复了 ragged batch 在 experience balance 中的保留问题和终端同步 rollout 批次的处理逻辑，这两个 bug 可能导致 PPO 训练中经验数据丢失或分布偏移，是实际使用中容易踩坑的点</li><li style="margin:6px 0;line-height:1.65;"><strong>Qwen3.5 + ZeRO-3 冻结权重兼容性：</strong>#1261 修复了 set_z3_leaf_modules 混合检测下 Qwen3.5 模型冻结权重的问题，说明框架对新模型架构的适配仍在迭代中，使用最新模型的用户需升级版本</li><li style="margin:6px 0;line-height:1.65;"><strong>代码治理信号：</strong>项目引入了 AGENTS.md（AI 辅助开发规范）和 simplicity-first 技能文档，并执行了 tier1 清理，反映出维护者在控制复杂度、引入 AI 辅助开发流程方面的尝试，但这类元工程变更对用户无直接技术价值</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">发版中文说明</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心更新要点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>PPO 训练正确性修复</strong>：修复了两个影响 PPO 训练流程的关键 bug——ragged batch 在 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">balance_experiences</code> 中的保留问题（#1299）以及终端同步 rollout 批次的处理逻辑（#1300）</li><li style="margin:5px 0;line-height:1.7;"><strong>Qwen3.5 ZeRO-3 冻结权重兼容</strong>：修复了 Qwen3.5 模型在 ZeRO-3 模式下 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">set_z3_leaf_modules</code> 混合检测导致冻结权重异常的问题（#1261）</li><li style="margin:5px 0;line-height:1.7;"><strong>GRPO 潜在 bug 修复</strong>：修正了 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">dr_grpo</code> 中 n=1 的边界守卫以及 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">masked_normalize</code> 广播错误（#1250）</li><li style="margin:5px 0;line-height:1.7;"><strong>MultiTurnAgentExecutor 评估支持</strong>：允许 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">eval_dataset</code> 与 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">MultiTurnAgentExecutor</code> 配合使用（#1242/#1251）</li><li style="margin:5px 0;line-height:1.7;"><strong>依赖升级</strong>：升级了 vLLM、DeepSpeed 和 Transformers 版本（#1304）</li><li style="margin:5px 0;line-height:1.7;"><strong>代码简洁性治理</strong>：新增 AGENTS.md 文档及 simplicity-first AI 辅助开发规范，执行 tier1 代码清理（#1306/#1307）</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">详细变更说明</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>PPO 相关修复（@ai-yang）</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本次版本最重要的变更为两项 PPO 训练管线修复：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">balance_experiences</code> 中 ragged batch 保留问题</strong>（#1299）：在 PPO 训练中，不同 worker 生成的 experience 长度可能不一致（ragged），此前 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">balance_experiences</code> 函数在处理这类批次时存在数据丢失或错误截断的风险。修复后确保了不等长批次的正确保留与分配。</li></ol>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>终端同步 rollout 批次处理</strong>（#1300）：在同步 rollout 模式下，当某些 episode 到达终止状态时，终端批次的处理逻辑存在问题。修复保证了终止状态的样本能被正确收集和用于策略更新。</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;">这两项修复对于使用 OpenRLHF 进行大规模 PPO 训练的用户尤为重要——前者影响经验回放的数据完整性，后者影响 on-policy 数据的时效性。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Qwen3.5 ZeRO-3 兼容性（@Functionhx）</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Qwen3.5 作为较新的模型架构，在 DeepSpeed ZeRO-3 模式下的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">set_z3_leaf_modules</code> 检测逻辑中触发了混合检测问题，导致冻结权重（frozen weights）行为异常。该修复确保了在使用 LoRA 等参数高效微调方式时，ZeRO-3 能正确识别并处理冻结模块。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>GRPO 与评估相关修复</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">dr_grpo</code> 在 n=1（单样本）场景下的守卫条件缺失已被修补，避免除零或无效计算（#1250）</li><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">masked_normalize</code> 的广播维度错误同步修正</li><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">MultiTurnAgentExecutor</code> 现在支持搭配 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">eval_dataset</code> 进行多轮对话评估（#1251），扩展了评估场景的覆盖范围</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>依赖与工程治理</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">升级了 vLLM、DeepSpeed、Transformers 至较新版本以保持生态兼容性。项目层面引入了 AGENTS.md 规范文档，明确了 AI 辅助开发的约束条件，并执行了第一轮代码简洁性清理（simplicity tier1），体现了维护者对技术债务管理的关注。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>新增贡献者</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本版本欢迎了三位新贡献者：@codewithyug06、@Functionhx、@ai-yang，分别带来了评估功能扩展和新模型适配修复。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Release v0.11.0 · <a href="https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.11.0">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>OpenRLHF v0.10.4 版本发布</title>
+    <title>[26分] OpenRLHF v0.10.4 发布：依赖升级与训练损失修复</title>
     <link>https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.10.4</link>
     <guid isPermaLink="false">tag:github.com,2008:Repository/672415139/v0.10.4</guid>
     <pubDate>Mon, 08 Jun 2026 14:17:34 GMT</pubDate>
-    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #0969da;margin-bottom:12px;"><strong>核心更新要点</strong><ul><li>修复：仅在支持 min_lr_rate 参数的调度器中传递该参数，避免不兼容报错</li><li>升级 vLLM 至 0.22.1，升级 DeepSpeed 至 0.19.1</li><li>修复 token 级别损失计算，在梯度累积场景下正确实现全局 token 均值归一化</li></ul></div>
-<p>本次为 OpenRLHF v0.10.4 补丁版本，包含两项依赖升级和两项 Bug 修复。</p>
-<p>【Bug 修复】<br/>1. 学习率调度器兼容性修复：此前代码会将 min_lr_rate 参数传递给所有调度器，但部分调度器并不接受该参数，现改为仅在支持的调度器中传递此参数（贡献者 @matteolippi，PR #1238）。<br/>2. Token 级别损失计算修复：在梯度累积（gradient accumulation）场景下，修正了全局 token 均值的计算方式，确保损失归一化在多步累积时结果正确（贡献者 @hijkzzz，PR #1249）。</p>
-<p>【依赖升级】<br/>- vLLM 从先前版本升级至 0.22.1；DeepSpeed 从先前版本升级至 0.19.1（贡献者 @hijkzzz，PR #1248）。</p>
-<p>【新贡献者】<br/>@matteolippi 在本版本中提交了首次贡献。</p>
-<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：Release v0.10.4 · <a href="https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.10.4">查看英文原文 ↗</a></p>]]></description>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">26 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">发版解读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>2</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>5</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>纯常规补丁版本，无新功能、无架构变化，核心看点仅 token-level loss 梯度累积修复值得关注，整体属于「可跳过但需了解」级别的小修小补。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;">Token-level loss 修复是本次最有价值的变更：涉及梯度累积下全局 token 均值计算的正确性，这类 bug 会直接影响 PPO/GRPO 等 RLHF 训练收敛质量，说明此前版本在 gradient accumulation &gt; 1 时损失计算可能存在偏差</li><li style="margin:6px 0;line-height:1.65;">依赖升级（vLLM 0.22.1 + DeepSpeed 0.19.1）属于跟随上游生态的例行维护，但 vLLM 版本跳跃可能带来推理侧性能或兼容性改善，需关注 breaking change</li><li style="margin:6px 0;line-height:1.65;">min_lr_rate 调度器兼容修复看似小改动，实则反映了 OpenRLHF 在支持多种学习率调度策略时的边界处理仍不够健壮，对自定义 scheduler 用户需注意</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">发版中文说明</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心更新要点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>修复 token-level loss 计算</strong>：修正了梯度累积（gradient accumulation）场景下全局 token 均值的计算逻辑，确保跨 micro-batch 的 token 级损失聚合正确。</li><li style="margin:5px 0;line-height:1.7;"><strong>升级 vLLM 至 0.22.1</strong>：推理引擎依赖版本跟进上游最新稳定版。</li><li style="margin:5px 0;line-height:1.7;"><strong>升级 DeepSpeed 至 0.19.1</strong>：分布式训练框架同步更新至最新补丁版本。</li><li style="margin:5px 0;line-height:1.7;"><strong>修复 min_lr_rate 调度器兼容性</strong>：仅在支持该参数的学习率调度器中传递 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">min_lr_rate</code>，避免对不支持的调度器报错（PR #1238）。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">详细变更说明</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Token-level Loss 全局均值修复（PR #1249）</strong><br/>在梯度累积训练中，每个 micro-batch 独立计算 loss 后需要正确聚合。此前实现可能在各 micro-batch 内部分别取 token-mean 后再做 batch-mean，导致长短序列混合时损失权重分配不均。本次修复改为在全局范围内对所有有效 token 统一求均值（global token-mean across grad accumulation steps），这对 RLHF 训练中 reward signal 的稳定传播至关重要。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>vLLM 升级至 0.22.1 &amp; DeepSpeed 升级至 0.19.1（PR #1248）</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">vLLM 0.22.1 包含上游的推理性能优化与 bugfix，OpenRLHF 使用 vLLM 作为 rollout 生成引擎，升级通常意味着生成吞吐或稳定性提升。</li><li style="margin:5px 0;line-height:1.7;">DeepSpeed 0.19.1 为 ZeRO 优化的维护版本，主要修复已知问题，无重大功能新增。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>min_lr_rate 参数兼容修复（PR #1238）</strong><br/>部分学习率调度器（如某些自定义 scheduler）不接受 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">min_lr_rate</code> 关键字参数，此前代码统一传递该参数会导致 TypeError。修复后增加了对调度器接口的判断逻辑，仅向支持的 scheduler 传递该参数。贡献者 @matteolippi 为该项目首次贡献代码。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">版本信息</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">版本号：v0.10.4</li><li style="margin:5px 0;line-height:1.7;">上一版本：v0.10.3</li><li style="margin:5px 0;line-height:1.7;">变更范围：Bugfix + 依赖升级，无新功能引入</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Release v0.10.4 · <a href="https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.10.4">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
