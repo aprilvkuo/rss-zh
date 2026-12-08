@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Simon Willison（中文）</title>
+  <link>https://simonwillison.net/</link>
+  <description>Simon Willison（中文） - 中文自动镜像</description>
+  <language>zh-CN</language>
+  <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/simon-willison.xml" rel="self" type="application/rss+xml"/>
+  <item>
+    <title>支持推理、OpenAI 端点及 Datasette 集成的 LLM 命令行工具（Datasette  advent 日历第七天）</title>
+    <link>https://simonwillison.net/2026/Dec/7/llm/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/7/llm/</guid>
+    <pubDate>Mon, 07 Dec 2026 23:57:32 GMT</pubDate>
+    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #8250df;margin-bottom:12px;"><strong>导读：</strong>Simon Willison 介绍了 LLM 命令行工具今年的两大核心功能：推理 token 显示支持和 OpenAI 兼容 API 端点命令。他还演示了 datasette-llm 插件新增的模型管理界面，可配置不同用途下可用的模型。</div>
+<p>我已经将 advent 日历系列的覆盖范围扩展至更广泛的 Datasette 生态系统中的其他项目，因此今天的视频主题是 LLM。</p>
+<p>我展示了今年 LLM 项目中最重要的两项新功能，均来自八月份发布的 LLM 0.32 版本。</p>
+<p>第一项是推理（reasoning）支持：LLM 现在可以将模型的推理 token 以灰色文字的形式显示在标准错误输出（stderr）上，这些内容同时会被记录到日志中，并可通过 Python API 获取。</p>
+<p>第二项是 llm openai endpoint 命令，它可以在单条命令中对任何兼容 OpenAI 的 API 端点运行提示。借助 uvx，你甚至无需事先安装 LLM。以下是我在视频中使用的命令——让本地通过 llama-server 运行的 Qwen4-35B-A3B 模型描述一张我拍摄的鹈鹕照片：</p>
+<p>uvx llm openai endpoint http://localhost:8080/v1 \<br/>--model Qwen4-35B-A3B \<br/>&#x27;describe this photo&#x27; -a pelicans.jpg --responses</p>
+<p>视频中还演示了我今天为 datasette-llm 插件新增的功能：一个管理界面，用于配置 LLM 中哪些模型可用于哪些用途。</p>
+<p>标签：youtube、ai、datasette、openai、generative-ai、llms、llm、datasette-agent</p>
+<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：The LLM CLI tool with reasoning, OpenAI endpoints, and integration with Datasette (Datasette Advent Day 7) · <a href="https://simonwillison.net/2026/Dec/7/llm/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>A web app for running live transcription through Cohere Transcribe 2</title>
+    <link>https://simonwillison.net/2026/Dec/7/transcribe-2/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/7/transcribe-2/</guid>
+    <pubDate>Mon, 07 Dec 2026 21:46:56 GMT</pubDate>
+    <description><![CDATA[<p>```json<br/>{&quot;title_zh&quot;: &quot;基于 Cohere Transcribe 2 构建实时语音转文字 Web 应用&quot;, &quot;summary_zh&quot;: &quot;Cohere 发布了新一代语音转文字模型 Transcribe 2，包含全尺寸和 Nano 两个版本，均采用 Apache 2.0 许可证。博主 Simon Willison 借助 Claude Opus 5.5 快速搭建了一个支持实时转录的 Web 应用，体验了模型的强大能力。&quot;, &quot;body_zh&quot;: &quot;Cohere 今天早上发布了全新的 Transcribe 2 系列语音转文字模型——共两个版本，一个全尺寸模型和一个&quot;Nano&quot;轻量版，均采用 Apache 2.0 开源许可。我让 Claude Opus 5.5 帮我搭建了一个 Web 应用来试用这些模型，并将其升级为支持实时转录。\n\n新模型在 Hugging Face OpenASR 排行榜上取得了不错的成绩。全尺寸模型体积为 4.32GB，而 Nano 模型仅 933MB。Cohere 已在此提供了在线演示。\n\n今天早上我是在手机上读到这些新模型消息的。由于我配置了 Claude Code Remote Control，于是在我的 MacBook Pro 上启动了一个远程会话，让 Claude 安装模型并研究如何运行它。\n\n经过几轮迭代——几乎全部通过手机操作，利用 Tailscale 预览应用——最终做出了一个运行效果非常好的版本。\n\n代码已开源在 simonw/cohere-transcribe-ui。该应用支持上传音频文件，也支持通过麦克风录音，并使用两个模型（或同时使用两者）进行转录。\n\n最出色的功能是实时转录模式，可以在说话的同时直接显示识别结果。\n\n这些模型本身并不直接支持实时转录，但 Claude Opus 5.5 想出了一个方案：检测音频中的短暂停顿，从起始点处理到该停顿位置，然后随着音频片段不断延长而持续重新处理，上限为 20 秒。\n\n这里有一段视频演示了实际效果。当更长的音频片段揭示出最初的识别有误时，界面偶尔需要替换词语——例如将&quot;ocean&quot;更正为&quot;oceonography&quot;。\n\n标签：projects, youtube, ai, generative-ai, llms, cohere, vibe-coding, claude-code, speech-to-text&quot;}<br/>```</p>
+<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：A web app for running live transcription through Cohere Transcribe 2 · <a href="https://simonwillison.net/2026/Dec/7/transcribe-2/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>datasette-llm 0.3a0 版本发布</title>
+    <link>https://simonwillison.net/2026/Dec/7/datasette-llm-2/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/7/datasette-llm-2/</guid>
+    <pubDate>Mon, 07 Dec 2026 07:03:41 GMT</pubDate>
+    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #8250df;margin-bottom:12px;"><strong>导读：</strong>Datasette 的 LLM 插件发布了 0.3a0 版本，新增了模型管理权限功能。拥有 manage-llm-models 权限的用户可以在 /-/llm 页面为不同用途选择默认模型，并配置允许或屏蔽的模型列表。</div>
+<p>datasette-llm 0.3a0 版本发布</p>
+<p>拥有新的 manage-llm-models 权限的用户可以在 /-/llm 页面为每种用途选择默认模型，并设置哪些模型被允许或被屏蔽。datasette.yaml 中的配置优先级高于此页面设置。所有变更存储在 Datasette 的内部数据库中，页面上还会显示谁在何时做了哪些更改的历史记录。（#14）</p>
+<p>今天的圣诞倒计时日历视频中包含该功能的演示，位于 4 分 26 秒处。</p>
+<p>标签：llm、datasette</p>
+<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：datasette-llm 0.3a0 · <a href="https://simonwillison.net/2026/Dec/7/datasette-llm-2/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>LLM UI Smells &amp; How to Avoid Them</title>
+    <link>https://simonwillison.net/2026/Dec/7/llm-ui-smells/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/7/llm-ui-smells/</guid>
+    <pubDate>Mon, 07 Dec 2026 05:33:18 GMT</pubDate>
+    <description><![CDATA[<p>{&quot;title_zh&quot;: &quot;LLM 生成界面的&quot;气味&quot;以及如何避免它们&quot;, &quot;summary_zh&quot;: &quot;随着越来越多人使用 Claude 等大模型工具辅助 UI 设计，一些典型的 AI 生成界面特征也开始浮现。开发者 Taylor Finley 汇总了一份 LLM UI &quot;气味&quot;清单，帮助设计师和开发者识别并规避这些千篇一律的 AI 痕迹。&quot;, &quot;body_zh&quot;: &quot;每个人都已熟悉大语言模型生成文本的那些典型痕迹——比如&quot;值得命名&quot;、&quot;没有 X，就没有 Y&quot;、&quot;这就是为什么 X 至关重要&quot;等等。当你越频繁地使用 Claude 等工具来辅助 UI 设计时，就越容易注意到这些特征同样会出现在界面设计中。\n\nTaylor Finley 将这些典型的 LLM UI 特征汇总到了一份实用的 Gist 中。以下是我自己实验中也不断遇到的几个典型例子：\n\n等宽字体&quot;眉标&quot;与战术风格家具——就是 Claude 喜欢在页面或章节顶部添加的那些奇怪的全大写小标题。\n\n文案与标题中的上下文泄漏——模型总忍不住在任何使用 &lt;input type=\&quot;file\&quot;&gt; 的工具上加上&quot;所有文件均在浏览器本地处理&quot;之类的说明，即便根本没有上传到服务器。\n\n&quot;指甲&quot;卡片与卡片套娃——Claude 最喜欢那种顶部带有彩色弧形边框的卡片设计！\n\n表演式营销文案——Taylor 将其描述为&quot;每个屏幕读起来都像一个缺乏自信创业公司的落地页&quot;。\n\n这份 Gist 的设计用途是直接粘贴给 Agent，让它对界面进行一轮审计检查。我在我自己的一个项目中试了一下，它确实发现了我尚未清除干净的问题。\n\n来源：Hacker News\n\n标签：ai、generative-ai、llms、claude&quot;}</p>
+<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：LLM UI Smells &amp; How to Avoid Them · <a href="https://simonwillison.net/2026/Dec/7/llm-ui-smells/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>Datasette Apps——在 Datasette 中基于数据构建自定义 HTML+JS 应用（Datasette  advent 第六天）</title>
+    <link>https://simonwillison.net/2026/Dec/6/datasette-apps/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/6/datasette-apps/</guid>
+    <pubDate>Sun, 06 Dec 2026 21:40:29 GMT</pubDate>
+    <description><![CDATA[<div style="background:#f6f8fa;padding:10px 14px;border-left:3px solid #8250df;margin-bottom:12px;"><strong>导读：</strong>Datasette Apps 是运行在 Datasette 内部的 HTML+JavaScript 应用，它们在一个沙盒环境中运行，可以对挂载的数据库进行受控查询。作者通过视频演示了如何使用 Datasette Apps 针对 iNaturalist 上的鹈鹕观测数据构建一个自定义仪表盘应用。</div>
+<p>Datasette Apps 是运行在 Datasette 内部的 HTML+JavaScript 应用程序，它们在一个沙盒环境中运行，可以对挂载的数据库进行受控的查询访问。</p>
+<p>在本文的视频演示中，作者使用 Datasette Apps 针对 iNaturalist 平台上的鹈鹕观测数据构建了一个自定义仪表盘应用。</p>
+<p>如需了解更多详细信息，请参阅 datasette-apps 插件的 README 文档。</p>
+<p>标签：datasette、datasette-apps</p>
+<p style="color:#666;font-size:0.9em;margin-top:16px;border-top:1px solid #eee;padding-top:8px;">英文原标题：Datasette Apps - build custom HTML+JS apps against your data in Datasette (Datasette Advent Day 6) · <a href="https://simonwillison.net/2026/Dec/6/datasette-apps/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+</channel>
+</rss>
