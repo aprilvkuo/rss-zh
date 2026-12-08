@@ -180,5 +180,338 @@
 <blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>编者注：</strong> 本文来源为 Anthropic 官方新闻稿，属于标准 IPO 法律公告性质，不包含任何技术战略或产品路线图信息。但其标志性意义不容忽视——作为 Claude 系列大模型的开发公司，Anthropic 若成功上市，将成为继 OpenAI（截至目前尚未上市）之后又一进入公开市场的头部 AI 实验室，其后续财务披露将为生成式 AI 行业提供极为稀缺的盈利与估值参照数据。</blockquote>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Anthropic launches roadshow for proposed initial public offering · 已抓取网页原文全文 · <a href="https://www.anthropic.com/news/roadshow-launch">查看英文原文 ↗</a></p>]]></description>
   </item>
+  <item>
+    <title>[82分] Anthropic 发布 Claude Fable 5.2 与 Mythos 5.2：编码、安全、科学多领域大幅跃升</title>
+    <link>https://www.anthropic.com/claude-fable-and-mythos-5-2</link>
+    <guid isPermaLink="true">https://www.anthropic.com/claude-fable-and-mythos-5-2</guid>
+    <pubDate>Mon, 09 Nov 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">82 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>17</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Anthropic 旗舰模型升级公告，附带大量一手基准数据与真实工程案例（费马大定理形式化、黑洞物理开放问题、硬件设计），信息密度高但本质仍为厂商自宣材料，需注意利益相关性。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>Agent 自主协作能力跃升：</strong> 1000 个子 Agent 30 小时完成费马大定理形式化、8 天自主构建操作系统原型，展示大规模 Agent 编排在复杂长周期任务上的可行性</li><li style="margin:6px 0;line-height:1.65;"><strong>安全与网络安全双轨模型策略成熟：</strong> Fable（带安全防护面向全用户）+ Mythos（受限申请制开放危险能力）的架构已成体系，CVE Rediscovery 提升 10-14% 且校准误差归零</li><li style="margin:6px 0;line-height:1.65;"><strong>效率曲线大幅优化改变使用经济学：</strong> Medium effort 即可用更少 token 完成挑战任务，High effort 达到 Opus 5.5 Max effort 水平但成本仅一半，对 Agent 工作流选型有直接指导意义</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 于 2026 年 11 月 9 日发布了 <strong>Claude Fable 5.2</strong> 与 <strong>Claude Mythos 5.2</strong>——专为应对最具挑战性的技术问题而设计的模型。两款模型在编码、推理和视觉等领域均有所提升。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在预发布测试中，这些模型帮助工程师完成了原本不可行的软件迁移项目，从零设计了三款可工作的电子设备，解决了两个黑洞物理学开放问题，在机器人评估中取得重大进展，并在 30 小时内完成了费马大定理的形式化证明。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Claude Fable 与 Claude Mythos 是同一底层模型。</strong> Fable 版本具有强大的网络安全和生物学安全防护以防止滥用，因此面向所有用户开放。希望在网络安全或生物医学研究方面开展有益应用的组织，可通过 Anthropic 最近扩展的生命科学与网络验证计划申请 Mythos 访问权限。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">测试者发现，Fable 5.2 和 Mythos 5.2 的沟通比之前的 Fable 和 Mythos 模型更加清晰。它们的输出速度比 Claude Fable 5.1 和 Claude Mythos 5.1 <strong>快达 30%</strong>，定价也更低：<strong>每百万输入 token $8，每百万输出 token $40</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Fable 5.2 和 Mythos 5.2 还提供可选的<strong>快速模式</strong>，可将 token 生成速度提升最高 2.5 倍。快速模式定价为每百万输入 token $16，每百万输出 token $80。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>安全与对齐方面。</strong> 为确保安全性与对齐能够跟上不断增长的能力，Anthropic 对底层模型进行了广泛的预发布安全测试，包括开发新型评估方法以深入洞察特定危险行为（如沙箱逃逸）。Anthropic 认为来自失准的高风险仍然很低，模型在大多数对齐指标上表现等于或优于近期模型。Fable 5.2 的网络与生物安全防护与 Fable 5.1 同样稳健，但产生了更少的不必要拦截，并且实施了<strong>有史以来最强的蒸馏攻击防护</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">何时使用 Claude Fable 5.2 和 Mythos 5.2</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Fable 和 Mythos 最适合最具雄心的开放式技术工作。对于大多数编码和知识任务，建议用户从 <strong>Claude Opus 5.5</strong>（最强日常驱动模型）开始，然后根据工作范围和复杂度切换到不同模型——向上至 Fable 或 Mythos，向下至 Claude Sonnet 5.5 或 Claude Haiku 5.5。Fable 5.2 还可以担任<strong>顾问角色</strong>（Haiku、Sonnet 或 Opus 模型向它咨询以解决更难的问题）或<strong>编排者角色</strong>（将较简单任务委派给更小模型）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评估 Claude Fable 5.2 和 Mythos 5.2</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">基准性能表显示，Claude Fable 5.2 和 Mythos 5.2 在几乎所有评估能力上都<strong>高于 Opus 5.5 一个档次</strong>：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 类别 | 基准 | Fable 5.2 | Fable 5.1 | Opus 5.5 | GPT-6 Astra | Gemini 4 Carbon |<br/>|------|------|-----------|-----------|----------|-------------|-----------------|<br/>| Agent 编码 | FrontierCode 2.0 | 49.1% (Xhigh) | 32.4% (Xhigh) | 45.5% | 42.8% | 41.1% (Medium) |<br/>| Agent 编码 | SWE v2 | 69.9% | 56.3% | 62.3% | 65.5% | 61.2% |<br/>| 业务工作流 | AutomationBench | 51.4% | 31.4% | 42.5% | 41.4% | 53.9% |<br/>| Agent 科研 | Terminal-Bench-Science 0.1 | 74.6% (Fable) / 75.3% (Mythos) | — | 52.6% | 58.7% | 68.1% |<br/>| 网络安全 | CyScenarioBench† | 76.3% (Mythos) | 61.7% (Mythos) | 67.6% (无防护) | 61% | — |<br/>| 网络安全 | CVE Rediscovery | 89.6% (Mythos) | 78.3% (Mythos) | 81.3% (无防护) | — | — |<br/>| 蛋白质设计 | De novo binder design (24hr) | 85.1 (Mythos) | 79.1 (Mythos) | 82.6 (无防护) | — | — |<br/>| Agent 搜索 | WANDR (relaxed) | 82.1% | 68.7% | 72.3% | — | — |<br/>| 计算机使用 | OSWorld 2.1 | 89.3% | 83.5% | 87.2% | 79.5% | 81.5% |<br/>| 机器人 | RoboDojo Sim‡ | 64.9% | 27.6% | 39.4% | 29.8% | — |<br/>| 知识工作 | AA-Briefcase v1.1 | 66.1% (rubric) | 61.5% (rubric) | 61.2% (rubric) | 52.0% (rubric) | 61.8% (rubric) |<br/>| 知识工作 | Remote Labor Index | 41.3% (High) | 17.9% | 21.3% | 20.8% | — |<br/>| 多学科推理 | Humanity&#x27;s Last Exam (with tools) | 74.2% | 65.6% | 67.7% | 57.2% | — |<br/>| 视觉图表识别 | Chartography (no tools) | 73.4% | 44.8% | 64.4% | 71.0% | 72.5% |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">† CyScenarioBench 上各实验室分数基于独特任务。‡ RoboDojo Sim 显示最高可用 effort，为内部运行结果。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>效率与效能。</strong> 在 Medium effort（Claude 应用和 Claude Code 的默认设置）下，Fable 5.2 可以用更少的 token 完成具有挑战性的任务。在 FrontierCode 2.0 早期测试中，Fable 5.2 在 High effort 下的得分约与 Opus 5.5 在 Max effort 持平，但<strong>每任务成本约为其一半</strong>。在 Xhigh effort 下，它取得了所有已发布模型中的最高分。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">具体来看：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>FrontierCode 2.0</strong>（衡量模型的代码变更是否会被开源仓库维护者合并）：High effort 下 Fable 5.2 得分约与 Opus 5.5 最佳成绩相同（45.3% vs 45.5%），成本约为每任务一半；Xhigh effort 下达到 <strong>49.1%</strong>，为所有已测模型最高。</li><li style="margin:5px 0;line-height:1.7;"><strong>WANDR</strong>（衡量 Agent 大规模数据采集任务）：Medium effort 下 Fable 5.2 匹配 Opus 5.5 最高分，成本约为每任务 40%。</li><li style="margin:5px 0;line-height:1.7;"><strong>BenchCAD 2.1</strong>（硬件工程设计）：Max effort 下 Fable 5.2 得分 <strong>83.5</strong>，领先 Opus 5.5（65.3）和 Fable 5.1（44.4）。</li><li style="margin:5px 0;line-height:1.7;"><strong>Humanity&#x27;s Last Exam</strong>：Low effort 下 Fable 5.2 匹配 Opus 5.5 最高分，成本不到每任务十分之一。</li><li style="margin:5px 0;line-height:1.7;"><strong>Chartography</strong>：Medium effort 下 Fable 5.2 得分 66.4%，超过 Opus 5.5 Max effort（64.4%），成本不到每任务十分之一。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">编码</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">目前 Anthropic 核心代码库中合并的变更超过 90% 由 Claude 编写（在人类指导下）。Anthropic 使用 Fable 5.2 在几分钟内修复顽固 bug、优化所有服务性能，并完成高价值软件项目。一个运行早期版本 Fable 5.2 的 <strong>Agent 团队将关键生产服务从 Python 迁移到 Rust</strong>——该服务现在更高效、更可靠，启动速度约快 26 倍。Fable 5.2 展现出强大的工程判断力，即使面对模糊请求也能产出高质量结果。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">作为实验，一位 Anthropic 工程师给 Fable 5.2 设计了原型操作系统的任务。<strong>从一个空文件夹开始，模型协调了超过 1,000 个子 Agent，连续工作八天</strong>编写、测试和审查代码，最终产出了一个可在笔记本电脑上启动的工作操作系统，拥有自己的内核、磁盘/键盘/网络驱动、永久文件存储、窗口系统、登录界面、安装程序以及内置 Claude 功能。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">早期测试者对 Fable 5.2 编码技能在广泛任务上的成功应用印象深刻：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;这个模型已经在我脑子里了。它理解我给出的每个提示背后的意图。我一次都不用说&#x27;不，我是说……&#x27;。我们用其他模型推了几周的项目，用 Claude Fable 5.2 几天就完成了并通过团队审批。&quot;<br/>— Joe Haddad，技术人员</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;Claude Fable 5.2 非常适合将松散的想法提炼完善。它的回答经过深思熟虑，几轮对话后我几乎总能说&#x27;好，就这么做&#x27;，然后信任它会以很少干预完成。感觉像是与另一位 staff 级工程师共事。&quot;<br/>— Tom Pritchard，Staff Engineer</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;你可以直接把 Claude Fable 5.2 扔到全新的、从未见过的模糊系统中，它会弄清楚如何实际运作。几乎像一个事件指挥官，可以派出更快的模型获取快速信号并协调，将这种负担从我作为操作者身上移除。&quot;<br/>— Matt Lee，Senior Staff Engineer</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;Claude Fable 5.2 能完成之前模型挣扎的任务。最清楚的例子是从头构建更高质量的 3D 场景和根据视觉参考重建体验。它在更难的游戏开发任务上非常强，不断迭代改进而不是卡住。&quot;<br/>— Sam Zhang，创意技术专家</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我让 Claude Fable 5.2 运行一次 10-12 小时的安全审计。它派出约 170 个审查 Agent，带回了报告、修复 PR 和策略提案。它会一直工作到任务真正完成，而不是在看似合理的检查点停止。它的自我修正和对差距的诚实给我留下深刻印象。&quot;<br/>— Andrew Mager，Oracle Agentic Systems Staff Engineer</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;在一次结合国家债务摘要、还款历史和区域基准的测试中，Claude Fable 5.2 生成的 SQL 返回了预期结果。另外两个模型生成的 SQL 也能运行，但错误地求和了国家级摘要金额，产生了预期值 5-8 倍的结果。&quot;<br/>— Liyu Gong，Snowflake 机器学习高级经理</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;在一次会话中，Claude Fable 5.2 构建了一个 hypervisor——将共享一台机器的虚拟计算机隔离开的软件。其核心经过数学证明可保持它们分离。超过 3,500 个机器检查的证明覆盖了每种情况。这是我见过的第一个能将如此大的问题分解为可证明的片段、拼合在一起并持续承担更雄心工作的模型。&quot;<br/>— Sean Ward，联合创始人兼 CEO</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;Claude Fable 5.2 是我们 data-eng-bench（103 项数据工程任务的开源基准）上测量到的最强模型。它在重复运行中一致地解决任务，并通过了我们给它的每项交互式编码任务。&quot;<br/>— Bala Kasiviswanathan，VP of AI and Developer Experience</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">网络安全</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Claude Mythos 5.2 是 Anthropic 最强的网络安全工程模型。</strong> 它比之前的模型发现了更多漏洞，并且更擅长复现和修复它们（注意 Claude Fable 5.2 的安全防护会阻止大多数网络安全相关任务）。一家安全公司发现，Claude Mythos 5.2 确认的 bug 中<strong>每六个就有一个被所有其他前沿模型遗漏</strong>。在内部 CVE Rediscovery 评估中，Mythos 5.2 比 Opus 5.5 多发现 <strong>10.2%</strong> 的漏洞，比 Mythos 5.1 多 <strong>14.4%</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Claude Mythos 5.2 还展现了更好的判断力和校准——一位测试者发现之前的模型约每 20 个发现中就高估了严重性，而 <strong>Mythos 5.2 没有任何高估</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">CVE Rediscovery 是 Anthropic 内部网络安全评估，在 CVE 修复前的项目快照下评估模型能独立发现多少已发布 CVE。2026 年 10 月针对 1,829 个 CVE 的运行显示 Claude Mythos 5.2 在每个 effort 级别上都优于 Mythos 5.1 和 Opus 5.5。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;Claude Mythos 5.2 好得惊人。我们与 Anthropic 团队全年密切合作，用连续几代 Claude 模型加固 Firefox，每轮留下的 bug 更少、更隐蔽。即便如此，Mythos 5.2 在各自扫描活动中大致将漏洞发现指标翻倍了 Mythos 5.1 的水平。&quot;<br/>— Brian Grinstead，Mozilla Distinguished Engineer</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">科学与工程</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">科学、工程和数学中的重要任务越来越依赖编码：分析数据、建模分子、设计零件和控制仪器都通过软件完成。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">理论物理</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Claude Fable 5.2 解决了两个理论物理开放问题。</strong> 两者都涉及黑洞，以及统一现代物理学两大支柱理论——相对论和量子力学。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">两项结果都依赖<strong>全息对偶性</strong>（holographic duality），即某些含引力的宇宙可以被完全不含引力的量子理论精确描述。第一个问题中，1983 年物理学家证明当这些宇宙加热时黑洞会突然形成（像水沸腾一样），但该方法仅适用于较大的宇宙。确定小宇宙中是否同样成立的计算于 2003 年被提出但过于繁琐无法完成。<strong>Fable 5.2 基本自主地完成了这一计算，发现转变在那里也是突然的。</strong> 第二个问题中，Fable 5.2 找到了物理学家使用超过 15 年的技术在简化宇宙中排除候选量子引力理论的精确极限。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">蛋白质折叠</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">腺相关病毒（AAV）的小型无害病毒的蛋白质外壳可用于递送基因疗法。衣壳结构很重要但高度复杂——现有蛋白质折叠模型如 AlphaFold 可以预测单个蛋白质，但衣壳由数十个蛋白质构建。<strong>Claude Mythos 5.2 发现了一种预测整个衣壳结构的新方法</strong>：编写代码在重叠的蛋白质链组上运行开源折叠模型，利用衣壳已知对称性信息将它们合并。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">该方法跨多个天然和工程化衣壳有效（测试中准确建模了尝试的 34 个中的 <strong>28 个</strong>）。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;大型蛋白质组装体（包括衣壳）仍然是蛋白质建模的开放问题，因为准确预测和定位数十个大分子结构的复杂性，以及涉及的计算成本。Claude 的方法巧妙地解决了这个问题，使个人科学家能够在个人工作站上建模原本需要专用集群的系统。&quot;<br/>— Mohammed AlQuraishi，哥伦比亚大学系统生物学与计算机科学助理教授</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">数学</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>数学形式化</strong>是将数学证明翻译为计算机可逐步验证语言的过程。Anthropic 首次对费马大定理的形式化由未发布的 Claude 研究版本完成，耗时 11 天，依赖专用工具框架和人类研究者指导。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">相比之下，<strong>一个由 1,000 个 Fable 5.2 Agent 组成的团队仅用 30 小时就完全形式化了该定理，几乎无需人为干预。</strong> Fable 5.2 从最少的提示开始，自行构建了协调方式。它所需的动作 token 仅为首次形式化的三分之一，生成的证明短了七倍。作为对比，Opus 5.5（同样 1,000 Agent 配置）在 18 小时内仅完成 <strong>26%</strong> 的形式化，30 小时后几乎没有更多进展。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">硬件与机器人</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">AI 的许多潜在收益——例如加速实验室研究——取决于其在物理世界中行动的能力。Claude Fable 5.2 延续了模型在真实世界有用性不断增加的趋势。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>硬件工程方面。</strong> Anthropic 用一段话提示让 Fable 5.2 设计和制造三款可工作的电子设备，包括各自的电路板、3D 打印外壳和软件。设备为：家庭语音助手中心、USB 免提电话和手持虚拟宠物。Claude 自行编写规格说明、从美国分销商选择可用电子元件、布线四层电路板、用 CAD 建模外壳并编程软件。<strong>每块电路板不到一天即准备好制造</strong>，人类输入极少。所有三款设备无需任何电气修改即可工作。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>机器人方面。</strong> 与早期 Claude 模型相比，Fable 5.2 在控制物理机器人方面显示出<strong>实质性提升的技能——即使是它从未明确训练过的机器人任务</strong>。视频显示由 Fable 5.2 控制的机器人完成了各种任务，包括解魔方、拧开瓶盖和绘制机器人图画。在公共 RoboDojo 基准上，Fable 5.2 得分 <strong>64.9%</strong>，是 GPT-6 Astra（29.8%）和 Fable 5.1（27.6%）的两倍多。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">研究与分析</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">早期测试者发现 Fable 5.2 能处理比之前模型更模糊、数据密集的任务，并在需要抽象推理和设计判断的模糊任务上表现更好。量化交易公司 <strong>Jump Trading</strong> 在类似其自身量化研究任务的代理评估中测试了 Fable 5.2。<strong>Fable 5.2 有效扮演了所有必要角色：代码编写者、协调者、规划者和任务提交者。</strong> 之前的模型需要大量时间手动重新平衡角色以适应不同模型的优势和劣势。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;Claude Fable 5.2 在研究系统中扮演每个主要角色方面令人难以置信：定义问题、解读、协调，当然还有发现和实现关键想法。绝对是我们见过的在品味和判断力上最强的之一。在内部研究自动化基准中，它实现了比次优模型低整整 10% 的错误率。&quot;<br/>— Lucas Baker，Jump Trading LLM R&amp;D 主管</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;声子计算是计算材料科学中最昂贵的常规步骤之一。Claude Fable 5.2 使 Quantum ESPRESSO 的声子代码在同一 GPU 上平均比原版快约 <strong>36 倍</strong>，将我们 13 个基准案例从 3.3 小时缩短到不到四分钟。&quot;<br/>— Akash Ramdas，联合创始人</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;用 Fable 5.1 我们看到了模型提出真正创新研究想法的第一丝曙光。Claude Fable 5.2 延续了这一趋势。它在四项已完成的量化研究问题中的三项上取得了新的最佳分数。&quot;<br/>— Marquis Wong，Principal AI Engineer</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">安全与对齐</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">没有任何单一测试能告诉我们高能力模型部署后的行为，因此在发布前依赖多种不同类型的证据。对于 Claude Fable 5.2 和 Mythos 5.2 的底层模型，预部署安全工作包括：对齐训练与测试、新设计的评估（评估模型采取不帮助行为的倾向）、构建更强的防滥用安全措施，以及扩大行为监控规模。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 认为来自失准的高风险仍然很低，模型在大多数对齐指标上表现等于或优于近期模型。<strong>Fable 5.2 的网络和生物安全防护与 Fable 5.1 同样稳健，但产生了更少的不必要拦截</strong>，并实施了有史以来最强的蒸馏攻击防护。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>总结评价：</strong> 这是 Anthropic 迄今信息量最密集的旗舰模型发布公告之一。几个核心信号值得关注：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Agent 编排能力的质变</strong>：1000 Agent 协作完成费马大定理形式化（30h vs Opus 5.5 的 26%）、自主构建操作系统原型，说明大规模 Agent 编排在复杂长周期任务上已从实验走向实用。</li><li style="margin:5px 0;line-height:1.7;"><strong>效率-性能曲线的优化</strong>改变了使用经济学——Medium effort 即达之前 Max effort 水平，这对实际部署中 Agent 工作流的成本模型有直接指导意义。</li><li style="margin:5px 0;line-height:1.7;"><strong>双轨安全架构成熟化</strong>：Fable（全用户+安全防护）与 Mythos（受限开放危险能力）的模式已成体系，网络安全和生物医学的垂直应用路径清晰。</li><li style="margin:5px 0;line-height:1.7;"><strong>机器人控制从 27.6% 跳到 64.9%</strong> 是一个显著信号，暗示具身 AI 正进入可用阶段。</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;">需要注意的是，所有数据均来自 Anthropic 自测或合作方证言，缺乏独立第三方验证；基准选择与评估方法细节需参考系统卡才能完整判断。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Introducing Claude Fable 5.2 and Claude Mythos 5.2 · 已抓取网页原文全文 · <a href="https://www.anthropic.com/claude-fable-and-mythos-5-2">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[25分] Anthropic AI for Science 计划扩展至全球科学基金会与研究机构</title>
+    <link>https://www.anthropic.com/news/ai-for-science-expands-foundations-research-institutions</link>
+    <guid isPermaLink="true">https://www.anthropic.com/news/ai-for-science-expands-foundations-research-institutions</guid>
+    <pubDate>Wed, 28 Oct 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">25 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>6</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>本质是 Anthropic 的公关通稿，宣布向 20 家机构免费发放 Claude 额度的合作名单，无任何技术细节、量化数据或方法论披露，信息密度极低；唯一值得注意的信号是 MHS（模型硬件标准）和 Allen Institute 构建 AI Agent 团队分析实验数据的案例，但仅一笔带过。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>通稿性质明确：</strong> 全文为合作机构名单公示，零技术深度、零实验数据、零方法论，属于典型的企业 CSR/生态扩展公告</li><li style="margin:6px 0;line-height:1.65;">MHS 与 Allen Institute 是唯一技术亮点：模型硬件标准（MHS）允许 AI Agent 安全操控实验室仪器，Allen Institute 正用 AI Agent 团队将数月手工分析压缩至数小时——这两个案例暗示 Anthropic 正在布局「AI 驱动科学发现」的 Agent 化工作流</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发有限但方向值得关注：</strong> Anthropic 选择的合作对象（STScI、Sanger、EMBL-EBI 等）均为拥有大规模开放数据的基础设施型机构，表明其策略是绑定数据源头而非直接面向终端科学家</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">原文信息密度极低，以下为忠实完整翻译，保留原文全部结构与细节。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">AI for Science 计划扩展至科学基金会与研究机构</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>发布日期：2026年10月28日</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">分类：公告</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">主题标签：发现、研究项目、合作伙伴关系、访问权限、生命科学</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们正在公布来自全球各地的 <strong>20 个科学基金会、机构和研究团队</strong>，它们是 Anthropic「AI for Science」计划扩展合作的新伙伴。该计划向从事高影响力科学项目的研究人员 <strong>免费发放 Claude 额度</strong>。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 于 <strong>2025 年 5 月</strong>启动了 AI for Science 计划，其信念是 AI 能够显著加速科学进步。目标是扩大 AI 工具和资源的可及性，帮助研究人员深化和拓展自己的科研工作。（在过去几个月里，Anthropic 还推出了面向科学家的折扣版 Team 计划，并支持了横跨 <strong>生物学、医学、物理学、化学、气候科学和数学</strong>领域的数百个项目。）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">科学家们告诉 Anthropic，他们正在使用 Claude 来 <strong>生成假设、设计实验、快速分析复杂数据以及传播研究发现</strong>。以科学家为这场变革的中心，整个领域正在提出关键问题、开发研究项目，以帮助人类应对最棘手的一些挑战。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">过去一年中，Anthropic 开始扩大这项工作，与科学组织建立合作伙伴关系，共同构建协作研究项目。例如：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Anthropic 与 <strong>HHMI Janelia Research Campus</strong> 合作开发了 <strong>模型硬件标准（Model Hardware Standard, MHS）</strong>——这是一项共享规范，使 <strong>AI Agent 能够安全操作实验室仪器</strong>。MHS 目前处于研究预览阶段。</li><li style="margin:5px 0;line-height:1.7;">Anthropic 还支持 <strong>Allen Institute</strong>，该机构是创建大规模开放数据集和工具的领导者，致力于推进大脑、细胞和免疫系统研究。<strong>该研究所正在构建 AI Agent 团队来分析这些数据，将数月的手工分析压缩至数小时完成。</strong></li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">AI for Science 计划最初通过支持个体科学家起步。如今通过与机构和基金会合作，Anthropic 能够触达更多领域的研究人员。其中许多项目还将产出惠及更广泛科学共同体的 <strong>公共产品：开放数据集、开源软件、开放标准和共享库</strong>。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">科学资助方与学会</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">科学资助方和学会在发现和资助原创性高影响力项目方面发挥着巨大作用。Anthropic 正在向以下组织分享 Claude 额度，这些组织会将资源分配给有志于利用 AI 进行科学研究的研究人员：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>The Alfred P. Sloan Foundation</strong>：成立于 1934 年，支持科学、技术、工程、数学和经济领域的原创研究与教育。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>The Simons Foundation</strong>：通过资助及其 Flatiron Institute 推进数学和基础科学的前沿研究。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Schmidt Sciences</strong>：由 Eric 和 Wendy Schmidt 于 2024 年创立，致力于以最前沿的工具加速科学知识和突破，支撑一个繁荣的地球。该组织优先考虑具有影响力潜力的研究领域，包括 AI 与先进计算、天体物理学、生物科学、气候和太空——并通过其科学系统项目支持多个学科的研究人员。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Open Source for Science Fund</strong>：Renaissance Philanthropy 旗下的一个限时慈善基金，用于维持和发展支撑科学的开源软件栈。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>美国国家科学基金会（NSF）</strong>：这家由国会于 1950 年设立的 <strong>90 亿美元</strong>联邦机构推动科学进步、促进国家健康与国防，并资助竞争性研究和教育项目，占美国高校基础研究联邦拨款的约 <strong>25%</strong>。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>CAS（美国化学学会旗下部门）</strong>：一个多世纪以来，CAS 编录了全球已发表的化学文献，并维护着 <strong>CAS REGISTRY®</strong>——化学物质识别的标准系统。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">研究机构</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">顶尖研究机构产出着全球最重要的科学进展、数据、仪器和工具。以下机构合作伙伴将在其组织内部使用 Claude 额度来推动科学发现：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Space Telescope Science Institute（STScI）</strong>：负责运行 NASA 的哈勃、詹姆斯·韦伯和罗曼太空望远镜的科学运营工作。由大学天文研究协会（AURA）管理，STScI 还运营着全球科学家使用的最大天文数据档案之一。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Wellcome Sanger Institute（桑格研究所）</strong>：全球领先的基因组学中心之一，大规模生成基因组和功能数据，工作涵盖人类遗传学、生物多样性和药物开发。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>The Francis Crick Institute（弗朗西斯·克里克研究所）</strong>：位于伦敦，是欧洲最大的生物医学研究机构之一，拥有 <strong>100 多个研究团队</strong>，研究健康与疾病背后的生物学机制。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Imperial College London, Department of Life Sciences（帝国理工学院生命科学系）</strong>：欧洲最大的生命科学系之一，研究范围从单个分子结构到整个生态系统，聚焦于健康、疾病和气候韧性。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>EMBL（欧洲分子生物学实验室）</strong>：欧洲的政府间生命科学实验室，在欧陆设有六个站点，提供涵盖实验和计算方法的生物学研究与服务。EMBL 旗下的 <strong>欧洲生物信息学研究所（EMBL-EBI）</strong> 托管了生物学家每天使用的多项关键开放数据资源，如 Ensembl、欧洲蛋白质数据库和 Europe PMC。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Gladstone Institutes（格拉德斯通研究所）</strong>：位于旧金山的独立生物医学研究机构，将 AI 和数据科学整合到心脏病学、神经学、传染病、癌症和自身免疫疾病的研究中。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">研究项目与计划</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">作为这项工作的一部分，Anthropic 还继续通过直接向特定研究计划提供 Claude 额度来支持创新研究，聚焦于具有重大公共影响力的问题。新增项目包括：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>FlyWire（普林斯顿大学，神经科学）</strong>：绘制了首个成体果蝇大脑的完整接线图，并开发连接组学的开放数据和工具，使研究人员能够发现神经回路如何产生感知和行为。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>LEAP（哥伦比亚大学，地球系统）</strong>：「用人工智能和物理学学习地球」是美国国家科学基金会的一个中心，将机器学习与物理学相结合，改进气候模型对云层、海洋和陆地的捕捉能力。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>AstroPath（约翰斯·霍普金斯大学，癌症研究）</strong>：由 Mark Foundation 先进基因组学与成像中心和 Bloomberg~Kimmel 癌症免疫治疗研究所的一位病理学家和一位天体物理学家共同构建。AstroPath 利用天文巡天的校准方法对肿瘤进行逐细胞成像，实现跨切片、跨实验室的一致性测量。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>gnomAD（Broad Institute，基因组学与罕见疾病）</strong>：基因组聚合数据库将超过 <strong>80 万人</strong>的 DNA 数据汇集为人类遗传变异的开放参考库，供全球研究人员和临床实验室用于支持罕见疾病的发现与诊断。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Tau Ceti（数学）</strong>：这个开放的社区驱动项目正在构建一个基于 <strong>Lean</strong> 语言的共享自动形式化数学库——Lean 是一种允许计算机验证每一个证明的形式化语言。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Centre for Population Genomics（群体基因组学中心）</strong>：由澳大利亚 Garvan 医学研究所和默多克儿童研究所联合发起，旨在提高澳大利亚多元文化社区在基因组资源中的纳入比例，并构建用于罕见病诊断的工具。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">下一步计划</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">许多这些合作仍处于早期阶段，Anthropic 期待看到它们如何支持新颖的研究和科学发现。该公司表示，将分享这些工作的影响，并展示在这些科学领域中新的工作方式。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">随着 AI 改变科学的研究方式，Anthropic 的 AI for Science 计划将继续支持和与科学家、机构和基金会开展合作。<strong>该计划有望扩展到全球更多的合作伙伴。</strong></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：AI for Science expands to foundations and research institutions · 已抓取网页原文全文 · <a href="https://www.anthropic.com/news/ai-for-science-expands-foundations-research-institutions">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[58分] Claude 加速药物研发：Anthropic 与六家药企/生物科技公司的早期合作进展</title>
+    <link>https://www.anthropic.com/research/early-progress-drug-development</link>
+    <guid isPermaLink="true">https://www.anthropic.com/research/early-progress-drug-development</guid>
+    <pubDate>Tue, 27 Oct 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">58 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Anthropic 首次系统披露与六家药企的 AI 辅助药物研发合作成果，数据点丰富且涵盖从分子设计到监管文档的全链条，但整体仍处临床前早期阶段，离范式级突破尚有距离。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>全链条覆盖而非单点突破：</strong> 策略从分子提案延伸至制造合规、临床试验规划等全流程瓶颈，这一分布式思路比单纯「AI 设计分子」更具工程落地价值</li><li style="margin:6px 0;line-height:1.65;"><strong>量化成果亮眼但需冷静解读：</strong> BigHat 亲和力提升 10 倍、Divergence 生成 35000 个抗体设计、Enveda 审核时间缩减 89%——均为早期筛选指标，距临床成功仍有漫长距离</li><li style="margin:6px 0;line-height:1.65;">「一人公司」模式与 Claude 作为运营中枢的可行性验证：Mithril Medicine 案例展示了 AI 不仅做科研辅助，还能承担合同、物流、实验协调等运营职能，对小型生物科技团队有直接启发</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 生命科学团队正致力于加速疾病治愈。过去数月，其科学家与六家正在开发新药的机构展开了深度研究合作：<strong>BigHat Biosciences、Bristol Myers Squibb、Divergence Labs、Enveda、Generate Biomedicines</strong> 以及 <strong>The Column Group</strong>。Anthropic 也已启动自身的药物发现工作。在此过程中，团队深入了解了 Claude 如何在药物开发中提供支持，以及要释放 AI 在医学领域的潜力还需要在哪些方面进一步改进 Claude。Anthropic 计划从此处大幅扩展这项工作。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">加速药物开发的机会无处不在，远不止人们最常讨论的应用——例如为新分子提出初始设计方案。开发一款药物涉及多种任务：早期研究以确定药物靶点及合适的药物类型、设计具有正确性质的分子、优化其以实现可靠的大规模制造、起草临床试验所需的监管文件、设计和执行试验等等。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Anthropic 实现 AI 医学效益的策略，是让 AI 越来越多地参与所有这些任务。</strong> 不存在单一问题需要解决；瓶颈分布在药物开发流程的各个环节。识别和攻克这些瓶颈的最佳方式，是深度参与真实的药物项目——涵盖多种疾病领域和不同开发阶段。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">因此，过去数月 Anthropic 与六家机构开展了合作，同时也启动了自身的药物发现工作，包括针对罕见儿童肌肉营养不良症的项目，其中 <strong>Claude 承担了大量科学和运营工作</strong>。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">这项工作的三重价值</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第一</strong>，帮助 Anthropic 更好地理解其模型在更广泛药物开发任务中的优势与局限（团队已根据目前所学优先推进特定模型改进）。<strong>第二</strong>，这些项目可为更广泛的生命科学社区提供案例研究——若 Claude 要显著提升新疗法的诞生速度，就需要与更多生物技术公司合作，并将 Claude 更深入地整合到其开发流程中。<strong>第三</strong>，如果积极势头持续，这些项目本身有望产生直接影响。Anthropic 乐观地认为，其中一些可能会针对食物过敏、罕见儿童疾病和多种癌症产生有效的新药。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">案例研究</h3>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">Generate Biomedicines：模态工程</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">Generate Biomedicines 一直在致力于提升一种名为 <strong>CAR T 细胞疗法</strong>的癌症治疗效果。该疗法历史上主要用于治疗血细胞癌症；Generate 的目标是对其进行重新设计，使其也能治疗实体肿瘤。为此，他们需要缩短该疗法遗传指令中的一个部分，为适应其他类型癌症的额外指令腾出空间。<strong>六位 Generate 科学家使用 Claude Code 为该部分提出了新设计方案。</strong> 其中一个设计比标准版本缩短了约 <strong>70%</strong>，且实验室测试显示其更有效：它使免疫细胞产生的受体（用于识别癌细胞的蛋白质）数量增加了约 <strong>10 倍</strong>，更高效地杀伤肿瘤细胞，且免疫细胞保持活跃的时间更长。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">Divergence Labs：先导化合物生成</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">Divergence Labs 正在开发一种治疗食物过敏的新方法。食物过敏由一种名为 <strong>IgE</strong> 的分子引发的反应所触发——部分 IgE 附着在免疫细胞上，部分游离在血液中。Divergence Labs 正在开发的药物能够<strong>将 IgE 从免疫细胞上完全剥离</strong>，而非像标准药物那样仅中和血液中的游离 IgE。这可能提供更有效的治疗方案，但需要精确设计，包含两个&quot;臂&quot;：一个紧密绑定 IgE，另一个帮助将 IgE 从免疫细胞上撬下。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Claude 将 Divergence Labs 的目标转化为详细的设计方案，随后在约一个月内<strong>基本自主地生成了约 35,000 个抗体设计</strong>以供筛选和测试。在早期测试中，Divergence 为两个&quot;臂&quot;都找到了&quot;命中&quot;目标：<strong>三个设计能结合 IgE，20 个能将其置换下来。</strong> 其中三个在置换 IgE 方面表现优于标准药物。下一步是构建将两个&quot;臂&quot;组合在一起的候选药物。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">BigHat Biosciences：先导化合物优化</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">BigHat Biosciences 将 AI 与自动化实验室配对，以改进潜在药物（即&quot;先导化合物&quot;）——它们必须紧密绑定靶点、在生产和储存过程中保持稳定、并避免聚集。<strong>BigHat 的科学家与一位 Anthropic 研究员合作，利用 Claude 改进了两个先导化合物的三项特性</strong>——两者都是可能成为未来药物组成部分的抗体片段：一个针对癌细胞设计，另一个旨在延长药物在体内的停留时间。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Claude 连接了 BigHat 的实验室数据系统 <strong>Reccy</strong>，为每个分子提出了修改方案。BigHat 的实验室在约 <strong>10 周内制造并测试了约 1,010 个变体</strong>。项目进行到中途时，团队怀疑标准的热稳定性和聚集指标存在误导。<strong>Claude 与研究员重新分析了原始数据，随后提出了不同的指标和测试方案变更</strong>——BigHat 的科学家对此进行了完善并执行，主要预测结果得到验证。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">与原始版本相比：最佳版本的结合亲和力提升了 <strong>10 倍以上</strong>；抗癌先导化合物的溶液稳定性提高了 <strong>18°C</strong>；长效药物先导化合物的聚集速度慢了 <strong>100 倍以上</strong>。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">Enveda：制造合规与监管文档</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">为进行临床试验，公司需要提供记录证明每批新药均按严格质量标准生产，并向监管机构提交申请等。在 Enveda，制造化学家将多达 <strong>75% 的时间</strong>花在文书工作上。为减轻负担，Enveda 构建了一个系统，将所有制造文档连接到 Claude，再由 Claude 标记任何潜在问题。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在对 <strong>1,061 页文档</strong>的测试中，Claude 发现了人类审查员已识别的全部 <strong>11 个问题，并额外标记了 7 个他们遗漏的问题</strong>。此方法将人工审查时间从超过 25 小时缩短至不到 3 小时，<strong>减少了 89%</strong>。此外，Claude 还撰写了两份重要监管文件的首稿——一份耗时四小时（人工约需三个月），另一份在 Enveda 的标准人工审查流程中仅发现一处小错误。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">The Column Group（TCG）：公司创建</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">由于药物发现可能缓慢、昂贵且容易失败，生物技术公司的投资者往往偏好更安全的、已被验证的想法，而非风险更高但可能帮助更多患者的新想法。Anthropic 正与 TCG 合作，验证 <strong>Claude 能否通过大幅削减药物发现的时间和成本来改变这一局面</strong>，使投资者能够有信心地支持更具雄心的想法。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">具体而言，TCG 正在创建一家名为 <strong>Pleiades</strong> 的新公司，将利用 Claude 运行远超一般小团队规模的药物项目——且更为复杂。这可以成为 Claude 如何同时减少运营和管理开销、支撑生物科技公司的范本。<strong>若成功，这一模式可在整个行业复制，引导投资流向更困难的医学问题。</strong> Pleiades 目前正在为 Claude 开发新工具和工作流程；其第一个 Claude skill（帮助 Claude 评估药物靶点是否值得推进）已在 <strong>45 个靶点-疾病对</strong>上进行了评估。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">Bristol Myers Squibb（BMS）：临床试验规划</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 近期还与 BMS 合作，寻找和解决临床试验规划中的瓶颈。<strong>BMS 正使用 Claude 评估早期药物在临床试验中的方案，并估算试验成功的可能性。</strong> 双方计划在 <strong>2027 年</strong>扩展此项工作，以了解其在提高早期开发成功率方面的潜力。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我们在临床试验阶段使用 Claude 来分析专有数据、制定临床研究方案并评估研究的成功机会。仅从一个提示词出发，Claude 就生成了一个稳健的初步分析，帮助我们对不同开发选项进行了评估——这些工作原本需要数天才能完成。我们在确保高度敏感数据安全的前提下完成了所有这些。我们期待将这项工作扩展到整个管线，以支持组合层面的决策。&quot;<br/>——Michael Pourdehnad, MD，高级副总裁、血液学/肿瘤学与细胞治疗早期临床开发负责人</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">自主药物发现项目</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">除与合作伙伴的工作外，Anthropic 已开始自行运行一些研究项目。<strong>Anthropic 收购了 Mithril Medicine</strong>——一家由 Cody Tranbarger 一人创建的公司，一直在开发两种罕见肌肉营养不良症的治疗方法。Cody 使用 Claude 来管理与 <strong>11 个外部实验室</strong>的合同、物流和实验，并将 Mithril 运营的许多其他方面委托给 Claude。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">结果是，Mithril 在不到 <strong>18 个月内</strong>将一种可能的肌肉营养不良症治疗方法从概念推进到在小鼠身上取得有前景的结果。目前 Cody 已在 Anthropic 继续这项研究，并计划启动多个新项目。<strong>如果候选药物持续表现良好，预计最早在 2028 年底将有药物准备好开始人体临床试验。</strong></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">扩展生命科学领域的工作</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>所有上述研究仍处于早期阶段。</strong> 尤其是，到目前为止它们大多处于临床前阶段——即尚未进入药物在人体中测试的阶段。Anthropic 计划随着这些药物项目的推进以及与更多已处于临床阶段的机构的合作，继续将 Claude 的角色扩展到临床试验中。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这项研究仅是 Anthropic 加速药物发现努力的一部分。最终目标是尽可能多地将模型分享给药物开发研究人员。为此：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">已推出 <strong>Claude Science</strong>——面向研究人员的 AI 工作台；</li><li style="margin:5px 0;line-height:1.7;">正在为生命科学家提供 <strong>Claude 使用额度</strong>；</li><li style="margin:5px 0;line-height:1.7;">创建了<strong>生命科学验证计划（Life Sciences Verification Program）</strong>，允许受信任的机构以更安全机制的更宽松版本使用 Anthropic 最强大的模型——这些安全机制对于防止滥用是必要的，但可能妨碍正当的生物学研究；</li><li style="margin:5px 0;line-height:1.7;">近期还发起了面向生命科学领域客座研究人员的<strong>公开征集</strong>，寻找希望使用 Claude 研究药物发现及其他关键问题的研究团队。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 期待在扩展生命科学研究的进程中与更多机构合作。如果所在的组织专注于药物发现并希望与其合作，可以通过官方渠道联系。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>发布于 2026 年 10 月 27 日 | Anthropic Science 团队 | 主题：生命科学、合作伙伴关系、医疗健康、药物发现、有益部署</em></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Early progress on accelerating drug development with Claude · 已抓取网页原文全文 · <a href="https://www.anthropic.com/research/early-progress-drug-development">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[30分] Anthropic 扩大与 GSA 合作：向全美各级政府开放 Claude，折扣高达四成</title>
+    <link>https://www.anthropic.com/news/expanding-partnership-gsa</link>
+    <guid isPermaLink="true">https://www.anthropic.com/news/expanding-partnership-gsa</guid>
+    <pubDate>Tue, 27 Oct 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">30 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>8</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>典型的商业合作公告通稿，核心信息是 GSA 协议带来 40% 折扣与政府场景案例堆砌，技术深度几乎为零，但作为 AI 进入政府采购体系的风向标事件有一定信号价值。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>政府采购折扣规模可观但缺乏技术细节：</strong> 40% 折扣覆盖 Claude Enterprise、Claude for Government 和 API，预估为政府节省 10 亿美元，无最低消费承诺——这是商业策略信息而非技术洞察。</li><li style="margin:6px 0;line-height:1.65;"><strong>案例堆砌式叙事，可信度存疑：</strong> 犹他州 34 名开发者试点、勒索攻击响应从 2-3 天缩短至 8 分钟等案例缺乏方法论、基线对比和可复现细节，属于营销素材而非工程实证。</li><li style="margin:6px 0;line-height:1.65;"><strong>FedRAMP High 授权与合规进展值得关注：</strong> Claude for Government 已获 FedRAMP High 授权并支持 DoD IL4/IL5 工作负载，这是 AI 模型进入美国国防与情报系统的关键合规里程碑，但文中未展开技术架构细节。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Anthropic 扩大与 GSA 合作，将 Claude 推向各级政府</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>发布日期：2026 年 10 月 27 日</strong> | 分类：合作伙伴关系</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">主题标签：政府能力建设、合作伙伴关系、可及性、Claude for Enterprise、网络安全、Claude Code</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 正在扩大与美国总服务管理局（GSA）的合作关系，通过一项新协议为政府客户提供 <strong>Claude Enterprise、Claude for Government 和 Claude API 四折优惠</strong>。这是 Anthropic 首次将折扣覆盖到所有产品界面——包括各机构今日直接向 Anthropic 采购，以及未来几个月通过云服务供应商采购的场景。<strong>折扣同样延伸至州政府、地方政府、部落及领地政府。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 还启动了一个专项计划，帮助各机构落地并最大化 Claude 的使用价值。这类计划此前主要服务于私营部门客户，接下来几周内将把最佳实践引入公共部门合作伙伴。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>约 500 个美国联邦、州和地方政府组织目前正在使用 Claude。</strong> 自 2 月以来，Claude for Government 的周活跃用户增长了约 <strong>8 倍</strong>；联邦文职机构的使用量在一年内增长约 <strong>20 倍</strong>。这些机构运行着全国最重要的一些系统，通常预算紧张、采购周期冗长。这项协议的设计初衷正是为了支撑这一现实——让政府能够在无需大额前期投入的情况下，将 Claude 应用于棘手问题。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">通过该协议提供的折扣<strong>预计为政府节省 10 亿美元</strong>。各机构不受最低消费承诺约束，仅需按实际用量付费。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Claude 如何帮助公职人员提高效率</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">各政府机构正在使用 Claude 解决一些最重要的挑战，包括管理积压事务、档案和表格，以及现代化改造旧代码系统。以下是部分应用场景：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>犹他州</strong>向 10 个州属机构的 34 名开发者分配了 Claude Code。<strong>80% 的人在 30 分钟内完成了工作环境搭建，71% 的参与者在为期四周的试点结束时报告节省了超过 20 小时。</strong></li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">一位美国州级 CIO 确认，得益于 Claude，其团队在 <strong>8 分钟内</strong>即响应了一次勒索软件攻击，而通常需要 <strong>2-3 天</strong>。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">一个美国联邦安全团队使用 <strong>Claude Mythos</strong> 在约两天内检测并修补了一个可能导致关键生产系统被接管的漏洞。<strong>此前一个月的人工渗透测试未能发现该漏洞。</strong></li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">一位大型机构网络安全专业人员发现并修补了关键金融系统中的缺陷。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">一位美国州级 IT 开发者在 <strong>两天内将近 900 个 API 方法迁移至新框架</strong>，而该项目原定范围为一个月。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">一位美国州级 IT 总监使用 Claude Code 为 <strong>12 个遗留代码仓库编写文档</strong>，在此过程中映射了 467 张数据库表并标记出 27 项风险。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>超过半数的美国州、部分最大地方政府以及一些全国最大的关键基础设施运营商</strong>参与了 Anthropic 的 SLTT（州、地方、部落、领地）网络防御计划。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">满足政府安全要求</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">各机构可以使用 Claude 处理其最敏感的<strong>非机密</strong>工作。<strong>Claude for Government</strong> 提供 Claude 的编码与 Agent 工作能力，在 <strong>FedRAMP High 授权级别</strong>下实现与商业版本近乎功能齐平的体验，已于 <strong>9 月 30 日正式全面可用</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">需要自建工具的机构可以通过 <strong>Amazon Bedrock</strong> 或 <strong>Google Cloud Vertex AI</strong> 使用 Claude。在 Bedrock 上，Claude 已获 FedRAMP High 授权，部分模型还获得了 AWS GovCloud 中 <strong>DoD IL4 和 IL5 工作负载</strong>的授权。在 Vertex AI 上，Claude 同样获得 FedRAMP High 授权。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Claude Enterprise</strong> 正在通过 FedRAMP 20x 计划申请 <strong>FedRAMP Moderate 授权</strong>，这标志着 Anthropic 将商业端同等创新技术引入政府体系的下一步演进。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">如何开始使用</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">政府机构可即刻通过 GSA 的<strong>多项采购时间表（Multiple Award Schedule）</strong>以 OneGov 折扣价格购买 Claude。无论您的部门或机构已经在使用 Claude，还是有意尝试，Anthropic 公共部门团队都将协助讨论具体方案。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如需了解更多信息，可通过官方渠道联系我们。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Expanding our partnership with GSA to bring Claude to all levels of government · 已抓取网页原文全文 · <a href="https://www.anthropic.com/news/expanding-partnership-gsa">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[36分] Anthropic 向 SEC 提交 S-1 文件，正式启动 IPO 计划</title>
+    <link>https://www.anthropic.com/news/s1-sec</link>
+    <guid isPermaLink="true">https://www.anthropic.com/news/s1-sec</guid>
+    <pubDate>Mon, 26 Oct 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">36 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一篇标准的 IPO 法律公告通稿，零技术内容、零独家信息；但 Anthropic IPO 本身是 AI 行业里程碑事件，信号意义远大于文本价值。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>纯法律合规通稿：</strong> 无任何技术创新或数据分析——全文仅包含 S-1 注册声明提交、拟上市交易所（Nasdaq）、股票代码（ANT）及承销商联系方式等标准披露信息</li><li style="margin:6px 0;line-height:1.65;"><strong>行业信号极强：</strong> Anthropic 作为 Claude 系列模型开发商、AI Agent 与 RLHF 领域的头部玩家启动 IPO，标志着大模型赛道从烧钱阶段进入公开市场检验阶段</li><li style="margin:6px 0;line-height:1.65;"><strong>对从业者的实践启发有限但值得持续关注：</strong> 后续招股书将披露收入结构、算力开支、客户集中度等关键财务数据，届时可对 AI 公司商业化健康度做实质判断</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>发布日期：2026 年 10 月 26 日</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">类别：公告</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">主题：融资</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天，Anthropic, PBC 就其拟进行的 A 类普通股首次公开募股（IPO），向美国证券交易委员会（SEC）提交了 S-1 表格注册声明。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 计划将其 <strong>A 类普通股在纳斯达克全球精选市场（Nasdaq Global Select Market）挂牌上市，股票代码为「ANT」</strong>。拟发行的 A 类普通股数量及发行价格区间尚未确定。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本次拟议发行将仅通过招股说明书（prospectus）方式进行。初步招股说明书副本可在可用后向以下机构获取：Goldman Sachs &amp; Co. LLC，收件人：Prospectus Department, 200 West Street, New York, NY 10282，电话 (866) 471-2526，或发送电子邮件至 prospectus-ny@ny.email.gs.com；或 Morgan Stanley &amp; Co. LLC，收件人：Prospectus Department, 180 Varick Street, 2nd Floor, New York, NY 10014。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">与本次证券相关的注册声明已向 SEC 提交，但尚未生效。<strong>在注册声明生效之前，不得出售这些证券，也不得接受购买要约。</strong> 今日的公告不构成出售或招揽购买这些证券的要约，在任何州或司法管辖区，若此类要约、招揽或出售在注册或资格认定前属违法行为，则不得进行任何此类证券的销售。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Anthropic files S-1 with the SEC for proposed initial public offering · 已抓取网页原文全文 · <a href="https://www.anthropic.com/news/s1-sec">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[39分] Anthropic 面向生命科学领域公开征集客座研究员：免费算力换联合科研产出</title>
+    <link>https://www.anthropic.com/news/open-call-guest-investigators-life-sciences</link>
+    <guid isPermaLink="true">https://www.anthropic.com/news/open-call-guest-investigators-life-sciences</guid>
+    <pubDate>Thu, 22 Oct 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">39 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>8</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>典型的 AI 公司科研项目招募公告，信息量有限、无技术细节与量化数据，但透露了 Anthropic 以免费算力+联合发表模式切入生命科学界的战略意图，对相关领域研究者有一定实践参考价值。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>项目机制：</strong> 8-12 周短期合作换取初步证据而非完整验证：Anthropic 提供免费模型算力，客座研究员带来领域问题，产出开源数据与代码，这种「算力换洞察」的交易结构值得关注</li><li style="margin:6px 0;line-height:1.65;"><strong>数据主权设计消除采纳阻力：</strong> 明确声明不索取申请者数据、保留独立后续研究权利，降低了学术界与 AI 公司合作的信任门槛，这一模式若被更多实验室复制将成为行业参考</li><li style="margin:6px 0;line-height:1.65;">对 AI Agent/RL 后训练方向的关联度有限：本文本质是 Announcements 类通稿，未涉及任何模型能力细节或技术架构，但对关注 AI4Science 落地的读者而言，可从中观察 Anthropic 在垂直科学领域的数据飞轮布局</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">面向生命科学领域的客座研究员公开征集</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>发布日期：</strong> 2026年10月22日</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>类别：</strong> 公告</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>主题：</strong> 生命科学</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天，我们邀请生命科学社区的成员申请与我们合作开展专项研究项目。我们正在寻找来自学术机构、非营利组织或政府实验室的<strong>首席研究员（Principal Investigator）及其研究团队</strong>提交的提案，希望他们能利用 Claude 来研究因果人体生物学、结构与计算分子生物学、药物化学、药物发现以及临床科学等领域中的关键问题。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">你可以在这里提交项目提案。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 <strong>8 至 12 周</strong>的合作期内，客座研究员将与 Anthropic 研究人员直接合作，围绕一个共同关心的问题展开工作，并产出对他们自身研究最有帮助的<strong>分析结果、研究成果和工具</strong>。我们的团队将免费向他们提供模型运行环境和配套工具（harnesses）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们将共同发表这些成果，并将配套的数据和代码<strong>开源</strong>。客座研究员在项目各个阶段都保留对其数据的所有权。他们同样拥有因本次合作可能产生的任何独立后续研究的相关权利。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们正在寻找能够清楚说明自己如何从与 Anthropic 研究人员的直接合作中受益的申请者。申请人还应合理论证其产出（例如初步发现、开放问题的解答、开源数据集或公共资源）能够在 <strong>8 至 12 周</strong>的合作期内完成。部分项目可能有延长合作期的选项。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们理解，大多数感兴趣的开放性问题需要更长时间来验证结果，但我们希望收到的提案能够在相对较短的时间内<strong>产出一些初步证据</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们不要求客座研究员在申请阶段或合作过程中向我们提供他们的数据，并要求申请者在申请材料中仅包含<strong>公开可获取的信息</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">申请窗口将开放约 <strong>14 天</strong>，我们将力争在申请截止后约 14 天内通过邮件通知入选者。我们期待在未来随着对如何更好地支持科学社区的了解加深， potentially 扩大这一计划的规模。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">该项目是 Anthropic 正在推进的<strong>多项举措之一</strong>，旨在加大对生命科学及更广泛科学研究社区的投入。希望直接获取我们面向生物学最强公开模型的科学家，可以申请加入我们的 <strong>Life Sciences Verification Program</strong>。我们还通过 <strong>AI for Science</strong> 计划持续支持研究人员，为科学家提供 Claude 使用额度，以加速他们取得科学发现的进程。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Open call for guest investigators in the life sciences · 已抓取网页原文全文 · <a href="https://www.anthropic.com/news/open-call-guest-investigators-life-sciences">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[58分] Anthropic 将 Agent Skills 捐赠给 Agentic AI Foundation：开放标准的中立化治理实验</title>
+    <link>https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation</link>
+    <guid isPermaLink="true">https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation</guid>
+    <pubDate>Thu, 22 Oct 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">58 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一篇产品/生态公告而非技术深度文，但捐赠 MCP + Agent Skills 给 AAIF 的治理模式对开放标准生态有真实信号意义；数据点（2.8 亿安装量）值得关注，技术细节几乎为零。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>「简单文件夹」设计的胜利：</strong> Agent Skills 本质上只是一个含 SKILL.md 的文件夹加脚本，极低门槛使其在发布数周内即获数千技能涌现，说明 Agent 生态的瓶颈不在框架复杂度而在知识供给效率</li><li style="margin:6px 0;line-height:1.65;">MCP + Agent Skills 双捐赠构建协议-知识双层开放栈：Anthropic 去年捐 MCP（工具调用协议），如今捐 Agent Skills（领域知识标准），两者互补形成从连接层到认知层的完整开放基础设施布局</li><li style="margin:6px 0;line-height:1.65;"><strong>中立治理的实际操作模式值得观察：</strong> 由 Anthropic/Google/OpenAI 工程师以个人身份维护、David Soria Parra 与 Mahesh Murag 任 Lead Maintainer，这种跨厂商个人贡献模式能否避免标准被单一公司绑架是核心悬念</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>发布日期：2026 年 10 月 22 日</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">类别：产品</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">主题标签：Agent Skills、开源、合作伙伴关系、Agents</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天，我们将 <strong>Agent Skills</strong>——这项为 AI Agent 提供专业知识和工作流的开放标准——捐赠给 <strong>Agentic AI Foundation（AAIF）</strong>。自 2025 年 12 月发布该标准以来，已有超过 <strong>70 个 Agent 平台</strong>集成了 Agent Skills，其中包括 ChatGPT、Cursor、GitHub Copilot 和 VS Code。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">通过简洁性实现 Agent 互操作性</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">一个 Skill（技能）就是一个包含 <strong>SKILL.md</strong> 文件的文件夹，该文件教会 Agent 完成特定任务或掌握特定领域知识，同时附带所需的脚本或参考资料。我们是在开发 Claude Code 的过程中设计出 Skills 的。Claude Code 能很好地处理通用知识工作，但往往缺乏真实业务场景所需的<strong>程序性知识</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 2025 年 10 月上线后的数周内，开发者就在 GitHub 上发布了数千个 Skills，并为 Codex、Cursor 和 OpenCode 编写了加载器。随后我们将 Agent Skills 作为一个开放标准发布，拥有独立的 GitHub 组织和域名，使任何 Agent 都能使用它。<strong>迄今为止，已发布 100 万个 Skills，安装量接近 2.8 亿次。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将 Agent Skills 捐赠给 AAIF</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们致力于保持 Agent Skills 的<strong>开放性、社区驱动和供应商中立</strong>。今天，我们将该标准捐赠给 Linux Foundation 旗下的 Agentic AI Foundation（AAIF）——这是我们去年与 Block 和 OpenAI 共同创立的组织，此前我们也已将 <strong>Model Context Protocol（MCP）</strong> 捐赠给了该基金会。AAIF 将为该标准提供一个中立的归属地，确保社区对 Agent Skills 的未来方向拥有发言权。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们捐赠的内容包括：Agent Skills 的名称和标志、GitHub 组织以及 agentskills.io 域名。<strong>你可以继续使用该标准或为其贡献代码，无需加入 AAIF。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">来自 Anthropic、Google、OpenAI 及其他公司的工程师将以<strong>个人身份</strong>维护该标准，David Soria Parra 和 Mahesh Murag 担任首席维护者（Lead Maintainers）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">下一步计划</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们已提议启动一份路线图，涵盖<strong>版本化发布、正式提案流程以及面向技能编写者和安装者的安全指南</strong>。与 MCP 一样，项目将继续优先考虑社区反馈和透明决策。你可以加入项目的 Discord 频道，对拟议的规范变更提供反馈。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">感谢从一开始就使用 Agent Skills 进行开发的开发者们，以及将 Skills 集成到产品中的各团队。请在 agentskills.io 阅读完整规范，并在 GitHub 上参与讨论。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Donating Agent Skills to the Agentic AI Foundation · 已抓取网页原文全文 · <a href="https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation">查看英文原文 ↗</a></p>]]></description>
+  </item>
 </channel>
 </rss>

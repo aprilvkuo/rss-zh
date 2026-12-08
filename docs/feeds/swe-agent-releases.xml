@@ -169,5 +169,95 @@
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">修复 Docker 容器 NotFound 异常（PR #587）</li><li style="margin:5px 0;line-height:1.7;">在需要完整历史时回退到 full clone 方式（PR #589）</li><li style="margin:5px 0;line-height:1.7;">查询容器状态前先刷新 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">container_obj</code>，避免过期缓存导致误判（PR #590）</li><li style="margin:5px 0;line-height:1.7;">使用 Azure OpenAI 后端时明确提示 model 参数被忽略（PR #592）</li><li style="margin:5px 0;line-height:1.7;">修复已有 lint error 阻塞 agent 编辑操作的问题——lint-retry-loop 在检测到非本次修改引入的 lint 错误时不应无限重试（PR #593）</li><li style="margin:5px 0;line-height:1.7;">修复带超时读取命令输出时 Process done marker 丢失的问题（PR #596）</li></ul>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：v0.6.1 · <a href="https://github.com/SWE-agent/SWE-agent/releases/tag/v0.6.1">查看英文原文 ↗</a></p>]]></description>
   </item>
+  <item>
+    <title>[49分] SWE-agent v0.6.0：Docker 通信与容器启动优化带来 2 倍加速</title>
+    <link>https://github.com/SWE-agent/SWE-agent/releases/tag/v0.6.0</link>
+    <guid isPermaLink="false">tag:github.com,2008:Repository/780737106/v0.6.0</guid>
+    <pubDate>Tue, 18 Jun 2024 23:54:44 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">49 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">发版解读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>9</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>以工程提速为核心的常规版本迭代，Docker 通信层替换和浅克隆等优化有实操参考价值，但缺乏基准测试细节和新能力引入，整体属于性能打磨型更新。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>容器通信层重构是核心提速手段：</strong> 将 Docker exec 的阻塞式交互切换为 fast communicate 模式，同时将 conda 环境改为从已有 Python 克隆启动、用 uv 替代 pip 做 editable install，三者叠加实现约 2x 加速（基于 GPT-4o 计时）</li><li style="margin:6px 0;line-height:1.65;"><strong>浅克隆与缓存策略的工程权衡：</strong> 引入实验性 shallow clone 减少仓库拉取耗时，但明确禁止持久化容器搭配缓存任务镜像（#551），说明团队在容器状态一致性与速度之间做了显式取舍</li><li style="margin:6px 0;line-height:1.65;"><strong>对 AI Agent 评测基础设施的启发：</strong> SWE-agent 作为 SWE-bench 标准评测框架，其执行效率直接影响大规模 benchmark 跑分的时间成本，2x 提速意味着单次完整评测周期减半，对需要反复迭代验证的 Agent 研发有实际价值</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">发版中文说明</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心更新要点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>整体性能提升约 2 倍</strong>（基于 GPT-4o 模型计时），主要优化集中在 Docker 容器内进程通信速度和容器初始化流程</li><li style="margin:5px 0;line-height:1.7;">默认启用 fast communicate 模式与浅克隆（shallow clone）策略</li><li style="margin:5px 0;line-height:1.7;">使用 uv 替代 pip 作为默认 editable install 工具</li><li style="margin:5px 0;line-height:1.7;">conda Python 环境改为从已有克隆启动，跳过重复安装</li><li style="margin:5px 0;line-height:1.7;">Web UI 修复多项问题：macOS 代理错误、Flask 服务退出清理、Markdown 渲染支持</li><li style="margin:5px 0;line-height:1.7;">禁止持久化容器与缓存任务镜像同时使用（#551）</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">详细变更说明</h3>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">性能优化（What&#x27;s Changed）</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">本次版本的核心主题是<strong>执行速度提升</strong>。优化路径可拆解为三个层面：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Docker 通信层改造（#530）</strong>：将默认的容器内进程交互方式切换为 fast communicate，减少 I/O 等待开销。这是提速的最大贡献项。</li><li style="margin:5px 0;line-height:1.7;"><strong>容器启动流程精简（#541, #548）</strong>：Docker 启动等待时间从原来的较长轮询改为仅等待 1 秒；Python conda 环境不再从零创建，而是从已有克隆复制，大幅缩短环境准备时间。</li><li style="margin:5px 0;line-height:1.7;"><strong>依赖安装加速（#547, #498）</strong>：默认使用 uv（Rust 实现的高性能包管理器）执行 editable install；实验性支持 shallow clone 减少 Git 仓库拉取数据量。</li></ol>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">Bug 修复（Fixed）</h4>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>#487</strong>：移除 Web UI 中的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">-n</code> 等待选项，简化启动流程</li><li style="margin:5px 0;line-height:1.7;"><strong>#479</strong>：确保 Flask 服务器在退出时正确 kill，避免僵尸进程</li><li style="margin:5px 0;line-height:1.7;"><strong>#506</strong>：解决 macOS 上因代理配置导致的连接错误</li><li style="margin:5px 0;line-height:1.7;"><strong>#463</strong>：非持久化容器场景下正确重置 container_name</li><li style="margin:5px 0;line-height:1.7;"><strong>#551</strong>：禁止持久化容器搭配缓存任务镜像使用——这是一个重要的安全/一致性约束，防止跨任务状态污染</li></ul>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">体验改进（Improved）</h4>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>#420</strong>：改善 Web UI 滚动行为</li><li style="margin:5px 0;line-height:1.7;"><strong>#486</strong>：Agent feed 消息支持 Markdown 渲染，提升可读性</li><li style="margin:5px 0;line-height:1.7;"><strong>#528</strong>：移除冗余的 &quot;saved traj to X&quot; 日志输出</li><li style="margin:5px 0;line-height:1.7;"><strong>#537</strong>：允许用户禁用配置信息写入日志（减少日志噪音）</li><li style="margin:5px 0;line-height:1.7;"><strong>#444</strong>：demonstrations 和 commands 中的相对路径现在会被正确解析为绝对路径</li></ul>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">新贡献者</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">本版本新增 6 位贡献者，社区活跃度持续。值得关注的 PR 包括 @panozzaj 的 #476 和 @burnettk 的 #533（具体功能未在 release notes 中展开说明）。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>工程实践提示</strong>：如果你正在搭建 SWE-agent 评测环境或基于其框架开发 Agent，本次更新意味着容器启动到首次交互的延迟将显著降低，尤其适合需要大量并行实例的场景。但需注意 #551 引入的限制——如果你的工作流依赖持久化容器 + 缓存镜像的组合，需要调整配置。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：v0.6.0 · <a href="https://github.com/SWE-agent/SWE-agent/releases/tag/v0.6.0">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[48分] SWE-agent v0.5.0 发布：环境缓存加速、代码库重构与全新文档站</title>
+    <link>https://github.com/SWE-agent/SWE-agent/releases/tag/v0.5.0</link>
+    <guid isPermaLink="false">tag:github.com,2008:Repository/780737106/v0.5.0</guid>
+    <pubDate>Wed, 29 May 2024 14:54:41 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">48 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">发版解读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>9</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>常规功能迭代版本，亮点是 Docker 镜像缓存任务环境可显著加速评测流程，以及代码库格式化和导入路径重构两项破坏性变更；但整体缺乏架构层面的深度说明，技术细节和量化数据不足。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>环境缓存机制是最大实用改进：</strong> --cache_task_images 将任务环境预构建为 Docker 镜像并缓存，对反复在同一仓库/环境上运行的评测场景可跳过克隆与安装步骤，这对 SWE-bench 等大规模 benchmark 跑分效率提升明显</li><li style="margin:6px 0;line-height:1.65;"><strong>破坏性变更影响二次开发：</strong> 移除 __init__.py 的直接导入（不再支持 from sweagent import Agent）意味着所有依赖旧导入路径的下游代码都需要适配；全量代码格式化也会引发大量 merge conflict，团队需提前安装 pre-commit hook</li><li style="margin:6px 0;line-height:1.65;"><strong>工程实践启发：</strong> Config 类重构支持环境变量传入 API key、Windows 平台兼容、suppress openai logging 等改进虽零散，但反映出项目在走向生产可用性和跨平台稳定性方面的持续打磨</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">发版中文说明</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心更新要点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>全新文档站上线</strong>：项目官方文档重新设计并发布，降低新用户上手门槛</li><li style="margin:5px 0;line-height:1.7;"><strong>任务环境 Docker 镜像缓存（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--cache_task_images</code>）</strong>：新增标志位，将 SWE-agent 运行所需的任务环境预构建为 Docker 镜像并缓存。在同一环境/仓库多次运行时，跳过克隆和安装步骤，显著加速评测流程（PR #317）</li><li style="margin:5px 0;line-height:1.7;"><strong>Docker 内完整运行 Web UI</strong>：现在可以在完全容器化的环境中启动和使用 Web 界面</li><li style="margin:5px 0;line-height:1.7;"><strong>新增 GPT-4o 模型支持</strong>（PR #344）</li><li style="margin:5px 0;line-height:1.7;"><strong>代码库全面格式化重构</strong>（破坏性变更）：统一代码风格，需安装 pre-commit hook 避免后续冲突</li><li style="margin:5px 0;line-height:1.7;"><strong>移除 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">__init__.py</code> 中的直接导入</strong>（破坏性变更）：不再支持 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">from sweagent import Agent</code> 这种导入方式</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">详细变更说明</h3>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">破坏性变更</h4>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>代码库格式化重构</strong>：整个项目进行了统一的代码风格格式化。如果基于旧 commit 创建 PR，必须安装 pre-commit hook，否则会因格式差异产生大量合并冲突。</li><li style="margin:5px 0;line-height:1.7;"><strong>移除 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">__init__.py</code> 直接导入</strong>（@klieret, #436）：用户不能再通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">from sweagent import Agent</code> 的方式导入组件，需要改为完整的模块路径导入。</li></ol>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">新增功能</h4>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Docker 内运行 Web UI</strong>：支持在完全 Docker 化环境中启动 Web 界面，方便团队部署和隔离运行</li><li style="margin:5px 0;line-height:1.7;"><strong>任务环境镜像缓存</strong>（@ollmer, #317）：通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--cache_task_images</code> 标志启用，将每个任务的执行环境保存为 Docker 镜像。后续对同一任务/仓库的重复运行可直接复用缓存镜像，避免每次都重新克隆代码库和安装依赖</li></ul>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">改进优化</h4>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>GPT-4o 模型接入</strong>（@raymyers, #344）：新增对 OpenAI GPT-4o 模型的配置支持</li><li style="margin:5px 0;line-height:1.7;"><strong>Web UI 支持指定 commit hash</strong>（@klieret, #358）：可在 Web 界面中直接指定特定的 git commit</li><li style="margin:5px 0;line-height:1.7;"><strong>默认 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">environment_setup</code> 配置</strong>（@klieret, #351）：提供开箱即用的环境设置默认值</li><li style="margin:5px 0;line-height:1.7;"><strong>抑制 OpenAI 日志输出 &amp; 改进统计格式化</strong>（@klieret, #416）：减少运行时的噪音日志，使统计信息更易读</li><li style="margin:5px 0;line-height:1.7;"><strong>移除 signal 依赖</strong>（@klieret, #428）：降低平台耦合度</li><li style="margin:5px 0;line-height:1.7;"><strong>Windows 平台兼容</strong>（@klieret, #429）：在 Windows 上运行时不再使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">select</code>（该调用在 Windows 上有兼容性问题）</li><li style="margin:5px 0;line-height:1.7;"><strong>自定义 Config 类支持环境变量</strong>（@klieret, #430）：通过新的 Config 类，用户可以直接以环境变量方式传入 API key，无需写入 keys.cfg 文件</li></ul>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">Bug 修复</h4>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Web UI 中 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">script_path</code> 输入修复（#334）</li><li style="margin:5px 0;line-height:1.7;">不再为 exit_cost patch 打印 patch 消息（#343）</li><li style="margin:5px 0;line-height:1.7;">Bash 中不再请求 job control，避免异常行为（#345）</li><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--base_commit</code> 参数对 GitHub URL 不生效的问题修复（#346）</li><li style="margin:5px 0;line-height:1.7;">分离 data path 和 trajectory dir 时的异常修复（#348）</li><li style="margin:5px 0;line-height:1.7;">添加 docker-py 版本下界约束（#406）</li><li style="margin:5px 0;line-height:1.7;">回放不完整轨迹时的 IndexError 修复（#410）</li></ul>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">新贡献者</h4>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">@raymyers（首次贡献于 #344）</li><li style="margin:5px 0;line-height:1.7;">@nims11（首次贡献于 #332）</li><li style="margin:5px 0;line-height:1.7;">@khangich（首次贡献于 #274）</li><li style="margin:5px 0;line-height:1.7;">@ollmer（首次贡献于 #317）</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：v0.5.0 · <a href="https://github.com/SWE-agent/SWE-agent/releases/tag/v0.5.0">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[27分] SWE-agent v0.4.0 发布：全新 Web UI 上线</title>
+    <link>https://github.com/SWE-agent/SWE-agent/releases/tag/v0.4.0</link>
+    <guid isPermaLink="false">tag:github.com,2008:Repository/780737106/v0.4.0</guid>
+    <pubDate>Thu, 09 May 2024 14:58:44 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">27 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">发版解读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>2</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>6</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>典型的版本发布公告，仅一句话描述新功能（Web UI），无任何技术细节、架构说明或使用指南，信息量极低，属于纯通知型通稿。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>零技术深度：</strong> 发布说明仅用一句营销话术描述 Web UI 功能，未涉及前端框架选型、后端通信协议、会话管理机制或部署方式等任何工程细节</li><li style="margin:6px 0;line-height:1.65;"><strong>方向相关性尚可但内容空洞：</strong> SWE-agent 作为 AI Agent 自动修 bug 的代表项目值得关注，但本次发布说明本身不含任何可复用的架构思路或性能数据</li><li style="margin:6px 0;line-height:1.65;">三位新贡献者提交记录未展开说明具体 PR 内容，无法判断本次版本除 Web UI 外还有哪些实质改进</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">发版中文说明</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心更新要点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>全新 Web UI 上线</strong>：SWE-agent 推出了浏览器端可视化界面，用户可在界面上指定一个 bug 描述，点击启动后由 SWE-agent 自动完成代码修复流程。</li><li style="margin:5px 0;line-height:1.7;"><strong>新增三位社区贡献者</strong>：@tam-ng0905（PR #321）、@nonparibus（PR #310）、@RainRat（PR #320）首次参与项目贡献。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">详细变更说明</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本次 v0.4.0 版本从 v0.3.0 升级而来，官方公告中仅提及了 Web UI 这一项面向用户的新功能，未披露以下关键信息：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Web UI 所采用的技术栈（前端框架、后端服务架构）</li><li style="margin:5px 0;line-height:1.7;">与 CLI 模式的功能差异或能力对齐情况</li><li style="margin:5px 0;line-height:1.7;">是否支持多任务并行、会话持久化、结果可视化 diff 等工程特性</li><li style="margin:5px 0;line-height:1.7;">部署方式（本地启动 / Docker / 云端托管）</li><li style="margin:5px 0;line-height:1.7;">三位新贡献者所提交 PR 的具体改动内容</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">完整变更记录可通过 GitHub 上 v0.3.0...v0.4.0 的对比链接查看。公告本身未提供任何量化评测数据或性能基准，属于功能上线通知级别的发布说明。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：0.4.0 Web UI · <a href="https://github.com/SWE-agent/SWE-agent/releases/tag/v0.4.0">查看英文原文 ↗</a></p>]]></description>
+  </item>
 </channel>
 </rss>

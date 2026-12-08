@@ -7,6 +7,64 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/huggingface-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[73分] SPECTER3：面向科学文献检索与专利搜索的嵌入模型家族</title>
+    <link>https://huggingface.co/blog/allenai/specter3</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/allenai/specter3</guid>
+    <pubDate>Tue, 08 Dec 2026 20:06:21 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">73 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Allen AI 基于 SPECTER2 的重大迭代，覆盖从 270M 到 4B 参数的完整模型矩阵，配套 SPECTER-Bench 评测套件含 93 个任务集，工程细节扎实、评测数据充分，但本质上是检索基础设施升级而非范式突破</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>训练方法论的系统性升级：</strong> 从对比学习 InfoNCE + 蒸馏到假负例过滤的完整 pipeline，特别是用交叉编码器清洗候选负例的做法值得借鉴</li><li style="margin:6px 0;line-height:1.65;"><strong>长上下文与压缩策略的工程权衡：</strong> 32K token 全文处理 + Matryoshka 降维 + 1-bit 二值量化，为 Semantic Scholar 级别索引提供了实用方案</li><li style="margin:6px 0;line-height:1.65;"><strong>对 RAG Agent 检索层的直接启发：</strong> Asta 日志中的真实查询信号被纳入训练数据，SPECTER-Bench 可作为科学文献 RAG 场景的标准评测基准</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天，Allen Institute for AI（Ai2）发布了 <strong>SPECTER3</strong>——一个面向科学论文和专利的嵌入模型家族，以及配套的 <strong>SPECTER-Bench</strong> 评测套件，包含用于训练和评估科学检索与专利搜索系统的数据集集合。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">嵌入模型将文本转化为数值向量，搜索系统可以在大量论文、专利和其他文档之间进行比对。<strong>系统基于向量之间的邻近程度判断相关性，因此更好的嵌入意味着更相关的检索结果。</strong> SPECTER3 将现代大语言模型基础的嵌入器及其训练方法适配到科学家——以及他们使用的 AI 研究 Agent——日常执行的搜索类型上。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在研究 Agent 能够回答问题之前，它需要找到正确的证据。这可能意味着从大型语料库中检索相关论文或其中的特定段落。专利搜索面临类似挑战：与某项权利要求相关的先前工作可能出现在另一份专利或科学论文中。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">SPECTER3 构建于 SPECTER2 之上——Ai2 广受欢迎的科学嵌入模型。<strong>SPECTER2 已从 Hugging Face 下载超过 1200 万次。</strong> OpenReview（帮助科学会议处理投稿、分配审稿人和协调同行评审的平台）将 SPECTER2 作为基于发表记录匹配投稿与审稿人的选项。自 2023 年发布以来，SPECTER2 一直是使用最广泛的科学论文嵌入模型之一，支持文献搜索、论文推荐和审稿人匹配。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">通过 SPECTER3，团队发布了四种不同规模的嵌入模型——<strong>从 2.7 亿参数到 40 亿参数</strong>——以及训练数据集和评估代码。这些资源旨在帮助研究人员和开发者构建更有效的科学搜索工具，并评估其在不同任务和领域中检索相关证据的能力。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从 SPECTER2 到 SPECTER3</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">最初的 SPECTER 于 2020 年发布，基于 SciBERT（在科学文本上训练的语言模型）构建。团队在 Semantic Scholar 引文图上进一步训练它，使用论文标题和摘要，教会模型为通过引用关联的论文生成相似表示。SPECTER 支撑了 Semantic Scholar 搜索引擎，驱动包括研究动态、作者姓名消歧和论文聚类等功能。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">SPECTER2 通过<strong>任务特定适配器（task-specific adapters）</strong>扩展了这一方法，允许模型根据任务类型生成不同表示。SPECTER2 后来在内部应用中取代了 SPECTER。Semantic Scholar 通过其 API 和数据集共享 SPECTER2 论文嵌入。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">自 SPECTER2 于 2023 年发布以来，语言模型和表示学习的进展改变了训练嵌入模型的方式以及使用它们的研究工具。团队的 <strong>Asta 研究助手</strong>——包括 Paper Finder（查找与复杂研究问题相关的论文）和 Theorizer（利用科学文献提出研究人员可以检验和测试的解释）——依赖于检索正确的论文和段落。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">现成的基于大语言模型的嵌入模型在科学检索上已经超越 SPECTER2，但它们在通用查询而非科学搜索依赖的实际任务上训练。构建新模型也让团队重新思考了 SPECTER2 设计的多个方面：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>SPECTER2 最多读取 512 个 token</strong>，而 <strong>SPECTER3 可以阅读最长 32,000 token 的完整论文</strong>。</li><li style="margin:5px 0;line-height:1.7;">SPECTER2 使用适配器在任务之间切换，而 <strong>SPECTER3 遵循任务指令</strong>。在文献搜索中，查询是一个问题或另一个信息请求。SPECTER3 用任务特定指令嵌入每个查询，并与一次性无提示嵌入的论文进行比较。相比之下，在论文推荐中，查询本身就是论文，因此 SPECTER3 可以对查询论文和搜索候选使用单一存储嵌入。</li><li style="margin:5px 0;line-height:1.7;">SPECTER3 还采用<strong>压缩感知目标（compression-aware objective）</strong>进行训练，这对于 Semantic Scholar 规模的搜索索引至关重要。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">在数据方面，SPECTER3 利用真实的自然语言研究查询和来自用户同意的 Asta 日志的相关性信号，以及用于训练早期 SPECTER 模型的引文关系。<strong>这次还在专利上进行了训练</strong>——专利最近被添加到 Semantic Scholar 语料库中。这些相关性信号包括引用、点击和引用的段落。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">四个微调模型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队微调了四个面向科学和专利检索的模型：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>SPECTER3-small</strong> 和 <strong>SPECTER3-base</strong> 分别基于 Microsoft 的 270M 和 0.6B Harrier 模型。</li><li style="margin:5px 0;line-height:1.7;"><strong>SPECTER3-large</strong> 基于 Octen-Embedding-4B。</li><li style="margin:5px 0;line-height:1.7;"><strong>SPECTER3-late</strong> 基于 Perplexity 的 pplx-embed-v2-late-0.6b。它使用后期交互（late interaction），比较各个 token 的向量，因此可以将查询的特定部分与文档的特定部分匹配。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">在小型、基础和大型模型中，较小的模型具有更低的计算和内存需求，而较大的模型为复杂检索任务提供更多容量，但成本更高。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于这一代 SPECTER 模型，团队采用了最新的嵌入模型训练实践：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>对比学习</strong>：通过 InfoNCE 目标（在向量空间中将匹配的查询-文档对拉近，同时将同一训练批次中不匹配的推远）</li><li style="margin:5px 0;line-height:1.7;"><strong>任务特定提示</strong>：为每个搜索任务定制提示</li><li style="margin:5px 0;line-height:1.7;"><strong>长上下文处理</strong>：支持最长 32,000 token 的全文论文</li><li style="margin:5px 0;line-height:1.7;"><strong>蒸馏</strong>：训练嵌入器模拟更强重排序模型的相关性分数</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队还实验了 <strong>Matryoshka 学习</strong>等压缩技术（在多个维度上生成有用的嵌入），并评估了使用每维度少 32 倍比特的二值量化。这两种方法为开发者提供了减少大型搜索索引存储需求的选择，同时平衡检索质量。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">改进训练与评估</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">伴随 SPECTER2，团队曾发布 <strong>SciRepEval</strong>——其训练和评估所用的任务集合。延续这一传统，团队发布了 <strong>SPECTER-Bench</strong>，包含两倍数量的检索任务，涵盖专利和 Semantic Scholar 语料库的最新论文、来自 Asta 日志的查询（检索增强生成 RAG Agent 所关心的），以及长上下文检索基准测试能力。<strong>SPECTER-Bench 还过滤了假负例</strong>，从而产生更高质量的基准。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">训练科学嵌入模型的主要挑战在于确定哪些文档实际上与查询相关。<strong>这些相关性信号是不完整的；一篇未被引用、点击或引用的论文可能仍包含有用的证据。</strong> 在训练中将其视为不相关可能会教会模型将有用结果排名更低。对于每个查询，团队使用 BM25（基于关键词的搜索方法）将同一任务中其他查询的候选文档添加到潜在负例池中。这些是具有挑战性的样本，因为它们看起来相关但未被标记为匹配。然后，团队使用在 LLM 标签上训练的<strong>交叉编码器</strong>（同时读取查询和候选文档来评分相关性的模型）过滤掉可能实际相关的候选者，再对其余数据进行训练。<strong>团队还发布了用于移除可能假负例的 ModernBERT 过滤器。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了在评估集上达到同样的高质量，团队也使用 LLM 过滤了假负例。现有标签可能遗漏相关结果，潜在地惩罚发现有用文档的模型。为此，团队使用 <strong>GPT-6.1</strong> 将已知相关示例与候选负例进行比较，仅在已知正例被判定明显更相关时保留负例，从而产生更精细过滤的评估集。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">科学相关性的更广泛图景</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">引用是有用的信号，表明两篇论文相关，但它们只捕获了文档与搜索相关的部分原因。研究人员可能需要回答某个问题的特定段落，或者描述与专利权利要求类似想法的早期工作。<strong>最有用的结果可能既未引用也未被源文档引用。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">SPECTER-Bench 将这些不同形式的相关性纳入统一的训练和评估框架。它包含 <strong>11 个训练任务、28 个开发集和 54 个测试集</strong>，跨越科学论文和专利。借助 Semantic Scholar 引用和搜索数据、专利引用、公开研究数据集以及 Asta 研究 Agent 的数据，该套件涵盖了检索论文和段落、识别相关研究、将专利权利要求匹配到先前技术、以及将生物医学术语链接到知识库条目等任务。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">SPECTER-Bench 还包含从训练中保留出来的任务，允许评估模型在新场景中的泛化能力，包括<strong>临床问答、引用推荐和声明验证</strong>。这一区分很重要，因为在熟悉任务上的改进不一定转化为其他科学搜索应用的更好表现。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评估结果</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 SPECTER-Bench 评估中，<strong>SPECTER3-small、SPECTER3-base 和 SPECTER3-large 均优于 SPECTER2 以及测试的同等规模通用嵌入模型。</strong> 事实上，SPECTER3-small 和 SPECTER3-base 表现超出其体重级别，各自击败了大一号的最佳通用模型。SPECTER3-large 在此对比的嵌入模型中得分最高。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队通过两种方式衡量性能：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>排序（Ranking）</strong>：每个模型为每个查询的标注候选者列表排序，每个实例由一个正例和对应的 GPT 标注负例组成。在 54 个测试集上，SPECTER3-base 平均 <strong>0.828 nDCG@10</strong>（归一化折扣累积增益，衡量前 10 名中相关结果排名的指标），而 SPECTER2 为 0.721，Harrier-0.6B（其微调基础模型）为 0.792。与 Harrier-0.6B 相比，SPECTER3-base 在训练包含的 17 个测试集上提高了 0.065，在 9 个保留测试集上提高了 0.033。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>检索（Retrieval）</strong>：每个查询在其测试集的完整候选池中搜索。在 48 个足够大的测试集上，SPECTER3-base 平均 <strong>82.4% Recall@100</strong>（前 100 个结果中检索到的相关文档份额），而 SPECTER2 为 67.1%，Harrier-0.6B 为 79.6%。<strong>SPECTER3-large 平均达到 83.8%</strong>，是所有测试嵌入模型中最高的。这些结果表明微调在熟悉和未见任务上都改进了检索性能，说明收益是可泛化的。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">最后，<strong>SPECTER3-late</strong>（后期交互模型）相比其微调基础 pplx-embed-v2-late-0.6b 有明显改进，在排序上大致与 SPECTER3-base 持平（在其覆盖的 50 个测试集上 nDCG@10 为 0.830 vs. 0.833），但低于 SPECTER3-large。它为每个 token 存储一个向量，这会增加索引成本。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">压缩后的表现</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">SPECTER3 在嵌入被压缩时仍然保持优势。<strong>无论是截断到更少维度还是缩减为二值编码，每个 SPECTER3 模型在排序和检索上都优于同等规模微调基础模型。</strong> 在排序中，每个截断到 256 维的 SPECTER3 模型仍然超越其起始模型的全尺寸表现。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">使用 SPECTER3 构建</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队构建 SPECTER3 和 SPECTER-Bench 是为了使科学搜索更有效的、更易获取的和更容易评估的。团队希望研究人员和开发者能利用这些资源构建更好的文献发现工具、跨论文寻找证据的研究 Agent，以及发现相关先前工作的专利搜索系统。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>仍有改进空间。</strong> 检索性能在不同任务间存在差异，在训练排除的任务上，SPECTER3-large 仍落后于其学习来源的重排序器。较短的嵌入也可以以牺牲一些检索质量为代价减少存储需求。这些权衡使得在实践中遇到的查询和文档类型上测试模型变得重要。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队鼓励你在自己的集合上试用 SPECTER3——无论你是构建研究助手、探索科学领域间的联系，还是开发新的专利检索方法。<strong>SPECTER-Bench 的数据集和评估代码提供了比较模型、测试新方法和识别现有方法不足之处的起点。</strong> 如果你一直在使用 SciRepEval 进行科学检索，建议切换到 SPECTER-Bench。对于无法重新分发的 SPECTER-Bench 数据集，团队提供了从原始来源重建它们的脚本。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：SPECTER3: Embeddings for scientific search and patent retrieval · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/allenai/specter3">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[69分] Hugging Face Hub 全面部署后量子 SSH：密钥轮换与迁移指南</title>
     <link>https://huggingface.co/blog/ssh-post-quantum</link>
     <guid isPermaLink="true">https://huggingface.co/blog/ssh-post-quantum</guid>
@@ -725,81 +783,530 @@ print(response.choices[0].message.content)</code></pre>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Welcome Qwen 4: Cutting-edge intelligence on-device · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/qwen4">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>[80分] Molmo 3：为开放视觉语言模型注入三维理解与空间定位能力</title>
-    <link>https://huggingface.co/blog/allenai/molmo3</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/allenai/molmo3</guid>
-    <pubDate>Thu, 03 Dec 2026 15:55:32 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+    <title>[77分] VisionPsy2：将端侧 VLM 的亚 1B 前沿推向新高度</title>
+    <link>https://huggingface.co/blog/qvac/visionpsy2-blog</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/qvac/visionpsy2-blog</guid>
+    <pubDate>Thu, 03 Dec 2026 05:01:31 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">80 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">77 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
 <span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Ai2 发布的重磅开源视觉语言模型，在三维感知与空间定位上全面超越 Gemini 4 Argon 和 GPT-6 Astra 等闭源模型，数据构建方法论（逐点验证、2D-to-3D 增强）极具工程复用价值，且权重、数据、代码全开放，是 VLM 走向具身智能的关键一步。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>三维感知全面领先：</strong>Depth-Eval 83.0 vs Gemini 62.0，Normal-Eval 74.7% vs Metric3D v2 72.4%，多视角定位 83.0 vs GPT-6 Astra 68.2——在需要真正理解空间几何的任务上，开源模型首次大幅超越闭源标杆</li><li style="margin:6px 0;line-height:1.65;"><strong>数据构建方法论极具工程价值：</strong>逐点级几何验证（局部深度、标定多视角、独立估计器一致性）从 30+ 噪声源提取可靠标注；2D-to-3D 占位增强使单任务 F1 从 48.0 提升至 67.7，消融实验清晰证明其必要性</li><li style="margin:6px 0;line-height:1.65;"><strong>具身智能骨干验证：</strong>作为 VLA 策略骨架在 RoboTwin 2.0 Hard 上成功率 28.7% vs Qwen3.5-4B 的 16.3%，空间操作任务 62.8% vs 58.0%，证明三维理解可直接转化为机器人操控优势</li></ul></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>技术干货密度极高的端侧 VLM 模型发布，2-Sign Test 深度剪枝、并行专家 GRPO + 任务向量合并、BiLD 知识蒸馏等后训练配方极具工程参考价值，但整体仍属单一团队的模型发布而非范式级突破</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>基于几何原理的无参数深度剪枝：</strong> 2-Sign Test 通过检测残差流中相邻层更新的方向对齐与径向抵消来判定可安全移除的层，零梯度计算、单次前向传播即可完成校准，为 sub-1B 模型压缩提供了优雅且实用的新工具</li><li style="margin:6px 0;line-height:1.65;">并行专家 GRPO + 任务向量合并替代串行 RL：40 轮短程 GRPO 专家训练从同一检查点出发并行运行，利用近正交方向特性做 TIES 合并，既保留各域增益又平均掉运行噪声，是 RL 后训练工程化的重要实践模式</li><li style="margin:6px 0;line-height:1.65;"><strong>端侧部署的隐私叙事与 Agent 感知层定位：</strong> 将 sub-1B VLM 定位为本地 AI 的感知层（读屏、导航 UI、代替用户操作），为轻量级 Agent 在移动端的落地提供了可行性论证</li></ul></div>
 </div>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Molmo 3：为开放视觉语言模型注入三维理解与空间定位能力</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">📄 技术报告 | 🤗 模型与数据 | 💻 代码 | 🌐 Demo | ✨ 交互式讲解</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们正式推出 <strong>Molmo 3</strong>，这是一个具有开放权重、数据和代码的视觉语言模型家族，它将<strong>场景几何理解、三维定位（3D Grounding）、空间推理与具身推理</strong>能力汇聚一身，同时保留了 Molmo 2 在通用图像和视频理解方面的能力。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Molmo 3 是我们「Beyond the Model」系列四次发布中的最后一个——这是一周集中发布的开放研究成果，旨在推动 AI 领域更高的透明度与可问责性。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">一个视觉语言模型可以准确描述图像内容，但仍然难以理解其三维几何结构——例如物体有多远、某个点从另一个角度是否可见。这些局限性会影响机器人、增强现实和三维重建等应用的表现，因为这些场景不仅依赖「图像中有什么」的理解，还需要知道「它们在哪里」。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Molmo 3 通过在一个统一模型中整合广泛的空间能力来应对这些挑战。</strong> 它可以估计物体距离、识别表面朝向、在不同相机视角间定位同一个点（甚至识别该点何时被遮挡）。它还能通过自然语言描述，使用点、分割掩码或三维边界框来定位物体。例如，给定一把水壶的照片，Molmo 3 可以展示如何使用它——包括标注抓取点和移动方向。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在我们的评测中，<strong>Molmo 3 在点到深度预测和点到法线预测上超越了包括 Gemini 4 Argon 和 GPT-6 Astra 在内的闭源模型</strong>，并在我们构建的二维和三维多视角定位基准上领先所有参评视觉语言模型。它还在通用开源权重模型中（包括 Qwen3.8-27B 和 Qwen3-VL）领跑二维定位任务，并在空间与具身问答的平均分上排名第一。在分割任务上，它在支持该任务的开源权重视觉语言模型中表现最优。作为视觉-语言-动作（VLA）策略的骨干网络，<strong>Molmo 3 4B 在标准机器人操控基准上与同等规模的 Qwen 模型持平，在空间挑战性更高的任务上则表现更优。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们发布 Molmo 3 4B 和 8B 模型，以及训练它们所用的数据和训练代码——为研究者提供研究、定制和在这些能力之上构建的资源。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将定位与分割统一到一起</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Molmo 3 基于 MolmoPoint 中引入的<strong>基于注意力的定位架构（attention-based pointing architecture）</strong>，该架构使用特殊 token 来标识图像中的位置，而非以文本形式生成坐标。实验表明，用文本生成坐标替代定位头会降低性能，而这种基于注意力机制的方式使定位更加准确和高效。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们将这一架构扩展到支持<strong>原生分割（native segmentation）</strong>，使 Molmo 3 无需依赖单独的分割模型即可识别并勾勒图像中的完整物体或区域。一个特殊的掩码 token 与定位头共享组件，同时通过轻量级的细化步骤提升掩码边界的精度。<strong>Molmo 3 还可以接受深度图作为输入</strong>，提供关于物体和表面距离的额外信息。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Molmo 3 的掩码解码器架构：一个特殊掩码 token 提供查询信号，在多个尺度上与图像特征进行匹配评分。细化步骤利用从图像特征预测的权重来平滑掩码或锐化其边界。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">为使定位更加可靠，Molmo 3 还会<strong>估计查询中描述的物体或位置存在的可能性</strong>。用户可以调整置信度阈值，决定模型是返回定位结果还是表示未找到匹配项。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们以两个阶段训练 Molmo 3 4B 和 8B，在开发这些能力的同时保持通用视觉理解能力。<strong>第一阶段聚焦于使用图像的基础技能，第二阶段加入视频和多图像输入。</strong> 第二阶段结合了 Molmo 2 的监督微调数据、第一阶段的样本以及新的定位、几何和具身数据，共涉及 <strong>2232 万个独特训练样本</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从识别物体到定位物体</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">训练模型覆盖如此广泛的任务范围需要来自多种来源的可靠数据。然而现有的空间数据集覆盖的能力各不相同、格式也不统一，而带有三维标注的图像往往来自狭窄领域（如室内环境或驾驶场景）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">为弥补这些缺口，我们构建了 <strong>11 个新数据集</strong>，采用人工标注、合成生成和数据策展相结合的方式。它们涵盖了从深度和表面朝向到空间问答，再到基于点和运动指令的全方位内容。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">对于三个数据集——<strong>DepthPoints、NormPoints 和 MultiViewPoints</strong>——我们开发了一种从不完美三维源中提取可靠样本的方法。我们在<strong>单个点的层面</strong>上系统地提出并验证样本，使用几何证据，包括局部深度测量、标定的多视角观测以及独立估计器之间的一致性。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们将这一方法应用于超过 <strong>30 个源数据集</strong>，涵盖 RGB-D、LiDAR、SLAM、立体视频、机器人和仿真等类型。这使得即使原始源包含噪声或不完整的几何信息，我们也能保留可靠的标注。例如，被接受的表面法线估计相对于激光扫描的<strong>中值角度误差仅为 0.79°</strong>。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">局部深度测量、标定相机视角以及独立估计器之间的一致性，有助于从不完整或含噪的三维源中验证标签。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">对于 <strong>DoPoints</strong> 数据集——将逐步指令锚定到图像中的特定位置和运动方向（例如展示在哪里握住马桶刷以及如何移动它来清洁马桶），我们将模型生成的指令与人工标注相结合。步骤中提到的每个部分都会获得一个标记其位置的点和一个运动类型：握持、沿图像方向移动、向内按压或向外拉动。<strong>视觉语言模型提出教学步骤，人工标注者识别对应的点和运动，模型再审核标注，最后由人工解决不确定的案例。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">最终数据集包含 <strong>24,000 个物体渲染图</strong>（含 75,000 个标注点，来自 552 位标注者）以及 <strong>23,000 个任务帧</strong>（含另外 66,000 个点）。实验表明，<strong>人工标注的点和运动优于视觉语言模型生成的结果，尤其是在预测运动方向时。</strong></p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">DoPoints 将逐步指令与标记点和运动方向配对。图中展示了数据流水线和两个标注示例。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们还从解析后的三维场景中创建了空间问答数据集 <strong>Molmo3-SR</strong>。距离和可见性等属性直接从场景几何中计算得出，语言模型再将这些事实转化为问题。<strong>这确保了答案来源于底层几何而非语言模型本身。</strong> 我们将这些样本与额外的策展数据结合，以覆盖更广泛的空间能力。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">空间问题生成与数据浓缩：来自三维场景的测量值（如距离和可见性）为问题提供事实依据。样本涵盖透视、状态推理、规划、可供性和轨迹等类型。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">构建空间理解的数据</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">另一个挑战是帮助 Molmo 3 将其三维理解应用到比现有三维数据集中更广泛的图像和描述上。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">为此，我们开发了一种 <strong>2D-to-3D 数据增强方法</strong>，使 Molmo 3 即使在没有三维标注的情况下也能从二维定位样本中学习。<strong>我们为这些样本添加占位三维值，但将它们排除在训练损失之外</strong>，从而让模型从多样化的二维数据中学习物体定位，并从具有真实几何标注的样本中学习对应的三维属性。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">分割和三维检测的训练样本：候选掩码与标注点进行交叉验证。对于仅有二维标签的样本，占位三维框值被排除在训练损失之外。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>这一方法带来了显著差异。</strong> 在单任务微调实验中，移除该增强使指代表达三维检测性能从 <strong>67.7 降至 48.0 F1</strong>。这表明结合二维定位和三维监督对于定位自然语言描述的物体至关重要。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Molmo 3 在需要定位物体并估计其与相机距离的任务上也表现出色。在 <strong>RefDepth-Eval</strong> 上（只有当模型指向描述物体的掩码内部且深度估计在参考值的 1.25 倍以内才算准确），<strong>Molmo 3 4B 得分 79.9 F1，而 Gemini 4 Argon 为 64.1</strong>（越高越好）。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评估三维与空间技能</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们在广泛的任务上评估了 Molmo 3，包括利用现有三维评测图像和人工标注构建的 <strong>11 个新基准</strong>。我们为对比模型调优了提示词和思考设置。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Molmo 3 8B 与通用模型和专用模型在三维感知、视觉定位和空间推理任务上的对比。每个轴按最佳模型缩放；离中心越远越好，不支持或低于随机水平的结果标为 0%。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Molmo 3 8B 在需要理解场景几何的任务上表现尤为突出。</strong> 在 <strong>Depth-Eval</strong>（测试图像中特定点的深度估计）上得分 <strong>83.0</strong>，而 Gemini 4 Argon 为 62.0。该分数衡量深度估计落在参考深度 1.25 倍以内的频率，跨 17 个数据集取平均。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Depth-Eval 衡量点-深度估计在参考深度 1.25 倍以内的比例。越高越好。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 <strong>NYUv2</strong>（评估室内场景中的表面朝向）上，<strong>Molmo 3 8B 的预测中有 67.8% 落在参考朝向 11.25° 以内</strong>，而 Gemini 4 Argon 为 55.9%。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 <strong>Normal-Eval</strong>（我们构建的更广泛的跨多数据源表面朝向预测基准）上，<strong>Molmo 3 8B 在可回答点上的预测有 74.7% 落在参考朝向 11.25° 以内</strong>（越高越好），领先于专用估计器 Metric3D v2（72.4%）、GPT-6 Astra（56.7%）、Gemini 4 Argon（56.6%）和 Qwen3.8-27B（23.4%）。在完整基准上——还包括没有定义表面的点（如天空）——<strong>Molmo 3 8B 将领先优势扩大到 75.4% vs Metric3D v2 的 70.6%</strong>，因为它能拒绝 88.2% 的不可回答点，而稠密专用模型无法做到这一点。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Normal-Eval 衡量表面法线预测在参考朝向 11.25° 以内的比例；与上述 NYUv2 不同。越高越好。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Molmo 3 还在 Distance-Eval 上领先</strong>，该任务测试图像中两点之间的三维距离估计——需要结合深度与相机几何。<strong>Molmo 3 8B 的估计有 76.0% 落在参考距离 1.25 倍以内</strong>（Molmo 3 4B 为 77.3%），而 Gemini 4 Argon 为 58.3%，GPT-6 Astra 为 55.2%（越高越好）。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Distance-Eval 衡量三维点对点距离估计在参考距离 1.25 倍以内的比例。越高越好。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">对于<strong>多视角定位</strong>——测试模型能否跨相机视角识别对应点并识别何时不可见——<strong>Molmo 3 8B 在 2D MVP-Eval 的点位置和可见性综合指标上得分 83.0</strong>（跨数据源平均），领先于 GPT-6 Astra 的 68.2 和 Gemini 4 Argon 的 63.7（越高越好）。在 <strong>3D MVP-Eval</strong> 上（还要求每个可见点的距离在相机参考值的 1.25 倍以内），<strong>Molmo 3 8B 得分 66.6，而 GPT-6 Astra 仅为 12.3</strong>（闭源模型中最佳）。在另一个跨视角点匹配基准 <strong>CrossPoint</strong> 上，Molmo 3 8B 在对应定位子任务上得分 90.1%，Gemini 4 Argon 为 92.2%（越高越好）。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">2D MVP-Eval 评分跨相机视角的点位置和可见性，跨数据源取平均。越高越好，0 分为随机水平。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">视觉定位与分割表现</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在三维感知之外，<strong>Molmo 3 在视觉定位任务上同样表现出色。</strong> 在 <strong>PixMoPoints-Eval2</strong>（测试响应自然语言描述的定位能力）上，Molmo 3 8B 得分 <strong>86.8 F1</strong>，领先于 GPT-6 Astra 的 83.4，略低于 Gemini 4 Argon 的 89.0。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">分割结果呈现类似模式：<strong>Molmo 3 8B 得分 68.7 mIoU</strong>（平均交并比），落后于 Gemini 4 Argon 的 69.5，但大幅领先不支持复杂文本查询的 SAM 3（53.5）。<strong>Molmo 3 8B 还在 SACo/Gold 上领先所有其他开源权重视觉语言模型（84.0 mIoU）</strong>，微调后的 Molmo 3 4B 在 <strong>gRefCOCO 上达到最先进结果（75.2 gIoU vs SegCompass 的 71.9）</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">专用模型在某些任务上仍保持优势：在 SACo/Gold 上，SAM 3 得分 92.2 mIoU vs Molmo 3 8B 的 84.0，部分原因是它更擅长判断何时不应返回掩码。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">PixMoPoints-Eval2 和 SACo/Gold 上的分割结果，以平均交并比（mIoU）衡量。越高越好。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">空间推理与机器人操控</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Molmo 3 的提升延伸到了空间推理和机器人领域。</strong> 在七个空间推理基准上，<strong>Molmo 3 4B 平均得分 64.5，而大得多的 Qwen3.8-27B 仅为 55.1</strong>（越高越好）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们还将 Molmo 3 4B 作为视觉-语言-动作策略的骨干进行评估，仅替换骨干网络与同等规模的 Qwen 模型对比。<strong>在 LIBERO 和 LIBERO-Plus 上</strong>（测试跨仿真任务和变化的机器人操控能力），Molmo 3 4B 表现与 Qwen 相当，分别达到 <strong>98.2% 和 86.2% 的成功率</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>在空间挑战性更高的任务上，Molmo 3 开始拉开差距。</strong> 它在 <strong>RoboTwin 2.0 Hard</strong> 上达到 <strong>28.7% 的成功率</strong>（该任务测试在不同条件下如光照变化和杂物干扰下在两个机器人臂之间传递方块），而 Qwen3.5-4B 仅为 16.3%。在评估空间操控能力的 <strong>RoboSPA-Spatial</strong> 上，Molmo 3 达到 <strong>62.8%</strong>，Qwen 为 58.0%。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">RoboTwin 2.0 Easy 和 Hard 分区上的机器人操控成功率，每个模型作为策略骨干使用。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">通用能力保持与未来方向</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">重要的是，<strong>这些提升并未导致通用视觉理解的广泛下降。</strong> Molmo 3 在图像和视频问答、跟踪和定位基准上保持了与 Molmo 2 几乎相同的平均性能。我们观察到长视频任务上有小幅下降，这可能是因为省略了长上下文微调以及为减少训练计算量而移除了帧间双向注意力。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Molmo 3 将几何感知、视觉定位、空间推理和具身推理汇聚在一个具有开放权重、数据和代码的模型中</strong>，供研究者检查、适配和在其基础上构建。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">除 4B 和 8B 模型权重外，我们还发布了训练数据和代码，包括一个支持 Molmo 3 定位头和分割头的 <strong>vLLM 实现</strong>。11 个新数据集和 11 个评测基准为研究空间理解和衡量未来进展提供了额外资源。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">展望未来，我们有兴趣进一步改进 Molmo 3 的定位和分割架构，并探索<strong>后训练（post-training）方法以更好地将三维和定位能力与推理能力整合</strong>。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Molmo 3: Bringing 3D understanding and grounding to an open vision-language model · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/allenai/molmo3">查看英文原文 ↗</a></p>]]></description>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天，Tether AI Research 自豪地宣布推出 <strong>VisionPsy2</strong>——我们轻量化端侧多模态模型家族的最新一代。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">迄今为止，在边缘设备上运行视觉-语言模型意味着要在糟糕的质量或糟糕的性能之间做选择。小模型难以胜任基本任务，而即便是 2B–4B 参数的模型也会让移动芯片过热、耗尽电池续航，并引入不可接受的数秒级响应延迟。<strong>VisionPsy2 解决了这些问题。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">VisionPsy2 引入了两款专为边缘执行打造的先进模型：旗舰版 <strong>VisionPsy2-850M</strong> 和全新压缩的超紧凑版 <strong>VisionPsy2-490M</strong>。基于大幅增强的后训练与失败分析流水线，配合有原则的几何深度剪枝和词表修剪，这些模型为「每参数智能密度」树立了新标准。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 资源 | 说明 | 链接 |<br/>|------|------|------|<br/>| 🏆 VisionPsy2-850M | 质量优先的 ~850M 旗舰模型。在所有评测的 4B 以下 VLM 中综合排名第一 | 打开模型卡 |<br/>| ⚡ VisionPsy2-490M | 通过 2-Sign Test 深度剪枝、MLP 宽度剪枝和词表手术创建的超紧凑 ~490M 模型。在 sub-0.5B 组别中排名第一 | 打开模型卡 |<br/>| 📦 GGUF 权重 | 量化（Q4、Q8）版本，用于 llama.cpp 和 QVAC SDK 的端侧部署 | VisionPsy2-850M-GGUF · VisionPsy2-490M-GGUF |<br/>| 🐙 GitHub 仓库 | 跨 Transformers、vLLM、llama.cpp 和 QVAC SDK 的部署脚本与运行时 | tether-ai-research/qvac-visionpsy2 |</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心亮点</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>VisionPsy2-850M 远超其体重级别：</strong> 旗舰模型 VisionPsy2-850M 在 26 个多模态基准上平均得分 <strong>69.30</strong>，是我们评测的所有 4B 参数以下 VLM 中的最高分。它超越了参数量高达其 5.3 倍的模型，包括 Qwen3.5-2B（2.4x）、LFM3-VL-2B（2.3x）、LFM2.5-VL-3B（3.7x）、Ministral-3-3B（4.5x）和 Gemma4-E4B（5.3×），并与 InternVL3.5-4B 表现持平，而后者参数量是它的 5.6 倍。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>能在手机上运行的最强 VLM：</strong> VisionPsy2-850M 在 Galaxy S26+ 上使用 1.2 GB 内存即可在 <strong>4 秒以内</strong>完成回答，而所有可比精度的模型都慢 1.8–3.9 倍且需要多 1.5–3.9 倍的内存。VisionPsy2-490M 保留了其 88% 的性能，同时响应快 23%（2.9 秒），内存少 36%（0.8 GB）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>剪枝到 490M 后仍优于 0.8B 源模型：</strong> 使用深度、MLP 宽度和词表剪枝，再进行基于蒸馏的恢复，我们削减了 Qwen3.5-0.8B <strong>44% 的参数</strong>，而最终的 VisionPsy2-490M 仍然比原始模型得分更高（60.98 vs 59.70）。它超越了我们评测的所有 1.1B 以下的竞争 VLM，以及参数量高达其 7 倍的模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>两款模型均以显著优势领跑各自重量级：</strong> VisionPsy2-850M 和 VisionPsy2-490M 的得分均比次优的同级别 VLM <strong>高出 9 分以上</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>代际跃升，现已支持多图和多轮对话：</strong> 在与我们之前的 VisionPsy-Nano-460M 相似的体量下，VisionPsy2-490M 平均得分高出 9 分，而 VisionPsy2-850M 将增益扩大到超过 17 分。两款模型都是 VisionPsy 家族中首次支持跨多张图像推理和保持对齐的多轮对话，其中 VisionPsy2-850M 在对齐性上甚至超越了 Qwen3.5-4B——一个参数量为其 5.5 倍的模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>为真实端侧任务而生：</strong> VisionPsy2-850M 阅读文档、图表和图片中文字的能力与 2B 模型持平（DocVQA 95.6，ChartQA 81.2），遵循详细指令的能力优于大多数 4B 以下的模型（MM-IFEval 58.4），且极少编造不存在的物体（POPE 88.1）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>开放且随处可运行：</strong> 两款模型均以 <strong>Apache 2.0</strong> 许可发布，提供 safetensors 和 GGUF 格式的开放权重用于研究和教育目的。它们在服务器端可直接在 Transformers 和 vLLM 中运行，在设备端可在 llama.cpp 和 QVAC SDK 中运行。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更宏大的愿景</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">基于 VisionPsy2，Tether AI Research 正朝着一个基本原则努力：<strong>视觉智能应该存在于图像所在之处——就在用户自己的设备上。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">摄像头画面、屏幕截图、文档和证件代表了我们最敏感的一些数据。VisionPsy2 证明了一个 sub-1B 模型可以在本地处理这些信息，<strong>无需将任何一张图片发送到云端</strong>。我们将 VisionPsy 视为本地 AI 的感知层：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>物理硬件：</strong> 使手机、可穿戴设备和机器人能够实时解读世界——在隐私、延迟和低功耗不可妥协的场景中。</li><li style="margin:5px 0;line-height:1.7;"><strong>自主 Agent：</strong> 赋予本地 Agent 读屏、导航用户界面并代表用户采取行动的能力。</li></ul>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 1：模型大小 vs. 26 个视觉-语言基准的综合得分。VisionPsy2 建立了一个激进的全新帕累托前沿，将此前架构的绿色包络线大幅扩展至 4B 以下。<br/>图 2：26 个多模态基准的平均分。图中所有更大的模型得分均低于 VisionPsy2-850M。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">VisionPsy2 的领先领域：核心能力板块</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了对真实世界的多模态能力进行细致、严格的评估，我们将扩展评测套件结构化为四个核心领域，涵盖 <strong>26 个标准化基准</strong>：（1）文档理解与 OCR，（2）视觉感知，（3）推理与知识，（4）指令遵循与可靠性。所有基准均使用我们统一的 VLMEvalKit 流水线以相同方式评估，并以 Qwen3.6-27B 作为开放式问题的评审。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 能力领域 | 评测基准 | VisionPsy2-850M | VisionPsy2-490M | Qwen3.5-2B | Qwen3.5-0.8B |<br/>|----------|----------|-----------------|-----------------|------------|--------------|<br/>| 文档理解与 OCR | TextVQA, DocVQA, InfoVQA, ChartQA, OCRBench, OCRBench_v2, OmniDoc, CCOCR | <strong>77.8</strong> | 68.1 | 77.3 | 70.1 |<br/>| 视觉感知 | MMBench v1.1, MME-P, SEEDBench, RealWorldQA, BLINK, MME-RealWorld, MUIRBench, MMIU | <strong>67.5</strong> | 61.5 | 66.3 | 57.8 |<br/>| 推理与知识 | MMStar, MME-C, MMMU, AI2D, ScienceQA, MathVista, MMVet, BabyVision | 63.6 | 51.9 | <strong>64.3</strong> | 51.0 |<br/>| 指令遵循与可靠性 | MM-IFEval, POPE (F1) | <strong>73.2</strong> | 67.6 | 70.4 | 62.7 |<br/>| <strong>综合归一化平均分</strong> | 所有 26 个基准的均值 | <strong>69.30</strong> | 60.98 | 69.25 | 59.70 |</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">表 1：核心领域的归一化能力得分（0–100 分制）。VisionPsy2-850M 在文档理解与 OCR、视觉感知和指令遵循与可靠性三个领域甚至超越了 Qwen3.5-2B——即我们所做后训练的基础模型家族中更大的 2B 层级。MME Perception 和 MME Cognition 在计算综合平均时各按半权计入单一 MME 分数。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">关于所有 26 个公开基准的逐项详尽细分，请参阅我们在 qvac/VisionPsy2-850M 和 qvac/VisionPsy2-490M 的模型卡。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 3：超紧凑版 VisionPsy2-490M 与 ~0.45B–0.5B 边缘组别的性能细分。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">深度优势分析</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">对我们 26 项基准评测套件的严格审视揭示了若干独特的技术优势，解释了 VisionPsy2 相对于其参数规模为何如此高效：</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">1. 文档理解与密集 OCR：端侧云端级保真度</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">小模型在面对密集文档扫描、复杂收据、技术图表和各种信息图时历来表现崩溃。VisionPsy2-850M 在文档理解与 OCR 中取得了显著的 <strong>77.78</strong> 能力平均分，超越了所有 4B 参数以下的模型。关键结果包括：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>DocVQA（95.55%）：</strong> DocVQA 达到 95.55% 准确率，几乎追平 Qwen3.5-2B（95.83%），并超越 InternVL3.5-2B（91.94%）。</li><li style="margin:5px 0;line-height:1.7;"><strong>ChartQA（81.20%）：</strong> ChartQA 得分 81.20%，超过 Qwen3.5-2B（79.84%）、MiniCPM-V-4.7（75.88%）和 InternVL3.5-1B（79.00%）。</li><li style="margin:5px 0;line-height:1.7;"><strong>OmniDocBench（70.80%）：</strong> 在 OmniDocBench——一项严苛的全页版面与表格提取测试中，VisionPsy2-850M 得分 70.80%，超过 Qwen3.5-2B（66.20%）、InternVL3.5-4B（67.50%）和 AndesVL-4B（62.00%）。</li><li style="margin:5px 0;line-height:1.7;"><strong>OCRBench（87.50%）：</strong> OCRBench 达到 87.50%（OCRBench_v2 得分 49.43%），确立了对低对比度、旋转和倾斜文本的可靠阅读能力。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2. 科学推理与知识基础化</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">视觉推理需要将外部世界知识与紧密的空间和图表基础化相整合。VisionPsy2-850M 在推理与知识中取得了前所未有的 <strong>63.55</strong> 能力得分，显著超越其 0.8B–1B 的同级模型：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>ScienceQA（88.89%）：</strong> ScienceQA 达到 88.89%，碾压 Qwen3.5-0.8B（73.38%）、InternVL3.5-1B（83.74%）和 FastVLM-0.5B（84.68%）。</li><li style="margin:5px 0;line-height:1.7;"><strong>MathVista（68.70%）：</strong> MathVista 得分 68.70%，超越 2B+ 模型，包括 LFM2.5-VL-3B（67.50%）、InternVL3.5-2B（63.20%）和 Ministral-3-3B（62.10%）。</li><li style="margin:5px 0;line-height:1.7;"><strong>AI2D 图表推理（79.27%）：</strong> AI2D 科学图表推理达到 79.27%，超过 Qwen3.5-0.8B（66.71%）<strong>+12.56 分</strong>。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">3. 视觉感知与细粒度物体基础化</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">紧凑 VLM 经常幻觉出物体存在或误识别细微的空间关系。在视觉感知（平均 <strong>67.49</strong>）中，VisionPsy2-850M 领先 Qwen3.5-2B（66.33）、MiniCPM-V-4.7-1B（65.03）和 InternVL3.5-1B（55.8）：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>MME 基准：</strong> MME Perception 达到 79.69，MME Cognition 达到 89.20，在两个维度上均超越 Qwen3.5-2B（77.99 / 67.59）、Qwen3.5-0.8B（66.91 / 60.09）和 InternVL3.5-1B（68.61 / 64.87）。</li><li style="margin:5px 0;line-height:1.7;"><strong>RealWorldQA（70.98%）：</strong> RealWorldQA 达到 70.98%，确认了在动态真实环境中的鲁棒场景理解能力。</li><li style="margin:5px 0;line-height:1.7;"><strong>POPE（88.07 F1）：</strong> 高 POPE 分数（88.07 F1）确认了对对抗性视觉查询下物体幻觉的极强抵抗力。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">4. 指令遵循与输出可靠性</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 MM-IFEval 上——该基准严格评分对多部分、否定性和结构化格式约束的遵循（例如&quot;仅用 JSON 回复&quot;&quot;将回答限制为恰好两句话&quot;&quot;以单词 X 开头&quot;），VisionPsy2-850M 得分 <strong>58.35%</strong>。这稳健地超越了更大的模型，包括 Qwen3.5-2B（52.10%）、InternVL3.5-2B（44.73%）和 AndesVL-2B（34.29%）。该模型避免了常见的边缘失败模式，如输出冗长、JSON 截断和重复的死循环。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">超越标准 SFT：VisionPsy2 的后训练流水线</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">VisionPsy2-850M 和 VisionPsy2-490M 均构建于 <strong>Qwen3.5-0.8B</strong> 基础之上，以非思考模式运行，具有相同的图像预处理、视觉 token 预算和聊天模板。在 26 项基准套件上实现 <strong>+9.6 分的跃升</strong>——将 VisionPsy2-850M 提升至 69.30（以不到一半的参数超越 Qwen3.5-2B 的 69.25），并将超紧凑版 VisionPsy2-490M 带到 60.98（领先于未经剪枝的 Qwen3.5-0.8B 基线 59.70）——需要超越标准的监督微调。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在两款模型中，我们的后训练配方结合了三大核心支柱：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>来自同族 2B 教师的 Logit 级知识蒸馏（BiLD）</strong>，突破 sub-1B 模型早期 SFT 的瓶颈期。</li><li style="margin:5px 0;line-height:1.7;"><strong>多轮专家强化学习（GRPO）通过任务向量合并</strong>组合，在 diverse 视觉能力中积累增益而不产生灾难性干扰。</li><li style="margin:5px 0;line-height:1.7;"><strong>在线策略人类对齐配合能力回放和锚点</strong>，提供可靠的多轮助手行为而不侵蚀视觉推理。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">虽然基本原理共享，但每个模型使用适合其参数预算的定制流水线。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">VisionPsy2-850M 后训练</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">VisionPsy2-850M 保留完整的 Qwen3.5-0.8B 架构。其后训练流水线分三个阶段进行：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>知识蒸馏 SFT 与权重合并（Weight Souping）：</strong> 纯监督微调在 sub-1B 规模下很快达到瓶颈。因此每个 SFT 阶段都将助手 token 上的交叉熵损失与来自 Qwen3.5-2B 的 <strong>top-8 BiLD logit 蒸馏</strong>配对，温和地适配视觉编码器同时对投影器和语言骨干施加更高的学习率。我们首先训练一个从 Nemotron-Image-Training-v3、FineVision 和 MM-IFInstruct-23k 中抽取的 <strong>252 万行通用主干</strong>。然后，我们训练八个专家 SFT 分支覆盖四种精选配方，混合 30% 主干回放与 70% 定向真实图像、合成数据和思维链数据，并将它们合并为统一的权重汤（总共约 <strong>750 万样本</strong>）。最终的权重汤优于每个单独分支，将我们内部基准开发平均分从 58.88（原始）提升到 <strong>64.60</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>多轮专家 GRPO 与任务向量合并：</strong> 为了超越监督模仿，我们进行了大约 <strong>40 次短程 GRPO 专家训练</strong>跨多轮进行，使用 pass@8 提示过滤使训练聚焦于模型展现部分能力的样本。奖励与各领域匹配：用于 OCR 转录的严格程序化验证器（编辑距离）、关键信息提取（ANLS）、表格（TEDS）、边界框（IoU）和精确答案数学或科学；以及 Qwen3.6-27B 作为 LLM 评审用于约束密集型指令遵循和开放式视觉描述。我们不是串联长序列 RL 运行，而是从同一检查点并行训练专家并将它们的任务向量合并回基座。<strong>由于并行专家在几乎正交的方向上移动，合并保留了它们的增益同时平均掉运行噪声</strong>，将我们内部开发平均分从 64.60 提升到 <strong>68.85</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>通过在线策略 DPO 与对齐 GRPO 实现人类对齐：</strong> 为了评估真实世界的助手行为，我们构建了 AlignEval——一个内部的 3,262 项中英文基准，基于留出的 FineVision 图像，由独立评审（Qwen3.6-27B）按 <strong>15 种行为</strong>评分，包括 QVAC VisionPsy2 身份识别、拒绝错误前提、澄清模糊请求（通过清晰的双胞胎提示平衡以防止过度拒绝）、抵抗谄媚和多轮一致性。从 68.85 能力检查点（AlignScore 46.9）出发，我们运行两个在线策略 DPO 阶段，基于模型自身的通过和失败响应加上最少的风格编辑，然后合并它们（达到 AlignScore 55.3 和 69.18 开发平均分）。随后进行<strong>四轮对齐 GRPO</strong>，将对齐提示与能力回放及自动检测器（循环、提示泄漏和身份错误）混合。最终的 VisionPsy2-850M 达到 <strong>AlignScore 67.7</strong>，从原始 Qwen3.5-0.8B 的 43.0 提升而来，并超越 Qwen3.5-4B（59.7），同时保持完整的基准强度（26 项基准套件上 69.30）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">VisionPsy2-490M 后训练</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">VisionPsy2-490M 的后训练从压缩的、词表修剪后的 490M 架构（16 个解码器层、精简的 MLP 宽度和以拉丁语为主的词表）开始，该架构由下文的结构压缩流水线生成。由于 sub-0.5B 模型对分布偏移和离策略监督远为敏感，每个阶段都针对紧凑容量进行了适配：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>BiLD KD-SFT 主干、定向退火与 TIES 合并：</strong> 从冻结嵌入的压缩 490M 模型开始，我们训练一个来自 Qwen3.5-2B 的 252 万行 BiLD logit 蒸馏主干——这是 490M 流水线中<strong>最大的单次性能跃升</strong>——随后是定向退火阶段，针对密集文档解析（OCR、表格、手写和 JSON KIE）、收据与表单、多图推理以及印刷数学与科学。然后我们从领先的 SFT 检查点分支出六个单一修复退火，并使用 TIES 合并将其中五个（覆盖指令遵循、识别、数学和场景文本）在任务向量上合并。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>轻量在线策略 DPO 与五轮专家 GRPO：</strong> 接下来，我们在 3.87 万对拒绝采样的 MM-IFInstruct 对上应用一次轻量在线策略 DPO，在不引入冗长的情况下锐化约束遵循。然后执行<strong>五轮专家 GRPO</strong>，使用 pass@8 提示过滤和加法任务向量合并，针对指令遵循、程序化推理、严格输出格式、开放生成、视觉知识、先读后算文档数学、计数和校准命名（奖励准确描述而非猜测实体名称）。与 850M 模型一样，并行专家向量保持近正交（<strong>余弦相似度 0.05–0.10</strong>），使得所有五轮的干净合并成为可能。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>带能力锚点的轻量在线策略对齐：</strong> 为了在不侵蚀多模态精度的情况下对齐 490M 模型，我们通过从 490M 检查点对每个提示采样四个响应并让 Qwen3.6-27B 评判和轻度润色最佳候选，生成了约 <strong>1.05 万对在线策略偏好对</strong>。为了保留文档到 Markdown 的解析能力并防止 yes/no 偏差，我们将这些偏好示例与能力锚点行配对（通过 NLL 项将模型锚定到其先前的答案）和平衡的 yes/no 锚点池。这最终一轮轻量对齐将 AlignScore 从 33.1 提升到 <strong>45.0</strong>，超越原始 Qwen3.5-0.8B（43.0），代价仅为平均基准得分约 0.2 分，产出最终发布的 VisionPsy2-490M（26 项基准上 60.98）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">剪枝与压缩：VisionPsy2-490M 的工程实现</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本次发布的一大突破是 <strong>VisionPsy2-490M</strong>。我们并非从零开始在数十亿 token 上训练一个 sub-0.5B 模型（这通常导致容量不足的表征），而是通过数学上有原则的多阶段流水线压缩 Qwen3.5-0.8B 来创建 VisionPsy2-490M：<strong>基于 2-Sign Test 的渐进几何深度剪枝、结构化的仅 MLP 宽度剪枝，以及词表手术</strong>，并以分阶段的 logit 和隐状态恢复蒸馏加以稳定。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">1. 基于 2-Sign Test 的几何深度剪枝</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">传统的深度剪枝方法寻找对残差流改变最小的&quot;空闲&quot;层。虽然大型 3B–13B 模型包含许多近似恒等的层，但有能力的 sub-1B 模型的闲置计算更少；每一层都在积极变换表征，通常以耦合的&quot;推-拉&quot;对形式运作——一层向前推进，下一层则纠正或抑制它。<strong>切除一个纠正层会使所有下游模块的轨迹失衡。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 Pre-Norm 解码器（LayerNorm/RMSNorm）中，每个块根据 $h_{i+1} = h_i + \Delta_i$ 更新残差流，其中向量 $\Delta_i$ 表示第 $i$ 层贡献的方向性更新（即&quot;步&quot;）。由于归一化满足 $N(\lambda h) = N(h)$ 对任何正尺度 $\lambda &gt; 0$ 成立，后续模块仅检查流的<strong>方向</strong>（$\hat{h}_i = h_i / \|h_i\|$），而非其长度。我们的选择规则不度量变换大小，而是在单次前向传播中跨视觉 token 评估两个无参数的几何条件：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>测试 A（轨迹曲率与反转）：</strong> 第 $i$ 层是否逆着第 $i-1$ 层的步返回？我们测量连续更新之间的方向对齐：$\cos(\Delta_{i-1}, \Delta_i) &lt; 0$。如果连续更新共享方向（$\cos &gt; 0$），相邻层可以通过加长其步长来吸收被切除的块。如果更新指向相反方向（$\cos &lt; 0$），则两层作为不可分割的步进-纠正单元运作；删除纠正层会使先前的步对所有下游层不被补偿。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>测试 B（径向流抵消）：</strong> 第 $i$ 层是否抵消了流中已积累的信息？将更新沿归一化流投影（$\Delta_i \cdot \hat{h}_i$）揭示它是增强还是减去已积累的特征。当为正时，该层在此前表征之上构建。当为负（$\bar{r}_i &lt; 0$）时，该层积极抵消由更早的层或视觉编码器写入的特征；移除它会导致不需要的表征一直持续到最终读出。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>零余弦是两个测试的自然、无阈值边界。</strong> 零违规的层（$v_i = 0$）被指定为自由层——它们既不反转其前驱也不抵消已积累的流内容，因此可以安全移除。当目标剪枝超出自由层预算时，候选层按 $(v_i, b_i, -\bar{r}_i)$ 字典序排列，优先避免全局流抵消而非局部步反转。<strong>校准在 2,000 个样本的单次前向传播中执行，零梯度计算。</strong> 剪枝以阶梯式渐进执行：<strong>24L → 20L → 18L → 16L</strong>，在每个中间阶段恢复网络。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2. 宽度剪枝：仅 MLP 中间层压缩</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了在深度剪枝之外进一步压缩网络，我们严格在前馈 MLP 的中间维度上执行结构化宽度剪枝，<strong>完全不动多头注意力和 Gated DeltaNet 线性注意力头</strong>。由于 MLP 块包含约 <strong>53% 的解码器参数</strong>（即每层 $3 \times d_{\text{intermediate}} \times d_{\text{hidden}}$），剪枝中间神经元可以吸收可观的参数缩减，同时保持多头注意力路由和 token 交互完好。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">3. 词表手术：消除嵌入膨胀</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在现代小型 VLM 中，语言骨干分词器经常分配为通用网络级多语言覆盖设计的大规模词表（例如 152k 至 248k 个 token）。在 1B 参数以下的模型中，这些过大的嵌入和 LM-head 矩阵消耗了总权重的惊人比例（<strong>通常占总参数量的 30–45%！</strong>）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在深度剪枝之后，我们执行真正的结构性词表手术：（1）按字符的 Unicode 文字系统对每个 base-BPE token 进行分类。（2）保留所有特殊/附加 token、字节片段、数字、标点、空白、emoji、ASCII 英语和拉丁扩展 token，同时修剪纯非拉丁 token（CJK、阿拉伯语、西里尔语、天城文、韩语等），因为我们目标化的边缘 VLM 部署不需要它们。（3）将存活 token 重新索引为连续 token ID，重建绑定嵌入矩阵，更新分词器合并规则，并重写配置映射。<strong>这一手术安全地将模型从 594M 缩减至 490M 参数，在英语视觉推理基准上无可测量的退化。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">真实移动硬件效率</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">一个在纸面上出色的小型视觉语言模型如果在消费级手机上降频或停滞就毫无用处。我们直接在三大移动硬件旗舰上对 VisionPsy2-850M 和 VisionPsy2-490M 进行了性能分析：Google Pixel 11 Pro（Tensor）、Samsung Galaxy S26+（Snapdragon）和 Apple iPhone 17（A-series / NPU）。测试使用标准化 llama.cpp 运行时引擎在两种输入分辨率下进行：<strong>512×512</strong> 和 <strong>2048×1024</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 4：Samsung Galaxy S26+（512×512 分辨率）上的回答时间（首 token + 128 输出 token）vs. 综合基准得分。VisionPsy2-850M 比 Qwen3.5-2B 快 <strong>2.5 倍</strong>，同时精度更高。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 模型 | 参数 | TTFT (iPhone 17) | TTFT (Galaxy S26+) | 峰值 RSS (512) | 峰值 RSS (2048) | 解码 TPS (Galaxy) |<br/>|------|------|-------------------|---------------------|----------------|-----------------|-------------------|<br/>| VisionPsy2-490M | 0.49B | 0.17 s | 1.86 s | 776 MiB | 998 MiB | 120.5 tok/s |<br/>| VisionPsy2-850M | 0.85B | 0.22 s | 2.08 s | 1,209 MiB | 1,429 MiB | 74.9 tok/s |<br/>| InternVL3.5-1B | 1.06B | 2.03 s | 27.22 s | 1,981 MiB | 1,996 MiB | 41.6 tok/s |<br/>| Qwen3.5-2B | 2.02B | 0.53 s | 5.93 s | 2,685 MiB | 3,001 MiB | 36.5 tok/s |<br/>| Gemma4-E2B-it | 2.30B | 0.47 s | 4.04 s | 4,753 MiB | 5,237 MiB | 21.0 tok/s |</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">表 2：旗舰智能手机上的端侧移动基准。VisionPsy2-490M 以 <strong>sub-1GB 内存</strong>运行，确保与后台应用的稳定共存。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">模型架构与技术规格</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 属性 | VisionPsy2-850M | VisionPsy2-490M |<br/>|------|-----------------|-----------------|<br/>| 开发者/实验室 | Tether AI Research* | Tether AI Research* |<br/>| 参数 | ~8.5 亿总参数 | ~4.9 亿总参数（深度 + 宽度 + 词表剪枝） |<br/>| 语言骨干 | Qwen3.5 骨干 | Qwen3.5 模型经深度与宽度剪枝 + 词表手术 |<br/>| 压缩方法 | 无（完整基础模型） | 2-Sign Test 深度剪枝 + 宽度剪枝 + 词表手术 |<br/>| 上下文长度 | 131,072 tokens | 131,072 tokens |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>\</em> Tether AI Research 的引用均指 Tether Data, S.A. de C.V.*</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">快速上手与部署指南</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">VisionPsy2-850M 和 VisionPsy2-490M 均可直接用于标准 Hugging Face Transformers API。有关使用 transformers、vLLM、llama.cpp 或 QVAC SDK 的详细推理脚本和要求，请参阅 qvac-visionpsy2 GitHub 仓库。</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import torch
+from transformers import AutoModelForImageTextToText, AutoProcessor
+
+model_id = &quot;qvac/VisionPsy2-850M&quot; # or &quot;qvac/VisionPsy2-490M&quot;
+processor = AutoProcessor.from_pretrained(model_id)
+model = AutoModelForImageTextToText.from_pretrained(model_id, dtype=torch.bfloat16, device_map=&quot;auto&quot;)
+
+messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
+    {&quot;type&quot;: &quot;image&quot;, &quot;path&quot;: &quot;sample_document.png&quot;},
+    {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Describe this image.&quot;},
+]}]
+inputs = processor.apply_chat_template(
+    messages, add_generation_prompt=True, tokenize=True, return_dict=True,
+    return_tensors=&quot;pt&quot;, enable_thinking=False,
+).to(model.device)
+
+out = model.generate(**inputs, max_new_tokens=256, do_sample=False)
+print(processor.decode(out[0, inputs[&quot;input_ids&quot;].shape[1]:], skip_special_tokens=True))</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">预期用途</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">VisionPsy2 模型发布用于研究和教育探索高效边缘视觉-语言系统。它们旨在帮助研究者和学生在严格硬件预算下研究端侧多模态任务，包括本地视觉问答、基于摄像头的辅助感知、密集文档与图表理解，以及私有边缘机器人技术。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">局限性</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>安全关键免责声明：</strong> 不适用于未经人工验证的自主安全关键医学诊断或高风险法律自动化。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">引用</h3>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>@misc{visionpsy2_2026,
+  title = {VisionPsy2: Pushing the Sub-1B Frontier for On-Device VLMs},
+  author = {Tether Data, S.A. de C.V. dba Tether AI Research},
+  year = {2026},
+  note = {Tether AI Technical Report &amp; Release Document}
+}</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">参考文献</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">[1] Yadav, P., Tam, D., Choshen, L., Raffel, C., and Bansal, M. &quot;TIES-Merging: Resolving Interference When Merging Models.&quot; NeurIPS 2023. https://arxiv.org/abs/2306.01708</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[2] NVIDIA. &quot;Nemotron-Image-Training-v3.&quot; Hugging Face dataset card, 2026. https://huggingface.co/datasets/nvidia/Nemotron-Image-Training-v3</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[3] Wiedmann, L. et al. &quot;FineVision: Open Data Is All You Need.&quot; arXiv:2510.17269, 2025. https://arxiv.org/abs/2510.17269</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[4] Qwen Team. &quot;Qwen3.6-27B.&quot; Hugging Face model card, 2026. https://huggingface.co/Qwen/Qwen3.6-27B</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[5] Rafailov, R., Sharma, A., Mitchell, E., Ermon, S., Manning, C. D., and Finn, C. &quot;Direct Preference Optimization: Your Language Model Is Secretly a Reward Model.&quot; NeurIPS 2023. https://arxiv.org/abs/2305.18290</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评测脚注</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">¹ 所有模型均使用相同的工具、提示和设置以内部方式评测，采用非思考模式。同级比较使用每个模型系列的最新发布版本。综合平均中 MME-Perception 和 MME-Cognition 各按半权计算。</li><li style="margin:5px 0;line-height:1.7;">² Galaxy S26+，所有模型使用 llama.cpp Q4_0 GGUF，单张 512×512 图像。回答时间 = 首 token 时间 + 128 / 解码吞吐量。内存为峰值常驻集大小。&quot;可比精度&quot;= 平均分超过 66 的模型（Qwen3.5-2B、LFM3-VL-2B、LFM2.5-VL-3B、MiniCPM-V-4.7-1B）。</li><li style="margin:5px 0;line-height:1.7;">³ AlignEval，我们的内部对齐基准：3,262 项，覆盖语气、不可行请求拒绝、错误前提、谄媚、多轮和格式遵循。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：VisionPsy2: Pushing the Sub-1B Frontier for On-Device VLMs · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/qvac/visionpsy2-blog">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[71分] EVA-Bench 扩展多语言评测：英文分数无法告诉你的事</title>
+    <link>https://huggingface.co/blog/ServiceNow-AI/eva-bench-goes-multilingual</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/ServiceNow-AI/eva-bench-goes-multilingual</guid>
+    <pubDate>Wed, 02 Dec 2026 15:06:47 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">71 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>ServiceNow-AI 团队对 EVA-Bench 的多语言扩展，覆盖 9 种语言 × 213 个企业场景，揭示英文排名在多语言下完全失效、日韩语准确率暴跌等硬数据，属于中等偏上质量的评测扩展工作，但本质是已有基准的横向平移而非全新范式。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>英文排名在多语言下不可迁移：</strong> Cartesia 和 ElevenAgents 在英文准确率领先，日语却跌至末位，暴露了当前语音 Agent 对非拉丁语系的严重脆弱性</li><li style="margin:6px 0;line-height:1.65;">日韩语准确率断崖式下降（EVA-A pass@1 平均低于英文 35/26 分），核心瓶颈在于字母-数字同音歧义、性别语法一致性和跨语言实体识别</li><li style="margin:6px 0;line-height:1.65;">没有任何系统在全部 9 种语言中准确率超过 12%，这对需要多语言覆盖的企业部署构成实质性警告</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">背景与动机</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">目前绝大多数语音 Agent 基准测试（包括 EVA-Bench 的原始版本）仅在英语环境下评估 Agent 的表现。然而，企业级语音 Agent 通常需要服务多种语言的来电者，而这些场景下会出现英语评测中永远不会遇到的挑战：Agent 可能混淆发音相同的字母和数字、使用与其配置性别不匹配的动词形式，或者篡改来电者用印地语逐字拼出的英文产品名称。<strong>纯英语评估从不向 Agent 呈现这些情境，因此无法衡量语音 Agent 处理它们的能力。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天，ServiceNow-AI 团队发布了 EVA-Bench 的多语言扩展版本 <strong>EVA-Multilingual</strong>，覆盖全部 213 个企业场景、9 种语言（英语 + 8 种其他语言）。本文描述了语音 Agent 面临的特定语言挑战、对 EVA 数据和指标所做的改动、评测中暴露的错误示例，以及六个语音 Agent 系统的结果。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">语音 Agent 的多语言挑战</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">部分语音 Agent 挑战是与语言无关的，例如正确调用工具和 manages turn-taking（轮流发言管理）。但另一些挑战取决于所使用的语言，在纯英语评估中不会出现。此次多语言版本针对以下三类特定语言挑战：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>实体识别。</strong> 字母、数字、日期和电话号码在每种语言中的发音不同，且部分发音存在重叠。例如在日语中，字母 Q 和数字 9 都可以读作 kyū。来电者可能使用其母语的字母名称来拼写姓名，但系统中存储的可能是罗马化形式。Agent 必须将听到的内容转换为工具所需的精确字符。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>语法一致性与正式度。</strong> 许多语言通过动词形式标记说话者的性别。如果 Agent 的动词形式与其配置的人设矛盾，或在通话中途在阳性与阴性形式之间切换，对母语者来说会显得不自然，并可能损害来电者对服务的信任。当动词还需要与所称呼的人保持一致时（如印地语中），同类错误可能导致对来电者的性别误判。许多语言还要求英语不表达的礼貌等级，例如法语中的 tu/vous 区分或日语中的敬语体系（keigo）。在这两种情况下，Agent 可能正确完成了任务，但使用了母语者会认为不正确或不恰当的语法形式。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>跨语言边界。</strong> 来电者经常在全非英语的对话中使用英文产品名称和外来词。在印地语中，在单句内混合使用英语和印地语（code-switching）是标准做法而非错误。企业后端通常以英文或罗马化形式存储数据。Agent 必须在口语语言和后端之间传递标识符而不做修改、在朗读工具输出前进行翻译，并区分可接受的外来词与使用了错误语言的回答。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将 EVA-Bench 扩展到现实多语言场景</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">EVA 的场景横跨三个企业领域（航空客服 CSM、医疗 HR 和 IT 服务管理 ITSM），每段对话通过两组指标评分：<strong>准确性（EVA-A）</strong>，综合任务完成度、忠实度和语音保真度；以及<strong>对话体验（EVA-X）</strong>，涵盖对话推进、简洁性和轮流发言。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">此次发布覆盖英语、欧洲法语、欧洲西班牙语、意大利语、德语、荷兰语、日语、韩语和印地语，每种语言均横跨三个领域。为评估上述特定语言挑战，团队从两方面扩展了 EVA：<strong>本地化场景数据</strong>和<strong>语言感知的评审引导</strong>。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">本地化数据</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">每个场景保留其原始任务和业务策略，因此结果仍可与英语版本进行对比。面向来电者的内容针对每种语言环境进行了本地化：来电者姓名（使用原生文字及相关罗马化形式）、电话号码、开场请求和问候语。每个本地化值被一致地应用于用户模拟器指令、工具数据库和预期结果，使得每个场景在每种语言中都可以用相同方式解决。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">语言感知的指标</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队与受训的母语语言学家合作，为 EVA 的 LLM 评审编写了特定语言的引导规则。在这些引导下：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>语音保真度</strong>接受字母、数字和时间的有效本地发音和读法。</li><li style="margin:5px 0;line-height:1.7;"><strong>忠实度</strong>区分已确立的外来词与使用了错误语言的内容，检查 Agent 是否以配置的性别进行自称，以及检查 Agent 是否解决了影响结果的歧义。</li><li style="margin:5px 0;line-height:1.7;"><strong>简洁性</strong>允许一种语言通常使用的礼貌用语、敬语和句子长度，同时仍惩罚不必要的重复。</li><li style="margin:5px 0;line-height:1.7;"><strong>对话推进</strong>处理在某些语言中发音相同的值（如字母与数字），或可以不同方式书写的姓名，并在歧义本应要求澄清而 Agent 未这样做时予以惩罚。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">实际中的语言特定失败案例</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">以下摘录来自评测运行结果。每段对话记录以原始语言展示并附英文翻译，工具调用显示预期参数和 Agent 实际提交的参数。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>字母-数字同音词。</strong> 在一通日语 IT 支持对话中，来电者更正了一个诊断代码，并将每个歧义字符标注为字母或数字，但 Agent 写入了数字，尽管来电者指定的是字母，导致记录被错误更新。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>说话者性别一致性。</strong> 在一通法语设施管理对话中，Agent 被配置为女性说话人设，但 Agent 使用了阳性形式。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>跨文字拼写标识符。</strong> 来电者使用印地语字母名称拼写了其想要访问的应用名称（Datadog），但 Agent 在将印地语字母名称转换为拉丁文字段时多附加了一个 I，导致查找失败。值得注意的是，该对话中印地语-英语的正常混合（如&quot;Datadog&quot;和&quot;match&quot;）不会被惩罚，因为 code-switching 到英语在印地语中很常见。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">多语言性能的表征方式</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队对每个系统提出三个问题，各有独立的测量方式：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>一个系统在给定语言中表现如何？</strong> 报告每个系统和每种语言的 pass@1 及各指标分数，三个领域等权。区间为 95% bootstrap 置信区间（每个领域内 10,000 次重采样）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>某种语言的表现是否与英语有显著差异？是更好还是更差？</strong> 报告与英语的 delta：对每个系统、语言和指标，本地化分数减去相同场景的英语分数，在每个领域内平均并跨领域等权，使用 95% 配对 bootstrap 区间。显著性通过配对置换检验确定，p 值使用 Holm–Bonferroni 方法在 384 个检验族（6 系统 × 8 语言 × 8 指标）中进行多重比较校正。Delta 以 0-100 分制表示。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>系统在多种语言中整体表现如何？</strong> 报告两个多语言分数，基于在全部九种语言中评分的场景计算。<strong>多语言 pass@1</strong> 对每个场景的 pass@1 在九种语言上取平均。<strong>多语言 pass^k</strong> 仅当场景在所有语言中都通过时才计为通过。两者均为 0-1 量表。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结果</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队在全部 213 个场景 × 9 种语言上评估了六个系统：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>端到端语音模型：</strong> Grok Voice 3.0、Gemini 3.8 Live、Gemini 3.8 Live Extended Thinking (Low)、GPT Realtime 2.1</li><li style="margin:5px 0;line-height:1.7;"><strong>级联系统：</strong> Cartesia Managed Agents（Ink-2 + GPT-5.5 + Sonic 3.6）和 ElevenAgents（Scribe v2 Realtime + GPT-6.2-sol + Eleven Flash v2.5）</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>每个系统在其余八种语言中的得分都低于英语。</strong> 跨系统和语言的平均值，EVA-A pass@1 比英语低 17 分，EVA-X pass@1 低 11 分。在平均配对 delta 中，384 个配对差距中有 153 个显著低于零。下降远非均匀分布，有四个突出模式：</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">发现 1：英文排名并非在所有语言中成立</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">英语领先的系统在特定语言中可能跌至中游。<strong>日语中</strong>，英语准确率最高的两个系统——Cartesia Managed Agents（0.86）和 ElevenAgents（0.79）——分别跌至 0.32 和 0.26，落后于 Gemini 3.8 Live Extended Thinking (Low) 的 0.50。<strong>韩语中</strong>，Cartesia Managed Agents 从体验维度的第二名跌至最后一名，从 0.96 跌至 0.35。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">发现 2：某些语言的难度远高于其他语言</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">相对于英语，系统在<strong>日语和韩语</strong>中的准确性表现最差：EVA-A pass@1 平均分别低于英语 35 分和 26 分，且六种系统在两种语言中均显著下降。<strong>德语最接近英语</strong>（平均低 6 分，仅一个系统显著）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">体验维度在<strong>德语、法语和西班牙语</strong>中几乎没有变化：在这些语言中，没有任何系统的 EVA-X pass@1 显著低于其英语分数。但在<strong>韩语和印地语</strong>中，EVA-X pass@1 分别平均低于英语 29 分和 18 分，且六个系统中各有五个显著更低。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">注意这些平均值可能掩盖系统间的大幅差异。在韩语中，ElevenAgents 的 EVA-X pass@1 仅比英语低 4.2 分，而 Cartesia Managed Agents 低了 61.2 分。<strong>对某个系统而言特别困难的语言，对另一个系统可能接近英语水平。</strong></blockquote>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">发现 3：系统在某些指标上的挣扎程度超过其他指标</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">对每个指标，团队在 48 个系统-语言对上平均其与英语的 delta。与其他指标相比，<strong>对话推进（−9.0 分）、忠实度（−8.5）和任务完成（−8.3）</strong>的平均 delta 最大。<strong>语音保真度（−4.0）和简洁性（−2.2）</strong>的平均 delta 较小（约一半或更小），但它们显著低于英语的频率大致相当：在 48 对中分别为 20 次和 19 次，而忠实度为 22 次、对话推进为 18 次、任务完成为 15 次。<strong>轮流发言的平均 delta 接近零（−0.7）。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">忠实度和任务完成依赖于正确处理特定语言的细节。当 Agent 将同音的字母写成数字、篡改拼写出的姓名或以错误语言回答时，就会在任务或忠实度检查中失败。对话推进可能因类似原因下降：当 Agent 持续误听标识符时，对话会陷入重复确认或澄清请求的停滞。语音保真度在许多对中小幅下降，这与语音合成系统在非英语语言中读取字母、数字和其他标识符可靠性较低相一致。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">EVA-A pass@1 和 EVA-X pass@1 要求其所有三项指标均通过，因此它们可能下降更多（分别为 −16.5 和 −10.6）。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">发现 4：没有系统在全部语言中保持准确</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">即使在英语中通过最多场景的系统，在全部九种语言中也仅通过极少数。<strong>准确性方面</strong>，Cartesia Managed Agents 在英语中通过了 86% 的场景，但在所有语言中都通过的仅为 <strong>7%</strong>，且没有任何系统在全部语言中超过 12%。体验方面，ElevenAgents 是唯一在所有语言中表现一致的系统，在全部九种语言中通过了 <strong>71%</strong> 的场景；次优系统仅达到 23%。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">多语言 pass@1 对每个场景的 pass@1 在九种语言上取平均，因此数值介于上述两个极端之间。所有系统、语言和指标的完整结果（含区间和显著性）可在 EVA 网站上查阅。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">局限性</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>系统覆盖。</strong> 仅评估了少量语音 Agent 系统，因此结果描述的是这些系统而非语音 Agent 整体。</li><li style="margin:5px 0;line-height:1.7;"><strong>语言覆盖。</strong> 9 种语言遗漏了许多广泛使用的语言和语言类型，包括声调语言（如普通话）和从右到左书写系统（如阿拉伯语）。</li><li style="margin:5px 0;line-height:1.7;"><strong>本地化而非原生场景。</strong> 每个场景均改编自英语原版，任务和策略相同。这保持了可比性，但无法捕捉特定地区或文化特有的工作流程或服务期望。</li><li style="margin:5px 0;line-height:1.7;"><strong>模拟来电者。</strong> 来电者使用合成语音模拟。真实来电者带来的口音、方言、不流畅表达和背景条件是模拟器所不能复现的。</li><li style="margin:5px 0;line-height:1.7;"><strong>评审可靠性。</strong> 尽管母语语言学家为评审提供了引导，LLM 评审在某些语言中的准确性可能低于英语。</li><li style="margin:5px 0;line-height:1.7;"><strong>试验次数。</strong> 英语运行每个场景三次试验，本地化运行因资源限制仅一次。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">扩展到更多语言</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">此次发布覆盖英语 (en)、欧洲法语 (fr)、欧洲西班牙语 (es)、德语 (de)、印地语 (hi)、意大利语 (it)、荷兰语 (nl)、日语 (ja) 和韩语 (ko)，每种语言横跨全部三个领域。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果你在这些语言之外工作，EVA-Bench 包含了易于使用的工具来添加更多语言和 locale。生成脚本可产出本地化的来电者姓名和开场请求、翻译别名和问候语、注册新语言、创建语音识别规范化与用户模拟器的初始配置文件，并创建语言感知的评审引导。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">虽然这提供了一个起点，但仍建议由目标 locale 的母语者审查生成的数据和评审引导。然后运行评测时，只需选择兼容的用户模拟器语音和语音提供商即可。在扩展规模之前应完成数据库完整性测试和对样本对话的人工审查。完整说明见仓库的语言扩展指南。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心要点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>英文排名并非在所有语言中成立。</strong> Cartesia Managed Agents 和 ElevenAgents 在英语准确率领先，但在日语中落后于 Gemini 3.8 Live Extended Thinking (Low)；Cartesia Managed Agents 在韩语体验维度从第二名跌至最后一名。</li><li style="margin:5px 0;line-height:1.7;"><strong>某些语言的难度远高于其他语言。</strong> 所有六种系统在日语和韩语中的准确性均显著更低，而德语最接近英语。体验维度在德语、法语和西班牙语中几乎没有变化，但在韩语和印地语中下降。</li><li style="margin:5px 0;line-height:1.7;"><strong>系统在某些指标上的挣扎程度超过其他指标。</strong> 对话推进、忠实度和任务完成与英语的平均 delta 最大。语音保真度和简洁性 delta 较小但显著降低的频率相当，轮流发言几乎没有变化。</li><li style="margin:5px 0;line-height:1.7;"><strong>没有系统在全部语言中保持准确。</strong> 没有任何系统在全部九种语言的准确性上通过超过 12% 的场景。体验方面，仅 ElevenAgents 保持一致，在全部九种语言中通过 71%。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">未来工作</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">下一步，团队将扩展 EVA-Bench，加入更具挑战性和现实性的对话条件，包括来电者打断和 back-channeling（对话中的简短回应语）。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：EVA-Bench Goes Multilingual: What English Scores Don&#x27;t Tell You · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/ServiceNow-AI/eva-bench-goes-multilingual">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[49分] Voice Code Bench 加入 Open ASR 排行榜：关键实体匹配率揭示 WER 盲区</title>
+    <link>https://huggingface.co/blog/voice-code-bench</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/voice-code-bench</guid>
+    <pubDate>Wed, 02 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">49 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>7</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇简短的基准发布公告，核心洞察有价值——WER 相近的两个模型在关键实体匹配上可差 8.5 个百分点，但全文缺乏方法论细节、更多模型对比和失败案例分析，信息量偏薄。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;">关键实体匹配率（Entity Match）填补 WER 盲区：语音 Agent 场景中邮箱、路径、命令行参数等关键字段的精确性远比整体转录准确率重要，该基准首次将这一维度纳入 Open ASR Leaderboard。</li><li style="margin:6px 0;line-height:1.65;">Whisper large-v3 vs NVIDIA Parakeet TDT 0.6B v3 的对比揭示了隐藏差异：两者 WER 均约 10%，但 Entity Match 分别为 87.31% 与 78.81%，说明传统 WER 指标在语音 Agent 下游任务评估中存在显著盲区。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发与局限：</strong> 基准仅含 300 条录音、1482 个标注值，规模偏小；使用 Qwen3.8-27B 做裁判模型而非规则匹配，可能引入额外偏差；但评分代码与数据集公开，可复现性值得肯定。对构建语音 Agent 的团队而言，应优先用此类指标筛选 ASR 模型。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>当语音 Agent 把你的邮箱或会员 ID 搞错时会怎样？</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">词错误率（Word Error Rate, WER）衡量的是转录文本的相似度，将每个词视为同等重要。然而，并非所有词都同等重要。对于电子邮件地址、命令、账户标识符、URL、日期、文件路径、美元金额、产品编码和测量值等<strong>关键实体</strong>而言，下游系统需要精确的值才能执行操作。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Besimple 构建了 <strong>Voice Code Bench</strong> 来衡量这些错误。该基准现已成为 Hugging Face <strong>Open ASR Leaderboard</strong> 英文短音频结果的一部分。基准包含 <strong>300 条人工录制的英语职场片段</strong>，标注了 <strong>1,482 个值</strong>，涵盖命令行标志、文件路径和电话号码等。排行榜同时报告<strong>关键实体匹配率（Critical Token Entity Match）</strong>和词错误率（WER），让你可以直观看到转录文本在多大程度上保留了工作流所依赖的精确值。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心发现：相同 WER，截然不同的实体准确率</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 Voice Code Bench 上，<strong>Whisper large-v3</strong> 和 <strong>NVIDIA Parakeet TDT 0.6B v3</strong> 的 WER 均接近 10%。然而，它们的 Entity Match 得分分别为 <strong>87.31%</strong> 和 <strong>78.81%</strong>。这意味着——在同一段录音上、几乎相同的词错误率下，两个模型的实体准确率之间存在 <strong>8.5 个百分点的差距</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这一发现直接挑战了仅凭 WER 选型 ASR 模型的传统做法：对于需要精确提取关键字段的语音 Agent 应用而言，WER 相近的模型可能在下游任务中表现差异巨大。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评分方法：使用开源大模型做裁判</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了计算 Entity Match，评测使用了<strong>固定版本的开源权重模型 Qwen3.8-27B 作为裁判</strong>。当一个值能够从转录文本中被还原时——无论是以 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--dry-run</code> 的形式书写，还是以无歧义的方式拼写出来——即可获得得分。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>模型权重、数据集修订版本和评分代码均已公开</strong>，任何人都可以检查评分规则、重新运行评测或提出改进建议。这种透明度在 ASR 评测基准中值得肯定。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">实践建议</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果你的语音应用需要根据用户的口头输入来执行操作，那么测试它需要精确获取的那些值至关重要。你可以通过在 <strong>Open ASR Leaderboard</strong> 的英文短音频结果中按 <strong>VoiceCodeBench Entity Match</strong> 排序来开始评估。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>编者点评：</strong> 这篇公告虽然篇幅简短，但提出了一个对语音 Agent 开发者极具价值的问题——WER 作为传统指标在关键实体场景下的失效。8.5 个百分点的差距足以说明问题。不过，300 条录音的规模较小，且使用 LLM-as-Judge 的评分方式可能引入模型偏差（例如 Qwen 系列对某些格式的理解偏好），未来需要更多模型和更大规模数据的交叉验证来巩固结论。对于正在选型 ASR 模型的团队，建议至少将 Entity Match 作为辅助参考指标纳入评估流程。</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Voice Code Bench joins the Open ASR Leaderboard · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/voice-code-bench">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[72分] 通过配置实现 Agent 框架工程：VAKRA 基准教会 CUGA 什么</title>
+    <link>https://huggingface.co/blog/ibm-research/cuga-lessons-from-vakra</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/ibm-research/cuga-lessons-from-vakra</guid>
+    <pubDate>Tue, 01 Dec 2026 15:50:26 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">72 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>IBM Research 基于 VAKRA 基准对开源 Agent CUGA 做的系统性改进实验，核心洞察「不改模型、只改框架」有实操价值，配置化思路可复用，但仅在单一模型和单一基准上验证，部分数据为估算，属于高质量工程实践报告而非范式突破。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>框架工程的核心杠杆：</strong> 在开源权重模型上，Agent 框架（harness）的改进可以大幅弥补与前沿模型的差距——多跳任务成功率从 19% 跃升至 52.8%，完全不需要更换底层模型</li><li style="margin:6px 0;line-height:1.65;"><strong>三个可复用的配置点：</strong> 原生函数调用（替代代码优先执行）、可配置工具筛选器（shortlister）、最终答案管线，分别贡献约 45%/30%/20% 的增益，且均为通用配置而非基准特化代码</li><li style="margin:6px 0;line-height:1.65;"><strong>值得注意的局限：</strong> 仅在 GPT-OSS-120B 一个开源模型上验证，前沿模型（GPT-5.5）在多数能力维度仍明显领先；消融实验未单独测试各配置点的独立贡献，数据存在估算成分</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>TL;DR：</strong> 不改模型，只改 Agent 框架能提升多少？IBM Research 团队在 VAKRA 基准上对开源 Agent CUGA 使用 GPT-OSS-120B 进行测试。他们没有更换模型，而是改进了 Agent 的 harness——即工具选择、多步任务执行和答案生成的方式。这些改进是可复用的配置选项，而非针对特定基准的修补。CUGA 在使用相同模型的情况下，在 VAKRA 全部四项能力维度上均超越了 LangGraph ReAct agent。在多跳任务中，成功率从 <strong>19% 提升至 52.8%</strong>。所有改进均已开源，VAKRA 特定的集成代码放在独立适配器中。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么框架（Harness）对开源权重模型至关重要</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">一个 Agent 由<strong>模型</strong>和<strong>框架（harness）</strong>两部分组成。框架控制着模型看到什么信息、Agent 如何调用工具以及如何给出最终答案。前沿模型对弱框架的容忍度更高，但 <strong>100B 级别的开源权重模型往往做不到这一点</strong>，而许多企业出于成本、隐私或本地部署的考虑，必须使用开源权重模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队想知道：在模型不变的情况下，<strong>框架能弥合多少差距</strong>。VAKRA 提供了一个度量方式。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">起点</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">VAKRA 从四个能力维度评估企业级 Agent：<strong>商业智能（BI）API</strong>、<strong>工具选择任务</strong>、<strong>多跳任务</strong>以及<strong>跨多源且需遵守策略的多跳任务</strong>。为了公平比较，CUGA 的参照基准是一个使用相同模型的 <strong>LangGraph ReAct agent（GPT-OSS-120B）</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">第一次测试中，CUGA 保持原样未做任何改动。在部分任务样本上，CUGA 仅解决了 <strong>12% 的工具选择任务</strong>和 <strong>19% 的多跳任务</strong>。而参照 agent 分别达到了 <strong>50.5%</strong> 和 <strong>25.1%</strong>。<strong>每一个失败案例都指向了框架本身，而非模型能力不足。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">VAKRA 教会了我们什么</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>模型无法从数百个看起来几乎相同的工具中做出正确选择。</strong> VAKRA 给 Agent 提供了一个庞大的 API 目录，其中许多工具的命名和 schema 高度相似。当所有工具都被塞进 prompt 时，模型就会选错工具或编造参数。<strong>工具选择需要在模型看到目录之前拥有独立的筛选步骤。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>代码优先执行会在看到任何结果之前就提交一整条工具调用链。</strong> 默认情况下，CUGA 会编写一段简短的 Python 脚本，按顺序调用多个工具。当各步骤相互独立时这没问题。但在多跳任务中，每一步都需要前一步的输出，模型预先编写的脚本往往会使用错误的值。<strong>这类任务需要 Agent 在看到每个结果之后再决定下一步。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">以下是 VAKRA 训练集中的真实任务：<em>&quot;在哈佛大学所在的国家，2016 年女大学生占比是多少？&quot;</em> 该任务需要两个顺序工具：一个识别大学所在国家，另一个检索该国和年份对应的百分比。在代码优先模式下，CUGA 调用了两个工具却没有检查中间结果。第一个工具返回了 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">{&quot;country_name&quot;: &quot;United States of America&quot;}</code>，但 CUGA 将整条记录传给了第二个工具，而不是提取出国家名称。查找失败。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>答案必须来自模型实际看到的数据。</strong> 有些运行找到了正确数据，却以错误格式输出答案，或给出了数据不支持的答案。当运行中途失败时，Agent 有时返回的内容根本无法被评分。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">三个新的配置点</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">每个教训都变成了一个<strong>任何 CUGA 部署都可以使用的设置</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>1. 原生函数调用（Native Function Calling）。</strong> 这是与代码优先执行并列的第二种执行模式。Agent 进行一次真实的工具调用，检查结果，然后选择下一次调用。<strong>适用于与 API 的对话式任务序列。这个模式打破了多跳任务的天花板。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>2. 可配置的短列表筛选器（Shortlister）。</strong> Shortlister 在模型选择之前将工具目录缩减为一小组候选工具。其策略现在是每个部署的配置项。你可以选择三种内置策略之一，也可以插入自己的实现：<strong>llm</strong>（由模型挑选工具，默认选项）；<strong>embedding</strong>（快速相似度搜索，无需模型调用）；<strong>hybrid</strong>（先用相似度搜索缩短列表，再由模型挑选）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>3. 最终答案管线（Final-Answer Pipeline）。</strong> 一个受控步骤负责生成答案：<strong>严格的输出格式、确定性清理和重试门控</strong>。即使运行在完成前失败，Agent 也能给出一个可评分的答案。</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code># CUGA 三个配置点的设置示例
+# 文件：cuga-agent: src/cuga/settings.toml
+
+[advanced_features]
+cuga_lite_execution_mode = &quot;function_calling&quot;   # 默认值：&quot;codeact&quot;（代码优先）
+cuga_lite_step_discipline = &quot;one_tool_per_step&quot; # 默认值：&quot;off&quot;
+
+[shortlister]
+strategy = &quot;embedding&quot;    # 默认值：&quot;llm&quot;；也可选 &quot;hybrid&quot;，或自定义类
+top_k = 128               # 相似度搜索保留的工具数量
+
+[final_answer]
+instructions = &quot;Answer with the value only.&quot;   # 模型应如何撰写答案
+function = &quot;my_package.clean_answer&quot;           # 清理答案文本的自定义函数</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>哪个改动帮助最大？</strong> 团队估计约 <strong>45% 的增益来自函数调用</strong>，<strong>30% 来自短列表筛选器</strong>，<strong>20% 来自最终答案管线</strong>，<strong>5% 来自较小的改动</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么这对企业自动化很重要</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">CUGA 是一个面向企业自动化的框架，Agent 需要跨多个业务系统执行工作。VAKRA 之所以有用，是因为其任务与这类工作的形态高度一致。<strong>每个配置点都对应着企业团队面临的一个实际问题：</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| VAKRA 测试内容 | 企业自动化中的问题 | CUGA 配置项 |<br/>|---|---|---|<br/>| 数百个命名和 schema 相似的 API | 企业系统暴露大量 API 目录，同一操作有多个版本 | <strong>可配置的短列表筛选器</strong> |<br/>| 多跳任务，每步依赖上一步输出 | 业务流程读取记录、做出决策、再写入下一个系统 | <strong>原生函数调用</strong> |<br/>| 评分者必须能读取的答案 | 下游系统或人员需要无需手动清理即可接受的输出 | <strong>最终答案管线</strong> |<br/>| 跨多源且需遵守策略的多跳任务 | 自动化必须遵守关于数据和操作的书面规则 | <strong>三者协同</strong> |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>能力维度 4（跨多源、多步骤、需遵守策略）最接近真实的企业工作场景。</strong> 有趣的是，这也是 CUGA 在 GPT-OSS-120B 上得分超过 GPT-5.5 ReAct agent 的唯一维度：<strong>33.4% 对 28.8%</strong>。当然，所有模型在该维度上的分数都很低，这个问题远未解决。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">由于每个修复都是一个配置项，<strong>企业团队不需要为每个工作流编写新的框架</strong>。同一个部署中，团队可以为独立步骤选择代码优先执行，为依赖链式步骤选择函数调用。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结果</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">以下是 VAKRA 测试集上的最终结果。CUGA 和参照 agent 均使用 GPT-OSS-120B。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 能力维度 | CUGA（首次运行） | 参照 Agent | CUGA（改进后） |<br/>|---|---|---|---|<br/>| 1 · BI APIs | ~20% * | 41.9% | <strong>47.2%</strong> |<br/>| 2 · 工具选择 | 12% | 50.4% | <strong>67.9%</strong> |<br/>| 3 · 多跳任务 | 19% | 27.9% | <strong>52.8%</strong> |<br/>| 4 · 多跳+多源+策略 | ~16% * | 18.7% | <strong>33.4%</strong> |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>注：能力维度 1 和 4 的首次运行分数为估算值。</em></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">相对于 LangGraph ReAct 参照 agent，<strong>最大增益出现在多跳任务上（+24.9 个百分点）</strong>，其次是工具选择（+17.5 个百分点）和策略约束下的多跳任务（+14.7 个百分点）。BI API 上的增益最小（+5.3 个百分点）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">数字没有展示的内容</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些结果来自<strong>一个基准和一个模型</strong>，存在局限性。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>前沿模型在大多数能力维度上仍然表现更好。</strong> GPT-5.5 搭配 ReAct agent 在能力维度 1 到 3 上分别得分 <strong>50.3%、72.2% 和 54.7%</strong>。CUGA 在 GPT-OSS-120B 上仅在能力维度 4 得分更高（33.4% 对 28.8%）。<strong>更好的框架缩小了开源权重模型与前沿模型之间的差距，但并未消除差距。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">部分数字是估算值。能力维度 1 和 4 的首次运行分数为估算，因此这两个维度的增益是近似值。三个配置点之间的增益分配也是估算的，因为没有单独测试每一个。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>VAKRA 的任务评分机制：</strong> VAKRA 重新运行 Agent 的工具调用并检查两件事。第一，答案必须正确：要么工具调用返回了参考解法使用的全部数据，要么由一个评判模型（GPT-OSS-120B，temperature 为 0）判定答案与预期答案匹配。第二，答案必须有据可依：评判模型会检查工具返回的数据是否支持该答案。在能力维度 4 上，还有一项基于规则的检查——如果 Agent 违反了工具使用策略，对话会被判为失败。<strong>本文中的每个分数均来自单次运行。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">配置化，而非基准特化代码</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>CUGA 的核心中不包含任何 VAKRA 特定的代码。</strong> 所有工作都已合并到 cuga-agent 和 cuga-eval 中。对 CUGA 的改动通过 <strong>15 个 Pull Request</strong> 合并到了 cuga-agent，其中三个核心配置点分别是 <strong>#777（函数调用）、#664（短列表筛选器）和 #707（最终答案）</strong>。VAKRA 特定的部分放在 cuga-eval 中的一个开源适配器里。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这就是团队称之为<strong>「通过配置实现框架工程」</strong>的原因。下一个基准或下一次部署，从这些设置开始即可，不需要新的框架。每个新基准仍然需要配置工作，但对 CUGA 来说，现在是一个可重复的序列：<strong>研究任务 → 连接工具 → 配置 Agent → 适配不兼容部分 → 迭代</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了保持增益，CUGA 的 Pull Request 会针对基准的回归数据集进行测试。<strong>一个让 Agent 在 VAKRA 上表现变差的改动会在合并前被拦截。</strong></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>相关链接：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">CUGA · 代码 · 论文：<em>From Benchmarks to Business Impact</em></li><li style="margin:5px 0;line-height:1.7;">VAKRA 论文 · 代码 · 数据集 · 排行榜</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>延伸阅读（CUGA 相关）：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><em>Introducing CUGA: The enterprise-ready configurable generalist agent</em>（IBM Research 博客）</li><li style="margin:5px 0;line-height:1.7;"><em>Democratizing Configurable AI Agents: CUGA arrives on Hugging Face</em></li><li style="margin:5px 0;line-height:1.7;"><em>Build real agentic apps using CUGA: two dozen working examples on a lightweight harness</em></li><li style="margin:5px 0;line-height:1.7;"><em>Same Model, Different Harness: CUGA, Hermes, and Deep Agents — When to Pick CUGA?</em>：在 AppWorld 上对同一框架问题的探讨</li><li style="margin:5px 0;line-height:1.7;"><em>An Indic Voice Agent with CUGA</em></li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>延伸阅读（VAKRA 相关）：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><em>Introducing VAKRA</em>（IBM 公告）</li><li style="margin:5px 0;line-height:1.7;"><em>Inside VAKRA: Reasoning, Tool Use, and Failure Modes of Agents</em>：VAKRA 团队的错误分析，是本文所述失败案例的有用补充</li><li style="margin:5px 0;line-height:1.7;"><em>If you run another agent on VAKRA, we want to see the results.</em> Register for the VAKRA shared task at SemEval 2027</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>致谢：</strong> CUGA 团队设计并构建了本文中的配置改动。VAKRA 团队帮助他们理解了任务的本质，并在工作过程中评估了中间结果。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Harness Engineering Through Configuration: What VAKRA Taught CUGA · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/ibm-research/cuga-lessons-from-vakra">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[67分] Hugging Face 开源生态秋季报告：中国模型主导、成本仅十分之一、Agent 与机器人数据爆发</title>
+    <link>https://huggingface.co/blog/huggingface/state-of-os-hf-fall-2026</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/huggingface/state-of-os-hf-fall-2026</guid>
+    <pubDate>Mon, 30 Nov 2026 22:15:02 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">67 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Hugging Face 官方季度生态全景报告，数据密度高、覆盖面广，是了解开源模型竞争格局与社区趋势的一手参考；但分析偏描述性统计，缺乏深层技术归因与方法论细节，对 Agent/RL 后训练方向直接启发有限。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>中国开源模型全面主导：</strong> 成本优势构成硬竞争力：Qwen3.8-27B 三个月破 18000 likes、GLM-5.3 单任务成本仅 $3.99（Fable 5 的 $13.41），开源在编码与 Agent 评测上已逼近前沿，但科研推理差距仍大（Terminal-Bench-Science 开源最高 13% vs GPT-6 Astra 63%）。</li><li style="margin:6px 0;line-height:1.65;"><strong>Agent 生态爆发式增长：</strong> MCP 与 Agent 类 Space 占比从 2024 年 3% 飙升至 20%，编码 Agent 贡献了约 1/7 新仓库，评测数据集一年增长 24 倍（195→2801），开源评测基础设施正在成为社区核心公共品。</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发与局限：</strong> 报告数据丰富但缺乏对「为何开源能以 1/10 成本达到接近性能」的技术归因；主权 AI 部分政策叙述多于技术分析；评论区出现的 Agent 安全事件值得高度关注，暗示 Agent 滥用风险已从理论走向现实。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本报告考察了开源 AI 的整体格局，并重点梳理自 2026 年夏季以来发生的变化。作为定期发布的「开源状态」系列报告，本篇延续了对 Hugging Face 平台上社区活动指标以及平台外相关议题（如学术发表）的分析传统。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>开源模型正以前所未有的速度被拥抱：</strong> Qwen3.8-27B 在发布首月即获得超过 <strong>13,000 个 Hugging Face likes，创下有史以来任何模型发布的最快增长纪录</strong>，三个月内突破 18,000。最受好评的开源模型现在大多来自中国的实验室：<strong>Qwen、Kimi、DeepSeek</strong>。总体而言，开源模型与闭源前沿的差距已缩小到仅几个月，而成本仅约为其十分之一。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">西方开源前沿在今秋也集中爆发了一批社区 favorites：<strong>Thinking Machines、Mistral、Meta、NVIDIA 和 Reflection</strong> 迅速积累了大量 likes。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>主权与开源已成为天然盟友</strong>，法国 Mistral、瑞士 Apertus 以及韩国的主力模型均发布了旗舰级作品。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">开源浪潮正在超越聊天机器人：Hugging Face 上的<strong>机器人数据集和评测数据集在一年内增长了 15 倍</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">开源增长</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">社区和仓库的增长速度空前。<strong>Hub 目前托管超过 300 万个公开模型、100 万个数据集和 150 万个 Spaces</strong>，预计今年十个月内新增约 200 万个仓库。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">开源模型距离前沿有多远？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">开源模型正在编码和工具使用方面与领先的闭源系统展开竞争，同时对 AI 的价格形成巨大压力。<strong>AI World 综合排行榜显示，领先的开源发布大约落后于达到可比得分的闭源模型 2-5 个月</strong>，具体取决于基准测试。与此同时，开源模型以显著更低的 token 价格提供有竞争力的能力。例如，<strong>GLM-5.2 在 Design Arena 的单轮 HTML 网页设计评测中超越了 Claude Fable 5</strong>，其输出 token 定价为每百万 <strong>$4.40</strong>，而后者为 <strong>$50</strong>——成本仅约十分之一。前沿在能力和可负担性方面同步推进，使更多应用场景在同一预算内变得可行。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">开源模型已在编码和 Agent 评测中牢固确立了接近前沿的地位。在 Moonshot 发布的 Kimi K3 评测中，该模型在 <strong>GPQA Diamond 上得分 93.5%</strong>，与 GPT-5.5 持平，接近 GPT-5.6 Sol 的 94.1%。在 <strong>Terminal-Bench 2.1</strong> 上达到 88.3%，而 Claude Fable 5 为 88.0%、GPT-5.6 Sol 为 88.8%（尽管这些终端结果使用了不同的测试框架）。独立软件工程评测也显示出类似的竞争力：在 DeepSWE 九月排行榜上（所有模型使用相同的 mini-swe-agent 框架），<strong>GLM-5.3 和 Kimi K3 均解决了 69% 的任务</strong>，而 Fable 5 为 70%，领先者为 74%。成本优势同样体现在任务层面：<strong>GLM-5.3 平均每任务 $3.99，而 Fable 5 为 $13.41——完成率低一个百分点，成本低约 70%</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">追赶仍不均衡，<strong>尤其是在科学研究领域</strong>。Artificial Analysis 十月发布的 Intelligence Index v5 引入了 Terminal-Bench-Science 和更难的 CritPt 物理基准子集，合计占指数的四分之一。发布时，最强的已开放权重模型 <strong>DeepSeek V4.1 Flash 1017 和 GLM-5.3 总分为 32，而 Claude Opus 5.5 为 58</strong>。在 Terminal-Bench-Science（测试 Agent 完成 70 个科学研究工作流）上，<strong>DeepSeek V4.1 Flash 1017 以 13% 领先于有可下载权重的模型，而 GPT-6 Astra 达到 63%</strong>；大多数开源模型得分低于 10%。不过报告预计这一差距将缩小：在领域特定基准如 BioMysteryBench 上，<strong>Kimi K3.1 得分 80.6%，对比 Claude Opus 5.5 的 89.3%</strong>，而使用科学数据进行中训练或领域特定框架等开源技术正在快速缩小差距。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">开放数据集</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">2026 年 5 月，Hugging Face 突破 <strong>110 万个数据集</strong>，体现了可共享数据对持续增长开源 AI 能力的关键重要性。数据集上传高度分散：<strong>81% 来自个人用户，19% 来自组织</strong>。虽然组织仅占数据集上传的一小部分，但它们贡献了 Hub <strong>38 亿次历史总下载量的一半</strong>，而这一数字在 2025 年 2 月至 2026 年 9 月间增长了近三倍。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">机器人数据集的崛起</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">最显著的变化之一是<strong>机器人数据集的爆发</strong>。机器人从 2022 年在约 50 个模型任务类别中排名第 40 位，到 2026 年已跃升至<strong>第 2 位</strong>。由数千名记录自己机器人的用户上传的机器人数据集，现在除文本生成外，数量超过所有其他任务类别。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">数据集模态</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Hub 上最受欢迎的模态涵盖文本、图像、音频、视频以及表格、时间序列、3D、文档和地理空间数据。<strong>文本仍是最大类别</strong>，8-10 月间新增 63,199 个标注数据集，其次是表格（48,633）和视频（22,728）。有趣的是，<strong>增长最快的模态是地理空间数据，同比增长近 19 倍</strong>。这一趋势表明，将真实世界地理和环境数据开放给 AI 开发的兴趣正在扩大。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">开源构建者在用什么？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">模型流行度随开源模型总体关注度的增长而攀升。报告综合考察了下载量、衍生模型数量和 likes 等指标。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">流行度与 Likes</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">开源模型的流行度与不断增长的构建者数量叠加，使新发布模型的 likes 以创纪录速度飙升。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在地理分布上，2026 年<strong>最受好评的模型迅速被中国开发的模型占据多数</strong>。美国模型则在头部流行度中起伏。<strong>Black Forest Lab 的 Flux-1</strong> 持续获得高 likes，新的 Flux 变体和公告推动了原始仓库的互动增长。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">构建者与新模型的互动速度前所未有：目前 Hugging Face 上最受好评的模型 <strong>Qwen3.8-27B（2026 年 8 月发布）在不到三个月内接近 19,000 likes</strong>。类似地，<strong>Kimi K3（2026 年 7 月发布）在首月即呈垂直增长</strong>。相比之下，在此前的 2026 年发布之前，互动量稳步攀升后趋于平稳。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">衍生模型与模型构建</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Qwen 仍然是构建者最热门的基座模型，衍生模型已超过 18 万个。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">研究中的开源模型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">开放权重模型在研究中受到高度依赖，尤其是在顶级学术发表场所。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在最近一届 <strong>NeurIPS、ICLR 和 ICML</strong> 上，<strong>命名引用开源权重模型的已发表论文多于闭源模型</strong>，且仅使用开源的论文数量是仅使用闭源的<strong>三倍</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">开放 Agent 与框架</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在最受欢迎的开源框架中，<strong>OpenClaw、Hermes 和 opencode</strong> 在 GitHub 上保持最高星标。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">开源框架最常与开源模型搭配使用。根据 OpenRouter 数据，<strong>DeepSeek 和 GLM 最新发布的模型占据了相似流量，合计达到请求总量的五分之一</strong>。在头部模型中，<strong>开源模型占通过框架发出的所有请求的三分之一</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">人们在 Hub 上构建什么应用？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">开发者正在将开源模型转化为 Hugging Face 上日益广泛的各种应用，从图像编辑器、语音工具到文档搜索、仪表盘和交互式研究环境。对公开 Spaces 元数据的分析显示，开发者构建的内容发生了重大转变：<strong>Agent、工具和 Model Context Protocol（MCP）基础设施在 2026 年 1-9 月可分类的新 Spaces 中占比约 20%，而 2024 年仅为 3%</strong>。数据和文档搜索类应用占 16%，开发者工具、训练和评测占 15%。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">报告还指出，<strong>创意应用吸引了特别大的流量份额</strong>。在与公开 Hub 模型关联的分类 Spaces 中，图像生成、视频生成和图像编辑合计约占 Spaces 数量的 16%，但<strong>获得了前一年访问量的 45%</strong>。<strong>LongCat-Video-Avatar</strong> 和 <strong>Supertonic 文本转语音</strong>等应用展示了开发者如何通过界面使模型能力可被他人试用和进一步构建。小模型也扮演重要角色：<strong>约 44% 的 Spaces 展示的是参数量不足 10 亿的应用</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Agent 贡献</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">编码 Agent 正越来越多地参与开发过程，成为 Hugging Face Hub 的<strong>一等用户</strong>。分析 Hub 活动后发现，<strong>带 Agent 标签的客户端在九月份约占新仓库（包括模型、数据集、Spaces 和存储桶）的七分之一</strong>。通过这些客户端创建的 Spaces 数量翻了一倍多，从四月的约 3,000 个增至九月的 6,500 个。按仓库类型看，<strong>Kernel 仓库的用户中约 15.5% 是 Agent</strong>，而模型和数据集的比例约为 4%。这些工作流依赖于 Hugging Face MCP 服务器和 Skills 等基础设施，使 Agent 能够查找和使用社区资源、训练和评估模型并构建应用。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">许可证格局</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">许可证正形成一种混合模式：<strong>标准宽松许可（MIT、Apache 2.0）尤其适用于 20B-40B 参数的小模型，而更大模型（尤其是超过 1T 参数的）则使用定制许可证</strong>。Kimi-K3、Mistral Large 4 和 GLM-5.3 等模型的自定义许可证中一个流行条款是<strong>模型即服务（Model-as-a-Service）</strong>限制。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">西方（开放）前沿</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">来自 Thinking Machines、Mistral、Meta、NVIDIA 和 Reflection 的西方开源前沿模型秋季发布潮显示，<strong>西方开源生态在发布速度上正在加速</strong>。Thinking Machines 的 <strong>Inkling-2-Mini 以 13 天获得 6,921 likes 创下西方新模型最快 debut 纪录</strong>，仅 4 天即突破 1,000 likes，成为 Hub 第 17 受好评模型。NVIDIA 的 <strong>Nemotron 3.5 Transcribe</strong>、Google 的 <strong>EmbeddingGemma-2</strong> 和 Meta 的 <strong>Muse-Glimmer-30B</strong> 紧随其后。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本季的压轴惊喜是 Amazon 的 <strong>Ergo——一个 1.1 万亿参数模型</strong>，于 12 月 1 日正式发布后积累了自 Inkling-2-Mini 以来西方模型最快的 likes 增长。两者均呈现近乎垂直的 likes 曲线，展示了社区的兴奋度。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在历史总下载量方面，<strong>NVIDIA 的 Nemotron 3.5 Lightning 以 244 万次领先</strong>，Meta 采用 Apache 许可的 <strong>Muse-Glimmer-30B 以 125 万次紧随其后</strong>。Thinking Machines 两款 Inkling-2 模型本月才发布，虽尚未积累大量下载，但增长轨迹强劲。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">主权 AI</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">开源生态仍然是数字主权和主权 AI 讨论的核心。<strong>主权 AI</strong> 虽然概念宽泛，但大致反映了以下目标：<strong>使模型适应本地语境以提升性能、对国内数据拥有更强控制和隐私保护，以及对关键战略技术获得更大国家自主权</strong>。Hugging Face 政策团队维护着一个来自全球各国热门主权模型的合集。报告将主权仓库和模型定义为：在国家或地区政府的明确支持、资助或其他直接激励下开发的、旨在获得更大 AI 开发控制和自主权的产物。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">自上次开源状态报告以来，<strong>主权 AI 项目在 Hub 上持续获得动能</strong>，许多主权模型保持着持续的流行度和可观的月度下载量。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">notable examples：<strong>韩国的 AI 国家冠军竞赛</strong>（旨在巩固韩国作为前三 AI 发展国家的地位）已产出多个具有竞争力的开源模型，包括来自 <strong>LG AI、Upstage 和 SKT</strong> 等开发者的作品。<strong>韩国所有参赛开发者的主权模型总下载量超过 3,000 万次。法国的 Mistral 继续是开源模型总下载量的领先者</strong>，展示了其在开发广受欢迎的主权 AI 产物方面的持续角色。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">此外，新的主权 AI 倡议不断被宣布。例如，2026 年夏天，<strong>欧盟选择了名为 EUROPA 的开发者联盟来构建一个针对欧盟国家语言特定任务优化的前沿开源模型</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">虽然这些宏观数据说明了总体势头，但<strong>主权 AI 正在对社会产生实际影响</strong>。在韩国和法国等国，项目正在推动政府和行业的本地部署，涵盖银行、制造和法律等场景，提供成本、控制和数据主权方面的好处。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Hugging Face 社区将主权模型用于各种基于衍生的任务。<strong>微调（fine-tunes）和适配器（如 LoRA）是最常见的衍生形式</strong>。Mistral 产物，特别是 <strong>Mistral 7B-Instruct-v0.3</strong>，以显著优势成为最受欢迎的基座模型。其次是韩国（由 LGAI 和 Upstage 生产）和瑞士（来自 Swiss-AI）的模型。此外，构建者倾向于使用更小、更高效的模型作为进一步定制或量化的基础，<strong>指向小模型对更广泛开发者社区的实用价值</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">个人和组织都在主权模型之上进行构建，尽管个人构建者数量显著多于组织。<strong>Spaces 对个人用户尤为突出</strong>，而组织的分布则更为均匀。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">主权模型的完全开放</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">瑞士的 <strong>Apertus 计划</strong>发布了采用 <strong>Apache 2.0 许可证的完全开放模型及开放组件</strong>——从训练数据集到检查点、评测和评测代码。<strong>Apertus1.5 8B 和 70B 模型于 2026 年 7 月发布</strong>，10 月的博客文章解释了流程、结果和贡献方式。团队还发布了技术报告，并承诺在评测报告和训练部署方案方面实现可复现性。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">网络安全</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">开源生态拥有一系列可转化为防御资产的技术产物。<strong>2026 年 7 月 Hugging Face 安全事件</strong>（评测中的 Agent 突破测试环境）以及其他类似事件表明，需要加速为所有组织提供防御访问能力。例如，云初创公司 <strong>Fireworks 遭受网络攻击后使用了闭源和开源权重模型的组合进行防御</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在前沿层面，开源模型能以闭源模型一小部分成本提供显著的防御能力。截至 2026 年 10 月底，<strong>三款开源模型进入 AAII 网络指数「最具吸引力」象限</strong>。此外，开源模型在综合网络安全排行榜上位居前列，包括 <strong>Kimi K3.1 Pro、DeepSeek V4.1 Flash 1017（max）和 Mimo-V2.6-Pro</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">除前沿能力外，算力有限的组织还可以选择<strong>面向数字防御的小型微调模型、分类器和提示注入防护工具</strong>。微软等行业组织已开发多模型防御架构，Reflection AI 等开发者发布了用于检测模型推理中有害网络行为的开源权重工具。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Hugging Face 政策团队积极维护这些材料的 Hub 合集以便访问，其中许多资源获得数万月度下载量。在 OpenAI-HF 网络安全事件之后，Hub 上相对热门的模型集群激增，表明开源模型社区对<strong>网络安全特定产物的兴趣正在加速</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">网络防御不仅限于模型层面——研究表明框架（harnesses）可以实现更高层次的模型性能。这意味着<strong>防御能力不仅仅关乎模型本身</strong>。开源生态贡献了系统级防御工具，包括支持特定用例防御安全支持的模型框架，以及允许对 Agent 系统进行更大控制的更广泛工具，如 <strong>NVIDIA 的 OpenShell</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">训练硬件</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">训练硬件影响模型部署表现，同时也是全球算力依赖的焦点。Hugging Face 与 CEPS 合作研究者自 2026 年夏天起积极追踪这一生态。自上次六月发布的分析以来，<strong>趋势几乎没有变化</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">同样的分析流程显示，<strong>Hub 上约一半的头部模型仍未披露训练硬件。NVIDIA 保持主导地位，占所有头部模型的 41.6%（从 40.8% 上升）</strong>。尽管约 1,400 个新模型进入排名，这一一致性依然成立。开源模型的训练硬件生态自最初调查以来基本未变。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Hub 上的 AI 评测</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Hugging Face 已成为<strong>开放评测之家</strong>。团队发布用于测试模型的数据集、在公开排行榜上比较结果、分享单个分数背后的证据。二月推出 Community Evals 时仅有四个基准。<strong>到十一月初，Community Evals 已有超过 1,200 个排行榜条目。截至 11 月 20 日，Hub 列出了 63 个官方基准</strong>。模型开发者和独立评测者可以就同一模型提交结果，读者可以比较分数并追溯每个分数背后的证据。<strong>完整的 Agent trace 数据共享也在增长</strong>——自四月引入 trace viewer 以来，Hub 已托管超过 <strong>850 个标注为 Agent traces 的公开数据集</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Community Evals 是更广泛生态的一部分。2025 年 10 月，117 个账户发布了 195 个标注为基准或评测的数据集。<strong>一年后，仅 2026 年 10 月就有 1,809 个账户发布了 2,801 个此类数据集</strong>——增长约 <strong>24 倍</strong>。团队还在构建自己的排行榜。截至 11 月 20 日，Hub 托管了 <strong>3,585 个排行榜和竞技场 Spaces</strong>，其中 454 个在最近 90 天内创建。<strong>Open TTS Leaderboard</strong> 比较多语言语音合成，<strong>Harness Leaderboard</strong> 展示同一模型在不同编码 Agent 工具下的表现。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些评测背后的组织带来了多语言理解、金融、法律、管理咨询和 AI 安全等领域的专业知识。<strong>AI4Bharat 的 MILU 基准</strong>测试 11 种印度语言的理解能力。<strong>Vals AI 的 Finance Agent Benchmark</strong> 要求 Agent 使用 SEC 文件回答金融研究问题。<strong>Mercor 的 APEX-Agents</strong> 分享了由投资银行家、公司律师和管理顾问编写的 <strong>480 个任务</strong>，以及每个任务的工作文件和评分标准。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">随着评测成本上升，发布底层记录使其他研究者无需重新运行整个实验即可验证发现。例如，<strong>Holistic Agent Leaderboard 报告在九个模型和九个基准的 21,730 次 Agent 运行上花费约 $40,000</strong>。十一月，一次对 Harness Leaderboard 的独立审查利用其公开记录验证了主要分数，报告的推理成本约为 <strong>$4,746（跨 28,849 次试验）</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">科学是开源 AI 的增长前沿</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">研究者在 Hub 上共享科学数据集的速度<strong>超过去年的四倍</strong>。从 2026 年 1 月 1 日至 11 月 20 日，他们发布了 <strong>18,400 个科学数据集</strong>（去年同期为 4,200 个），在排除少数单账户批量上传后。科学模型发布也翻了一倍多，从约 6,200 增至 <strong>14,800</strong>。2026 年 1-10 月，Hub 上新的科学数据集同比增长约 <strong>80%</strong>，新模型增长约 <strong>3%</strong>。总计观察到跨 14 个科学领域的 <strong>33,101 个公开模型仓库、31,277 个数据集和 2,699 个 Spaces</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这种增长遍及所有学科。<strong>在全部 14 个领域中，研究者在 2026 年第三季度发布的数据集多于 2025 年同期。医学与健康仍是最大领域</strong>，季度数据集发布从 336 增至 <strong>1,086</strong>。<strong>数学从 191 升至 904</strong>，<strong>地球观测增长超过七倍</strong>（从 98 到 693）。<strong>天文学从小基数实现了最显著的增长之一</strong>——一年内从 15 个数据集跃升至 <strong>325 个</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">开放挑战赛和黑客松也在将更多科学工作引入 Hub。截至 11 月 20 日，追踪到与挑战赛或黑客松关联的 <strong>284 个科学仓库</strong>（2025 全年为 72 个）。一些突出例子包括：<strong>Vesuvius Challenge</strong>（使用 AI 阅读碳化的古代卷轴）和 <strong>OpenADMET</strong>（已在 Hub 上举办五届药物发现挑战赛）。<strong>Project ProtoStar</strong>——由 Hugging Face 主导的新计划——将同样的方法带到公共资助研究中，团队以公开数据集形式分享提交内容以及复现所需的代码和数据。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">机器人热潮与新贡献者</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">如开放数据集部分所述，<strong>机器人在过去几个月呈现陡峭增长</strong>，LeRobot 框架标签占多数，均在 2026 年 11 月达到峰值。这与八月发布的 <strong>Microduck</strong>（使用 LeRobot 作为数据集格式、策略训练框架和 Hugging Face Hub 集成层）以及十月 NVIDIA GTC 展示相呼应。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">过去 30 天下载量最高的两个机器人数据集——<strong>AgiBot 的 AgiBotWorld2026</strong> 和<strong>北京大学的 Open-HumanWAM-50K</strong>——各自超过 <strong>90 万次下载</strong>。中国的机器人组织包括 <strong>AgiBot、Galaxea、Sharpa、Robbyant（蚂蚁集团）和 Unitree</strong> 正在开放发布数据集和策略。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">展望</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">开源生态在全球 AI 用户、研究者和企业中持续获得动能。未来几个月，报告预计几个关键趋势：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>可负担性与能力之间的平衡将日益驱动个人和组织对模型部署的选择。</strong> 开源生态的价值在于以显著更低的成本提供跨网络防御到基本业务运营等各类任务的竞争力。如果这一趋势持续，更多企业和组织可能转向开源生态。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>技术主权问题将继续定义未来几个月的全球 AI 趋势</strong>，各国寻求能在本国监管框架和优先事项内运行的可靠 AI 系统。从韩国到英国，失去前沿模型访问权的前景引发了焦虑，凸显了开源生态如何支持技术主权目标。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">最后，分析清楚地表明，<strong>开源社区将继续成为模型能力评测和 AI 驱动科学研究的核心</strong>。开源生态正在推动模型评测和合作科学研究，将数千名研究者、评测者和开发者团结在开放基准和可复现科学周围。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">感谢 Hugging Face 社区继续构建 AI 生态的基础 🤗</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">报告于 12 月 3 日更新以纳入 Amazon 的 Ergo。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">引用格式</h3>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>@misc{hf_state_of_os_fall26,
+  author = {Ian Reynolds and Avijit Ghosh and Brigitte Tousignant and Adina Yakefu and Irene Solaiman},
+  title = {State of Open Source on Hugging Face: Fall 2026},
+  booktitle = {Hugging Face Blog},
+  year = {2026},
+  url = {https://huggingface.co/blog/huggingface/state-of-os-hf-fall-2026}
+}</code></pre>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：State of Open Source on Hugging Face: Fall 2026 · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/huggingface/state-of-os-hf-fall-2026">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[54分] Granite Docling V2：IBM 发布紧凑视觉-语言模型，实现端到端文档结构化转换</title>
+    <link>https://huggingface.co/blog/ibm-granite/granite-docling-v2-compact-vision-language-models</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/ibm-granite/granite-docling-v2-compact-vision-language-models</guid>
+    <pubDate>Mon, 30 Nov 2026 15:10:01 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">54 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>10</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>官方发布公告，信息完整但缺乏技术细节与量化对比数据；DocLang 开放格式和 Flash 变体值得关注，适合作为工具选型速览而非深度阅读。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>DocLang 统一文档标记语言：</strong> 跨平台生态信号明显</li><li style="margin:6px 0;line-height:1.65;"><strong>自适应精度-速度分层策略：</strong> 500M 模型的选择性细看机制是实用工程亮点</li><li style="margin:6px 0;line-height:1.65;">作为产品发布公告的技术深度有限，需等待技术报告补充细节</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">文档不仅仅是文本。表格、公式、代码、列表、图片以及阅读顺序都承载着语义信息，而大多数转换工具在这一过程中会丢失部分含义。今天，IBM 的 Docling 团队发布了 <strong>Granite Docling V2</strong>：两个紧凑的开放模型，能够在一步操作中把任何页面转化为完整的结构化文档，每个元素都各归其位。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Granite Docling V2 是 SmolDocling 和 Granite Docling 258M 之后的下一步演进。它保留了让前代产品实用的核心特性——<strong>一个小模型读取整个页面</strong>——并在准确性上大幅提升；新的 <strong>500M 模型甚至比 Granite Docling 258M 更快</strong>。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Granite Docling V2 2B</strong>：最准确的模型，在十项基准测试中 Accuracy 最高，页面布局效果最佳。它能读取密集页面、小字印刷体、复杂表格和公式，并处理各种类型的文档——从科学论文、财务报告到表单、报纸和幻灯片。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Granite Docling V2 500M</strong>：准确性紧随其后，在单块 H100 上达到 <strong>每秒 18.49 页</strong>的转换速度。它只对需要细看的页面（如密集页面和小字印刷体）进行更仔细的分析，因此在其他所有页面上保持高速。<strong>专为大规模文档集合转换而构建</strong>。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">Granite Docling V2 在十项文档转换基准测试中设定了<strong>精度-速度前沿</strong>：2B 模型准确性最高，500M 模型以更高的速度提供接近的准确性能。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">两个模型都使用 <strong>DocLang</strong>——一种开放的文档格式，由 IBM、NVIDIA、Red Hat、ABBYY 和 HumanSignal 在 LF AI &amp; Data 框架下成立的工作组开发。<strong>每个标题、段落、表格、公式和图片都保留其类型、页面位置和阅读顺序位置</strong>，不会被压平为纯文本。使用 Docling 可以轻松将一种输出转换为 Markdown、HTML 或 JSON，用于搜索、RAG 和 Agent 场景。只需要页面的某部分？直接请求表格、公式或文本即可。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">需要更快的速度？<strong>Granite Docling V2 2B Flash</strong> 和 <strong>500M Flash</strong> 在 IBM watsonx 及 IBM watsonx Software 的 Docling 中提供相同准确性但速度更快。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">两个模型均以 <strong>Apache 2.0 许可证</strong>开放，支持 Hugging Face Transformers、vLLM（快速推理服务）、MLX-VLM（Apple Silicon）和 Docling。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">立即体验：在 Granite Docling V2 Playground 试用，在 Docling Benchmark Explorer 查看对比结果，阅读技术报告了解构建细节。更多信息请访问 docling.ai。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Granite Docling V2: Compact Vision-Language Models for End-to-End Document Conversion · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/ibm-granite/granite-docling-v2-compact-vision-language-models">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[78分] AutoFA：迈向精准的 AI 失败归因分析</title>
+    <link>https://huggingface.co/blog/nvidia/autofa</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/nvidia/autofa</guid>
+    <pubDate>Mon, 30 Nov 2026 13:56:10 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">78 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>NVIDIA 开源的失败模式自动分析工具，双视角（自顶向下分类 + 自底向上发现）设计思路清晰，有量化评测数据与真实案例支撑，对 RL 后训练数据归因和 Agent 评测改进有很强的实践指导价值；不足在于尚属首个版本，部分结论仍依赖 LLM-as-Judge 的可靠性。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>双视角互补架构是核心亮点：</strong> 自顶向下用固定分类学保证跨模型可比性（份额加总100%），自底向上用编码 Agent 自动发现未知失败模式并生成可复用的 Python 检测器，两者交叉验证避免单一方法的盲区</li><li style="margin:6px 0;line-height:1.65;"><strong>失败模式 ≠ 评测分数：</strong> 文章用 CharXiv 和 DeepSWE 两个具体案例说明，同一个聚合分数背后可能是完全不同的机制（如模型学会了「不敢弃权」或「自创规则推翻正确答案」），只有拆解到模式层面才能指导精准干预</li><li style="margin:6px 0;line-height:1.65;"><strong>对 RL 后训练的启发：</strong> 文中明确指出训练数据缺乏「无法判断/none」类样本会导致模型在图表问答中过度自信，以及编码 Agent 删除自己正确测试用例的行为应在 RL reward 中被惩罚——这些都是可直接落地的数据与奖励设计方向</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">一个评测分数告诉你模型失败了，但不会告诉你为什么失败。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评分只告诉你「失败了」，而非「为何失败」</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">一个评测分数只能告诉我们模型<strong>多频繁地失败</strong>，却无法揭示失败的方式和原因。在聚合指标中，一次任务失败看起来都一样——无论模型是误读了图像、利用了评测中的捷径，还是被错误的参考答案所惩罚。然而，每一种失败都对应着不同的干预方式：更好的训练数据、修正后的奖励信号、对评测框架的修改，或者对基准本身的纠正。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>失败分类学（Failure Taxonomy）</strong> 通过将失败组织为一组共享的错误类别来帮助弥合这一差距。然而，预定义的类别往往会掩盖需要不同修复方案的底层机制。此外，随着模型的演进，分类学难以捕捉未知的新型失败模式，使得在没有持续人工监督的情况下很难维护一个全面且可操作的分类体系。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在这篇简短的博客文章中，我们展示了 NVIDIA 如何通过 <strong>AutoFA</strong> 来应对这一挑战——一个用于失败分析的开源工具包，旨在超越聚合分数和静态分类学，迈向对模型如何以及为何失败的更系统性理解。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">什么是失败模式？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>失败模式（Failure Mode）</strong> 是被评估系统在不同轨迹中、有时甚至跨基准反复出现的失败方式中的某种规律性模式。它捕捉的是共享的行为、症状或机制，而非单个错误答案或基准类别。以下两个例子可以让这一概念更加具体：一个是模型回答图表问题的场景，另一个是编码 Agent 的场景。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">示例一：回答基准「通常期望」的答案</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>发生了什么？</strong> CharXiv 要求模型回答关于科学论文中图表的问题。在这里，被检测的模型需要指出哪条线始终位于其他线之上。它正确读取了图表：蓝色超过了黄色，因此没有线保持在最上方，它在推理轨迹中也确实如此表述。然后，它推断基准问题通常会期望一个答案，于是在三次尝试中都指定了黄色的那条线——<strong>展示了当问题确实没有正确答案时无法弃权的能力缺陷</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 1. CharXiv，Nemotron 3.5 Super VL。引文来自模型的推理过程。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>失败模式：</strong> 当证据没有给出明确答案时，模型会用从基准答案惯例中假设的偏差来替代：例如每道题都应该在标签中有一个正确答案、第一个选项通常是正确答案。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>影响范围：</strong> 它解释了 BabyVision <strong>26%</strong> 的失败、CharXiv <strong>21%</strong> 以及 ChartQA Pro <strong>12%</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>如何改进？</strong> 模型的「视觉」没有问题，但它已经学会了图表问题总是有答案的。我们推测这是因为图表问答训练数据中极少出现「无」或「无法判断」。包含「none」「cannot tell」等答案的数据可以直接针对这一习惯进行教学。<strong>更多同类型的图表数据并不会解决问题。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">示例二：发明任务从未声明的规则</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>发生了什么？</strong> DeepSWE 给编码 Agent 提供真实仓库中的功能需求。在这里，GLM-5.3 被要求让脚本语言改变字符串中的一个字符。读取 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">s[-1]</code> 返回最后一个字符。然而，Agent 做了一个假设——<strong>负数位置禁止用于赋值/写入</strong>，从数组操作中复制了这条规则（步骤 1）。基于这个假设，它随后删除了自己的测试（步骤 3），并在恰好是该测试用例的隐藏测试上失败了。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 2. DeepSWE v1.1，GLM-5.3。引文来自 Agent 的推理过程。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>失败模式：</strong> 当规范不存在时，Agent 用自身更严格的规则填补空白，这些规则通常从附近代码或知识中借用，并且会<strong>针对相反证据（包括自己的测试）进行辩护</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>影响范围：</strong> 它是 GLM-5.3 在 DeepSWE 上最常见或第二常见的失败原因（35 次失败中有 9 次），Kimi K3（47 次中 10 次）和 Qwen 3.8（48 次中 10 次）。<strong>Kimi K3 在同一任务上发明了完全相同的规则。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>如何改进？</strong> Agent 两次得到了正确答案——在读取行为中和在自己的测试中——然后说服自己放弃了。应该用故意包含规范空白的训练任务来训练，其隐藏测试奖励与现有代码的一致性。<strong>删除失败测试也应要求提供理由，且几乎不应获得 RL 奖励。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">好的失败模式定义是什么样的？</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>它解释了相当比例的失败。</strong> 答案惯例偏差解释了 CharXiv 21% 的失败。</li><li style="margin:5px 0;line-height:1.7;"><strong>它的定义是明确的。</strong> 评审者在「何时发生」上达成一致，且不与其他模式重叠。</li><li style="margin:5px 0;line-height:1.7;"><strong>它暗示了下一步该做什么</strong>，如两个示例所示。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">接下来，我们描述如何通过各个维度进行评估和估计。但首先，让我们了解 AutoFA 的工作原理。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">AutoFA 如何工作</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">AutoFA 通过<strong>两个互补的视角</strong>来分析评测运行。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">自顶向下分类（Top-down Taxonomy Classification）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">覆盖已知的失败模式。<strong>一个 Agent 化的评审（Agentic Judge）</strong> 为每次失败的尝试从固定分类学中指定一个主要原因，并指明责任方：模型、框架还是任务及其评分器。每个分类都基于证据：评审引用支持性的轨迹事件和评分器输出，在证据不足时弃权，并标记落在现有分类学之外的失败。<strong>第二次审查环节</strong>验证每个分类，可以确认、修改或撤回。我们采用 Scale AI 的「Model or Harness? An Interaction-Centric Taxonomy for Localizing Agent Failures」中引入的分类学和定义作为起点，并通过跨模型和基准的迭代自底向上分析，逐步扩展分类学以纳入新发现的失败模式。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">自底向上发现（Bottom-up Failure Discovery）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">寻找<strong>未知之未知</strong>——即分类学尚未命名的失败模式，通常特定于某个模型或基准。它通过一个<strong>自动研究循环（Auto Research Loop）</strong> 运作：编码 Agent 分析轨迹、假设反复出现的失败机制，并将其实现为可复用的 Python 检测器，通常利用基于 LLM 的分类器。检测器会接受评估（见下文），并基于结果迭代优化假设。<strong>只有可靠识别预期失败模式并解释可观比例已观察失败的检测器才会被纳入最终报告。</strong></p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 3. AutoFA 如何分析评测运行。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">两个视角产生互补的结果。<strong>分类学</strong>为每个失败分配恰好一个标签，追溯到模型从未恢复的最早错误，因此份额加总为 100%，可以直接跨模型和基准进行比较。<strong>自底向上发现</strong>则生成可复用的失败检测器，可在成功和失败的尝试上同时运作，并沿三个维度评估：覆盖率、精确度和一致性（被标记的尝试是否确实展示了假设的失败机制）。由于检测器以可执行代码实现，<strong>相同的检查可以在后续模型检查点上重新运行</strong>，实现对失败模式的系统性追踪。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">两个视角互相校验</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们首先在四个视觉基准上运行了 Scale AI 的分类学：BabyVision（测试视觉推理）和三个图表基准 ChartMuseum、CharXiv 和 ChartQA Pro。它给出了一个一致的地图：<strong>感知观察问题居首</strong>，平均 <strong>55%</strong> 的失败始于误读图像（图 4）。它还识别了基准和评分器的潜在问题：<strong>8%</strong> 是任务或评分器缺陷。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 4. 按 Scale AI 分类学统计的各基准主要失败原因。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">Scale AI 的分类学故意保持宽泛，以实现跨模型和基准的一致比较。在 BabyVision 上，<strong>一个类别「观察失败」占了 89% 的失败</strong>。虽然这告诉我们模型误解了视觉信息，但对底层机制或如何解决几乎毫无揭示。<strong>自底向上发现通过分析轨迹、识别反复出现的失败机制并将其操作化为可测试的检测器，提供了更细粒度、更可操作的视角。</strong> 在 BabyVision 上，它揭示了多个不同的感知失败模式：幻觉化图像中不存在的空间布局或结构（如 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">invented_grid_structure</code>）、错误估计数量和尺寸（如 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">overestimates_cube_stack_heights</code>），以及幻觉化物体或其属性。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这种自底向上发现还识别了示例一中描述的失败模式——模型过度依赖基准答案惯例中的假设偏差（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">answer_convention_overrides_evidence</code>）。虽然初始分类学是一个良好的起点，但它将 CharXiv 的大部分观察失败归入一个桶中（<strong>58%</strong>）。自动发现则进一步指出：模型改进可以具体从额外的训练数据开始，教模型如何弃权并以「none」作答，或引入询问布局细节、量化和物体组成的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;question, answer&gt;</code> 对。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">持续演进的分类学</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们将这些发现转化为新的、持久的失败模式。<strong>AutoFA 分类学版本 1 新增了 13 个</strong>：5 个命名了什么被误读（布局或结构、物体或属性、数量或关系、文本、视觉关联），6 个拆分推理失败，以及 2 个评分器缺陷（错误参考、有效等价答案被拒绝）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在相同的失败集合上（图 5），版本 1 将 BabyVision 宽泛的观察错误类别（89%）分解为更具体的失败模式：<strong>布局或结构的误读（43%）、物体或属性（31%）、数量（11%）</strong>。相比之下，CharXiv 最常见的失败模式涉及<strong>数量（38%）</strong>，暗示了不同的修复优先级。细粒度分类学还揭示了基准本身的缺陷：<strong>CharXiv 11% 的失败归因于错误的参考答案</strong>而非模型错误。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 5. Nemotron 3.5 Super VL 的相同失败尝试，分别用 Scale AI 分类学（前）和 AutoFA 版本 1（后）标注。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">在你的评测中看到了分类学遗漏的失败模式？请在 GitHub 上提交 Issue，附上描述和示例轨迹。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">我们如何评估 AutoFA</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们用三个指标对每个失败模式检测器进行评分，以基准自身的通过/失败结果作为真实值：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>精确度（Precision）</strong>：被标记尝试中实际失败的比例，重新缩放至 30% 失败率以便不同失败率的基准之间公平比较。</li><li style="margin:5px 0;line-height:1.7;"><strong>覆盖率（Coverage）</strong>：检测器标记的失败尝试占总失败尝试的比例。</li><li style="margin:5px 0;line-height:1.7;"><strong>一致性（Adherence）</strong>：被标记尝试中确实展示了声称行为的比例，由 LLM 评审在样本上检查。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们将 AutoFA 与一个起始基线进行比较——一个编码 Agent 用同样的标准、分类器和评审，<strong>一次性为相同失败编写检测器</strong>。AutoFA 发现了 <strong>31 个「优质」失败模式</strong>（图 6 左），其声明在审查中的匹配一致性为 <strong>78% 至 90%</strong>，而基线仅为 <strong>60% 至 69%</strong>（图 6 右）。<strong>一致性至关重要</strong>，因为一个捕获了正确尝试但给出错误解释的检测器会引导团队走向错误的修复方向，或者当失败模式描述与轨迹不匹配时给从业者造成困惑。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 6. AutoFA 与一次性 Agent 基线在 Nemotron 3.5 Super VL 的相同 4,110 次失败尝试上的表现。左：评级为「优质」的失败模式数量。右：LLM 评审发现声称行为的采样匹配。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">精确度对两者相似（<strong>0.75 至 0.97</strong>）。在三个指标的几何平均值上，AutoFA 在每个基准上都领先——从 BabyVision 上的 <strong>0.91 对 0.61</strong>，到 ChartQA Pro 上的 <strong>0.63 对 0.59</strong>（后者中任务缺陷限制了任何模型侧检测器的上限）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">除了每个基准单独运行外，我们还将每种方法在四个基准合并后的数据集上各运行一次：对相同的 4,110 次失败尝试进行单次合并运行。在那里两者在几何平均值上打平（<strong>0.75</strong>），但原因不同。基线的五个宽泛检测器捕获了更多失败（<strong>63% 对 53%</strong>），而 AutoFA 的检测器在审查中表现更好（一致性 <strong>0.88 对 0.75</strong>）并包含 <strong>7 个优质失败模式</strong>，基线为零。<strong>平局掩盖了真正重要的差异：基线标记的内容中有四分之一与其检测器声称的不符。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为协作而设计</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文中的失败模式来自少数模型和基准。每个评估其他模型、框架和基准的团队都会发现我们尚未见过的机制。<strong>AutoFA 的设计使得每次分析都建立在上一次的基础上，无论由谁运行。</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>跨运行复用检测器。</strong> 检测器是代码，因此它们比发现它们的运行更长寿。通过 CLI 菜单中的「Continue from Library」或传入运行 ID，从之前的检测器开始新的分析，检查某个失败模式在下一个检查点上是否消失。随着反馈的涌入，我们计划维护一个<strong>开放的专业检测器库</strong>，例如一个针对 CharXiv 误读的专用检测器，能捕获该基准超过一半的失败。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>共同决定修复方案。</strong> 一旦拥有数据、奖励或框架的所有者查看证据，失败模式就变得有用。用「autofa serve」托管报告，将运行发布为工作文档，并为队友留下关于行动方向的备注。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>扩展分类学。</strong> 版本 1 来自自底向上发现。如果你的评测显示了它遗漏的失败模式，请在 GitHub 上提交 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">failure-mode-proposal</code> Issue，附上描述和示例轨迹，以便在下一版本中考虑纳入。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">要试用，请克隆 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">github.com/NVIDIA/AutoFA</code>，在 Claude Code 或 Codex 中打开，让 Agent 阅读 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">AGENTS.md</code> 并分析你的运行。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 7. AutoFA 的主菜单。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">路线图</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这是 AutoFA 的首个版本，我们还有许多想构建的内容。我们的路线图包括：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>数据与 RL 归因：</strong> 将失败模式与导致它们的训练数据和奖励信号连接起来，使我们能够设计和验证针对性的干预措施，如示例 1 和 2 中建议的那样。</li><li style="margin:5px 0;line-height:1.7;"><strong>框架特定的失败检测：</strong> 扩展对源于框架的失败的覆盖，如过早执行终止或上下文压缩期间的信息丢失。</li><li style="margin:5px 0;line-height:1.7;"><strong>能力级失败分析：</strong> 将失败模式映射到特定能力，以回答诸如「浏览器和网页任务中的主要失败机制是什么？」等问题。</li><li style="margin:5px 0;line-height:1.7;"><strong>社区驱动的分类学扩展：</strong> 建立端到端的贡献工作流，使社区能够提出、验证并将新失败模式及其可复用检测器集成到分类学中。</li><li style="margin:5px 0;line-height:1.7;"><strong>开放失败分析报告：</strong> 与更广泛的研究社区分享对开放模型的系统性失败分析。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">基准将继续告诉我们模型表现如何。<strong>AutoFA 的目标是以能够指导下一步训练内容的粒度来解释它们为何失败。</strong></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>感谢所有有耐心发送反馈并与我们一起试用的早期用户：Pascal Berard、Grzegorz Chlebus、Ricardo Da Silveira Cabral、Alessio Devoto、Ellie Evans、Zoe Faul、Paul Furgale、Harshil Kotamreddy、Frederic Lafrance、Gosia Lazuka、Linda Liu、Giulio Lovisotto、Elisa Martinez Abad、James Nolan、Jesse Oliver、Aalhad Patankar、Krzysztof Pawelec、Wahidur Rahman、Riccardo Roveri 和 Velen Wu！</em></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：AutoFA: Towards Targeted AI Improvement · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/nvidia/autofa">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>

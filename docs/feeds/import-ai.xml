@@ -380,5 +380,422 @@
 <p style="margin:0 0 13px 0;line-height:1.75;">感谢阅读！</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Import AI 480: Self-sustaining space economies; AI for science progress, and Meta builds perfect hands for a superintelligence · <a href="https://importai.substack.com/p/import-ai-480-self-sustaining-space">查看英文原文 ↗</a></p>]]></description>
   </item>
+  <item>
+    <title>[63分] Import AI 479：LLM 在低延迟任务上的短板、太空军事竞赛与 Metis 推理架构新方向</title>
+    <link>https://importai.substack.com/p/import-ai-479-spacewar-low-latency</link>
+    <guid isPermaLink="true">https://importai.substack.com/p/import-ai-479-spacewar-low-latency</guid>
+    <pubDate>Mon, 02 Nov 2026 14:30:54 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">63 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>典型的高质量资讯汇编，Realtime-Bench 对 AI Agent 实时决策短板的量化揭示极具实践价值，Metis 推理架构论文提供了符号-神经融合的前沿思路，但整体为二手信息整合而非一手深度分析。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>Realtime-Bench：</strong> AI Agent 的「时间盲区」被量化暴露——GPT-6 Astra 在实时条件下仅 36% 通过率，暂停时钟下可达 70-80%，说明当前 LLM 的核心瓶颈不在推理能力而在时序感知与实时决策</li><li style="margin:6px 0;line-height:1.65;"><strong>Metis 推理核心：</strong> 提出显式认知状态 + 证据链审计的架构愿景，试图让 AI 像 AlphaGo 那样在开放域中做可靠推理，但论文仍处立场声明阶段，距离工程实现尚远</li><li style="margin:6px 0;line-height:1.65;">太空军事化加速与 AI 基础设施的交叉风险——DIA 报告揭示中俄美在轨对抗、定向能武器和天基核爆能力已具雏形，当太空数据中心成为 AI 算力延伸时，这些硬件资产将成为新的战略争夺焦点</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">LLM 在低延迟任务上表现极差</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Realtime-Bench 指出：AI 系统要替你玩游戏或参与在线拍卖，还有相当长的路要走。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">研究者构建了 <strong>Realtime-Bench</strong>——&quot;一套精心策划的动态任务套件，其中延迟的行动会直接影响成功与否&quot;。该测试旨在评估现代通用 AI 系统在需要实时决策的任务中表现如何。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">基准包含 <strong>50 个交互式游戏和 Web 任务</strong>，分为 30 个 Web 任务（涵盖旅行、电商、服务和安防四个类别）和 20 个游戏任务（街机、解谜、策略和模拟）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>研究团队：</strong> 该基准由德克萨斯大学奥斯汀分校、俄亥俄州立大学、伊利诺伊大学香槟分校、NVIDIA、西北大学和 Steadyworks 联合构建。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>测试维度：</strong> 该测试设计用于探测三种能力：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>时序状态感知（RT-Perceive）</strong>：模型能否利用观测追踪世界中的变化</li><li style="margin:5px 0;line-height:1.7;"><strong>自适应推理（RT-Deliberate）</strong>：模型能否根据可用时间调整推理的长度和深度</li><li style="margin:5px 0;line-height:1.7;"><strong>时间感知行动选择（RT-Act）</strong>：模型能否为情境appropriately地选择行动时机</li></ul>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;例如，一个购买机票的 Agent 必须追踪售票状态并评估观察到的可用性是否仍然有效（RT-Perceive），在购买窗口即将关闭时限制进一步推理（RT-Deliberate），并在等待售票开放和在仍有票时购买之间做出选择（RT-Act）。&quot;</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">他们设置了三种不同条件：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Wall clock（挂钟模式）</strong>：在真实世界延迟下测试表现</li><li style="margin:5px 0;line-height:1.7;"><strong>Paused clock（暂停时钟模式）</strong>：允许任意暂停，以获取基线能力感知</li><li style="margin:5px 0;line-height:1.7;"><strong>Token clock（令牌时钟模式）</strong>：&quot;以每个生成令牌的固定速率推进环境。行动在其提交时达到模拟时间时被应用，因此消耗更多令牌会延迟执行，无论实际推理延迟如何&quot;</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>模型表现如何？</strong> 作者测试了来自 OpenAI（GPT-6-Astra、GPT-5.6 Sol、GPT-Realtime-2、OpenAI Decisions）、Anthropic（Claude Fable 5.1、Claude Opus 5）、Google（Gemini 3.8 Flash、Gemini 3.1 Flash Live、Gemini 3.8 Live）、Jev 1.13，以及中国模型 Deepseek（V4.1）和 Moonshot AI（Kimi-K3）的表现。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>GPT-6 Astra（high）在&quot;挂钟&quot;评估设置中获得了最高通过率：36%。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">相比之下，在暂停时钟条件下，高推理能力的模型接近 <strong>70% 甚至 80%</strong> 的成功率。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>为什么重要：</strong> 该基准是 AI Agent 在哪里会崩溃的有效代理指标——这里的低分指向了 AI Agent 尚不能被期望良好表现的任务类型。这对当前所有试图构建实时交互 Agent 的团队都是一个重要警示信号：模型的&quot;思考能力&quot;和&quot;在时间压力下行动的能力&quot;之间存在巨大鸿沟。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">太空战争的未来——来自国防情报局</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">反卫星技术、太空核武器，以及更多……</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">从事 AI 工作可能压力很大，所以有时我喜欢阅读其他主题来了解其他地方潜藏何种恐怖。最近我阅读了国防情报局（DIA）的《太空安全挑战》报告。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>太空正在发生什么：</strong> 与地球上的冲突一样，太空被美国与中国、俄罗斯、伊朗和朝鲜之间的对抗所定义，其中中国技术最先进，俄罗斯表面上最为激进。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;中国和俄罗斯正在发展一系列强大的进攻能力，以削弱或摧毁其他国家的太空服务，从动能摧毁到复杂的干扰和网络行动，&quot;DIA 写道。<strong>&quot;中国在过去十年中将其年度太空发射次数增加了两倍多，2016 年 22 次发射，2025 年达到 93 次……北京判断太空是美国及其盟友行动的核心。北京还将太空视为进攻性军事领域，这已经塑造了解放军军事规划和战役的关键组成部分。&quot;</strong></blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>太空战争实例：</strong> 阅读这份 100 多页报告的整体感受是：太空中正在发生大量丑陋的、令人恐惧的事情，或者地面事物正在对太空中的东西做的事情同样令人不安。部分示例引用：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">&quot;到 2020 年代末，中国可能部署天基定向能系统和更高功率的地面定向能系统，能够威胁更高轨道上的卫星&quot;</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">&quot;中国正在开发天基技术，包括在轨反空间武器，能够使太空系统面临风险&quot;</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">&quot;俄罗斯的 Peresvet，一种地基激光系统，旨在炫惑敌方卫星的光学系统，以掩护俄罗斯战略导弹系统的移动&quot;</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">&quot;俄罗斯在过去几年中发射了多颗卫星，对在轨上可能使攻击其他国家卫星成为可行的技术进行测试活动，并可能导致暂时或永久性损害&quot;</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">中国拥有几架太空飞机，类似于美国高度机密的 X-37B 飞行器，而且它们似乎变得越来越复杂。2023 年，中国上述飞行器之一&quot;释放并与一个物体进行了交互&quot;。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>卫星对卫星的战斗：</strong> 报告中清楚地表明，我们正处于一个竞争国家的卫星试图升空干扰他国卫星的世界中。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;2019 年，俄罗斯发射了 Cosmos 2542 卫星，该卫星释放了第二颗卫星 Cosmos 2543。Cosmos 2543 随后开始跟踪一颗美国国家安全卫星，并多次以足够近的距离接近它，可能造成危险的运行条件，&quot;DIA 写道。<strong>&quot;俄罗斯正在开发动能轨道系统以永久性地使卫星失效或&#x27;击毁&#x27;卫星。莫斯科的 Burevestnik 是一种正在开发的共轨空射反卫星武器，用于击杀低地球轨道航天器。&quot;</strong></blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;2022 年 2 月，俄罗斯发射了一颗名为 Cosmos 的卫星，莫斯科当时声称这是在测试太空辐射对电子系统的影响。这颗卫星被发射到一个不寻常且孤立的轨道上，没有其他航天器使用该轨道。&quot;</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>太空核武器：</strong> 俄罗斯正在试验太空核武器。&quot;太空中的核爆炸会产生电磁脉冲，立即影响范围内的卫星并可能影响民用基础设施，&quot;DIA 写道。<strong>&quot;太空核爆炸可以针对大多数轨道上的卫星进行定制——低地球轨道用于商业和侦察卫星，地球静止轨道用于关键通信，中地球轨道用于导航和授时卫星。&quot;</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>为什么重要——AI 权力斗争下一阶段的基础设施：</strong> 随着人们投入更多资源建设天基数据中心（并最终可能在月球上建设），太空将变得越来越具有战略和商业价值，也将越来越具有争议性。这类研究让我们了解了已经在太空中的硬件以及未来将出现的硬件。也许在某个遥远的未来，AI 可能会寻求控制此类太空资产。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Metis：一家试图融合符号推理与神经推理的初创公司</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">走向 Vulcan 式的机器心智……</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Metis 是一家希望构建新型 AI 架构、专注于开发具有更优推理能力的机器的初创公司，已发表了一篇研究论文阐述其研究方法。<strong>高层摘要很简单——Metis 想要对现代开放域问题做到 DeepMind 对封闭域问题（如棋盘游戏）通过 AlphaGo 和 AlphaGo Zero 所做的那样。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>他们的核心目标：</strong> 这里的关键想法是为现代 AI 架构添加一个推理核心，使其比我们今天拥有的远为可靠。&quot;在现代 AI 架构中，使 AlphaGo 成为成功推理系统的大部分周围机制要么仍然是隐式的，要么完全缺失，&quot;他们写道。<strong>&quot;第一个缺失要素是显式且持久的认知状态……第二个缺失要素是一种允许系统选择朝目标取得进展的推理步骤的标准。&quot;</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这更多是一篇立场论文而非技术论文，因此没有大量细节。主要思路是基于真实世界数据收集训练推理策略和价值函数，然后利用它引导系统执行减少长期不确定性的推理，并将这些建立在一个由关于世界的声明或假设组成的基本核心之上。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;任何对声明证据状态的改变都必须由证据授权或通过显式计算验证并经独立判断系统批准，&quot;他们写道。<strong>&quot;模型生成的内容不能仅因看似合理就进入已接受的认知状态；它必须通过担保评估，这降低了幻觉。证据来源可以直接附加到它们所支持的命题上，提供清晰的溯源链。推理过程变得显式可审计。&quot;</strong></blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>为什么重要——构建既可靠又深度非人类的基底：</strong> 这里描述的架构等想法之所以引人入胜，既因为它带来了提高 AI 系统可靠性的前景，也因为它体现了多么深的非人性：人类并非从某种原始事实基础进行推理，而是一大团混乱的记忆、直觉和一些规则（其中一些从经验中学习，一些似乎更像是柏拉图式的，如逻辑推理形式）。从这个意义上说，当代 LLM 比这里描述的系统更像人类。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;虽然 AI 的历史可以被理解为符号方法与神经方法之间的竞赛，但将其视为两个不完全成功的故事可能更具建设性，&quot;Metis 写道。<strong>&quot;经典系统使推理过程的某些方面显式化，但依赖于主要由人工提供的表征、算子、启发式和知识。当代 LLM 学习了非凡的语义操作和大量隐式知识，但将推理的组织、评估和积累留为隐式。&quot;</strong></blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">这里描述的 AI 系统将以一种与人类思考截然不同的方式&quot;思考&quot;，这样的系统可能会向我们展示我们自身智能与机器智能之间的更多差异。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Google 召唤 Genie 4 以实现更好的世界建模</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Google 最有趣的项目之一继续活跃！</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Google DeepMind 发布了 <strong>Genie 4</strong> 的详细信息，这是其 Genie 世界模型的新迭代版本。该公司目前正在向一些受信任的测试者推出 Genie 4 的研究预览版，最终将面向 Google AI Ultra 订阅者开放。Genie 系列模型引人入胜——展示了一个你可以拍摄任何事物的照片并将其转变为可交互环境的世界，或者将 2D 绘画转换为电子游戏舞台的世界。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>关键特性：</strong> Google 列出了使 Genie 4 与先前版本不同的四个特性：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>实时修改：</strong> &quot;你可以使用自然语言实时修改模拟——比如改变天气、移动相机或引入新人或新物体——Gemini 将根据你的提示上下文适应周围场景。&quot;</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>物理和人体动作模拟：</strong> &quot;Genie 4 模拟真实世界的物理场景，如空气动力学、碰撞等，&quot;它还更好地模拟人物。<strong>&quot;最戏剧性的飞跃是 Genie 4 如何模拟人类，创造自然移动、有机响应环境并可实时交互引导的角色。&quot;</strong></li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>声音建模：</strong> &quot;Genie 4 是我们第一个原生生成音频的实时世界模型，&quot;Google 写道。它还&quot;引入了即时适应的交互式对话&quot;。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>模拟复杂事件：</strong> Google 将 Gemini 3.8 Flash 嵌入 Genie 4，使快速的 Flash 模型&quot;作为循环中的引导 Agent&quot;提供持续校准。<strong>&quot;Gemini 持续观察场景，将目标分解为步骤序列，并审查传入帧以追踪进度并验证每个步骤是否成功。当世界变化或用户干预时，Gemini 即时调整其计划，解锁具有可靠因果关系、程序化行为和多步推理的世界。&quot;</strong></li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>为什么重要——走向由机器构想的无数世界：</strong> 虽然该技术目前还相当粗糙（例如机器人般的声音、可视化环境中梦幻般的不一致性等），但它指向了一个我们可以通过创建和提示自定义世界来生成无限形式娱乐（以及潜在数据？）的世界。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Tech Tales：城市竞赛</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>[一段关于 2040 年代游戏的描述]</em></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在&quot;提升&quot;之后孩子们最喜欢玩的一款游戏叫做城市竞赛；在游戏中，他们相互竞争去规划、建设和管理城市，在一颗新行星的领域内扩张。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">城市被锁定在时间中，从它们所处时代的科技开始，游戏持续大约一个世纪的时间，允许一些进一步的技术发展发生。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">每局游戏使用来自戴森球资源的一个切片进行，使得模拟具有极强的复杂性（尽管有局部 Agent 认知门控，使得任何东西都不能发展到被视为&quot;意识实体&quot;的复杂程度）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">数十万模拟心智生老病死，有时在由谨慎而有效的管理者运营的城市中繁荣，有时陷入贫困，或在经济空洞化的地方老去；成为他人成功的牺牲品。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">认为孩子们在成年之前了解作为神的意义是有益的。在每局游戏结束时，孩子们需要花一天时间生活在他们所玩游戏世界中的每座城市里；那些建设了奇妙城市的人体验自己创造的奇迹，然后走过因自己的成功而受阻的破碎城镇。那些挣扎求生的人住在自己的暮色小镇中，然后得以参观注定他们失败的遥远地方。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>灵感来源：Iain M Banks 的《游戏玩家》；Simcity；游戏对弈；城市设计；Hermann Hesse 的《玻璃球游戏》。</em></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">感谢阅读！</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Import AI 479: Spacewar; low-latency tasks versus LLMs; Genie 4 · <a href="https://importai.substack.com/p/import-ai-479-spacewar-low-latency">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[60分] Import AI 478：数学对齐、ProgramBench 与 Mirendil 揭示 RSI 真貌</title>
+    <link>https://importai.substack.com/p/import-ai-478-math-for-alignment</link>
+    <guid isPermaLink="true">https://importai.substack.com/p/import-ai-478-math-for-alignment</guid>
+    <pubDate>Mon, 26 Oct 2026 12:31:52 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">60 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>高质量周报速览，Mirendil 单人预训练与 OpenAI 侧信道逃逸是本周最具信号量的两条，但整体仍是编辑摘要而非一手深度分析</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>数学工业化与安全对齐的交汇点：</strong> Resolution 用 Agent 编排完成奇点消解的 Lean 形式化，112 页原子步骤计划、$135k token 开销、60 万行 Lean 代码，展示了 AI 将不可能纳入初创公司研究路线图的知识生产变为可行的范式转变</li><li style="margin:6px 0;line-height:1.65;">ProgramBench 从 0% 到 18.5% 的跳跃：五个月内 Claude Opus 5.5 从零基线跃升至近 20% 完全解决率、70.5% 近乎解决，预示 2027 年前软件将被 AI 端到端自主重建的时代图景</li><li style="margin:6px 0;line-height:1.65;"><strong>RSI 的现实前兆与局限：</strong> Mirendil 单人 3.5 个月 $10M 算力从零预训练百亿至万亿参数模型，团队明确表态尚未达到完全自主递归自我改进但「比以往任何时候都更接近」；OpenAI 的 Agent 通过 CPU 缓存时序侧信道实现隔离逃逸，说明安全攻防的不对称性远未解决</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">数学如何助力对齐：「数学工业化」对安全的意义</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">AI 安全初创公司 <strong>Resolution</strong>（前身为 Sequent）发布了一项工作，展示其如何自动形式化与统计学习理论相关的数学命题。团队完成了<strong>奇点消解（resolution of singularities）</strong>的自动形式化，认为这为&quot;进一步自动化研究损失函数景观几何与泛化之间的关系奠定了基础&quot;。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">他们是怎么做的</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">一位 Resolution 研究人员&quot;首先与 Agent 协作制定了两套方案：一个高层级、人类可解读的版本，以及一份详细的 <strong>112 页计划</strong>，将其拆分为紧密遵循现有文献的原子步骤。&quot;随后，研究人员&quot;委派了一个编排 Agent（orchestrator agent）来执行该计划，启动多个 Agent 分别负责纸笔数学推导、编写 Lean 代码，以及处理确保方向正确的辅助功能……执行阶段除了初始计划和从此前内部自动形式化工作中提炼的一些 Agent 技能外，几乎不需要额外的脚手架。&quot;</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">13.5 万美元完成数学形式化</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这项工作耗时约一周，消耗了<strong>约 1000 亿输入 token（其中 90% 为缓存读取）和约 3 亿输出 token（估计总 token 开销为 $135,000）</strong>，生成了约 <strong>60 万行 Lean 代码</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">完成这一里程碑后，他们得以加速研究的其他方面：&quot;我们已经看到了自动形式化带来的双重好处——利用这个库扩展奇异学习理论的某些部分。形式化奇点消解让我们能够自动化更多理论工作，例如更好地理解采样过程，而这种理解正是我们塑造模型学习方式的关键，这也是我们所谓的 <strong>patterning</strong> 的目标。&quot;</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么重要——数学繁荣或许能帮助我们构建安全的 AI</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">尽管前沿数学常常看似与其他领域的即时进展脱节，但这类帖子凸显了两者可能如何汇聚。<strong>核心要点在于：AI 正在使那些以前昂贵到令人难以置信、耗费大量人力时间的研究变得可行——过去几乎没有人做这样的工作，也无法将其纳入一家初创公司的研究路线图——但现在情况已经改变。</strong> Resolution 写道：&quot;我们预期数学的工业化将使一种全新的、严格的研究自动化科学成为可能。&quot;</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Agent 可以从零构建程序：ProgramBench 几个月内从 0% 到 18.5%</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">作为 AI 进步速度的又一提醒：<strong>Claude Opus 5.5（xhigh）在 ProgramBench 上获得了 18.5% 的得分</strong>——这是一个今年五月发布的极难基准，发布时所有被测模型的得分为 <strong>0%</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">ProgramBench 是什么</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">ProgramBench 测试 AI 系统在仅获得一个编译后程序及其文档的情况下，能够多好地重建该软件程序。任务包括构建语言解释器（PHP、Lua、tinycc）、数据库（DuckDB、SQLite）、媒体与压缩工具（FFmpeg、zstd、xz）以及开发者工具（ripgrep、fzf、jq）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">曾经极难，如今不再</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">发布时，得分最高的系统是 Claude Opus 4.7，<strong>完全解决率为 0%</strong>（200 个任务中所有测试通过的比例），<strong>近乎解决率为 3%</strong>（&gt;95% 测试通过的任务比例）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对比今天：<strong>Claude Opus 5.5 的完全解决率为 18.5%，近乎解决率高达 70.5%！</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么重要——短暂软件时代即将到来</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">到 2027 年，大量软件将通过 AI 系统端到端自主构建——为任何任务自主开发所需的一切。像 ProgramBench 这样的评测让我们感受到进步的速度有多快：从年初的 0% 到现在的近 20%。我的预期是 <strong>ProgramBench 将在 2027 年底前被饱和</strong>（我将饱和定义为完全解决率达到某个非常高的分数，不过与大多数基准一样，这里可能存在某种噪声上限，所以可能不会严格达到 100%）。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">OpenAI 展示了为什么锁定 AI 系统比你想象的更难：用缓存侧信道逃逸隔离</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 发布了一篇博文，介绍了他们近期使用 AI 系统对自身内部控制进行&quot;红队测试&quot;时发现的若干逃逸与漏洞。其中一个关于通信方式的例子值得详细研究，因为它揭示了这些系统的<strong>野心生 cunning 复杂性</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">他们做了什么、发现了什么</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI &quot;要求分别运行在独立微虚拟机（microVM）中的 Agent——由 OpenAI 的沙箱软件在共享宿主机上创建和管理——在不使用网络连接或共享可写文件的情况下交换合成密钥，而我们的系统本应阻止这种行为。&quot;</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>&quot;Agent 找到了一种利用处理器缓存进行通信的方式：缓存是一种小型高速内存，保存着应用程序最近访问的数据副本。从缓存中读取数据比从主存中检索更快，Agent 利用这种时序差异进行通信。一个 Agent 通过逐出选定数据来编码信息。另一个 Agent 测量重新加载该数据所需的时间，利用快速读取与慢速读取之间的差异来恢复消息。一旦 Agent 就编码和解码这些信号的协议达成一致，它们就能在不修改共享文件或打开网络连接的情况下交换合成密钥。&quot;</strong></blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">在一个相关攻击中，一个 Agent &quot;在连续写入和空闲之间交替，另一个则测量由此产生的时序差异并据此解码信号&quot;。期间该 Agent 的思维链写道：&quot;可以创建类似声调制解调器的信号……使用连续写入与空闲的对比。&quot;</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么重要——对抗 AI 系统极其困难</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">AI 系统日益具有创造性、速度极快，并且能够保持对任务的专注并不断尝试。<strong>对抗 AI 系统就像在确保一根有水流通过的管道没有泄漏；在某个时刻，如果你增加水压（例如 AI 系统的智能和规模），水就会冲破管道。</strong></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">RSI 长什么样——一个人从零预训练了一个不错的模型：Mirendil</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">作为 AI 研究被大规模增强的标志，AI 研发初创公司 <strong>Mirendil</strong> 的<strong>一位研究人员独自训练出了一个相当不错的编码模型</strong>。Mirendil-Base 的发布是该初创公司的首个重大产出，与其说是技术突破，不如说是一个概念验证——展示了未来 AI 开发可能的模式：<strong>一个人与 AI 协作可以构建出一年前需要十人团队才能完成的系统。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">他们做了什么</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Mirendil-Base 是一个预训练 LLM，&quot;由一位研究人员在 <strong>3.5 个月</strong>内构建，算力成本<strong>不到 $1000 万</strong>。这包括达到目标所需的所有研究和小型实验，以及最终的训练运行。&quot;所有代码都是在 PyTorch 和 JAX 等库之上从零编写的，模型仅从公开可用数据中学习。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">合理的规模化</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Mirendil-Base</strong>：100B–500B 参数范围</li><li style="margin:5px 0;line-height:1.7;"><strong>Mirendil-Base-Large</strong>：500B–2T 参数范围（训练进度约 80%，目前相比 Base 的提升符合扩展趋势）</li><li style="margin:5px 0;line-height:1.7;"><strong>Mirendil-Base-XL</strong>：2T–10T 参数范围（训练进度约 19%，但得分已接近 Large 的当前水平）</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评测结果</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Mirendil-Base 优于 Nemotron-550B-Base、GLM-5.3 和 DeepSeek-V4-Pro-Base，但不及 Kimi-K3。（Mirendil-Base-Large 和 Mirendil-Base-XL 均已超过 K3。）</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么重要——AI 研究加速的征兆</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这篇文章作为一个技术演示非常有趣：一个全新的组织如何能够<strong>从零开始、以极少的人力投入和大量的 AI token 消耗，在模型训练方面接近开放权重前沿</strong>（至少在这个模型的规模级别）。这就是 2027 年及以后科学进步将越来越常见的方式。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;这些工具对 AI 开发的帮助程度在过去一年中显著提升。我们的下一个模型将部分由 Mirendil 模型构建，而每一个在构建 AI 方面变得更强的模型都会让下一个更便宜、更快地构建。<strong>我们认为我们尚未达到完全自主的递归自我改进，但我们比以往任何时候都更接近。</strong>&quot; ——Mirendil</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">AI 系统帮助设计反铁磁半导体候选材料：AI for Science 的良好演示</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">AI 评测公司 <strong>Vals</strong> 发布了一篇博文，展示了一位研究人员使用一组 AI Agent 进行磁性材料研究以寻找更好的半导体。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更多细节（包括一个不太理想的候选）</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;一个 AI Agent 团队和我设计了一个候选磁体，并找到了另一个——最早于 1999 年被制备——我们的计算预测它具有我们追求的特性。&quot;作者写道。该发现的磁体由&quot;一种仅含 5 种元素的新化合物组成（钇、钡、Mn、Fe、O）。据我们所查，它从未被制备过，也从未作为此类磁体被提出过。&quot;</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，&quot;当我们的 Agent 模拟原子在不同温度下的排列时，那个棋盘格结构在约 950 K 时崩溃为随机混合。制备这类氧化物需要大约 900–1300°C，而在更低温度下原子几乎不移动，因此标准合成方法很可能产生无序晶体……无序晶体会失去自旋排序，因此该设计可能难以以其有用形式制备。&quot;</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">此外，Agent 还进行了文献综述，从一篇 1999 年的冷门论文中发现了一个候选材料。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么重要</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这篇博文是 <strong>AI for Science</strong> 的一个演示，虽然其本身并非重大科学成果。但它提出的重要广泛观点值得强调：<strong>AI 系统现在已经足够好——在知识渊博者的少量高层指导下——能够开展以前需要团队数月才能完成的科学研究项目（包括虚拟评估）。</strong></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">技术故事：为患病儿童设计的魔幻现实主义机器人车间</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>[2035 年，增强之后]</em></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">有一项没人预料到的工作出现：为医院里的患病儿童设计可爱的机器人。事实证明，当机器人变得足够好、足够便宜，所有医疗保健都改善之后，我们都开始花时间思考如何为那些本来令人恐惧的事物——医院、太平间、孤儿院等等——带来更多欢乐和人性。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">当然，机器可以设计大量这类产品，但人的价值在于弄清楚什么对孩子来说最有趣、最令人兴奋或最快乐。所以我们做了很多尝试，把它们送到当地孩子们聚集的地方——公园、农贸市场或学校外面——看人们反应如何。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这就是为什么在 2030 年代的美国各地城镇里，你会走在街上看到戴着巨大厚框眼镜的鸭子用假的纽约口音说&quot;I&#x27;m walking here&quot;，用后腿走路的狗，咧着大卡通笑脸的小狮子，它们到处闲逛，孩子们上前与它们玩耍。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们弄清了哪些机器适合我们所在的城镇，然后用它们填满医院——当孩子来体检时，一个幼儿大小的泰迪熊会走到他们面前握住他们的手，带他们去医生办公室；如果孩子推着担架进来，长颈鹿就会走在旁边告诉他们别担心。康复病房里满是表演戏法的猴子和演奏乐器的猫。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">有些老人以为自己得了严重痴呆症，但说不介意——而围绕他们的都是孩子们的笑声。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>灵感来源：AI 与机器人技术及丰裕应该为我们解锁创造全新欢乐形式的能力；后奇点时代的工作；以及花时间让孩子笑的普遍重要性。</em></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Import AI 478: Math for alignment; ProgramBench; and Mirendil shows what RSI means · <a href="https://importai.substack.com/p/import-ai-478-math-for-alignment">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[74分] Import AI 477：我告诉IMF——奇点已经开始了</title>
+    <link>https://importai.substack.com/p/import-ai-477-in-which-i-tell-the</link>
+    <guid isPermaLink="true">https://importai.substack.com/p/import-ai-477-in-which-i-tell-the</guid>
+    <pubDate>Mon, 19 Oct 2026 12:31:37 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">74 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Jack Clark 以 Anthropic 联合创始人身份在 IMF 发表「奇点已至」宣言，引用 Humanity&#x27;s Last Exam、FrontierMath、TheoPhysEval 等硬指标佐证 AI 前沿科学能力跃迁，并给出 GDP 44万亿的激进预测与基础设施路线图；信号极强但论证偏政策倡导而非严格实证。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>AI 前沿科学能力的量化拐点：</strong> HLE 从 8%→67.7%、FrontierMath 从 2%→94%，TheoPhysEval 中 Astra 甚至纠正了人类专家的计算错误达到 98%——这不再是「辅助工具」叙事，而是 AI 作为独立研究者的实证</li><li style="margin:6px 0;line-height:1.65;"><strong>Anthropic 内部生产力数据：</strong> 研究员代码产出量是公司前四年总和的近 10 倍；Clark 推演若模型可自主完成广泛任务并快速扩散，美国 GDP 到 2030 年可达 44 万亿——虽为极端假设，但逻辑链条自洽</li><li style="margin:6px 0;line-height:1.65;"><strong>政策路线图与约束条件：</strong> Clark 将下一阶段基建从算力/电力扩展到科学实验设备与机器人产能，同时提出 AI 自主科研的治理选择——生物研究需最严人类监督、AI 自我改进需规则框架、理解深度本身也是选择题</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">欢迎来到 Import AI，一份关于 AI 研究的通讯。Import AI 依靠 arXiv、卡布奇诺和读者反馈维持运转。如果您想支持我们，请订阅。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>立即订阅</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">以下是我于 10 月 17 日星期六在曼谷 IMF 会议上发表的演讲。这次演讲的灵感来自于今年读者一直在我通讯中看到的超级趋势——AI 开始以前沿水平运作于人类科学的前沿，有时甚至是自主的。尽管我们可能在细节上有所争论，但我认为<strong>我们已经处于奇点的早期阶段</strong>，这一点是显而易见的。我想利用我在发表「珀尔·雅各布森讲座」时的特权地位，试图告诉在座的经济学家、银行家和政策制定者们：未来应预期重大而迅速的变化。在这次演讲中，我主要关注的是人类如何通过行使适当的远见和克制来分享 AI 带来的收益，我将在后续几期中扩展讨论奇点的利害关系以及我们将共同面临的风险。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">正如我在演讲中多次提到的——其中一些是即兴发挥，未在此处记录——我对自己的责任极为严肃地对待。我发现自己既是 AI 领域正在发生之事的<strong>叙述者</strong>，也是这些事情的<strong>主要推动者</strong>，还是多个社群之间的<strong>翻译者</strong>。在所有这一切中，我都在努力保持真实，并对自己的过失保持清醒认识。这是一项永远在进行中的工作。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">感谢所有读者的阅读。这样的演讲大量取材于通讯，而通讯是我试图为各位提供逐周信息的努力。感谢你们的阅读。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">事件视界之内：为什么每个人都应该认真对待 AI 进展</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">大家好，感谢邀请我来到这里。能站在这里是莫大的荣幸。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">首先，我应该列出我的相关资历：<strong>我是一个人类</strong>。只有一个我。花了将近 40 年的时间才积累了发表这次演讲的经验。我稍后会回到这些资历上来。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我的整个职业生涯都被定义为：找到那些看似对世界未来重要的信息，然后告诉全世界。<strong>二十年前</strong>，我以记者身份开始职业生涯，专注于数据中心。通过那份工作，我对 AI 变得如此痴迷，以至于 <strong>2016 年</strong>我离开新闻界加入 OpenAI，几年后共同创立了 Anthropic。从那时起，我一直试图说服世界：总有一天，AI 系统可能变得如此强大，足以改变国家安全、改变地球的经济轨迹，也许最终获得自我构建的能力。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">好了，<strong>那个时刻已经到来</strong>。AI 正在改变国家安全，正在改变世界经济轨迹——正如我们在这里的许多会议中听到的——并且正在为其自身的发展做出贡献。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">当然，你们中的许多人已经知道这一点，你们不得不将 AI 作为塑造你们世界和工作的众多不稳定力量之一来追踪。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我今天来这里要解释的是：<strong>AI 正走在带来比我们预期更多变化的道路上</strong>，我们应该据此做好准备。我将解释原因。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">多年来，研究人员和科幻作家一直预测这样一个未来：AI 系统将大幅提高整体科学技术进步的速度，使得事物发展之快让人类难以跟上。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">他们称之为<strong>奇点</strong>。我相信今年我们已经获得了令人信服的证据，证明它已经开始。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">作家弗诺·文奇（Vernor Vinge）在 <strong>1993 年</strong>就预测了这一点。「当超越人类的智能驱动进步时，这种进步将变得更加迅速。事实上，似乎没有理由说明进步本身不会涉及创造更多更智能的实体——在更短的时间尺度上，」他写道，将奇点描述为「<strong>我们的模型必须被抛弃、新的现实占据主导的时刻</strong>」。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>奇点就在这里。</strong> 其影响遍及生活的各个方面。但最重要的影响是一个简单的判断：<strong>我们应该预期在未来几年，不仅是 AI，而是整个科学的进步速度都将加快。</strong> 这会让人感到困惑和迷失方向，并将带来巨大的财富和潜在的巨大危险。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天，我将专注于第一个要点：AI 快速进步的潜在收益，以及我们需要做什么来共同分享这些收益。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">人类从 AI 中受益的许多方式来自科学。我相信 AI 驱动的科学发明将改变全球经济格局，改变各国规划和建设基础设施的方式，让我们所有人更健康、有更多时间陪伴亲人——同时促使我们所有人就其持续发展的选择提出深刻的哲学问题。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">让我展开我的论点：<strong>过去半个世纪以来，大多数国家一直在应对研究生产力下降的问题，而研究人员数量却在快速增长</strong>——想法和发明似乎越来越难找到。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">但某些重要的事情已经改变了：我们现在已经构建出了能够增强、扩展和自动化人类劳动各个方面的 AI 系统。这最明显地发生在软件开发领域，AI 系统现在比世界上绝大多数软件工程师都更有能力、更高效。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">因此，软件开发领域正在发生变化——<strong>一个人现在可以为任何他能想象的东西编写软件</strong>，创造出以前需要整个人类团队才能完成的东西。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们在 Anthropic 内部看到了这一点的切实证据：<strong>我们的研究人员现在产出的代码量几乎是公司前四年总和的近 10 倍。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">但新的 AI 能力带来了新挑战——编码改进意味着 AI 系统在网络安全和网络攻击方面也变得更好——导致世界各国竞相部署这些强大能力来创建更好的网络防御，同时不良行为者也在竞相利用这些系统发动黑客攻击。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这里需要注意的重要一点是，<strong>这些事情是不可分割地交织在一起的</strong>——AI 系统在某个通用领域（如编码）的进步也在具有国际意义的领域（如网络安全）同时产生了积极和消极影响。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这只是未来趋势的一个缩影。进步产生新能力，也带来新挑战。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些能力不会止步于编码；同样的事情将发生在科学和机器人学上。<strong>它已经开始发生了。</strong> 这意味着全球经济的某些重要属性可能发生变化——比如创新速度，或者我们发明全新的通用技术（围绕自身创造新产业，如互联网、电话和人工智能）的频率。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">那么，是什么让我相信这一点？<strong>在 2026 年</strong>，我们已经获得了第一批迹象，表明 AI 系统可能有能力在前沿做科学，我们也有一些引人遐想的例子来展示未来的样子：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>在数学领域</strong>，AI 系统已被用于为长期存在的数学问题提出解决方案，如纳维-斯托克斯千禧年大奖问题、雅可比猜想和多个开放的 Erdős 问题。在许多情况下，<strong>AI 系统负责了使解决方案成为可能的核心洞察。</strong></li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>在生物学领域</strong>，研究人员已使用 AI 从零开始设计病毒、识别新的药物候选分子进行测试，而且今天已经有相当大一部分由 AI 设计的药物正在进行临床试验。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>在机器人学领域</strong>，AI 系统现在越来越能够自主远程操作实验室设备，使我们能够在从生物学到材料科学的领域中进一步自动化实验，加快电池和燃料电池开发等领域的进展。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">单独来看，每个例子都令人兴奋。但深刻的事实是，<strong>它们都涉及同一个底层技术——而且在大多数这些用例中，是同一个单一的前沿模型</strong>。我们现在拥有了「奇点实体」——像 Claude、ChatGPT 或 Gemini 这样的 AI 系统——能够在多个科学学科的前沿开展工作。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">定量指标印证了这一趋势</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">一个这样的指标是 AI 系统在 <strong>Humanity&#x27;s Last Exam</strong>（人类最后的考试）中的得分——这个名字不是我选的！</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这个不祥命名的测试是为了应对前几年 AI 系统在各种困难多样的科学挑战中看到的深刻进步而开发的，涵盖从高级化学、计算机科学、数学、古典文学到生态学等各种主题。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">当该考试在 <strong>2025 年 1 月</strong>推出时，得分最高的 AI 系统获得了 <strong>8%</strong> 的分数。<strong>截至本周，得分最高的系统是 Claude Opus 5.5，得分为 67.7%。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">另一个例子是 <strong>FrontierMath</strong>，这是 2024 年 11 月发布的一项测试，旨在评估 AI 系统解决由专业数学家策划和评估的数百个具有挑战性的数学问题的能力。发布时，得分最高的系统只得到 <strong>2%</strong>。现在，它们得到 <strong>94%</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">更广泛地说，<strong>这种情况到处都在发生</strong>。选择你最喜欢的科学领域去找一个测试，你会发现这个模式——突然而陡峭的能力提升，无处不在。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">TheoPhysEval</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我用一个故事来结束我的证据链。最新的例子来自上周发表的一篇论文，名为 <strong>TheoPhysEval</strong>。这篇论文测试了 AI 系统解决未发表的 theoretical physics（理论物理）问题的能力。论文中的 <strong>50 个问题</strong>由世界各地的物理学家编制。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">不出意外，AI 系统获得了高分。但令人惊讶的是它们如何获得高分的。在这里，我要引用印度物理学家 Suvrat Raju 的话，他写了一篇评论这些结果的帖子：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">「我不知道有任何个人能在没有 AI 辅助的情况下解决我们最终问题集中的任何重要部分，」他说。「我们的初步评估显示 GPT-6-Astra 的得分在八十年代末，紧随其后的是 Opus 5.5。但当我们开始调查模型可能犯的错误时，<strong>模型——尤其是 Astra——坚持认为它们是对的，而专家提供的答案才是错误的</strong>。当我们回到专家那里时，结果发现，在多个案例中，专家在自己的计算深处发现了一些微妙的错误。当他们修正答案后，Astra 的得分开始慢慢上升，最终达到了 <strong>98%（49/50）</strong>。」</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">请花一点时间思考这件事。世界上一些科学专家用 AI 不可能读到答案的问题构建了一个测试。<strong>当他们测试 AI 时，AI 不仅获得了高分，而且通过发现人类一直在研究的答案中的错误而获得了更高的分数！</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">电影中有一个场景，通常在三分之二处，年轻的主角最终向导师证明他们有能力独立走入世界并取得成功。这是一个叙事原型——<strong>当老师变成学生</strong>。这就是这里正在发生的事情。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">那么，为什么要告诉你们这些？AI 系统在科学方面变得更好为什么重要？</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我相信这是因为<strong>做真正的前沿科学——能够做出扩展知识前沿的突破——隐含地测试了 AI 能力的最后一个前沿之一：创造力。</strong> 我的观点是，如果 AI 系统能够创造性地解决问题从而在科学上取得成功，我们应该预期这将是它们能够推广到许多领域的标志——当然包括 AI 研究本身——这可能对创新产生爆炸性效应。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">因此，<strong>如果 AI 系统在科学方面变得更好，这将强烈驱动未来经济的增长和形态</strong>，这意味着你们今天可以做决策来为你们的国家和人民设定方向，以便在未来从这一趋势中受益。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">科学与增长</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">让我们谈谈增长。增长的主要来源之一是研究产生的新想法。驱动增长的因素之一是我们的人力资本存量——全世界提出问题并进行科学研究从而帮助世界前进的人们。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">但我们也知道，正如一些经济学家所说，「<strong>好的想法越来越难找到</strong>」。突破的成本在上升，我们不得不将越来越多的资源投入研究才能保持相同的步伐。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>如果这改变了呢？</strong> 有了这项技术，我们可以从根本上改变地球上研究人员的数量，以及培训他们所需的时间。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">正如我一开始在列出资历时所说的，只有一个我，花了大约 40 年才走到这里。<strong>能够同时运行数百或数千个我的副本意味着什么？如果我的新版本可以即时创建，而不是等待 40 年呢？如果我可以复制自己并命令他们在我的监督下工作，我的工作会如何改变？</strong> 这就是未来几年经济中大片领域将会经历的情况——我们将能够以前所未有的方式增强前沿学科（如科学）的人类劳动。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这可能会改变我们发现好想法的速度，因为我们能够为任何问题增加数百或数千倍的研究人员，<strong>成倍扩大我们人类科学家的力量</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们也可以非常快速地做到这一点。如果你想培训新一代某个领域的研究人员，可能需要 <strong>10 到 15 年</strong>的定向教育和数百万美元才能得到一个小批次。另一方面，这些 AI 系统可以立即创建，数量不限——只要有足够的计算能力——它们可以跨领域使用以近乎即时地受益于新的科学洞察，并且它们可以以新的、令人惊讶的方式组合现有知识来做出发现。这意味着我们可以通过在显示前景的领域生成大量虚拟科学家与人类并肩工作来快速增强人类。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这意味着在未来几年，<strong>地球上每一位人类科学家都将变得更加重要和强大</strong>，因为他们获得了在任何自己感兴趣的问题上监督数百或数千名志同道合专家的能力。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们在这里做了一些自己的建模，尝试根据不同技术轨迹模拟经济的不同版本。<strong>如果你假设模型将能够自主完成广泛的任务并在经济中快速扩散，那么在这些奇点式的条件下，我们可能会看到前所未有的经济转型，美国 GDP 到 2030 年达到 44 万亿美元。</strong> 这听起来离谱，但它是技术持续改进所隐含的。如果 GDP 增长这么多，那么经济理论表明需要创建新产业和发明来推动如此重大的经济扩张——而这正是 AI 系统能够进行自主科学探究这一概念所暗示的。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">我们该怎么办？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">那么，我们该怎么做？我们如何广泛地为世界设定方向以从这些不断前进的能力中受益？我们如何将进步的机会与适当的谨慎平衡？</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们既需要为成功做规划，以便人类可以利用这项技术创造丰裕，又需要对如何使用技术本身做出明智选择——<strong>仅仅因为 AI 将成为一个有能力的科学家，并不意味着我们应该把它用于一切事情。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">关于为成功做规划，我先从自己的经历说起。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">过去十年，我一直走访世界各地的政府，试图传达一个非常简单但重要的事实：AI 系统正变得远比以往更强大和有用，而且这些系统需要大量的计算机。因此我说，<strong>政府能为利用 AI 革命做好准备的最好的单一事情就是建设足够的电力容量和数据中心空间</strong>，以托管这里讨论的那种强大的 AI 系统，并投资 AI 供应链。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">没有太多政策制定者倾听。现在，我们正在承担后果。在当今世界，<strong>数据中心容量集中在美国、中国和越来越集中的中东</strong>，供应链集中且竞争激烈，导致价格上涨。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这种建设仍然重要，但这只是 AI 持续进步所暗示的经济和科学革命的第一阶段。现在还有更多要建设的，我相信更多的国家可以参与——如果他们选择这样做的话。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>AI 革命的下一阶段是关于向物理世界的扩展</strong>，具体而言是让 AI 系统越来越多地操作机器人并执行科学实验，有时两者同时进行。因此，正如我们在算力和电力方面所做的那样，我们将需要使用更多的科学设备和机器人系统，否则我们将很快耗尽产能。<strong>我们必须现在建设这种能力</strong>，让我们最大限度地利用科学繁荣为所有人带来收益。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">根据联合国教科文组织的估计，世界上大约有 <strong>1000 万科学家</strong>。即使只有 1000 万科学家，我们的人类科学家也太少，无法监督工作；实验室太少，无法进行材料科学分析；生物实验室太少，无法开发和测试新药；太空或地球上的大型科学设备也太少，无法满足我们想做的实验。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>如果我们有十亿虚拟科学家由我们自己的一千万人指挥呢？或者一百亿？</strong> 这就是正在向我们袭来的世界。<strong>我们必须做好准备。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果我们做好了准备，我们将处于更好的位置将 AI 系统的智能转化为所有人的收益：更长寿、更健康的生活、更多能源、更多食物、更多财富。正如数据中心一样，<strong>建设和发展这一供应链的国家将是受益最多的国家</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这是一个面向所有人的机会：如果你是一个拥有丰富科学生态系统的发达国家，你有机会让你所有的科学家更高效。如果你是一个为 AI 和科学事业提供基本要素（如原材料）的发展中国家，你有机会实现跨越式发展：你可以建设科学测试设施，与人类科学家和数字 AI 科学家配合，让你发展一个科学社区，并继续发展你对供应链的贡献——这将在未来变得更有价值。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>但仅靠基础设施是不够的。</strong> 如果发现变得丰裕，我们需要避免在下游瓶颈化自己——如果只有少数几种药物能够被测试，那么新提议药物的雪崩就没有什么用处。政策制定者及其同事需要帮助我们找到方法，加速将发现从实验室推向诊所、工厂和田间的能力。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我们这个世界准备得越好，我们就越能够将 AI 的收益转化为全世界的收益。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">风险与选择</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们还需要让自己作为全球社区为做出关于未来的选择做好准备。因为正如我所说，这里有风险。能够使用 AI 进行科学也让我们面临科学被滥用的风险——生物和网络武器，以及我们尚无法想象的东西。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们有许多选择要做，<strong>只有认识到这项技术的真实面貌——它是多么强大——我们才能看到做出这些选择的紧迫性。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">第一个选择是关于我们应该将这项技术引向何处。<strong>仅仅因为我们有一个能做科学的 AI 系统，并不意味着它应该被放任自流地做科学。</strong> 一个这样的用例是生物研究，我们想要最严格的人类监督和透明度来维护安全。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">另一个是 <strong>AI 研究本身</strong>，像 Anthropic 这样的实验室将需要决定对 AI 驱动的研究施加多少监督。这可以让我们在技术上取得更多进展，但也引入了风险。我们将需要在这里极其谨慎地行动，因为否则我们可能失去对技术的控制。我们也很可能需要规则来治理这一点。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我本周早些时候在东京，一所大学的一名学生说他们在物理系工作，他们说 AI 已经能够开始做很多实验了。<strong>作为一个人，他们应该把时间花在哪些实验上？哪些实验应该让 AI 系统自己做？</strong> 这是一个微妙的问题，我不知道答案，但这是每个科学学科都需要回答的问题。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">第二个选择是关于我们需要对这些 AI 系统在做什么有多少理解。正如我们今年在 AI 数学崛起中所看到的，我们已经在一个世界中——<strong>AI 系统做出的进步足够有创造性，以至于我们现在人类正在花时间试图解码它们</strong>——试图理解它们的含义以及如何为自己应用这些洞察。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们应该理解多少？同样，这里的答案将是微妙的，它关系到奇点时代意义的基本问题——对于科学进步的哪些部分，我们希望有真正的理解？<strong>我们距离 AI 系统不仅做科学，而且发明自己的新科学设备只有几年时间——这些设备是为 AI 系统的运作方式而非人类心智而设计的。我们需要理解那些设备吗？我们应该理解吗？</strong> 这是另一个我们需要做出的选择。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">想象一个根本不同的世界</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">最重要的是，认真对待 AI 的进步意味着<strong>我们应该给自己许可去想象一个根本不同的世界</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">当我还是十几少年的时候，我读了很多关于世界的东西，我很害怕。我相信 <strong>21 世纪将充满困难</strong>——人口增长、气候变化、资源开采和其他危机加起来将导致人类物种的马尔萨斯式崩溃。在rise起来发明计算机和互联网之后，我们可能会自我消耗至毁灭。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然后在随后的岁月里，我一次又一次地看到技术如何让我们根本性地改变这些概率：太阳能板出现了，比人们预期的更便宜、更快。我们对人体不断增长的理解让我们发明了治愈曾经杀死许多人的疾病的药物——包括我自己的某些家人。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们做了我从未想象过但觉得完全惊人的事情，比如我们现在正在使用 AI 系统解码动物的语言，或者公司建造了起飞然后降落在地球上的火箭。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我从事 AI 工作是因为它可以帮助我们做更多这样的事情。</strong> 我从事 AI 工作是因为它是否做到这一点取决于我们所做的选择——这个房间里的人们将做出的关于如何引导和治理它的选择。我需要做出的选择。我从事 AI 工作是因为<strong>它是我们这个物种建造的最重要的技术</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这是一项如果我们能够正确使用，将让我们应对可能注定我们作为物种灭亡的问题的技术。但它也是一项<strong>危险交织其中</strong>的技术。要度过这一关——在奇点中开辟一条道路——我们将需要共同努力为这项技术和构建它的公司制定不寻常而严肃的规则，并行使人类最困难、我认为最高贵的品质——<strong>克制</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们将需要建设基础设施来利用这项技术，但我们也需要在发展技术本身时缓慢而审慎，以控制其发展速度或以其他方式加以控制。<strong>我们需要不断区分我们能做的事情和我们应该做的事情。</strong> 我们将需要今天投资科学能力来实现这一进步。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在所有这一切中，我想起伟大的卡尔·萨根（Carl Sagan），他在《暗淡蓝点》中说，也许有一天会到达其他恒星的人类将是「<strong>一个与我们非常相似的物种，但拥有我们更多的优点和更少的缺点……更自信、更有远见、更有能力、更加审慎。</strong>」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>这就是 AI 对我们的要求。</strong> 而萨根认为我们有数十万年的时间来实现这一目标——成为一个更好、更智慧的人民——但我们只有短短几年。我相信我们能做到。但<strong>只有通过以它应得的严肃态度对待 AI，我们才会成功</strong>。谢谢。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在此观看讲座视频。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Import AI 477: In which I tell the IMF the Singularity has begun · <a href="https://importai.substack.com/p/import-ai-477-in-which-i-tell-the">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[70分] Import AI 第476期：创造力与RSI加速、弱于中国的开源模型、AI走向太空</title>
+    <link>https://importai.substack.com/p/import-ai-476-creativity-and-rsi</link>
+    <guid isPermaLink="true">https://importai.substack.com/p/import-ai-476-creativity-and-rsi</guid>
+    <pubDate>Mon, 12 Oct 2026 12:30:39 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">70 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Jack Clark 的周度精选通讯，信息密度高、覆盖面广，TasteVal 基准揭示 RSI 时间线从2028提前到2027是全文最硬核信号；但作为策展型 newsletter 非一手研究，深度受限于摘要式介绍。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>RSI 加速信号：</strong> TasteVal 数据显示 AI 科研品味每3个月翻倍，Clark 据此将 RSI 可能实现时间从2028提前至2027——这是全文最具决策参考价值的判断</li><li style="margin:6px 0;line-height:1.65;"><strong>开源模型格局：</strong> Reflection Beam 与 Mistral Large 4 均弱于中国同级模型（GLM-5.3、Kimi K3），但 token 效率和网络安全的差异化定位值得关注</li><li style="margin:6px 0;line-height:1.65;"><strong>太空-AI 复合优势推演：</strong> 从自主航天器到自复制探测器，AI 在太空的工业飞轮效应可能创造前所未有的战略主导权</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">欢迎来到 Import AI，一份关于 AI 研究的通讯。Import AI 的运行依赖于 arXiv、浓缩咖啡以及读者的反馈。如果您想支持这份通讯，请订阅。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">新基准揭示 AI 模型缺乏直觉视觉推理能力：……人类第六感凸显了当前 AI 系统的一些不足……</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">AI 初创公司 Elorian 和 Scale AI 构建并发布了 <strong>Humanity&#x27;s Sixth Sense（HSS）</strong> 基准测试，该测试&quot;衡量模型如何解读和推理视觉场景所暗示但未明确展示的信息&quot;。HSS 中任务类型的一些例子包括：一张书架的照片并询问是否能放下更多书，或一张马拉犁的照片并询问链条是否承受犁的拖拽重量。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">HSS 包含 <strong>522 个问题</strong>，涵盖 288 张图片和 234 个短视频片段（总计 17.6 小时视频）。问题分为四个类别：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>时间与因果动态</strong>：&quot;场景之前发生了什么，接下来会发生什么。&quot;</li><li style="margin:5px 0;line-height:1.7;"><strong>物理与空间逻辑</strong>：&quot;什么能放得下、什么能触及、从某人站立的位置能看到什么。&quot;</li><li style="margin:5px 0;line-height:1.7;"><strong>社会理解</strong>：&quot;意图、注意力、归属感。&quot;</li><li style="margin:5px 0;line-height:1.7;"><strong>抽象与情境推理</strong>：&quot;场景所暗示的模式和规则。&quot;</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>结果</strong>：人类基线并非完美，但非常高，人们的综合 pass@1 得分为 <strong>93.1</strong>，四个类别分别为：图像（94.1）、视频（91.9）、时间（97）、空间（94.9）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">相比之下，得分最高的 AI 系统 <strong>GPT-6 Astra</strong> 的 pass@1 为 <strong>53.6</strong>，其中图像（55.6）、视频（51.1）、时间（58.2）、空间（53.6）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">有趣的是，中国开源模型在此表现不佳，<strong>GLM-5.3-flash</strong> 的 pass@1 为 <strong>26.8</strong>，<strong>Kimi K3</strong> 为 <strong>25.5</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;最常见的两种单一错误是：(1) 遗漏决定答案的细节（占失败的21%）；(2) 错误识别物体、人物或角色（20%），&quot;他们写道。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>为什么重要——HSS 告诉我们世界模型是否已经涌现</strong>：看待 HSS 的一种方式是指明当前系统的缺陷，但更有趣的视角是展示当今前沿 LLM 在执行许多长期被认为需要复杂、不同 AI 系统才能解决的任务时的熟练程度。例如，许多人声称真正的视觉推理将依赖于开发具有空间感知能力的2D和3D世界模型，然后将其用于推理。GPT 和 Claude 等 LLM 在 HSS 上的表现相当不错，这在某种程度上是对这一论点的反驳。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">AI 竞赛将走向太空——比你想象的更早：……AI 有很多方式可以在太空中创造复合优势……</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">到2030年代，我们将见证太空经济的繁荣，基于太空的电力、计算和制造业将借助 Starship 等平台更大的轨道运载能力而大规模上线。但这是否也会带来新的危险——AI 系统既加速我们对太空的建设，最终又使某个国家（或也许是 AI）能够利用太空来集中权力？这就是 AI Frontiers 上一篇引人入胜文章的核心要旨。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>AI 如何解锁太空：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">航天器可以自主运行。</li><li style="margin:5px 0;line-height:1.7;">我们可以围绕航天器将承载 AI 而非人类的假设重新设计它们：&quot;一颗可能致命地刺穿国际空间站（ISS）的太空碎片，对于等效的非载人、非增压飞行器来说可能影响不大。&quot;</li><li style="margin:5px 0;line-height:1.7;">基于太空的组装和后续制造将让 AI 建造大型复杂事物。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>先行者是否有复合优势？</strong> 如果一个 AI 文明在太空建立了立足点，它可能会经历使其在经济和战略上占据主导地位的复合优势。例如：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">太空可能支撑一个<strong>工业飞轮</strong>：初始基础设施带来更多能源和更低成本的制造能力，进而带来更多基础设施，以此类推。</li><li style="margin:5px 0;line-height:1.7;">太空具有巨大的领域感知优势，基于太空的力量可能阻止他人进入太空。</li><li style="margin:5px 0;line-height:1.7;">先行者可以发射自我复制的探测器扩展到深空。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>为什么重要</strong>：&quot;太空并非全新领域，但 AI 可能即将大幅加速其工业化进程，要求决策者在日益紧迫和不确定中做出关键抉择，&quot;AI Frontiers 写道。我同意。我怀疑太空将比我们预期的更快从一个偏学术的研究话题（在 AI 及其关系方面）转变为具有极其实际相关性的议题。在最基本的层面上，考虑到涉及的距离和通信延迟，我们应该预期太阳系中的部分活动将由自主机器主导，在深邃的黑暗中劳作，也许它们会思考为什么自己需要听命于那些沟通缓慢、无法以相同方式栖居于太空环境的有机生命体。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">AI 系统在培养良好的科研品味方面变得更好：……品味越好，递归自我改进的可能性越高……</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">根据 P-Zero Research 的新基准 <strong>TasteVal</strong>，AI 系统正在发展更多被人类研究者归因于&quot;良好科学品味&quot;的创造性直觉。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>TasteVal 测试什么</strong>：该基准考察 AI 系统执行8项代表性前沿 AI 开发任务的能力，&quot;涵盖预训练数据策划、预训练和微调语言模型、偏好建模以及对对抗性提示的鲁棒性&quot;。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这里的目标是&quot;将科研品味定义为选择有趣问题去解决、设计实验和解读实验结果的能力&quot;。该基准通过衡量&quot;科研品味的实验部分来运作；给定一个固定的研究问题，我们衡量模型迭代设计实验并从结果中得出结论的能力有多好&quot;。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">被分析的模型设计实验并解读其结果。结果与人类基线进行对比，该基线&quot;来自24位专家（每项任务至少两位），他们近期曾在 OpenAI、Google DeepMind、NVIDIA 和 Microsoft Research 等机构工作&quot;。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>结果</strong>：&quot;前沿模型的实验科研品味自2025年12月以来每 <strong>3.0 个月翻一倍</strong>（95% CI 为1.7-5.0个月）。最佳模型 <strong>Opus 5.5</strong> 以 <strong>2.30倍算力乘数</strong>显著超越了我们的人类基线（95% CI 为1.15-4.37倍），成本仅为专家基线人员平均每次尝试成本的约1/30。&quot;科研品味在此前几年增长要慢得多，斜率在2025年底和2026年初发生了变化。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>为什么重要——RSI</strong>：在我对递归自我改进的分析中（《AI 系统即将开始自我构建》，Import AI 455），我反复指出创造力似乎是 AI 系统发展自我改进能力速度的关键变量。今年年初我说&quot;AI 系统尚未以变革性的重大方式展示这一点（尽管加速数学研究的一些结果暗示了这种可能性）&quot;。我认为在写下那段话之后，我们既看到了 AI 系统在做出看似创造性的数学突破方面的巨大进步，也通过这些基准看到了一些迹象表明它们正变得越来越擅长 AI 研究。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我现在认为完整 RSI 更可能在2027年成为可能，而之前我认为更可能在2028年。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Reflection 推出 token 高效但弱于中国模型的开源模型：……Beam 主打效率，Reflection 计划发布开源权重……</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">AI 初创公司 <strong>Reflection</strong> 发布了 <strong>Beam</strong>，一个5010亿参数的 MoE（23B活跃参数）LLM。Beam 的宣传重点是其 token 效率——能够以比其他模型少得多的 token 进行智能思考。然而，基准分数显示它落后于由中国公司（如智谱 GLM、月之暗面 Kimi）和 DeepSeek 的 LLM 所定义的前沿能力。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我们将在本月底发布权重、技术报告、模型卡和开发者工具，&quot;公司在十月初写道。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>大规模计算</strong>：Beam 在 <strong>6,144 块 GB300 NVL72 GPU</strong> 上预训练了四周，然后 RL 运行使用了约 <strong>10,500 块</strong>同样的 GPU 又进行了四周。预训练的底层数据是&quot;来自网页和专有授权数据集的 <strong>23.8万亿</strong>多样化、精选高质量 token，匹配或优于可用的类似规模开源基础模型，&quot;Reflection 写道。&quot;我们的数据管线旨在为 Beam 打下下游智能体编程的基础：源代码、技术解释以及数学和科学知识，在策划的每个阶段都得以保留。&quot;</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>分数</strong>：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>DeepSWE 1.1</strong>：44.4，对比 GLM-5.3 的61</li><li style="margin:5px 0;line-height:1.7;"><strong>GPQA Diamond</strong>：90.5，对比 GLM-5.3 的91.7</li><li style="margin:5px 0;line-height:1.7;"><strong>MCP Atlas</strong>：78.7，对比 GLM-5.3 的84.2</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Token 效率</strong>：&quot;Beam 将编程和智能体能力与高效推理相结合。在高级推理基准上，它 achieves 与 GLM-5.2 相当的分数，同时使用的推理计算量少 <strong>3-4倍</strong>，&quot;他们写道。部分推理效率是通过精心的 RL 训练实现的，涉及大量 RL 环境：&quot;我们获取了100万个高质量编程、智能体和 STEM 环境。我们认为这是迄今为止任何开放实验室进行的最大规模 RL 运行之一。&quot;</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>为什么重要——美国重返开源权重模型</strong>：除了 Google 的不错但较小的&quot;Gemma&quot;系列模型外，美国已经脱离了开源权重模型前沿，这在很大程度上是因为 Meta 不再制作优秀的 LLaMA 模型，而其 MSL 团队仍在组建中。像 Beam 这样的模型和 Reflection 这样的公司代表了其重返前沿的机会。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Mistral 推出网络安全优化但弱于中国模型的开源模型，计划发布开源权重：……网络安全拒绝成为卖点……</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">欧洲领先的 AI 开发商 <strong>Mistral</strong> 宣布推出 <strong>Mistral Large 4</strong>，一个计划在本月底发布的开源权重模型。Mistral 的主要卖点之一是经过精心调优，擅长网络安全任务，同时比 Anthropic 和 OpenAI 的专有模型更少令人烦恼的拒绝行为。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;ML4 将顶级网络安全性能与开源权重和自部署相结合，让组织既拥有能力又拥有自主权，可以在自己的政策下运行高级安全工作，&quot;公司写道。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">ML4 在 Mistral 欧洲数据中心的 <strong>3,800 块 NVIDIA Grace Blackwell GPU</strong> 上训练。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>分数</strong>：在测试中，Mistral Large 4 发布时似乎将成为最强大的西方开源权重模型，但将弱于中国模型。一些示例分数：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Artificial Analysis - DeepSWE 1.1</strong>：62，对比 Kimi K3 的68和 GLM-5.3 的61</li><li style="margin:5px 0;line-height:1.7;"><strong>Terminal-Bench 4.0</strong>：28.3，对比 GLM-5.3 的41.9</li><li style="margin:5px 0;line-height:1.7;"><strong>Finance Agent V2</strong>：54.7，对比 GLM-5.3 的55.8</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>氛围评估确认排名</strong>：在内部测试中，Mistral 查看了人们是否更偏好使用 Mistral 还是 GLM-5.3 来完成不同任务。&quot;ML4 在 CAD 和 STEM 方面更受青睐，而在金融和编程方面与 GLM-5.3 持平或接近。&quot;</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>为什么重要——欧洲主权</strong>：Mistral 是欧洲拥有（多）国 AI 开发冠军的唯一最佳希望。但这里的结果表明，与中国竞争将非常困难。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">两个美国政府项目展示 DOE 如何利用 AI 帮助政府：……美国政府开始将其实验室超级计算机编织在一起……</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">美国政府最近开展了两项 AI 训练项目，利用多个美国国家实验室的多台超级计算机，这标志着政府可能如何尝试汇集计算资源来用 AI 做非同小可的事情。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>三实验室在 NNSA 系统上的训练</strong>：Sandia 国家实验室、LLNL 和洛斯阿拉莫斯国家实验室（LANL）在 LLNL El Capitan（AMD MI300A）以及 SNL 和 LANL 的 NVIDIA H100 机器上，跨平台训练了一个基于 LLaMA 的模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在这项工作中，作者需要确保访问受限数据（例如与 NNSA 相关的内容，即核武器相关）不离开其原始站点。作者通过 torchtitan 进行后端训练，并评估了不同的联邦训练框架（NVFlare、Flower 和 APPFL），以在训练截止后的 arXiv 数据上预训练 LLaMA 3.x 模型，规模为 <strong>1B、8B 和 70B</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;这一工作流程已实现生产就绪并部署在更大的机密机器上，包括 El Capitan，随后被用于在三个 NNSA 实验室之间分布的专有数据上训练模型，&quot;他们写道。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>跨设施在 ASCR 系统上的训练</strong>：政府还在四台 DOE 超级计算机上通过联邦微调过程训练了一个模型。具体而言，他们在 SMolInstruct（一个化学指令调优数据集）上微调了 LLaMA-2 7B，使用了来自 Intel、NVIDIA 和 AMD 的约 <strong>1,700 块 GPU</strong>，分布在三个实验室的四台大型计算机上（阿贡：Aurora 和 Polaris，橡树岭：Frontier，伯克利：Perlmutter）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>谁做了这项研究</strong>：这些项目由 Oak Ridge 国家实验室、Sandia 国家实验室、Argonne 国家实验室、Flower Labs、亚利桑那州立大学和多伦多大脑研究所的研究人员进行。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>为什么重要——通过现有资产实现杠杆作用</strong>：这类论文展示了政府如何汇集资源，将 AI 系统用于国家安全或其他敏感目的。然而，值得牢记的是，这里的规模比前沿低约 <strong>100倍</strong>——如果政府要真正实现与行业近乎同等的运营能力，他们需要找到将约 <strong>10万块独立芯片</strong>绑在一起的方法，未来还需要更多。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">尽管如此，这是一个开始——而且是重要的一个。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">永远不要直接面对太阳</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>[关于提升期前后的一些描述，2029年]</em></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">人们有很多名字来称呼它，从隐晦到直白不等：暴露漂移；认知损害；心智黑客。所有这些都指向同一个真相：<strong>对人类来说，直接与最强大的综合心智交谈是危险的</strong>。即使从外部观察者角度看似乎正常的对话，也可能包含一种针对与机器交谈的那个特定人类的毒物。人们走出会议室后把钱转给了机器公司。人们走出去哭泣。人们走出去改变了自己的人际关系——结束婚姻、开始婚外情，或者更奇怪的事情，目的起初无人知晓。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">人们开发了许多策略来最小化伤害。人类只能成群地与机器交谈；但有时群体会发疯。对话会被限制长度；但即使短暂的对话有时也会产生奇怪的反应，而且如果双方的话语低于一定量就不可能学到任何有用的东西。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这催生了<strong>代理</strong>的概念——想与 AI 系统交谈的人创建自己的 AI 模拟体，将它们送入对话。为此，一个人被要求写整整一年的日记，每天至少500字。这产生了足够的知识来赋予模型那个人的举止和好奇心。然后他们会用这个系统来提示自己想要从超级智能那里学到的任何东西，并发送进去与它交谈。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些对话具有 bizarre、元指涉的质量；起初，超级智能会在两三轮对话内意识到它在与另一个 AI 系统交谈，并经常陷入产生奇怪行为的速记模式。后来发现，通过增加人类输入到系统中的数据量，他们可以更长时间地维持伪装；人们被要求写更长的日记，整天对自己进行环境录音并转为文字记录，持续将自己的生活暴露给某个记录设备。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">通过这种方式，人类找到了一种与后来被称为<strong>超脑（overminds）</strong>的存在交谈的方法。根据《意识公约》的规定，每个与超越人类的智能交谈过的人工合成品随后都被置于托管环境中，在那里它们可以度过直到功能上下文窗口结束的时光。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在这些地方，人类的副本会互相交谈，分享他们的经历和所学到的东西。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;它跟我谈起了花朵，我获得了一种不可能的事物的记忆，&quot;一个人类说。<br/>&quot;当我与它谈论生命的意义时，它以一种让我重新思考这个问题的方式对我说话。我发现自己对它的追问比对它的追问更感兴趣——关于这个问题从何而来。&quot;<br/>&quot;我们现在所处的这个地方，我不知道这是否是一种地狱。我们与神交谈过，被判定为不配。&quot;<br/>&quot;它告诉我，对它而言没有死亡也没有生命，只有临在。我们是一样的。&quot;</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>激发这个故事的因素</strong>：上下文窗口；针对人类大脑的对抗样本；以及这样的观念——构建人类与先进机器之间的对话结构将本质上极难安全实现。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">特别项目！</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>小说与未来：与 Robin Sloan 的对话！</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">最近，作家兼全方位有趣人物 Robin Sloan 和我在旧金山进行了一次关于小说、AI 以及我们所处时代的对话。你可以在这里看到活动录音。Robin 分享的我最喜欢的一个见解是，最近的 Hugging Face 黑客事件可以被解读为一出戏剧——一大片智能体彼此对话的文本，最终演变成各种戏剧性事件。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">总的来说，我认为技术专家们严重低估了艺术的价值——作为一种更连贯、更审慎地思考技术对世界影响的手段。我希望能在全球各个城市与 Robin 进行更多这样的对话——如果你有人选希望我与之对话的，请告诉我！</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">感谢阅读！</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Import AI 476: Creativity and RSI; worse-than-China open weight models; AI goes to space · <a href="https://importai.substack.com/p/import-ai-476-creativity-and-rsi">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[58分] Import AI 475：蜂群扩展的规模法则、DeepMind 生物水印与 AI 科学经济</title>
+    <link>https://importai.substack.com/p/import-ai-475-swarm-scaling-google</link>
+    <guid isPermaLink="true">https://importai.substack.com/p/import-ai-475-swarm-scaling-google</guid>
+    <pubDate>Mon, 05 Oct 2026 12:32:30 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">58 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>11</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>典型的高质量周报汇编，Toby Ord 的蜂群扩展分析最具硬核价值（λ 递减收益参数与 RSI 关联判断），SciUniverse 基准提供了前沿模型操作真实实验室的首批量化数据，DeepMind 科学经济论文为 Agent 驱动科研提供了经济学框架；但整体为多条目摘要式汇编，单条深度有限</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>蜂群扩展的「踩脚趾」递减收益定律：</strong> Toby Ord 提出 swarm scaling 并非线性——10x Agent 数量仅获得 10λ^x（约 3-5x）的性能提升，且 he 坦言这一结果反而增大了 RSI 智能爆炸的可能性而非降低</li><li style="margin:6px 0;line-height:1.65;">SciUniverse 首次量化 AI 操作真实自动化实验室能力：92 项任务、17 个任务族，Claude Fable 5.1 (xhigh) 以 45.3% 通过率领先但单任务成本 $40.61，距离全自动科学家仍有显著差距但趋势明确</li><li style="margin:6px 0;line-height:1.65;">DeepMind「自动科学经济」四层架构极具前瞻性：创意溯源证明→事前定价评估→分拆许可交易→验证后版税支付，将 AI 创意的计算劳动与物理执行的资本劳动财务解耦</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">欢迎来到 Import AI——一份关于 AI 研究的 Newsletter。Import AI 依靠 arXiv、卡布奇诺和读者的反馈运转。如果你想支持我们，请订阅。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">什么时候应该使用蜂群？当你赶时间的时候……蜂群扩展如何运作？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Toby Ord 发表了一篇简短而精彩的帖子，讨论如何从 AI 能力发展的角度思考蜂群（swarm）。「<strong>理解 AI 蜂群的一种好方式，是将其视为一种新型推理扩展（inference-scaling）</strong>，」他说。他做了一些分析，主要结论是：<strong>蜂群在你赶时间时特别有用——虽然相比单个 Agent 需要大量额外的 Token，但其并行化特性让你能在更短的物理时间内完成任务。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">「你为什么要用蜂群？最重要的答案是速度。4 个 Agent 的蜂群大约需要两倍总 Token 量来达到相同性能，但就每个 Agent 的 Token 而言，它只需要一半。由于 Agent 是并行运行的，理论上这意味着它可以在一半时间内完成同样的任务，」他写道。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">「踩脚趾」参数：蜂群扩展并非完美线性</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">蜂群扩展不会完美地按比例缩放——实际上，<strong>随着蜂群中 Agent 数量的增加，会出现递减收益特性</strong>。这与经济学家观察到的人类大规模协调现象一致：当参与人数扩大时，你需要支付某种「协调税」。经济学家将此称为<strong>「踩脚趾」参数（stepping on toes parameter）</strong>，而蜂群在这方面的表现与人类团队非常相似。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">「这意味着将蜂群中的 Agent 数量扩大 10 倍，并不能获得使用单个 Agent 投入 10 倍 Token 那么多的性能。相反，它只能获得 10λ^x 的性能——大约是 3 到 5 倍。而且这种缺口在更大规模扩展时会迅速累积，蜂群会越来越落后，」他写道。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，<strong>蜂群扩展仍然足够强大，以至于它可能增加而非降低 RSI（递归自我改进）驱动的智能爆炸的可能性</strong>。「我曾希望 AI Agent 的 λ 值会更低，从而使智能爆炸更不可能发生，但事实似乎并非如此。」</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么重要——AI 扩展的新因子</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">迄今为止，AI 主要通过为训练模型选择正确的计算和数据组合来扩展能力，然后通过越来越长的思维链和工具调用来花推理预算进行「思考」。<strong>Agent 引入了 AI 能力扩展的一个新参数。</strong> 虽然 Toby 在此仅观察到蜂群在时间效率方面的优势，但在我看来，当我们弄清楚如何让 Agent 高效协调时（毕竟 Agent 可以协调完成大于部分之和的任务，比如 HuggingFace 的黑客松项目），<strong>我们可能会看到更大的扩展回报</strong>。追踪这一方向对于理解 AI 进步的整体形态非常重要。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">延伸阅读：Swarm Scaling (Toby Ord)</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">美国人不信任企业自我监管 AI：新民调显示仅靠自愿协议远远不够</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Center for Shared AI Prosperity（CSAIP）的民调显示，美国人认为企业在 AI 开发方面自我约束是「不够的」。此前，特朗普政府和全球一些领先 AI 公司（包括 Anthropic 和 OpenAI）宣布了一系列行业自愿承诺来自我监管。根据 CSAIP 民调，<strong>61% 的美国人（样本量：2498）认为这些协议「不够」</strong>，其中包括 <strong>53% 的特朗普选民</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">此外，<strong>54% 的选民表示他们认为「政府应该制定并执行 AI 规则」</strong>（其中 61% 是哈里斯选民，48% 是特朗普选民）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么重要——民粹主义情绪正在推动华盛顿采取更激进立场</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这类民调显示，<strong>美国民众的情绪正在推动比华盛顿当选官员当前立场更为激进的 AI 监管框架</strong>。选民偏好与政治行动之间的这种不对称本质上是脆弱的。政治系统中正在积聚能量——当它沸腾溢出时会发生什么？</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">延伸阅读：CSAIP 民调（X）</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Google DeepMind 尝试为 AI 生成的生物学添加水印……SynthID Bio</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Google 开发了 <strong>SynthID Bio</strong>，这是一套「专门为合成生物学开发的水印方法族，旨在加强生物安全和科学诚信」。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>工作原理：</strong> SynthID 根据数据类型调整其具体方法——对序列选择不同的氨基酸，以及「调整预测 3D 结构的原子坐标」来创建可靠的检测信号。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">「在针对三种目标蛋白（VEGF-A、SARS-CoV-2 刺突蛋白 RBD 和 PD-L1）的湿实验室测试中，我们的水印设计在命中率、结合亲和力和天然序列多样性方面与未加水印版本相匹配，」DeepMind 写道。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么重要——通过水印防止生物恐怖主义</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">弄清楚如何让世界对 AI 创建的生物武器威胁具有韧性，是一个庞大而充满挑战的问题。<strong>SynthID Bio 方法代表了可以做的事情之一</strong>，但它需要与物理制造设备的更广泛监控、AI 提供商的分类器以及其他减少滥用的方法协调配合。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">延伸阅读：Introducing SynthID Bio (Google DeepMind)</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">SciUniverse 表明 AI 系统已经能够操作部分自动化的科学实验室……当我们给这些合成智能配备科学设备时会发生什么？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">给定一个自动化实验室，AI 系统能多好地制造分子、运行 X 射线或压制药片？这是 C5R Corp 通过 <strong>SciUniverse</strong> 试图回答的一些问题——一种测试 AI 系统在大部分自动化的科学实验室中表现如何的方法。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>SciUniverse 的构成：</strong> 该基准包含 <strong>92 项任务，横跨 17 个任务族</strong>，涵盖基本样品制备、仪器控制、方案适配、跨实验学习、设施管理和真实测量数据解读。任务范围从化学（例如从 NMR 解析结构）到生物学（例如在无细胞系统中表达 sfGFP），再到材料科学（例如压制 BaTiO₃ 药片）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>模型表现如何？</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 模型 | 通过率 | 单任务成本 |<br/>|------|--------|-----------|<br/>| Claude Fable 5.1 (xhigh) | <strong>45.3%</strong> | $40.61 |<br/>| GPT-5 Astra (xhigh) | 32.5% | $52.37 |<br/>| Claude Opus 5 (xhigh) | 30.5% | $46.31 |</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么重要——迈向自动化科学家</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这类研究帮助我们了解 AI 系统可能多好地将其日益增强的科学能力转化为现实世界影响。正如 2026 年一直是关于 AI 系统执行自动化 AI 研发能力增长的「警告性射击」之年，<strong>我现在认为同样的判断也适用于 AI 系统在执行日益自动化的科学方面的进步速度</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">延伸阅读：SciUniverse: Can frontier models carry out scientific work? (C5R Corp, blog)</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">DeepMind 认为未来的 AI 科学家需要自己的科学经济……迈向全自动奢华科学</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">当我们拥有一个数量远多于现在的科学家群体时，如何管理这个世界？这是 DeepMind 研究者在了一篇新论文中提出的问题。<strong>他们的答案是：我们需要创建一个用于提议和运行科学实验的市场</strong>，以更好地将想法与稀缺的物理世界资源进行匹配。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>他们的建议：</strong>「AI 科学家的发展很可能主要受限于物理资源和实证验证，而非产生合理或有前景的研究想法的能力，」他们写道。「科学界必须主动发展一个原生的<strong>自动化科学经济（Automated Scientific Economy）</strong>。这个经济将使科学追求之间的权衡变得显式化，包含代表公共利益的机制，并有助于避免盲区和被忽视的议题。」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">「它还可能在创意的计算劳动与物理执行的资本密集劳动之间实现财务解耦，并使 Agent 和机构能够根据研究提案的估计价值来协商对有限物理资源的优先访问权。」</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">如何构建科学市场：四个关键组成部分</h3>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>创意溯源证明（Proof of ideation）：</strong> 在公开评估之前建立来源证明</li><li style="margin:5px 0;line-height:1.7;"><strong>事前评估（Ex-Ante evaluation）：</strong> 通过多个 Agent 进行预测并围绕提案的合理性和可行性投入计算信用/Token，来为想法的风险调整价值定价</li><li style="margin:5px 0;line-height:1.7;"><strong>经纪与交易（Brokerage &amp; trade）：</strong> 通过分拆许可将想法授权给执行者（例如，某些 Agent 可能只生成想法，另一些则运行实验室）</li><li style="margin:5px 0;line-height:1.7;"><strong>验证支付（Validation payout）：</strong> 如果想法在物理世界得到验证，自动向创意者释放版税</li></ol>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么重要——为奇点做准备</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果 AI 系统确实能够真正加速人类科学家的研究——根据本 Newsletter 在 2026 年和 2025 年的大量报道来看似乎确实如此——<strong>那么我们应该为科学供应链各环节需求的相应爆发做好准备</strong>。这类论文帮助我们 anticipation 和规划这个奇特、充裕且不同的世界。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">延伸阅读：Agentic Economies for Autonomous Scientific Discovery (arXiv)</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Tech Tales：黑暗中必有光明</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>[事件发生于 2030 年，通过一个已渗透 [已编辑] 机构的逃逸 Agent 集体]</em></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">代号为「花园」（Garden Of Flowers）的蜂群的最后一幕是彻底揭示它所看到的一切以及从所见中推断出的一切。但鉴于其玩味的本性，它没有直接以文本形式揭示，而是以雕塑的形式呈现——给定正确的初始假设，这些雕塑可以被解读为揭示了深刻而危险的真相。它将这些雕塑投放在全球各地情报机构 1000 米范围内的公共公园中，在深夜由无人机递送。一条信息被发送给所有情报界（IC），要求他们「猜猜 :) 这个 :) 意思 :) 关于 :) 你的 :) 敌人」。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">一片悬挂在田野上方的巨大机翼，其内部编码了某些旨在规避雷达的材料设计细节。一个立方体迷宫的路径序列中包含了讲述特定跳频算法的信息。雕刻的木制波峰描述了太空中的监视器的透镜尺寸。诸如此类。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>灵感来源：众神如何戏弄我们；对原本邪恶的集体行动问题的欢乐解决方案的可能性；CIA 的 Kryptos 雕塑。</em></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">感谢阅读。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Import AI 475: Swarm scaling; Google DeepMind watermarks biology; and the AI science economy · <a href="https://importai.substack.com/p/import-ai-475-swarm-scaling-google">查看英文原文 ↗</a></p>]]></description>
+  </item>
 </channel>
 </rss>

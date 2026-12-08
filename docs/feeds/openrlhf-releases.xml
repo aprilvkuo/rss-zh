@@ -168,5 +168,93 @@
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">版本号：v0.10.4</li><li style="margin:5px 0;line-height:1.7;">上一版本：v0.10.3</li><li style="margin:5px 0;line-height:1.7;">变更范围：Bugfix + 依赖升级，无新功能引入</li></ul>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Release v0.10.4 · <a href="https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.10.4">查看英文原文 ↗</a></p>]]></description>
   </item>
+  <item>
+    <title>[30分] OpenRLHF v0.10.3 发布：Token级损失聚合修复与Qwen 3.5权重加载支持</title>
+    <link>https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.10.3</link>
+    <guid isPermaLink="false">tag:github.com,2008:Repository/672415139/v0.10.3</guid>
+    <pubDate>Sun, 03 May 2026 15:28:17 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">30 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">发版解读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>5</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>纯维护性补丁版本，仅含两个bugfix和一个依赖升级，无新功能或架构变更；token级损失聚合修复对RLHF训练正确性有实际意义但说明中缺乏任何技术细节，整体属于可快速略过的小修补丁。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>Token级损失聚合修复：</strong> 可能影响PPO/GRPO等算法的梯度计算精度，但未披露具体错误机制和影响范围</li><li style="margin:6px 0;line-height:1.65;"><strong>Qwen 3.5权重加载支持：</strong> 表明OpenRLHF在持续跟进新模型适配，但仅提及Qwen 3.5而非更受关注的Qwen3系列，版本指向存疑</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发极有限：</strong> 发版说明过于简略，无法从中提取架构决策或最佳实践，建议关注完整changelog和对应PR获取细节</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">发版中文说明</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心更新要点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>修复 Token 级损失聚合逻辑</strong>：修正了训练过程中 token level loss aggregation 的计算错误（commit df78645），该问题可能影响 RLHF 训练中策略梯度的准确性。</li><li style="margin:5px 0;line-height:1.7;"><strong>修复 Qwen 3.5 权重加载问题</strong>：解决 Qwen 3.5 模型权重无法正确加载的 bug（PR #1232，commit cb621db）。</li><li style="margin:5px 0;line-height:1.7;"><strong>升级 Ray 依赖版本</strong>：将底层分布式框架 Ray 的版本进行升级（commit a0a6957），以保持与上游兼容性。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">详细变更说明</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本次 v0.10.3 是一个纯维护性质的补丁版本，从 v0.10.2 升级而来，不包含任何新功能或 API 变更。所有修改均由单一贡献者 @xiaoxigua999 提交。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Token 级损失聚合修复</strong>：在 RLHF 训练中，loss 的聚合方式直接影响梯度更新的正确性。此次修复针对 token 维度的损失聚合逻辑进行了纠正，但发版说明未提供具体的错误表现、影响范围或修复前后的对比数据。如果此前使用该框架进行 PPO/GRPO 等算法训练，建议升级后验证训练收敛行为是否符合预期。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Qwen 3.5 权重加载</strong>：PR #1232 解决了 Qwen 3.5 模型的权重文件加载异常。考虑到 Qwen 系列模型在国内 RLHF 生态中的广泛使用，此修复对使用该模型的用户具有直接价值。不过说明中未提及具体的失败原因（如 tokenizer 配置、权重映射还是 safetensors 格式兼容性问题）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Ray 版本升级</strong>：属于常规依赖维护，确保与 Ray 最新稳定版的兼容性，避免潜在的分布式调度问题。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">完整变更记录可通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">v0.10.2...v0.10.3</code> 的 diff 查看。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Release v0.10.3 · <a href="https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.10.3">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[42分] OpenRLHF v0.10.2 发布：CLI 重构修复、Muon 优化器增强与 DPO 脚本修正</title>
+    <link>https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.10.2</link>
+    <guid isPermaLink="false">tag:github.com,2008:Repository/672415139/v0.10.2</guid>
+    <pubDate>Sun, 19 Apr 2026 14:26:55 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">42 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">发版解读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>7</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>常规补丁版本，主要围绕 CLI 重构后的 bugfix、Muon 优化器集成与 DPO 脚本修复，缺乏量化评测和架构深度解读，但 Muon + DeepSpeed 的组合值得关注方向信号。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>Muon 优化器进入 RLHF 工具链：</strong> 值得关注的早期信号</li><li style="margin:6px 0;line-height:1.65;">CLI 重构收尾与 Ring Attention 修复：工程稳定性补课</li><li style="margin:6px 0;line-height:1.65;">整体为小修补丁版本，信息密度有限</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">发版中文说明</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心更新要点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>CLI 模块重构后的 bugfix</strong>：修复了因 CLI 模块重构引入的若干问题（commit <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">64c1cc4</code>）</li><li style="margin:5px 0;line-height:1.7;"><strong>Muon 梯度范数告警</strong>：新增对 Muon 优化器梯度范数的 warning 提示，帮助用户及时发现训练异常（commit <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">147ca58</code>）</li><li style="margin:5px 0;line-height:1.7;"><strong>DPO 脚本修复</strong>：修正了 DPO（Direct Preference Optimization）启动脚本中的错误（commit <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">9418dbe</code>）</li><li style="margin:5px 0;line-height:1.7;"><strong>Muon + DeepSpeed 集成与 Ring Attention 修复</strong>：引入点分式配置层级结构、DeepSpeed Muon 优化器支持、修复 Ring Attention 实现，并支持 group GEMM 操作（commit <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ed62d0e</code>）</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">详细变更说明</h3>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">1. CLI 重构 Bugfix</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">此前版本对命令行接口（CLI）进行了较大规模的重构，本次提交修复了重构过程中遗留的多个 bug。这属于工程收尾性质的稳定性补丁，确保用户升级到 v0.10.2 后 CLI 相关功能可正常使用。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">2. Muon 优化器增强</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">Muon 是一种相对较新的优化器方案，本次更新包含两方面改进：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>梯度范数告警</strong>：在训练中当 Muon 的梯度范数出现异常时主动发出 warning，降低用户排查训练不收敛问题的成本。</li><li style="margin:5px 0;line-height:1.7;"><strong>DeepSpeed Muon 集成与 group GEMM 支持</strong>：将 Muon 优化器接入 DeepSpeed 框架，同时支持 group GEMM（分组矩阵乘法），这通常用于 MoE 等场景下的批量小矩阵运算加速。</li></ul>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">3. DPO 脚本修正</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">修复了 DPO 训练启动脚本中的配置或参数错误，确保用户可以直接使用该脚本进行 DPO 对齐训练。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">4. Ring Attention 修复与配置层级优化</h4>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Ring Attention</strong>：修复了环形注意力机制的实现问题，该机制用于在分布式训练中处理超长序列的注意力计算。</li><li style="margin:5px 0;line-height:1.7;"><strong>点分式配置层级（dotted config hierarchy）</strong>：改进了配置文件的组织方式，使用类似 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">trainer.lr</code> 的点分路径来引用嵌套配置项，提升配置可读性与可维护性。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">版本信息</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本次发布的完整变更为 v0.10.1.post2 → v0.10.2，属于小版本补丁更新，不涉及破坏性接口变更。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Release v0.10.2 · <a href="https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.10.2">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[25分] OpenRLHF v0.10.1.post2 补丁：修复 VLM 多模态训练关键缺陷</title>
+    <link>https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.10.1.post2</link>
+    <guid isPermaLink="false">tag:github.com,2008:Repository/672415139/v0.10.1.post2</guid>
+    <pubDate>Wed, 15 Apr 2026 03:03:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">25 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">发版解读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>4</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>纯 bugfix 补丁，仅修复两个 VLM 多模态 token 处理缺陷，无架构变更、无性能数据、无任何技术深度可言，属于常规维护性发版</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>补丁定位：</strong> post2 后缀表明这是在 v0.10.1 基础上的紧急修补而非功能迭代，说明 VLM 训练路径在上一版本存在被遗漏的边界情况</li><li style="margin:6px 0;line-height:1.65;"><strong>多模态 token 处理的两类典型陷阱：</strong> orphan image pad token 清理和 placeholder token 重复展开是 VLM RLHF 训练中常见的 tokenization 对齐问题，涉及训练与推理（vLLM）两端的一致性保障</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发有限但值得注意：</strong> 若使用 OpenRLHF 进行多轮对话场景下的 VLM 训练或溢出回退处理，这两个修复直接关系到训练正确性</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">发版中文说明</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心更新要点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">修复多轮 VLM（视觉语言模型）训练中，因 overflow fallback 机制导致的孤立 image pad token 未被正确剥离的问题（by @xiaoxigua999, commit f97f8f1）</li><li style="margin:5px 0;line-height:1.7;">修复 vLLM 推理生成阶段中，多模态 image/video placeholder token 被重复展开的问题（by @xiaoxigua999, commit e261d31）</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">详细变更说明</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>1. 多轮 VLM overflow fallback 中孤立 image pad token 修复</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在长序列训练中，当输入超出模型上下文窗口时，OpenRLHF 会触发 overflow fallback 机制对序列进行截断或调整。此前的实现存在缺陷：在多轮对话场景下，fallback 处理后可能残留孤立的 image pad token（即用于对齐图像占位的填充 token），这些 token 未被正确清除，可能导致后续训练中出现注意力计算异常或 loss 信号污染。本次修复确保 fallback 路径上对 orphan image pad token 的清理逻辑完整覆盖所有多轮场景。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>2. vLLM 生成中多模态 placeholder token 重复展开修复</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 RLHF 流程中，模型需要调用 vLLM 进行在线推理生成（如 PPO/GRPO 中的 rollout 阶段）。此前版本中，当输入包含多个 image 或 video 的多模态占位符时，vLLM 的 token expansion 逻辑存在重复展开 bug——即同一 placeholder token 可能被多次替换为实际的多模态 embedding，导致序列长度异常膨胀、生成结果错误或 OOM。本次修复确保 placeholder token 仅被正确展开一次。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>3. 版本范围</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本补丁覆盖 v0.10.1 至 v0.10.1.post2 之间的全部变更，无新增功能或 API 变动，建议受上述问题影响的用户尽快升级。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Patch Release v0.10.1.post2 · <a href="https://github.com/OpenRLHF/OpenRLHF/releases/tag/v0.10.1.post2">查看英文原文 ↗</a></p>]]></description>
+  </item>
 </channel>
 </rss>

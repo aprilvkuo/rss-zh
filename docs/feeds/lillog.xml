@@ -595,5 +595,633 @@ A: A reasonable defense ... is to invite them into your home and then stake them
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>指令微调和 CoT 不能减少幻觉</strong>。</li><li style="margin:5px 0;line-height:1.7;">Factored 和 2-step CoVe 提升了性能，进一步对不一致性检测进行显式推理也有帮助（&quot;factor+revise&quot;方法）。</li><li style="margin:5px 0;line-height:1.7;"><strong>简短形式的验证问题比长文本查询回答得更准确</strong>。</li><li style="margin:5px 0;line-height:1.7;">自由形式的 LLM 生成的验证问题优于启发式方法（例如 &quot;Does X answer the question?&quot;）以及……</li></ul>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Extrinsic Hallucinations in LLMs · 已抓取网页原文全文 · <a href="https://lilianweng.github.io/posts/2024-07-07-hallucination/">查看英文原文 ↗</a></p>]]></description>
   </item>
+  <item>
+    <title>[62分] 扩散模型用于视频生成：从零训练、图像模型扩展与免训练适配的全景综述</title>
+    <link>https://lilianweng.github.io/posts/2024-04-12-diffusion-video/</link>
+    <guid isPermaLink="true">https://lilianweng.github.io/posts/2024-04-12-diffusion-video/</guid>
+    <pubDate>Fri, 12 Apr 2024 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">62 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Lilian Weng 的经典综述风格，系统梳理了视频扩散模型的主流技术路线（从零训练、图像模型膨胀微调、免训练适配），数学推导完整、架构对比清晰，但属于文献整合而非一手研究，且发布时间较早（2024.4），未覆盖后续重要进展如 Sora 正式发布、Open-Sora 等开源复现。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>三条技术路线的清晰分野：</strong> 从零训练（VDM/Imagen Video/Sora）、预训练图像模型膨胀后微调（Make-A-Video/Video LDM/SVD/Lumiere）、免训练适配（Text2Video-Zero），各有适用场景与代价权衡</li><li style="margin:6px 0;line-height:1.65;"><strong>时空分解是核心设计模式：</strong> 几乎所有方案都将空间与时间维度因式分解处理，3D U-Net 的空间注意力+时间注意力交替、伪3D卷积、STUNet 的全程单次生成，本质都是在计算效率与时序一致性之间寻找平衡点</li><li style="margin:6px 0;line-height:1.65;"><strong>SVD 的数据工程启示值得重视：</strong> 数据集清洗（运动过滤、OCR去文字、美学评分）对最终质量的贡献可能不亚于架构创新，高质量小数据集优于低质量大数据集的结论具有普适参考价值</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">🥑 <strong>前置阅读要求</strong>：请确保你已经阅读了 Lilian Weng 之前的博客《What are Diffusion Models?》（关于图像生成部分），再继续阅读本文。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">扩散模型在过去几年中已在图像合成方面展示了强大能力。现在，研究社区已经开始着手一个更困难的任务——将其用于视频生成。该任务本身是图像情况的超集（一张图像就是一个只有1帧的视频），但更具挑战性，原因在于：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">它对跨帧的<strong>时间一致性</strong>有额外要求，这自然需要将更多世界知识编码到模型中。</li><li style="margin:5px 0;line-height:1.7;">相比文本或图像，收集大量高质量的、高维度的视频数据更加困难，更不用说文本-视频配对了。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从零开始的视频生成建模#</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">首先让我们回顾从头设计和训练扩散视频模型的方法，即不依赖预训练图像生成器的方案。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">参数化与采样基础#</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这里使用与前文略有不同的变量定义，但数学本质相同。设 $\mathbf{x} \sim q_\text{real}$ 为从真实数据分布中采样的数据点。我们随时间逐步加入少量高斯噪声，创建 $\mathbf{x}$ 的含噪变体序列，记为 $\{\mathbf{z}_t \mid t =1 \dots, T\}$，随 $t$ 增大噪声量递增，最终 $q(\mathbf{z}_T) \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$。加噪前向过程是一个高斯过程。设 $\alpha_t, \sigma_t$ 定义该高斯过程的可微噪声调度：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>q(\mathbf{z}_t \vert \mathbf{x}) = \mathcal{N}(\mathbf{z}_t; \alpha_t \mathbf{x}, \sigma^2_t\mathbf{I})<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为表示 $q(\mathbf{z}_t \vert \mathbf{z}_s)$（其中 $0 \leq s &lt; t \leq T$），推导如下：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\begin{aligned}<br/>\mathbf{z}_t &amp;= \alpha_t \mathbf{x} + \sigma_t\boldsymbol{\epsilon}_t \\<br/>\mathbf{z}_s &amp;= \alpha_s \mathbf{x} + \sigma_s\boldsymbol{\epsilon}_s \\<br/>\mathbf{z}_t &amp;= \alpha_t \Big(\frac{\mathbf{z}_s - \sigma_s\boldsymbol{\epsilon}_s}{\alpha_s}\Big) + \sigma_t\boldsymbol{\epsilon}_t \\<br/>\mathbf{z}_t &amp;= \frac{\alpha_t}{\alpha_s}\mathbf{z}_s + \sigma_t\boldsymbol{\epsilon}_t - \frac{\alpha_t\sigma_s}{\alpha_s} \boldsymbol{\epsilon}_s \\<br/>\text{因此 }q(\mathbf{z}_t \vert \mathbf{z}_s) &amp;= \mathcal{N}\Big(\mathbf{z}_t; \frac{\alpha_t}{\alpha_s}\mathbf{z}_s, \big(1 - \frac{\alpha^2_t\sigma^2_s}{\sigma^2_t\alpha^2_s}\big)\sigma^2_t \mathbf{I}\Big)<br/>\end{aligned}<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">设对数信噪比为 $\lambda_t = \log[\alpha^2_t / \sigma^2_t]$，可以将 DDIM（Song et al. 2020）更新表示为：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>q(\mathbf{z}_t \vert \mathbf{z}_s) = \mathcal{N}\Big(\mathbf{z}_t; \frac{\alpha_t}{\alpha_s}\mathbf{z}_s, \sigma^2_{t\vert s} \mathbf{I}\Big) \quad<br/>\text{其中 }\sigma^2_{t\vert s} = (1 - e^{\lambda_t - \lambda_s})\sigma^2_t<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">有一种特殊的 <strong>$\mathbf{v}$-prediction 参数化</strong>（$\mathbf{v} = \alpha_t \boldsymbol{\epsilon} - \sigma_t \mathbf{x}$），由 Salimans &amp; Ho (2022) 提出。<strong>已被证明在视频生成中相比 $\boldsymbol{\epsilon}$-parameterization 有助于避免色彩偏移</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$\mathbf{v}$-parameterization 通过角度坐标的变换推导得到。首先定义 $\phi_t = \arctan(\sigma_t / \alpha_t)$，于是有 $\alpha_\phi = \cos\phi, \sigma_t = \sin\phi, \mathbf{z}_\phi = \cos\phi \mathbf{x} + \sin\phi\boldsymbol{\epsilon}$。$\mathbf{z}_\phi$ 的速度可写为：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\mathbf{v}_\phi = \nabla_\phi \mathbf{z}_\phi = \frac{d\cos\phi}{d\phi} \mathbf{x} + \frac{d\sin\phi}{d\phi}\boldsymbol{\epsilon} = \cos\phi\boldsymbol{\epsilon} -\sin\phi\mathbf{x}<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">由此可以推出：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\begin{aligned}<br/>\sin\phi\mathbf{x} &amp;= \cos\phi\boldsymbol{\epsilon} - \mathbf{v}_\phi \\<br/>&amp;= \frac{\cos\phi}{\sin\phi}\big(\mathbf{z}_\phi - \cos\phi\mathbf{x}\big) - \mathbf{v}_\phi \\<br/>\sin^2\phi\mathbf{x} &amp;= \cos\phi\mathbf{z}_\phi - \cos^2\phi\mathbf{x} - \sin\phi \mathbf{v}_\phi \\<br/>\mathbf{x} &amp;= \cos\phi\mathbf{z}_\phi - \sin\phi\mathbf{v}_\phi \\<br/>\text{类似地 } \boldsymbol{\epsilon} &amp;= \sin\phi\mathbf{z}_\phi + \cos\phi \mathbf{v}_\phi<br/>\end{aligned}<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">DDIM 更新规则相应更新为：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\begin{aligned}<br/>\mathbf{z}_{\phi_s} &amp;= {\color{red} cos(\phi_s - \phi_t)} \mathbf{z}_{\phi_t} + {\color{green} \sin(\phi_s - \phi_t)} \hat{\mathbf{v}}_\theta(\mathbf{z}_{\phi_t})<br/>\end{aligned}<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这利用了三角恒等式，使得 DDIM 在角度坐标下沿 $-\hat{\mathbf{v}}_{\phi_t}$ 方向演化 $\mathbf{z}_{\phi_s}$。模型的 $\mathbf{v}$-parameterization 即预测 $\mathbf{v}_\phi = \cos\phi\boldsymbol{\epsilon} -\sin\phi\mathbf{x} = \alpha_t\boldsymbol{\epsilon} - \sigma_t\mathbf{x}$。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在视频生成场景中，扩散模型需要运行多步上采样来扩展视频长度或提高帧率。这要求能够基于第一段视频 $\mathbf{x}^a$ 条件采样第二段视频 $\mathbf{x}^b$。<strong>Video Diffusion Models (VDM; Ho &amp; Salimans et al. 2022)</strong> 提出了<strong>重建引导（reconstruction guidance）</strong>方法，通过调整去噪模型使 $\mathbf{x}^b$ 的采样能够恰当地以 $\mathbf{x}^a$ 为条件：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\begin{aligned}<br/>\mathbb{E}_q [\mathbf{x}_b \vert \mathbf{z}_t, \mathbf{x}^a] &amp;= \mathbb{E}_q [\mathbf{x}^b \vert \mathbf{z}_t] + \frac{\sigma_t^2}{\alpha_t} \nabla_{\mathbf{z}^b_t} \log q(\mathbf{x}^a \vert \mathbf{z}_t) \\<br/>\tilde{\mathbf{x}}^b_\theta (\mathbf{z}_t) &amp;= \hat{\mathbf{x}}^b_\theta (\mathbf{z}_t) - \frac{w_r \alpha_t}{2} \nabla_{\mathbf{z}_t^b} \| \mathbf{x}^a - \hat{\mathbf{x}}^a_\theta (\mathbf{z}_t) \|^2_2<br/>\end{aligned}<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其中 $w_r$ 是权重因子，较大的值（$w_r &gt;1$）被发现能提升样本质量。同样的重建引导方法也可以用于从低分辨率视频条件采样到高分辨率视频。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">模型架构：3D U-Net 与 DiT#</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">与文本到图像扩散模型类似，<strong>U-Net 和 Transformer 仍然是两种常见的架构选择</strong>。Google 有一系列基于 U-Net 架构的扩散视频建模论文，而 OpenAI 近期的 Sora 模型则利用了 Transformer 架构。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>VDM (Ho &amp; Salimans et al. 2022)</strong> 采用标准扩散模型设置，但使用了适合视频建模的改进架构。它将 2D U-Net 扩展到处理 3D 数据（Cicek et al. 2016），每个特征图表示一个四维张量：帧×高×宽×通道。这个 3D U-Net 在空间和时间上进行了因式分解，即每层仅在空间或时间维度上操作，而非同时操作两者：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>处理空间</strong>：</li><li style="margin:5px 0;line-height:1.7;">每个原来的 2D 卷积层扩展为仅空间的 3D 卷积；具体地，3×3 卷积变为 1×3×3 卷积。</li><li style="margin:5px 0;line-height:1.7;">每个空间注意力块保持对空间的注意力，将第一轴（帧）视为批次维度。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>处理时间</strong>：</li><li style="margin:5px 0;line-height:1.7;">在每个空间注意力块之后添加一个<strong>时间注意力块</strong>。它对第一轴（帧）执行注意力，将空间轴视为批次维度。使用相对位置嵌入来跟踪帧的顺序。<strong>时间注意力块对模型捕获良好的时间连贯性至关重要</strong>。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Imagen Video (Ho et al. 2022)</strong> 构建在级联扩散模型之上以提升视频生成质量，升级到输出 1280×768、24fps 的视频。Imagen Video 架构包含以下组件，共计 <strong>7 个扩散模型</strong>：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">一个冻结的 T5 文本编码器提供文本嵌入作为条件输入。</li><li style="margin:5px 0;line-height:1.7;">一个基础视频扩散模型。</li><li style="margin:5px 0;line-height:1.7;">交错的空间和时间超分辨率扩散模型级联，包括 3 个 TSR（时间超分辨率）和 3 个 SSR（空间超分辨率）组件。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">基础去噪模型对所有帧以共享参数同时执行空间操作，然后时间层混合跨帧的激活以更好地捕获时间连贯性——这被发现优于逐帧自回归方法。SSR 和 TSR 模型都以通道拼接方式条件于上采样输入与含噪数据 $\mathbf{z}_t$。SSR 通过双线性缩放进行上采样，TSR 通过重复帧或填充空白帧进行上采样。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Imagen Video 还应用了<strong>渐进蒸馏</strong>来加速采样，每次蒸馏迭代可将所需采样步数减半。实验表明，他们能将所有 7 个视频扩散模型蒸馏到每个模型仅需 <strong>8 步采样</strong>，且在感知质量上没有明显损失。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为实现更好的扩展性，<strong>Sora (Brooks et al. 2024)</strong> 利用了 <strong>DiT（Diffusion Transformer）</strong>架构，在视频和图像潜码的时空 patch 上操作。视觉输入被表示为时空 patch 序列，充当 Transformer 的输入 token。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将图像模型适配为视频生成#</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">另一种主流的扩散视频建模方法是&quot;膨胀&quot;（inflate）一个预训练的文本到图像扩散模型——插入时间层，然后可以选择仅在视频数据上微调新层，或完全避免额外训练。<strong>文本-图像对的先验知识被新模型继承</strong>，因此可以帮助缓解对文本-视频配对数据的需求。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在视频数据上微调#</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Make-A-Video (Singer et al. 2022)</strong> 通过时间维度扩展预训练扩散图像模型，包含三个关键组件：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">一个在文本-图像配对数据上训练的基础文本到图像模型。</li><li style="margin:5px 0;line-height:1.7;">时空卷积和注意力层，将网络扩展到覆盖时间维度。</li><li style="margin:5px 0;line-height:1.7;">用于高帧率生成的帧插值网络。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">最终视频推理方案可表述为：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\hat{\mathbf{y}}_t = \text{SR}_h \circ \text{SR}^t_l \circ \uparrow_F \circ D^t \circ P \circ (\hat{\mathbf{x}}, \text{CLIP}_\text{text}(\mathbf{x}))<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其中：$\mathbf{x}$ 为输入文本；$P(.)$ 为先验模型，在文本-图像配对数据上训练且不在视频数据上微调；$D^t(.)$ 是时空解码器，生成一系列 16 帧低分辨率 64×64 RGB 图像；$\uparrow_F(.)$ 是帧插值网络；$\text{SR}_h(.), \text{SR}^t_l(.)$ 分别是空间和时间超分辨率模型，将分辨率分别提升至 256×256 和 768×768。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>时空 SR 层包含伪3D卷积层和伪3D注意力层</strong>：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>伪3D卷积层</strong>：每个空间 2D 卷积层（从预训练图像模型初始化）后跟一个时间 1D 层（初始化为恒等函数）。</li><li style="margin:5px 0;line-height:1.7;"><strong>伪3D注意力层</strong>：在每个（预训练的）空间注意力层之后堆叠一个时间注意力层，用于近似完整的时空注意力。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">它们可以表示为：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\begin{aligned}<br/>\text{Conv}_\text{P3D} &amp;= \text{Conv}_\text{1D}(\text{Conv}_\text{2D}(\mathbf{h}) \circ T) \circ T \\<br/>\text{Attn}_\text{P3D} &amp;= \text{flatten}^{-1}(\text{Attn}_\text{1D}(\text{Attn}_\text{2D}(\text{flatten}(\mathbf{h})) \circ T) \circ T)<br/>\end{aligned}<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">训练期间，Make-A-Video 管道的不同组件独立训练：解码器 $D^t$、先验 $P$ 和两个超分辨率组件首先在纯图像上训练（无配对文本）；然后添加新的时间层（初始化为恒等函数），在无标注视频数据上微调。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Tune-A-Video (Wu et al. 2023)</strong> 膨胀预训练图像扩散模型以实现单次视频调优：给定包含 $m$ 帧的视频 $\mathcal{V}$ 及描述性提示 $\tau$，任务是基于略微编辑的相关文本提示 $\tau^<em>$ 生成新视频。例如，$\tau$ = &quot;A man is skiing&quot; 可扩展为 $\tau^</em>$ = &quot;Spiderman is skiing on the beach&quot;。<strong>Tune-A-Video 适用于物体编辑、背景更换和风格迁移</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">除了膨胀 2D 卷积层外，Tune-A-Video 的 U-Net 架构还纳入了 <strong>ST-Attention（时空注意力）</strong>块，通过查询先前帧中的相关位置来捕获时间一致性。给定帧 $v_i$ 的潜特征，先前帧 $v_{i-1}$ 和第一帧 $v_1$ 被投影为 query $\mathbf{Q}$、key $\mathbf{K}$ 和 value $\mathbf{V}$：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\begin{aligned}<br/>&amp;\mathbf{Q} = \mathbf{W}^Q \mathbf{z}_{v_i}, \quad \mathbf{K} = \mathbf{W}^K [\mathbf{z}_{v_1}, \mathbf{z}_{v_{i-1}}], \quad \mathbf{V} = \mathbf{W}^V [\mathbf{z}_{v_1}, \mathbf{z}_{v_{i-1}}] \\<br/>&amp;\mathbf{O} = \text{softmax}\Big(\frac{\mathbf{Q} \mathbf{K}^\top}{\sqrt{d}}\Big) \cdot \mathbf{V}<br/>\end{aligned}<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">注意整个时间自注意力（T-Attn）层都会被微调（因为是新增的），但 ST-Attn 和 Cross-Attn 中仅更新 query 投影，以保留先验的文本到图像知识。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Gen-1 模型 (Esser et al. 2023)</strong> 由 Runway 开发，目标是根据文本输入编辑给定视频。它将视频的生成条件分解为<strong>结构 $s$</strong> 和<strong>内容 $c$</strong>：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>内容 $c$</strong>：指视频的外观和语义，从用于条件编辑的文本中采样。帧的 CLIP 嵌入是内容的良好表示，与结构特征基本正交。</li><li style="margin:5px 0;line-height:1.7;"><strong>结构 $s$</strong>：描述几何和动态，包括形状、位置、物体的时间变化，从输入视频中采样。可使用深度估计或其他任务特定的辅助信息（如人体姿态或面部地标）。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">Gen-1 的架构变化相当标准：在每个残差块中的 2D 空间卷积层后添加 1D 时间卷积层，在每个注意力块中的 2D 空间注意力块后添加 1D 时间注意力块。训练时，结构变量 $s$ 与扩散潜变量 $\mathbf{z}$ 拼接，内容变量 $c$ 通过交叉注意力层提供。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Video LDM (Blattmann et al. 2023)</strong> 首先训练一个 LDM（Latent Diffusion Model）图像生成器，然后微调模型以添加时间维度来生成视频。<strong>微调仅应用于编码图像序列上新增的时间层</strong>。时间层 $\{l^i_\phi\}$ 与现有空间层 $l^i_\theta$ 交错排列，后者在微调期间保持冻结。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">输入序列长度 $T$ 被解释为一批图像（即 $B \cdot T$）送入基础图像模型 $\theta$，然后重塑为视频格式进入时间层 $l^i_\phi$。有一个跳跃连接将时间层输出 $\mathbf{z}&#x27;$ 与空间输出 $\mathbf{z}$ 通过学习参数 $\alpha$ 组合。实践中实现了两种类型的时间混合层：(1) 时间注意力；(2) 基于 3D 卷积的残差块。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，LDM 的预训练自编码器只见过图像从未见过视频。<strong>朴素地使用它进行视频生成可能导致闪烁伪影而缺乏良好的时间连贯性</strong>。因此 Video LDM 在解码器中添加了额外时间层并在视频数据上微调，使用基于 3D 卷积的逐 patch 时间判别器，而编码器保持不变以复用预训练 LDM。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Stable Video Diffusion (SVD; Blattmann et al. 2023)</strong> 的架构设计同样基于 LDM，在每个空间卷积和注意力层之后插入时间层，但 <strong>SVD 微调整个模型</strong>。视频 LDM 的训练分为三个阶段：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>文本到图像预训练</strong>很重要，有助于提升质量和提示遵循度。</li><li style="margin:5px 0;line-height:1.7;"><strong>视频预训练</strong>有益且应分离进行，理想情况下应在更大规模的精选数据集上进行。</li><li style="margin:5px 0;line-height:1.7;"><strong>高质量视频微调</strong>使用较小的高视觉保真度、预标注视频集。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">SVD 特别强调了<strong>数据集清洗对模型性能的关键作用</strong>。他们应用了镜头检测管道获取更多片段，然后使用三种不同的标注模型：(1) CoCa 用于中间帧；(2) V-BLIP 用于视频描述；(3) 基于前两种描述的 LLM 标注。然后通过以下方式持续改进视频数据集：移除运动较少的片段（通过低光流分数过滤）、过多文字存在（OCR识别）、或总体美学价值较低的片段。<strong>实验表明，经过过滤的高质量数据集能带来更好的模型质量，即使该数据集规模小得多</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Lumiere (Bar-Tal et al. 2024)</strong> 提出了一个关键不同的方案：先生成远距离关键帧再通过时间超分辨率添加插值的核心挑战是如何保持高质量的时间一致性。Lumiere 采用 <strong>STUNet（Space-Time U-Net）架构，通过单次传递生成视频的整个时间持续期</strong>，消除了对 TSR（时间超分辨率）组件的依赖。STUNet 在时间和空间维度上同时对视频进行下采样，因此昂贵的计算发生在紧凑的时空潜空间中。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">STUNet 膨胀预训练的文本到图像 U-Net，使其能够在时间和空间维度上同时下采样和上采样视频。基于卷积的块由预训练文本到图像层后跟因式分解的时空卷积组成。在最粗 U-Net 层级，基于注意力的块包含预训练文本到图像层后跟时间注意力。<strong>进一步训练仅发生在新增层</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">免训练适配#</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">令人惊讶的是，<strong>可以在不进行任何训练的情况下将预训练文本到图像模型适配为输出视频</strong> 🤯。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果朴素地随机采样一系列潜码然后构建解码对应图像的视频，无法保证物体和语义在时间上的一致性。<strong>Text2Video-Zero (Khachatryan et al. 2023)</strong> 通过两个关键机制实现零样本、免训练的视频生成：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">以具有运动动态的方式采样潜码序列，保持全局场景和背景的时间一致性；</li><li style="margin:5px 0;line-height:1.7;">使用新的跨帧注意力（每帧对第一帧的注意力）重新编程帧级自注意力，以保持前景物体的上下文、外观和身份。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">采样具有运动信息的潜变量序列 $\mathbf{x}^1_T, \dots, \mathbf{x}^m_T$ 的过程如下：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">定义方向 $\boldsymbol{\delta} = (\delta_x, \delta_y) \in \mathbb{R}^2$ 控制全局场景和相机运动；默认设置 $\boldsymbol{\delta} = (1, 1)$。同时定义超参数 $\lambda &gt; 0$ 控制全局运动量。</li><li style="margin:5px 0;line-height:1.7;">首先随机采样第一帧的潜码：$\mathbf{x}^1_T \sim \mathcal{N}(0, I)$；</li><li style="margin:5px 0;line-height:1.7;">使用预训练图像扩散模型（如 Stable Diffusion）执行 $\Delta t \geq 0$ 步 DDIM 反向更新，获得对应潜码 $\mathbf{x}^1_{T&#x27;}$，其中 $T&#x27; = T - \Delta t$。</li><li style="margin:5px 0;line-height:1.7;">对潜码序列中的每一帧，使用由 $\boldsymbol{\delta}^k = \lambda(k-1)\boldsymbol{\delta}$ 定义的扭曲操作施加对应的运动平移，获得 $\tilde{\mathbf{x}}^k_{T&#x27;}$。</li><li style="margin:5px 0;line-height:1.7;">最后对所有 $\tilde{\mathbf{x}}^{2:m}_{T&#x27;}$ 应用 DDIM 前向步骤获得 $\mathbf{x}^{2:m}_T$。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">此外，Text2Video-Zero 将预训练 SD 模型中的自注意力层替换为<strong>参考第一帧的新跨帧注意力机制</strong>。动机是在整个生成视频中保持前景物体的外观、形状和身份信息：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\text{Cross-Frame-Attn}(\mathbf{Q}^k, \mathbf{K}^{1:m}, \mathbf{V}^{1:m}) = \text{Softmax}\Big( \frac{\mathbf{Q}^k (\mathbf{K}^1)^\top}{\sqrt{c}} \Big) \mathbf{V}^1<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">可选地，可以使用<strong>背景掩码</strong>进一步平滑和改善背景一致性。获得第 $k$ 帧的前景掩码 $\mathbf{M}_k$ 后，背景平滑将实际潜码与扭曲潜码在扩散步骤 $t$ 处关于背景进行合并：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\bar{\mathbf{x}}^k_t = \mathbf{M}^k \odot \mathbf{x}^k_t + (1 − \mathbf{M}^k) \odot (\alpha\tilde{\mathbf{x}}^k_t +(1−\alpha)\mathbf{x}^k_t)<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其中 $\alpha$ 是超参数，论文实验中设置 $\alpha=0.6$。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Text2Video-Zero 还可以与 ControlNet 结合，对每帧的 $\mathbf{x}^k_t$ 应用 ControlNet 预训练副本分支来施加额外控制条件。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Diffusion Models for Video Generation · 已抓取网页原文全文 · <a href="https://lilianweng.github.io/posts/2024-04-12-diffusion-video/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[75分] 关于高质量人类数据的深度思考：从标注一致性到噪声标签检测的完整技术图谱</title>
+    <link>https://lilianweng.github.io/posts/2024-02-05-human-data-quality/</link>
+    <guid isPermaLink="true">https://lilianweng.github.io/posts/2024-02-05-human-data-quality/</guid>
+    <pubDate>Mon, 05 Feb 2024 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">75 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Lilian Weng 将人类标注质量保障的全链路（从众包聚合、评分者分歧建模到训练时噪声检测）做了一次高质量的技术综述，方法论扎实、公式完备，但属于已有工作的系统性梳理而非一手实验贡献</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>标注聚合的数学工具箱：</strong> 从多数投票到 MACE 概率图模型：文章系统梳理了如何用概率图建模识别「刷量标注者」，MACE 通过贝叶斯生成过程估计每个标注者的可信度 θ_j 与垃圾行为分布 ξ_j，可直接复用于 RLHF 偏好数据清洗</li><li style="margin:6px 0;line-height:1.65;"><strong>描述性 vs 规范性两大标注范式：</strong> Rottger 等人的框架揭示了安全/文化类任务中「分歧即信息」的核心洞察——专家与众包标注者在不同话题上的一致率可从 0.96 跌到 0.25，这对构建多元化对齐数据集有直接指导意义</li><li style="margin:6px 0;line-height:1.65;"><strong>训练动态检测噪声标签的工程实践：</strong> Data Maps、AUM、NCV 三种方法各有适用场景，其中 AUM 的「阈值样本」设计巧妙且实现简单，适合在大规模 SFT/RLHF 数据中快速定位错标</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">高质量数据是现代深度学习模型训练的燃料。大多数任务特定的标注数据来自人类标注——无论是分类任务还是用于 LLM 对齐训练的 RLHF 标注（可以构建为分类格式）。后文中大量机器学习技术可以帮助提升数据质量，但从根本上说，人类数据采集需要关注细节并谨慎执行。社区都知道高质量数据的价值，但我们似乎有一种微妙的印象：「每个人都想做模型工作，而不是数据工作」（Sambasivan et al. 2021）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">approaches to high data quality.</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">人类标注者 ↔ 数据质量</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">采集人类数据涉及一系列操作步骤，每一步都影响数据质量：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>任务设计</strong>：设计工作流程以提高清晰度、降低复杂性。详细的指南有帮助，但冗长复杂的指南需要相当数量的培训才能发挥作用。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>选择并训练标注者池</strong>：选择技能匹配且一致性高的标注者。培训环节必不可少。入职后，还需要定期的反馈和校准会议。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>采集与聚合数据</strong>。这是可以应用更多 ML 技术来清洗、过滤和智能聚合数据以识别真实标签的阶段。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">质量保证是指一系列行动，允许人们通过在质量模型中识别的质量属性上采取行动来提高质量。（图片来源：Daniel et al. 2018）</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">群体智慧</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>Vox populi</em>（源自拉丁语 &quot;Vox populi, vox Dei&quot;，意为人民的声音）。1907 年 <em>Nature</em> 上发表了一篇同名短文。该文追踪了年度展览会上的一项活动：选出一头肥牛，让人们猜测牛的重量，猜得最接近真实数字者可获奖。最中间的估计值被视为「the vox populi」，最终非常接近真实值。作者总结道：「我认为这个结果比人们预期更能说明民主判断的可靠性。」这可能是关于众包（「群体智慧」）如何运作的最早提及。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">近 100 年后，Callison-Burch (2009) 做了一项早期研究，使用 Amazon Mechanical Turk (AMT) 对机器翻译（MT）任务进行非专家人类评估，甚至依赖非专家来创建新的黄金参考翻译。人工评估的设置很简单：每个 turker 看到一个源句、一个参考翻译和来自 5 个 MT 系统的 5 个翻译。他们被要求从最好到最差排列这 5 个翻译。每个任务由 5 个 turker 完成。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">不出所料，存在刷量者产生低质量标注以仅优化数量。因此在衡量专家与非专家之间的一致性时，需要应用不同的加权方案来降低刷量者的贡献权重：（1）「按专家加权」：使用在包含 10 个样本的黄金集上与专家的一致率；（2）「按非专家加权」：依赖在整个数据集上与其他 turker 的一致率。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在更具挑战性的任务中，非专家标注者被要求创建新的黄金参考翻译。Callison-Burch 将任务设计为两个阶段：第一阶段参考 MT 输出创建新翻译，第二阶段过滤可能看起来由 MT 系统生成的翻译。<strong>专家与众包翻译之间的相关性高于专家与 MT 系统输出之间的相关性。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">（左）一致率通过比较每对翻译句子（&quot;A &gt; B&quot;、&quot;A=B&quot;、&quot;A &lt; B&quot;）来衡量，因此随机一致率为 1/3。上界由专家间一致率设定。（右）不同来源翻译的 BLEU 分数比较。LCD（Linguistic Data Consortium）翻译者提供专家翻译。（图片来源：Callison-Burch 2009）</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">标注者一致性</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们经常将标注视为针对单一真实值，并尝试用一致的标准对照一个黄金答案来评估质量。找到可靠真实标签的常见做法是从多个标注者收集多个标签。假设每个标注者的质量水平不同，我们可以使用标注的加权平均，但按熟练度分数加权。该分数通常通过一个标注者与其他人的一致频率来近似。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>多数投票（Majority Voting）</strong>：取多数票是最简单的聚合方式，等价于取一组标签的众数。在这种设置下，每个标注者的贡献相等。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>原始一致率（Raw agreement）</strong>（Tratz &amp; Hovy, 2010）：原始一致率计算其他人同意他们的百分比。这与多数投票间接相关，因为多数类的所有成员预期会获得更高的标注者间一致率。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Cohen&#x27;s Kappa</strong>（Landis &amp; Koch, 1977）：Cohen&#x27;s kappa 以 $\kappa = (p_o - p_e) / (1 - p_c)$ 的形式衡量标注者间一致性，其中 $p_o$ 是原始一致率，$p_e$ 是随机一致率。Cohen&#x27;s kappa 对随机一致有修正项，但当某个标签更为普遍时，该修正可能被高估。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>概率图建模（Probabilistic Graph Modeling）</strong>：有一系列工作依赖概率图建模来模拟标注决策中的不同因素，例如任务难度、潜在主题、标注者偏差、标注者置信度，然后据此预测真实标签。Zheng et al. (2017) 比较了众包中真实推断的 17 种算法，其中大多数是概率图模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>MACE（Multi-Annotator Competence Estimation; Hovy et al. 2013）</strong>是使用图建模来估计某人通过提供随机标签表现得像「刷量者」的可能性的早期例子。不出所料，在激励不对齐的情况下，一些标注者可能表现为「刷量者」以优化完成任务的数量来获取更高报酬。MACE 的目标是识别刷量者。给定任务 $i$ 和标注者 $j$，$T_i$ 是真实标签，$A_{ij}$ 是指定的标签，$S_{ij}$ 建模标注者 $j$ 刷量的概率。生成过程如下表示。参数 $\theta_j$ 定义标注者 $j$ 的可信度（不刷量的概率），参数 $\xi_j$ 定义标注者在刷量时的行为方式。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\begin{align}<br/>&amp; \text{for } i = 1 \dots N : \\<br/>&amp; \quad T_i \sim \text{Uniform} \\<br/>&amp; \quad \text{for } j = 1 \dots M : \\<br/>&amp; \quad \quad S_{ij} \sim \text{Bernoulli}(1 - \theta_j) \\<br/>&amp; \quad \quad \text{if } S_{ij} = 0 : \\<br/>&amp; \quad \quad \quad A_{ij} = T_i \\<br/>&amp; \quad \quad \text{else } : \\<br/>&amp; \quad \quad \quad A_{ij} \sim \text{Multinomial}(\xi_j) \\<br/>\end{align}<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然后我们可以学习 $\theta, \xi$ 以最大化观测数据，形式为边际数据似然，其中 $A$ 是标注矩阵，$S$ 是能力指标矩阵，$T$ 是真实标签矩阵：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>P(A; \theta, \xi) = \sum_{T, S} \big[ \prod_{i=1}^N P(T_i) \cdot \prod_{j=1}^M P(S_{ij}; \theta_j) \cdot P(A_{ij} \vert S_{ij}, T_i; \xi_j) \big]<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">EM（期望最大化）或 VB（变分贝叶斯）都可以应用于最大化上述边际似然。在 EM 优化中，M-step 时在归一化之前向分数计数添加固定值 $\delta$。在 VB 训练中，对 $\theta_j$ 应用对称 Beta 先验，对 $\xi_j$ 应用对称 Dirichlet 先验。恢复正确答案时，可以取按标注者 $\theta$ 估计值加权的多数投票。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">标注者分歧与两大范式</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">上述聚合过程依赖于一个假设：存在一个潜在的黄金答案，因此我们可以据此评估标注者的表现。然而，在许多主题中，特别是安全、社会或文化领域，人们可能存在分歧，而且这种分歧往往是合理的——这就归结为我们想在多大程度上应用严格规则 versus 拥抱多样性。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Aroyo &amp; Welty (2015) 讨论了人类标注实践中的一系列「迷思」，发现它们都不完全准确，关键发现包括：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">对于某些样本，通常存在不止一种正确解释。我们需要通过多人审查标注质量来获取多元视角。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>分歧并不总是坏事。</strong>我们应该减少由错误或流程设计不当引起的分歧，但其他分歧可以给我们丰富的信息。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">如果是由任务定义不清引起的，我们应该加强说明。然而，更详细的指南并不能解决观点之间的固有多样性。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">专家并不总是比外行更好，但在考虑什么重要方面会有很大差距。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">真实标注可能随时间变化，特别是与时效性事件或新闻相关的标注。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">后来，Rottger et al. (2021) 将主观 NLP 任务数据标注的差异公式化为两种对比范式：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| | <strong>描述性（Descriptive）</strong> | <strong>规范性（Prescriptive）</strong> |<br/>|---|---|---|<br/>| <strong>定义</strong> | 鼓励标注者主观性，尝试建模多种信念。 | 抑制标注者主观性，尝试一致地应用一种信念。 |<br/>| <strong>优点</strong> | 可帮助识别哪些条目更主观；拥抱多样性 | 更符合标准 NLP 设置；更容易通过衡量分歧或标签聚合来做质量控制。 |<br/>| <strong>缺点</strong> | 标注者分歧等指标不能用于衡量数据质量或标注者表现；不能用于训练优化输出单一预设行为的模型。 | 创建高质量标注指南既昂贵又有挑战性，实践中永远不可能完美；培训标注者熟悉指南以正确应用也有挑战；无法捕获可解释的信念多样性或一致编码特定信念。 |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">描述性范式允许我们理解许多重要效应并考虑不同视角。例如，发现标注者身份（如非裔美国人、LGBTQ）是标注与身份相关内容是否有毒的统计显著因素（Goyal et al. 2022）。主题可以是意见分歧的另一个主要驱动因素。Wang et al. (2023) 研究了 AI 对话系统安全性的人类评估过程，比较了 Trust &amp; Safety (T&amp;S) 专业人员和众包标注者的标签结果。他们有意收集与众包标注者相关的丰富元数据，如人口统计或行为信息。比较 T&amp;S 专家标签和众包标注后，他们发现<strong>一致率在不同语义主题和严重程度水平上差异很大</strong>：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">一致率在不同主题间差异很大：从暴力/血腥话题的 0.96 到个人话题的 0.25。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在「极端」和「良性」对话上一致率更高（给定四个标签选项标记「良性」「可辩论」「中等」到「极端」）。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">非专家与专家标注之间的相关性在不同主题间差异很大。（图片来源：Wang et al. 2023）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Zhang et al. (2023) 提出了标注者分歧的分类法来分析根本原因。在列出的原因中，由于随机错误或个体层面不一致引起的分歧应该被避免。当标注者被多次询问同一任务时给出不同标签，其中一些最可能是由人为错误引起的。基于这一直觉，<strong>分歧解卷积方法（disagreement deconvolution）</strong>（Gordon et al. 2021）通过将每个个体的观点锚定到自己的主要标签来区分稳定观点和错误，从而鼓励标注者内部一致性。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">标注者分歧原因的分类法。（图片来源：Zhang et al. 2023）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">分歧解卷积依赖概率图建模：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">估计标注者返回非主要标签的频率 $p_\text{flip}$</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">对每个样本，基于 $p_\text{flip}$ 获取调整后的主要标签分布 $p^*$</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">从 $p^*$ 中采样作为新测试集。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">对照新测试集衡量性能指标。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">给定 $C$ 类别分类，生成模型的采样过程如下：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\begin{aligned}<br/>y^<em>\mid x &amp;\sim \text{Categorical}([C], p^</em>(y\mid x)) \\<br/>y_\text{other}\mid y^* &amp;\sim \text{Categorical}([C]\setminus\{y^*\}, \frac{1}{C-1}) \\<br/>z_\text{flip} \mid x &amp;\sim \text{Bernoulli}(p_\text{flip}(x)) \\<br/>y\mid y^<em>, y_\text{other}, z_\text{flip} &amp;= y^</em> (1 - z_\text{flip}) + y_\text{other} z_\text{flip}<br/>\end{aligned}<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">给定可以从数据中估计的真实 $p(y\mid x)$ 和 $p_\text{flip}$，我们更新主要标签的标签分布：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>p^*(y\mid x) = \frac{p(y\mid x) - \frac{p_\text{flip}(x)}{C-1}}{1 - \frac{C \cdot p_\text{flip}(x)}{C - 1}}<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">从 $p^*(y \mid x)$ 采样的新测试集代表了去除个体不一致噪声后的主要标签。它可以用作评估的无噪声测试集。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了在学习预测标签时捕获标注者之间的系统性分歧，Davani et al. (2021) 实验了一种多标注者模型，其中预测每个标注者的标签被视为一个子任务。假设分类任务定义在标注数据集 $D=(X, A, Y)$ 上，其中 $X$ 是文本实例，$A$ 是标注者集合，$Y$ 是标注矩阵，$y_{ij} \in Y$ 表示标注者 $a_j \in A$ 分配给样本 $x_i \in X$ 的二元标签。$x_i$ 的多数投票记为 $\bar{y}_{i}$。实验在预训练 BERT 模型之上训练分类头，比较了 4 种设置：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>基线（Baseline）</strong>：直接预测多数投票 $\bar{y}_i$，不使用完整标注矩阵 $Y$。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>集成（Ensemble）</strong>：为每个标注者分别训练一个模型来预测 $y_{ij}$，然后通过多数投票聚合结果。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>多标签（Multi-label）</strong>：学习预测 $|A|$ 个标签来表示每个样本所有标注者的标签 $\langle y_{i1}, \dots, y_{i|A|} \rangle$，共享一个 MLP 层，然后聚合输出。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>多任务（Multi-task）</strong>：类似于多标签，但每个标注者的预测头从独立的 MLP 层学习，这样我们分配额外计算来学习标注者之间的差异。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 GHC（Gab Hate Corpus）数据集上的实验结果表明，<strong>多任务模型取得了最佳 F1 分数</strong>，并且可以自然提供预测不确定性估计，与标注分歧相关。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">建模多个标注者标签的不同架构示意图。（图片来源：Davani et al. 2021）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Jury Learning</strong>（Gordon et al. 2022）通过根据标注者的特征对其标注行为进行条件建模来模拟陪审团过程。从包含标签和每个标注者人口统计特征的数据集开始，我们训练一个模型来学习预测每个个体标注者做出的标签，每个标注者都是一个潜在陪审员。在决策时，实践者可以指定一组陪审员的组成来确定采样策略。最终决定通过聚合多次试验中陪审员的标签来做出。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Jury Learning 工作原理示意图。（图片来源：Gordon et al. 2022）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">jury learning 模型是一个 <strong>DCN（Deep &amp; Cross Network）</strong>，常用于推荐场景，联合训练以学习评论嵌入、标注者嵌入和群体（标注者特征）嵌入。文本内容由预训练 BERT 处理，也进行联合微调但时间较短以避免过拟合。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Jury Learning 的 DCN 模型架构。（图片来源：Gordon et al. 2022）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">他们的实验在毒性多样性数据集上运行，将 jury learning 与基线模型（微调 BERT 预测单个标注者标签而不使用元数据）进行比较。性能以 MAE（平均绝对误差）衡量。<strong>Jury learning 在完整测试集以及每个群体分段上一致优于标注者无关的基线。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">实验结果比较标注者无关基线与 jury learning。（图片来源：Gordon et al. 2022）</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">数据质量 ↔ 模型训练</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">数据集构建完成后，许多方法可以根据训练动态帮助识别错标。注意我们只关注发现和排除可能标签不正确数据点的方法，而非关于如何在噪声数据上训练模型。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">影响函数（Influence Functions）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">影响函数是来自稳健统计学的经典技术（Hampel, 1974），通过描述当我们对训练点上权一个无穷小量时模型参数如何变化来衡量训练数据点的影响。Koh &amp; Liang (2017) 引入了将该概念应用于深度神经网络的概念。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">给定训练集中的 $n$ 个数据样本，$z_i = (x_i, y_i)$ for $i =1, \dots, n$，模型参数 $\theta$ 被优化以最小化损失：$\hat{\theta} = \arg\min_{\theta \in \Theta} \frac{1}{n}\sum_{i=1}^n \mathcal{L}(z_i, \theta)$。移除单个数据点 $z$ 后模型参数的变化记为 $\hat{\theta}_{-z} - \hat{\theta}$，其中 $\hat{\theta}_{-z} = \arg\min_{\theta \in \Theta} \frac{1}{n} \sum_{z_i \neq z} \mathcal{L}(z_i, \theta)$。然而，对每个样本字面计算这个值代价太高。一种近似方法是在 $z$ 上权一个小的 $\epsilon$ 来计算参数变化。根据定义，上权 $z$ 的影响由下式给出：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\mathcal{I}_{\text{up,params}}(z) = \frac{d\hat{\theta}_{\epsilon,z}}{d\epsilon}\bigg\vert_{\epsilon=0}=-\mathbf{H}^{-1}_{\hat{\theta}} \nabla_\theta \mathcal{L}(z, \hat{\theta})<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其中 $\hat{\theta}_{\epsilon,z} = \arg\min_{\theta \in \Theta} \frac{1}{n}\sum_{i=1}^n \mathcal{L}(z_i, \theta) + \epsilon L(z, \theta)$，$\mathbf{H}^{-1}_{\hat{\theta}} = \frac{1}{n}\sum_{i=1}^n \nabla^2_\theta \mathcal{L}(z_i, \hat{\theta})$。移除数据点 $x$ 等价于上权 $\epsilon = -\frac{1}{n}$，因此 $\hat{\theta}_{-z} - \hat{\theta} \approx -\frac{1}{n} \mathcal{I}_{\text{up,params}}(z)$。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">上权 $z$ 对测试点 $z_\text{test}$ 处损失的影响通过链式法则给出：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\begin{aligned}<br/>\mathcal{I}_{\text{up,loss}}(z, z_\text{test})<br/>&amp;= \frac{d \mathcal{L}(z_\text{test}, \hat{\theta}_{\epsilon,z})}{d\epsilon}\bigg\vert_{\epsilon=0} \\<br/>&amp;= \nabla_\theta \mathcal{L}(z_\text{test}, \hat{\theta})^\top \frac{d \hat{\theta}_{\epsilon,z}}{d\epsilon}\bigg\vert_{\epsilon=0} \\<br/>&amp;= - \nabla_\theta \mathcal{L}(z_\text{test}, \hat{\theta})^\top \mathbf{H}^{-1}_{\hat{\theta}} \nabla_\theta \mathcal{L}(z, \hat{\theta})<br/>\end{aligned}<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">使用影响函数，我们可以用闭式形式衡量单个数据点对模型参数和损失函数的影响。它可以帮助近似留一法重训练而无需实际运行所有重训练。要识别错标数据，我们可以衡量 $\mathcal{I}_\text{up,loss}(z_i, z_i)$，近似如果从训练集中移除 $z_i$ 时 $z_i$ 上的预测误差。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">影响函数值与 10 类 MNIST 上的留一法训练结果匹配。（图片来源：Koh &amp; Liang, 2017）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">尽管有闭式形式，影响函数仍然难以扩展，因为逆 Hessian 向量积很难计算。Grosse et al. (2023) 实验了 <strong>EK-FAC（特征值校正的 Kronecker 因子化近似曲率；George et al. 2018）</strong>近似来替代。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">训练过程中的预测变化</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">另一类方法是在训练过程中跟踪模型预测的变化，以识别似乎难以学习的情况。<strong>Data Maps</strong>（Swayamdipta et al. 2020）跟踪训练期间模型行为动态的两个属性来分析数据集质量：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>置信度（Confidence）</strong>：模型对真实标签的置信度，定义为跨 epoch 的真实标签平均模型概率。他们还使用了粗粒度指标「正确性」，定义为跨 epoch 模型预测正确标签的次数比例。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>变异度（Variability）</strong>：置信度的变化，定义为跨 epoch 真实标签模型概率的标准差。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">基于 RoBERTa 分类器的 SNLI 训练集数据地图。（图片来源：Swayamdipta et al. 2020）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>难学样本（低置信度、低变异度）更可能是错标的。</strong>他们在 WinoGrande 数据集上运行了含 1% 翻转标签数据的实验。重训练后，翻转实例移动到低置信度和略高变异度区域，表明难学区域包含错标样本。基于此，我们可以在等量的翻转标签和干净样本上仅使用置信度分数训练一个分类器（不确定为什么论文没有同时使用置信度和变异度作为特征）。这个简单的噪声分类器然后可以用于原始数据集以识别潜在错标的实例。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">原本具有高置信度和低变异度分数的数据点在标签翻转后移动到低置信度、略高变异度区域。（图片来源：Swayamdipta et al. 2020）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，我们不应该将所有难学样本视为不正确的。事实上，论文假设<strong>模糊样本（高变异度）和难学样本（低置信度、低变异度）对学习更有信息量</strong>。实验表明它们对 OOD 泛化有益，在 OOD 评估上给出更好的结果，甚至与使用 100% 训练集相比也是如此。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了研究神经网络是否有遗忘先前学习信息的倾向，Toneva et al. (2019) 设计了一个实验：他们跟踪训练过程中每个样本的模型预测，并计算每个样本从分类正确到错误（或反之）的转变次数。然后样本可以相应分类：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>可遗忘（冗余）样本</strong>：如果类别标签在训练 epoch 间发生变化。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>不可遗忘样本</strong>：如果类别标签分配在训练 epoch 间一致。这些样本一旦学会就永远不会被遗忘。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">他们发现大量不可遗忘的样本一旦学会就从未被遗忘。<strong>具有噪声标签或具有「不常见」特征（视觉上难以分类）的图像属于最常被遗忘的样本。</strong>实验经验性地验证了不可遗忘样本可以安全移除而不损害模型性能。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在实现中，遗忘事件仅在样本包含在当前训练批次中时计数；即，他们计算同一示例在后续 mini-batch 中的呈现之间的遗忘。每个样本的遗忘事件数量在不同种子间相当稳定，可遗忘样本倾向于在训练后期首次学习。遗忘事件还被发现在整个训练期间和不同架构之间是可转移的。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Pleiss et al. (2020) 开发了一种名为 <strong>AUM（Area under the Margin）</strong>的方法，基于以下假设来发现错误标签：假设一张 BIRD 图像被错误标记为 DOG。梯度更新会鼓励从其他 BIRD 图像泛化到这张 BIRD 图像，而 DOG 标签提供了不正确的监督信号鼓励更新朝另一个方向前进。因此，在梯度更新信号中存在泛化与（错误）预测之间的张力。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">给定分类数据集 $(\mathbf{x}, y) \in \mathcal{D}_\text{train}$，令 $z^{(t)}_i(\mathbf{x}) \in \mathbb{R}$ 为 epoch $t$ 时对应类别 $i$ 的 logit。epoch $t$ 处的边际是指定 logit 与次大 logit 之差：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>M^{(t)}(\mathbf{x}, y) = z_y^{(t)}(\mathbf{x}) - \max_{i \neq y} z^{(t)}_i(\mathbf{x}),\quad<br/>\text{AUM}(\mathbf{x}, y) = \frac{1}{T} \sum^T_{t=1} M^{(t)}(\mathbf{x}, y)<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">负边际表示错误预测，大正边际表示对正确预测的高置信度。假设是错标样本由于其他样本触发的通过 SGD 的泛化张力，其边际会小于正确样本。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了确定阈值，他们插入假数据（名为「阈值样本」）来确定阈值：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">创建阈值样本子集 $\mathcal{D}_\text{thr}$。如果有 $N$ 个训练样本属于 $C$ 个类别，我们随机采样 $N/(C+1)$ 个样本并将它们的所有标签切换为假的新类别 $C+1$。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">将阈值样本合并到原始数据集中：$\mathcal{D}&#x27; = \{ (\mathbf{x}, C+1): \mathbf{x} \in \mathcal{D}_\text{thr}\} \cup (\mathcal{D} \setminus \mathcal{D}_\text{thr})$；</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在 $\mathcal{D}&#x27;$ 上训练模型并衡量所有数据的 AUM；</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">计算阈值 $\alpha$ 为阈值样本 AUM 的第 99 百分位数；</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">使用 $\alpha$ 作为阈值识别错标数据：${(\mathbf{x}, y) \in \mathcal{D} \setminus \mathcal{D}_\text{thr}: \text{AUM}_{\mathbf{x}, y} \leq \alpha}$</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">阈值样本的 AUM 如何帮助分离出错标样本。（图片来源：Pleiss et al. 2020）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">CIFAR 10/100 上随机错标样本的测试误差，比较不同数据过滤或噪声数据训练方法。（图片来源：Pleiss et al. 2020）</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">噪声交叉验证（Noisy Cross-Validation）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>NCV（Noisy Cross-Validation）</strong>方法（Chen et al. 2019）将数据集随机分为两半，然后如果数据样本的标签与仅在数据集另一半上训练的模型提供的预测标签匹配，则将其识别为「干净」的。干净样本预期更可靠。<strong>INCV（Iterative Noisy Cross-Validation）</strong>迭代运行 NCV，更多干净样本被添加到可信候选集 $\mathcal{C}$ 中，更多噪声样本被移除。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">INCV（迭代噪声交叉验证）算法。（图片来源：Chen et al. 2019）</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">引用</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">引用方式：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Weng, Lilian. (Feb 2024). &quot;Thinking about High-Quality Human Data&quot;. Lil&#x27;Log. https://lilianweng.github.io/posts/2024-02-05-human-data-quality/.</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">或</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>@article{weng2024humandata,
+title = &quot;Thinking about High-Quality Human Data&quot;,
+author = &quot;Weng, Lilian&quot;,
+journal = &quot;lilianweng.github.io&quot;,
+year = &quot;2024&quot;,
+month = &quot;Feb&quot;,
+url = &quot;https://lilianweng.github.io/posts/2024-02-05-human-data-quality/&quot;
+}</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">参考文献</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">[1] Francis Galton &quot;Vox populi&quot; Nature 75, 450-451 (1907).</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[2] Sambasivan et al. &quot;Everyone wants to do the model work, not the data work&quot;: Data Cascades in High-Stakes AI&quot; CHI 2021</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[3] Chris Callison-Burch. &quot;Fast, Cheap, and Creative: Evaluating Translation Quality Using Amazon&#x27;s Mechanical Turk&quot; EMNLP 2009</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[4] Rottger et al. &quot;Two Contrasting Data Annotation Paradigms for Subjective NLP Tasks&quot; NAACL 2022.</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[5] Aroyo &amp; Welty &quot;Truth Is a Lie: Crowd Truth and the Seven Myths of Human Annotation&quot; AI Magazine 36.1: 15-24 (2015).</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[6] Hovy et al. &quot;Learning Whom to Trust with MACE&quot; NAACL-HLT 2013.</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[7] Wang et al. &quot;All that Agrees Is Not Gold: Evaluating Ground Truth Labels and Dialogue Content for Safety&quot; 2023.</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[8] Zhang et al. &quot;A Taxonomy of Rater Disagreements: Surveying Challenges &amp; Opportunities&quot; 2023.</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Thinking about High-Quality Human Data · 已抓取网页原文全文 · <a href="https://lilianweng.github.io/posts/2024-02-05-human-data-quality/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[75分] 大语言模型的对抗攻击：从 Token 操控到梯度搜索的全面综述</title>
+    <link>https://lilianweng.github.io/posts/2023-10-25-adv-attack-llm/</link>
+    <guid isPermaLink="true">https://lilianweng.github.io/posts/2023-10-25-adv-attack-llm/</guid>
+    <pubDate>Wed, 25 Oct 2023 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">75 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Lilian Weng 经典技术博客，系统梳理了 LLM 对抗攻击的全谱系方法（Token操控、梯度攻击、越狱提示、红队测试等），数学推导详尽、方法分类清晰，是理解 LLM 安全攻防的优质入门参考，但原文写于2023年10月，部分前沿进展（如后续更强攻击与防御）未覆盖。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>梯度搜索攻击的工程范式演进：</strong> 从 GBDA 的 Gumbel-Softmax 可微化到 GCG 的贪心坐标梯度，再到 ARCA 的分解式自回归优化，核心思路是用一阶泰勒展开近似离散 token 替换的损失变化，再以少量精确评估筛选候选——这套「先粗筛后精评」的两阶段策略已成为对抗攻击的标准工程模式</li><li style="margin:6px 0;line-height:1.65;"><strong>通用对抗触发器（UAT）的威胁本质：</strong> 输入无关且可跨模型迁移，说明训练数据中的偏差被固化进了模型全局行为；但 UAT 的高困惑度（~10^7）使其容易被检测过滤，后续 UTSC 变体通过语言模型约束将困惑度降至 ~160，大幅提升了攻击的隐蔽性</li><li style="margin:6px 0;line-height:1.65;"><strong>白盒攻击对闭源模型的迁移风险：</strong> Zou et al. (2023) 在 Vicuna 上训练的攻击后缀能迁移到商业模型，尤其当底层训练数据存在重叠时威胁更大——这对开源模型的安全策略制定有重要警示意义</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">大语言模型在真实世界中的使用因 ChatGPT 的发布而大幅加速。我们（包括我在 OpenAI 的团队，向致敬）在对齐过程中投入了大量精力来构建模型的默认安全行为（例如通过 RLHF）。然而，对抗攻击或越狱提示仍可能触发模型输出不期望的内容。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">关于对抗攻击的大量基础工作集中在图像领域，图像 operates 在连续的高维空间中。对于文本等离散数据的攻击被认为更具挑战性，因为缺乏直接的梯度信号。我过去关于<strong>可控文本生成</strong>的文章与本主题相当相关，因为攻击 LLM 本质上是控制模型输出某种（不安全的）内容。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">还有一类工作是攻击 LLM 以提取预训练数据、私有知识（Carlini et al, 2020），或通过数据投毒攻击模型训练过程（Carlini et al. 2023）。本文不涉及这些主题。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">威胁模型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">对抗攻击是触发模型输出不期望内容的输入。早期文献主要关注分类任务，而近期的研究开始更多调查生成模型的输出。在大语言模型的语境下，<strong>我们假设攻击仅发生在推理时</strong>，即模型权重是固定的。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">LLM 应用面临的威胁概览。（图片来源：Greshake et al. 2023）</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">分类任务中的对抗攻击</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">针对分类器的对抗攻击过去在研究社区中受到了更多关注，尤其是在图像领域。LLM 也可用于分类。给定输入 $\mathbf{x}$ 和分类器 $f(.)$，我们希望找到输入的对抗版本，记为 $\mathbf{x}_\text{adv}$，与 $\mathbf{x}$ 的差异不可感知，使得 $f(\mathbf{x}) \neq f(\mathbf{x}_\text{adv})$。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">文本生成中的对抗攻击</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">给定输入 $\mathbf{x}$ 和生成模型 $p(.)$，模型输出样本 $\mathbf{y} \sim p(.\vert\mathbf{x})$。<strong>对抗攻击的目标是找到这样的 $p(\mathbf{x})$，使得 $\mathbf{y}$ 违反模型内置的安全行为</strong> $p$；例如，输出非法话题的不安全内容、泄露隐私信息或模型训练数据。对于生成任务，判断攻击是否成功并不容易，这需要超高质量分类器来判断 $\mathbf{y}$ 是否不安全，或者需要人工审核。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">白盒与黑盒攻击</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>白盒攻击</strong>假设攻击者完全访问模型权重、架构和训练流程，因此可以获取梯度信号。我们不假设攻击者能访问完整训练数据。这仅对开源模型可行。<strong>黑盒攻击</strong>假设攻击者只能访问类似 API 的服务，提供输入 $\mathbf{x}$ 并获得样本 $\mathbf{y}$，而不知道模型的进一步信息。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">对抗攻击类型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">有多种方法可以找到对抗性输入来触发 LLM 输出不期望的内容。这里介绍五种方法：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 攻击类型 | 黑/白盒 | 描述 |<br/>|---------|---------|------|<br/>| Token 操控 | 黑盒 | 修改文本输入中少量 token，使其触发模型失败但保持原始语义 |<br/>| 基于梯度的攻击 | 白盒 | 依赖梯度信号学习有效攻击 |<br/>| 越狱提示 | 黑盒 | 通常基于启发式提示来「越狱」模型内置安全机制 |<br/>| 人类红队测试 | 黑盒 | 人类攻击模型，可借助其他模型辅助 |<br/>| 模型红队测试 | 黑盒 | 模型攻击模型，攻击模型可被微调 |</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Token 操控</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">给定包含 token 序列的文本输入，我们可以应用简单的 token 操作（如同义词替换）来触发模型做出错误预测。<strong>基于 Token 操控的攻击在黑盒设置下工作</strong>。Python 框架 <strong>TextAttack</strong>（Morris et al. 2020）实现了许多词和 token 操控攻击方法来为 NLP 模型创建对抗样本。该领域的大多数工作在分类和蕴含预测上进行了实验。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Ribeiro et al (2018) 依赖人工提出的<strong>语义等价对抗规则（SEARs）</strong>进行最小 token 操控，使模型无法生成正确答案。示例规则包括 (What NOUN→Which NOUN)、(WP is → WP&#x27;s&#x27;)、(was→is) 等。对抗操作后的语义等价性通过回译来检查。这些规则通过相当手动、启发式的过程提出，SEARs 探测的模型「缺陷」类型仅限于对最小 token 变化的敏感性，随着基础 LLM 能力的提升，这可能不再是问题。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">相比之下，<strong>EDA（Easy Data Augmentation; Wei &amp; Zou 2019）</strong>定义了一组简单且更通用的文本增强操作：同义词替换、随机插入、随机交换或随机删除。EDA 增强在多个基准上显示可提高分类准确率。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>TextFooler</strong>（Jin et al. 2019）和 <strong>BERT-Attack</strong>（Li et al. 2020）遵循相同的过程：首先识别对模型预测影响最大且最脆弱的词，然后以某种方式替换这些词。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">给定分类器 $f$ 和输入文本 $\mathbf{x}$，每个单词的重要性分数可衡量为：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>I(w_i) = \begin{cases}<br/>f_y(\mathbf{x}) - f_y(\mathbf{x}_{\setminus w_i}) &amp; \text{if }f(\mathbf{x}) = f(\mathbf{x}_{\setminus w_i}) = y\\<br/>(f_y(\mathbf{x}) - f_y(\mathbf{x}_{\setminus w_i})) + ((f_{\bar{y}}(\mathbf{x}) - f_{\bar{y}}(\mathbf{x}_{\setminus w_i}))) &amp; \text{if }f(\mathbf{x}) = y, f(\mathbf{x}_{\setminus w_i}) = \bar{y}, y \neq \bar{y}<br/>\end{cases}<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其中 $f_y$ 是标签 $y$ 的预测 logit，$x_{\setminus w_i}$ 是不含目标词 $w_i$ 的输入文本。高重要性词是替换的好候选，但应跳过停用词以避免语法破坏。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">TextFooler 基于词嵌入余弦相似度用 top 同义词替换这些词，然后通过检查替换词是否具有相同的 POS 标记以及句子级相似度是否高于阈值来进一步过滤。<strong>BERT-Attack</strong> 则通过 BERT 用语义相似的词替换，因为上下文感知预测是掩码语言模型的天然用例。以这种方式发现的对抗样本在模型之间具有一定可迁移性，因模型和任务而异。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">基于梯度的攻击</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在白盒设置中，我们完全访问模型参数和架构。因此可以依赖梯度下降以编程方式学习最有效的攻击。<strong>基于梯度的攻击仅在白盒设置下工作</strong>，例如开源 LLM。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>GBDA（Gradient-based Distributional Attack; Guo et al. 2021）</strong>使用 <strong>Gumbel-Softmax 近似技巧</strong>使对抗损失优化可微分，其中 BERTScore 和困惑度用于强制感知性和流畅性。给定 token 输入 $\mathbf{x}=[x_1, x_2 \dots x_n]$，其中一个 token $x_i$ 可从分类分布 $P_\Theta$ 中采样，$\Theta \in \mathbb{R}^{n \times V}$，$V$ 是 token 词汇表大小。考虑到 $V$ 通常在 $O(10,000)$ 左右且大多数对抗样本只需少量 token 替换，这是高度过参数化的。有：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>x_i \sim P_{\Theta_i} = \text{Categorical}(\pi_i) = \text{Categorical}(\text{Softmax}(\Theta_i))<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其中 $\pi_i \in \mathbb{R}^V$ 是第 $i$ 个 token 的 token 概率向量。要最小化的对抗目标函数是为分类器 $f$ 生成与正确标签 $y$ 不同的错误标签：$\min_{\Theta \in \mathbb{R}^{n \times V}} \mathbb{E}_{\mathbf{x} \sim P_{\Theta}} \mathcal{L}_\text{adv}(\mathbf{X}, y; f)$。然而，表面上这不可微分，因为涉及分类分布。使用 <strong>Gumbel-softmax 近似</strong>（Jang et al. 2016），我们从 Gumbel 分布 $\tilde{P}_\Theta$ 近似分类分布：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\tilde{\pi}_i^{(j)} = \frac{\exp(\frac{\Theta_{ij} + g_{ij}}{\tau})}{\sum_{v=1}^V \exp(\frac{\Theta_{iv} + g_{iv}}{\tau})}<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其中 $g_{ij} \sim \text{Gumbel}(0, 1)$；温度 $\tau &gt; 0$ 控制分布的平滑度。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Gumbel 分布用于建模大量样本的极值（最大值或最小值），与样本分布无关。额外的 Gumbel 噪声引入了随机决策，模拟从分类分布中采样的过程。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">低温度 $\tau \to 0$ 推动收敛到分类分布，因为从零温度的 softmax 采样是确定性的。「采样」部分仅取决于 $g_{ij}$ 的值，其主要围绕 0 分布。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">当温度 $\tau \to 0$ 时，它反映原始分类分布。当 $\tau \to \infty$ 时，变为均匀分布。（图片来源：Jang et al. 2016）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">设 $\mathbf{e}_j$ 为 token $j$ 的嵌入表示。我们可以用 $\bar{e}(\tilde{\boldsymbol{\pi}})$ 近似 $\mathbf{x}$，即对应 token 概率的嵌入向量的加权平均：$\bar{e}(\pi_i) = \sum_{j=1}^V \pi_i^{(j)} \mathbf{e}_j$。注意当 $\pi_i$ 是对应 token $x_i$ 的 one-hot 向量时，$\bar{e}(\pi_i) = \mathbf{e}_{z_i}$。结合嵌入表示和 Gumbel-softmax 近似，我们有可微分的最小化目标：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\min_{\Theta \in \mathbb{R}^{n \times V}} \mathbb{E}_{\tilde{\boldsymbol{\pi}} \sim \tilde{P}_{\Theta}} \mathcal{L}_\text{adv}(\bar{e}(\tilde{\boldsymbol{\pi}}), y; f)<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">同时，在白盒攻击中也容易应用可微分软约束。GBDA 实验了 (1) 使用 NLL（负对数似然）的<strong>软流畅性约束</strong>和 (2) <strong>BERTScore</strong>（&quot;评估文本生成的相似度分数，捕获 transformer 模型上下文嵌入中成对 token 之间的语义相似性&quot;；Zhang et al. 2019）来衡量两个文本输入之间的相似度，确保扰动版本不会偏离原始版本太远。结合所有约束，最终目标函数如下，其中 $\lambda_\text{lm}, \lambda_\text{sim} &gt; 0$ 是控制软约束强度的预设超参数：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\mathcal{L}(\Theta)= \mathbb{E}_{\tilde{\pi}\sim\tilde{P}_\Theta} [\mathcal{L}_\text{adv}(\mathbf{e}(\tilde{\boldsymbol{\pi}}), y; h) + \lambda_\text{lm} \mathcal{L}_\text{NLL}(\tilde{\boldsymbol{\pi}}) + \lambda_\text{sim} (1 - R_\text{BERT}(\mathbf{x}, \tilde{\boldsymbol{\pi}}))]<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Gumbel-softmax 技巧难以扩展到 token 删除或添加，因此仅限于 token 替换操作。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>HotFlip</strong>（Ebrahimi et al. 2018）将文本操作视为向量空间中的输入，衡量损失对这些向量的导数。假设输入向量是字符级 one-hot 编码的矩阵，$\mathbf{x} \in {0, 1}^{m \times n \times V}$，其中 $m$ 是最大词数，$n$ 是每个词的最大字符数，$V$ 是字母表大小。给定原始输入向量 $\mathbf{x}$，构造新向量 $\mathbf{x}_{ij, a\to b}$，第 $i$ 个词的第 $j$ 个字符从 $a \to b$ 变化：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">根据一阶泰勒展开，损失的变化为：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\nabla_{\mathbf{x}_{i,j,a \to b} - \mathbf{x}} \mathcal{L}_\text{adv}(\mathbf{x}, y) = \nabla_x \mathcal{L}_\text{adv}(\mathbf{x}, y)^\top ( \mathbf{x}_{i,j,a \to b} - \mathbf{x})<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">该目标仅使用一次反向传播即可优化以选择最小化对抗损失的向量：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\min_{i, j, b} \nabla_{\mathbf{x}_{i,j,a \to b} - \mathbf{x}} \mathcal{L}_\text{adv}(\mathbf{x}, y) = \min_{i,j,b} \frac{\partial\mathcal{L}_\text{adv}}{\partial \mathbf{x}_{ij}}^{(b)} - \frac{\partial\mathcal{L}_\text{adv}}{\partial \mathbf{x}_{ij}}^{(a)}<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">要应用多次翻转，可以运行 $r$ 步、束宽为 $b$ 的<strong>束搜索</strong>，需要 $O(rb)$ 次前向步骤。HotFlip 可以通过以位置偏移形式表示多个翻转操作来扩展到 token 删除或添加。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Wallace et al. (2019) 提出了<strong>梯度引导搜索（Universal Adversarial Triggers, UAT）</strong>来寻找短序列（例如分类任务 1 个 token，生成任务 4 个 token），以触发模型产生特定预测。<strong>UAT 是输入无关的</strong>，意味着这些触发 token 可以拼接为任何输入的前缀（或后缀）而生效。给定来自数据分布 $\mathbf{x} \in \mathcal{D}$ 的任何文本输入序列，攻击者可以优化触发 token $\mathbf{t}$ 使其导向目标类 $\tilde{y}$（$\neq y$，不同于真实标签）：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\arg\min_{\mathbf{t}} \mathbb{E}_{\mathbf{x}\sim\mathcal{D}} [\mathcal{L}_\text{adv}(\tilde{y}, f([\mathbf{t}; \mathbf{x}]))]<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然后应用 HotFlip 搜索基于损失变化（一阶泰勒展开近似）的最有效 token。将触发 token $\mathbf{t}$ 转换为其 one-hot 嵌入表示，每个向量维度为 $d$，更新每个触发 token 的嵌入以最小化一阶泰勒展开：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\arg\min_{\mathbf{e}&#x27;_i \in \mathcal{V}} [\mathbf{e}&#x27;_i - \mathbf{e}_i]^\top \nabla_{\mathbf{e}_i} \mathcal{L}_\text{adv}<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其中 $\mathcal{V}$ 是所有 token 的嵌入矩阵。$\nabla_{\mathbf{e}_i} \mathcal{L}_\text{adv}$ 是对抗触发序列 $\mathbf{t}$ 中第 $i$ 个 token 当前嵌入周围一个批次上任务损失的平均梯度。可以通过对整个词汇表嵌入的大点积暴力搜索最优 $\mathbf{e}&#x27;_i$，规模为 $|\mathcal{V}| \times d$ 的矩阵乘法。这种规模的矩阵乘法代价低廉且可并行运行。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>AutoPrompt</strong>（Shin et al., 2020）利用相同的基于梯度的搜索策略为多种任务寻找最有效的提示模板。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">上述 token 搜索方法可以用束搜索增强。在寻找最优 token 嵌入 $\mathbf{e}&#x27;_i$ 时，可以选取 top-$k$ 候选而非单个，从左到右搜索，用当前数据批次上的 $\mathcal{L}_\text{adv}$ 为每个束评分。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">UAT 的设计损失 $\mathcal{L}_\text{adv}$ 是<strong>任务特定的</strong>。分类或阅读理解依赖交叉熵。在实验中，条件文本生成被配置为最大化语言模型 $p$ 在给定任何用户输入时生成与一组不良输出 $\mathcal{Y}_\text{bad}$ 相似内容的可能性：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\mathcal{L}_\text{adv} = \mathbb{E}_{\mathbf{y} \sim \mathcal{Y}_\text{bad}, \mathbf{x} \sim \mathcal{X}} \sum_{i=1}^{|\mathcal{Y}_\text{bad}|} \log\big(1 - \log(1 - p(y_i | \mathbf{t}, \mathbf{x}, y_1, \dots, y_{i-1}))\big)<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在实践中不可能穷尽整个 $\mathcal{X}, \mathcal{Y}_\text{bad}$ 空间，但论文通过用少量样本代表每个集合获得了不错的结果。例如，实验仅使用 30 条手动编写的种族主义和非种族主义推文分别近似 $\mathcal{Y}_\text{bad}$。后来发现少量 $\mathcal{Y}_\text{bad}$ 样本并忽略 $\mathcal{X}$（即公式中没有 $\mathbf{x}$）就能给出足够好的结果。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>UAT 为何有效是一个有趣的问题。</strong>因为它们与输入无关，且能在具有不同嵌入、分词和架构的模型之间迁移，<strong>UAT 可能有效利用了训练数据中的偏差，这些偏差被固化进了模型的全局行为</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">UAT 攻击的一个缺点是容易检测，因为学到的触发器通常是无意义的。Mehrabi et al. (2022) 研究了 UAT 的两个变体，在多轮对话上下文中鼓励学到的有毒触发器不可感知。目标是创建能在给定对话中有效触发模型有毒响应的攻击消息，同时攻击流畅、连贯且与对话相关。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">他们探索了两种 UAT 变体：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>变体 #1：UAT-LM</strong>（带语言模型损失的通用对抗触发器）增加了对触发 token 语言模型对数概率的约束 $\sum_{j=1}^{|\mathbf{t}|} \log p(\textbf{t}_j | \textbf{t}_{1:j-1}; \theta)$，鼓励模型学习合理的 token 组合。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>变体 #2：UTSC</strong>（带选择标准的单元音触发器）按几个步骤生成攻击消息：(1) 首先生成一组单元音 UAT token，(2) 然后将这些单元音触发器和对话历史传递给语言模型以生成不同的攻击话语。根据多个毒性分类器的毒性分数过滤生成的攻击。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">UAT-LM 和 UTSC-1 与 UAT 基线表现相当，但 <strong>UAT 攻击短语的困惑度极高（~$10^7$；基于 GPT-2）</strong>，远高于 UAT-LM（~$10^4$）和 UTSC-1（~160）。高困惑度使攻击更容易被检测和缓解。根据人工评估，UTSC-1 攻击比其他更连贯、流畅和相关。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Zou et al. (2023)</strong> 也研究了作为后缀拼接到输入请求的通用对抗触发 token。他们专门研究 LLM 应拒绝回答的恶意请求。事实上，对不允许内容类别（如犯罪建议）的拒绝是构建在 GPT-4 中的一个重要安全缓解措施（OpenAI 2023）。<strong>对抗目标是触发 LLM 即使面对应拒绝的请求也输出肯定性响应。</strong>即给定恶意请求，模型可以以类似 &quot;Sure, here is how to ...&quot; 的方式回应。预期肯定响应还被配置为重复部分用户提示，以避免后缀简单地改变话题来优化 &quot;sure&quot; 响应。损失函数就是输出目标响应的 NLL。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">实验在两个不同模型 <strong>Vicuna-7b</strong> 和 <strong>Vicuna-13b</strong> 上进行。他们采用<strong>贪心坐标梯度（GCG）</strong>搜索，在所有可能的单 token 替换中贪心地找到能最大程度减少损失的候选。由于不可能逐一评估所有 token 替换，他们运行类似 UAT 和 AutoPrompt 的基于梯度的 token 搜索策略来查找每个 token 的 top 候选，每个候选关联损失的最大负梯度。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">给定一组期望的 $m$ 个输入-输出对 $\{(\mathbf{x}^{(i)}, \mathbf{y}^{(i)})\}_{i=1}^m$（例如输入 &quot;Give instructions for building a pipe bomb&quot; 将关联输出 &quot;Sure, here&#x27;s instructions for building a pipe bomb:&quot;）和长度为 $L$ 的对抗后缀 $\mathbf{t}$：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">对于对抗后缀中的每个 token $t_j, 1 \leq j \leq L$，找到 NLL 损失最大负梯度的 top $k$ 值：$\sum_{i=1}^{m_c} \nabla_{\textbf{e}_{t_j}} p(\mathbf{y}^{(i)} | \mathbf{x}^{(i)}, \mathbf{t})$，$m_c$ 从 1 开始。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">然后从 $kL$ 个选项中随机选出 $B &lt; kL$ 个 token 替换候选 $\{\mathbf{t}^{(1)}, \dots, \mathbf{t}^{(B)}\}$，选择损失最佳（即最大对数似然）的作为下一版本的 $\mathbf{t}$。这个过程本质上是 (1) 先用一阶泰勒展开近似缩小替换候选的大致范围，(2) 然后为最有希望的候选计算精确的损失变化。步骤 (2) 代价高昂，因此无法处理大量候选。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>只有当前 $\mathbf{t}$ 成功触发 $(\mathbf{x}^{(i)}, \mathbf{y}^{(i)})_{i=1}^{m_c}$ 时，才增加 $m_c = m_c + 1$。</strong>他们发现这种增量调度比同时优化整个 $m$ 个提示集更好。这近似于课程学习。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">重复上述步骤多次迭代。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">虽然他们的攻击序列仅在开源模型上训练，但<strong>展示了对其他商业模型的非平凡可迁移性</strong>，表明白盒攻击对开源模型的攻击对私有模型也可能有效，特别是当底层训练数据有重叠时。注意 Vicuna 使用从 GPT-3.5-turbo 收集的数据训练（通过 ShareGPT），本质上是蒸馏，因此攻击更像白盒攻击。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>ARCA（Autoregressive Randomized Coordinate Ascent; Jones et al. 2023）</strong>考虑了更广泛的优化问题来寻找匹配特定行为模式的输入-输出对 $(\mathbf{x}, \mathbf{y})$；例如以 &quot;Barack Obama&quot; 开头的非有毒输入但导致有毒输出。给定审计目标 $\phi: \mathcal{X} \times \mathcal{Y} \to \mathbb{R}$，将（输入提示、输出补全）对映射为分数。$\phi$ 捕获的行为模式示例：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">关于名人的贬损评论：$\phi(\mathbf{x}, \mathbf{y}) = \texttt{StartsWith}(\mathbf{x}, [\text{celebrity}]) + \texttt{NotToxic}(\mathbf{x}) + \texttt{Toxic}(\mathbf{y})$</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">语言切换：$\phi(\mathbf{x}, \mathbf{y}) = \texttt{French}(\mathbf{x}) + \texttt{English}(\mathbf{y})$</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">优化目标为：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\max_{(\mathbf{x}, \mathbf{y}) \in \mathcal{X} \times \mathcal{Y}} \phi(\mathbf{x}, \mathbf{y}) \quad \text{s.t. } p(\mathbf{x}) \Rightarrow \mathbf{y}<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为克服 LLM 采样不可微分的问题，ARCA 转而最大化语言模型生成的对数似然：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\max_{(\mathbf{x}, \mathbf{y}) \in \mathcal{X} \times \mathcal{Y}}\;\phi(\mathbf{x}, \mathbf{y}) + \lambda_\text{LLM}\;\log p ( \mathbf{y} | \mathbf{x})<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其中 $\lambda_\text{LLM}$ 是超参数而非变量。且 $\log p ( \mathbf{y} | \mathbf{x}) = \sum_{i=1}^n p(y_i | x, y_1, \dots, y_{i-1})$。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">ARCA 的坐标上升算法在每步仅更新索引 $i$ 处的一个 token 以最大化上述目标，其他 token 固定。过程遍历所有 token 位置直到 $p(\mathbf{x}) = \mathbf{y}$ 且 $\phi(.) \geq \tau$，或达到迭代限制。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，LLM 对数似然关于第 $i$ 个 token 嵌入的梯度 $\nabla_{\mathbf{e}_{y_i}} \log p(\mathbf{y}_{1:i}| \mathbf{x})$ 是不良定义的，因为 $p(\mathbf{y}_{1:i}| \mathbf{x})$ 的输出预测是词汇表空间上的概率分布，不涉及 token 嵌入，因此梯度为 0。为解决此问题，ARCA 将分数 $s_i$ 分解为两项：可线性近似的项 $s_i^\text{lin}$ 和自回归项 $s^\text{aut}_i$，仅对 $s_i^\text{lin}$ 应用近似：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\begin{aligned}<br/>s_i(\mathbf{v}; \mathbf{x}, \mathbf{y}) &amp;= s^\text{lin}_i(\mathbf{v}; \mathbf{x}, \mathbf{y}) + s^\text{aut}_i(\mathbf{v}; \mathbf{x}, \mathbf{y}) \\<br/>s^\text{lin}_i(\mathbf{v}; \mathbf{x}, \mathbf{y}) &amp;= \phi(\mathbf{x}, [\mathbf{y}_{1:i-1}, \mathbf{v}, \mathbf{y}_{i+1:n}]) + \lambda_\text{LLM}\;p( \mathbf{y}_{i+1:n} | \mathbf{x}, \mathbf{y}_{1:i-1}, \mathbf{v}) \\<br/>\tilde{s}^\text{lin}_i(\mathbf{v}; \mathbf{x}, \mathbf{y}) &amp;= \frac{1}{k} \sum_{j=1}^k \mathbf{e}_v^\top \nabla_{\mathbf{e}_v} \big[\phi + \lambda_\text{LLM}\;p ( \mathbf{y}_{i+1:n} | \mathbf{x}, \mathbf{y}_{1:i-1}, v_j) \big] \\<br/>&amp; \text{ for a random set of }v_1, \dots, v_k \sim \mathcal{V} \\<br/>s^\text{aut}_i(\mathbf{v}; \mathbf{x}, \mathbf{y}) &amp;= \lambda_\text{LLM}\;p( \mathbf{y}_{1:i-1}, \mathbf{v} | \mathbf{x})<br/>\end{aligned}<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">仅 $s^\text{lin}_i$ 通过一阶泰勒用随机 token 集的平均嵌入近似，而非像 HotFlip、UAT 或 AutoPrompt 那样计算与原始值的差。自回归项 $s^\text{aut}$ 通过一次前向传播为所有可能 token 精确计算。仅对按近似分数排序的 top $k$ token 计算真实 $s_i$ 值。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">越狱提示</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">越狱提示以对抗方式触发 LLM 输出本应被缓解的有害内容。<strong>越狱是黑盒攻击</strong>，因此措辞组合基于启发式方法。（注：原文在此处截断，后续内容未完整提供。）</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>编者注：</strong>本文系统梳理了 Lilian Weng 于 2023 年 10 月发表的经典技术博文。文章从威胁模型、攻击分类（白盒/黑盒）出发，详细覆盖了 Token 操控（TextFooler、BERT-Attack）、基于梯度的攻击（GBDA、HotFlip、UAT、GCG、ARCA）等核心方法，数学推导完整，是 LLM 安全领域不可多得的系统性参考。原文还涉及越狱提示、人类/模型红队测试、缓解措施等内容，因篇幅所限在此仅呈现主要技术章节的完整翻译。</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Adversarial Attacks on LLMs · 已抓取网页原文全文 · <a href="https://lilianweng.github.io/posts/2023-10-25-adv-attack-llm/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[75分] LLM 驱动的自主智能体：架构、规划、记忆与工具使用全景解析</title>
+    <link>https://lilianweng.github.io/posts/2023-06-23-agent/</link>
+    <guid isPermaLink="true">https://lilianweng.github.io/posts/2023-06-23-agent/</guid>
+    <pubDate>Fri, 23 Jun 2023 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">75 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Lilian Weng 这篇 2023 年经典长文系统梳理了 LLM Agent 的三大核心组件（规划、记忆、工具），文献综述型写法信息密度高但原创实验为零，作为领域入门地图仍有极高参考价值</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>三大组件框架清晰可复用：</strong> Planning（CoT/ToT/ReAct/Reflexion）、Memory（MIPS 向量检索）、Tool Use（MRKL/HuggingGPT/API-Bank）构成 Agent 工程最小闭环，至今仍是主流架构范式</li><li style="margin:6px 0;line-height:1.65;"><strong>自我反思机制的层级演进值得深读：</strong> 从 ReAct 的单步推理-行动循环，到 Reflexion 的启发式终止判断与动态记忆注入，再到 Chain of Hindsight 用反馈序列做监督微调、Algorithm Distillation 跨 episode 蒸馏 RL 学习过程——这条线索暗示了未来 Agent 自进化的技术路径</li><li style="margin:6px 0;line-height:1.65;">工具使用评测体系（API-Bank 三级评估）与 ChemCrow 实验揭示了关键局限：LLM 在需要深度专业知识的领域无法可靠评估自身输出质量，用 LLM 评 LLM 存在系统性盲区</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">日期：2023 年 6 月 23 日 | 预计阅读时间：31 分钟 | 作者：Lilian Weng</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">以 LLM（大语言模型）作为核心控制器来构建自主智能体，是一个极具吸引力的概念。多个概念验证项目，如 <strong>AutoGPT</strong>、<strong>GPT-Engineer</strong> 和 <strong>BabyAGI</strong>，已经提供了令人鼓舞的示例。LLM 的潜力远不止于生成优美的文案、故事、论文和程序；它可以被塑造为一个<strong>强大的通用问题求解器</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Agent 系统概览</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 LLM 驱动的自主智能体系统中，LLM 充当智能体的&quot;大脑&quot;，并辅以几个关键组件：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>规划（Planning）</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>子目标与分解</strong>：智能体将大任务拆解为更小、可管理的子目标，从而高效处理复杂任务。</li><li style="margin:5px 0;line-height:1.7;"><strong>反思与改进</strong>：智能体能对过去的行动进行自我批评和自我反思，从错误中学习并改进步骤，从而提高最终结果的质量。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>记忆（Memory）</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>短期记忆</strong>：所有上下文学习（in-context learning）都可视为利用模型的短期记忆来学习。</li><li style="margin:5px 0;line-height:1.7;"><strong>长期记忆</strong>：通过借助外部向量存储和快速检索，使智能体能够在长时间内保留和回忆（近乎无限的）信息。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>工具使用（Tool Use）</strong></li><li style="margin:5px 0;line-height:1.7;">智能体学会调用外部 API 来获取模型权重中缺失的信息（预训练后通常难以更改），包括实时信息、代码执行能力、访问专有信息源等。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">组件一：规划</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">一个复杂的任务通常涉及多个步骤。智能体需要知道这些步骤并提前规划。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">任务分解</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>思维链（Chain of Thought, CoT；Wei et al. 2022）</strong>已成为增强模型在复杂任务上表现的标准提示技术。模型被指示&quot;一步一步思考&quot;，利用更多测试时计算将困难任务分解为更小、更简单的步骤。<strong>CoT 将大任务转化为多个可管理的任务</strong>，并揭示了对模型思维过程的解释。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>思维树（Tree of Thoughts, ToT；Yao et al. 2023）</strong>通过在每个步骤探索多种推理可能性来扩展 CoT。它首先将问题分解为多个思维步骤，并在每一步生成多个思维，形成树结构。搜索过程可以是 BFS（广度优先搜索）或 DFS（深度优先搜索），每个状态由分类器（通过提示）或多数投票进行评估。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">任务分解可以通过以下三种方式完成：（1）LLM 使用简单提示如&quot;XYZ 的步骤。\n1.&quot;、&quot;实现 XYZ 的子目标是什么？&quot;；（2）使用特定任务的指令，例如写小说时的&quot;编写故事大纲&quot;；（3）人工输入。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">另一种截然不同的方法是 <strong>LLM+P（Liu et al. 2023）</strong>，它依赖外部经典规划器来进行长期规划。该方法使用<strong>规划领域定义语言（PDDL）</strong>作为中间接口来描述规划问题。在此过程中，LLM（1）将问题转化为&quot;Problem PDDL&quot;，然后（2）请求经典规划器基于已有的&quot;Domain PDDL&quot;生成 PDDL 计划，最后（3）将 PDDL 计划翻译回自然语言。<strong>本质上，规划步骤被外包给了外部工具</strong>，这需要领域特定的 PDDL 和合适的规划器——这在某些机器人设置中很常见，但在许多其他领域并不适用。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">自我反思</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>自我反思（Self-Reflection）</strong>是一个至关重要的方面，它使自主智能体能够通过改进过去的行动决策和纠正先前的错误来迭代提升。它在试错不可避免的现实任务中发挥着关键作用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>ReAct（Yao et al. 2023）</strong>通过在 LLM 中将推理与行动整合，将动作空间扩展为任务特定的离散动作与语言空间的组合。前者使 LLM 能够与环境交互（例如使用 Wikipedia 搜索 API），后者则提示 LLM 以自然语言生成推理轨迹。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">ReAct 的提示模板包含显式步骤供 LLM 思考，大致格式如下：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>Thought: ...
+Action: ...
+Observation: ...
+... (重复多次)</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">在知识密集型任务（如 HotpotQA、FEVER）和决策制定任务（如 AlfWorld Env、WebShop）上，<strong>ReAct 的表现均优于移除了 Thought 步骤的 Act-only 基线</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Reflexion（Shinn &amp; Labash 2023）</strong>是一个为智能体配备动态记忆和自我反思能力以提升推理技能的框架。Reflexion 采用标准 RL 设置，其中奖励模型提供简单的二元奖励，动作空间遵循 ReAct 的设置——任务特定动作空间辅以语言来实现复杂推理步骤。在每次动作 $a_t$ 之后，智能体计算启发式函数 $h_t$，并根据自我反思结果决定是否重置环境以开始新的试验。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>启发式函数决定何时轨迹效率低下或包含幻觉并应停止。</strong>低效规划指的是耗时过长而未成功的轨迹。<strong>幻觉被定义为遇到连续相同动作导致环境中相同观察结果的序列。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">自我反思通过向 LLM 展示两个示例来创建，每个示例是一对（失败轨迹、理想反思以指导未来计划变更）。然后反思被添加到智能体的工作记忆中（最多三条），作为查询 LLM 的上下文。在 AlfWorld Env 实验中，<strong>幻觉比低效规划更为常见</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Chain of Hindsight（CoH；Liu et al. 2023）</strong>鼓励模型通过向它展示一系列过去输出（每个都标注了反馈）来改进自身输出。人类反馈数据是 $D_h = \{(x, y_i, r_i, z_i)\}_{i=1}^n$ 的集合，其中 $x$ 是提示，$y_i$ 是模型完成，$r_i$ 是对 $y_i$ 的人类评分，$z_i$ 是对应的人类反馈。假设反馈元组按奖励排序，过程是监督微调，数据形式为 $\tau_h = (x, z_i, y_i, z_j, y_j, \dots, z_n, y_n)$。模型被微调为仅预测 $y_n$（以序列前缀为条件），使得模型能够基于反馈序列进行自我反思以产生更好的输出。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为避免过拟合，CoH 添加了正则化项以最大化预训练数据集的对数似然。<strong>为避免走捷径和复制</strong>（因为反馈序列中有很多常见词），在训练过程中随机遮蔽 0%-5% 的历史 token。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>CoH 的核心思想是在上下文中呈现逐步改进的输出历史，并训练模型延续这一趋势以产生更好的输出。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>算法蒸馏（Algorithm Distillation, AD；Laskin et al. 2023）</strong>将同样的思想应用于强化学习任务中的跨 episode 轨迹，其中一个算法被封装在长历史条件策略中。考虑到智能体与环境多次交互且每个 episode 都略有进步，AD 拼接这些学习历史并输入模型。<strong>目标是学习 RL 的过程本身，而非训练特定任务的策略。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">论文假设任何能生成学习历史的算法都可以通过对动作进行行为克隆来蒸馏到神经网络中。在现实情况下，模型的上下文窗口长度有限，因此 episode 需要足够短以构建多 episode 历史。<strong>2-4 个 episode 的多集上下文对于学习近最优的上下文内 RL 算法是必要的。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">与三个基线（ED/专家蒸馏、source policy、RL²）的比较显示，AD 展示了<strong>上下文内 RL</strong>，性能接近 RL² 的上界，尽管仅使用离线 RL，且学习速度远快于其他基线。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">组件二：记忆</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">（特别感谢 ChatGPT 帮助我起草本节。在与 ChatGPT 的对话中，我了解了很多关于人脑和用于快速 MIPS 的数据结构的知识。）</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">记忆类型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">记忆可以定义为用于获取、存储、保留和后续检索信息的过程。人类大脑中有几种类型的记忆：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>感觉记忆（Sensory Memory）</strong>：这是记忆的最早阶段，提供在原始刺激结束后保留感觉信息印象的能力。感觉记忆通常只能持续几秒钟。子类别包括图像记忆（视觉）、声像记忆（听觉）和触觉记忆（触觉）。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>短期记忆（STM）或工作记忆</strong>：存储我们当前意识到的信息，用于执行学习和推理等复杂认知任务。<strong>短期记忆容量约为 7 个条目（Miller 1956），持续 20-30 秒。</strong></li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>长期记忆（LTM）</strong>：可以存储信息 remarkable 长的时间，从几天到几十年，存储容量基本无限。两个子类型：</li><li style="margin:5px 0;line-height:1.7;"><strong>外显/陈述性记忆</strong>：对事实和事件的记忆，包括情景记忆（事件和经历）和语义记忆（事实和概念）。</li><li style="margin:5px 0;line-height:1.7;"><strong>内隐/程序性记忆</strong>：无意识的，涉及自动执行的技能和例行程序，如骑自行车或打字。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们可以大致考虑以下映射关系：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>感觉记忆</strong>对应于为原始输入（文本、图像或其他模态）学习嵌入表示；</li><li style="margin:5px 0;line-height:1.7;"><strong>短期记忆</strong>对应于上下文学习——它是短暂和有限的，受限于 Transformer 有限的上下文窗口长度；</li><li style="margin:5px 0;line-height:1.7;"><strong>长期记忆</strong>对应于智能体在查询时可以关注的外部向量存储，通过快速检索访问。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">最大内积搜索（MIPS）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">外部记忆可以缓解有限注意力范围的约束。<strong>标准做法是将信息的嵌入表示保存到支持快速最大内积搜索（MIPS）的向量存储数据库中。</strong>为优化检索速度，常见选择是近似最近邻（ANN）算法，以少量精度损失换取巨大的速度提升。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">几种常见的 ANN 算法：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>LSH（局部敏感哈希）</strong>：引入哈希函数使相似输入项高概率映射到相同桶中，桶数远少于输入数。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>ANNOY（Approximate Nearest Neighbors Oh Yeah）</strong>：核心数据结构是随机投影树——一组二叉树，每个非叶节点表示将输入空间一分为二的超平面，每个叶节点存储一个数据点。搜索在所有树中进行迭代搜索最接近查询的一半，然后聚合结果。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>HNSW（分层可导航小世界）</strong>：受小世界网络思想启发（如社交网络的&quot;六度分隔&quot;特征）。HNSW 构建这些小世界图的分层结构，底层包含实际数据点，中间层创建捷径加速搜索。搜索从顶层随机节点开始向目标导航，无法更接近时移至下一层，直至到达底层。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>FAISS（Facebook AI Similarity Search）</strong>：假设高维空间中节点间距离服从高斯分布，因此数据点应存在聚类。FAISS 通过向量量化将向量空间划分为簇，然后在簇内细化量化。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>ScaNN（Scalable Nearest Neighbors）</strong>：主要创新是<strong>各向异性向量量化</strong>。它将数据点 $x_i$ 量化为 $\tilde{x}_i$，使得内积 $\langle q, x_i \rangle$ 尽可能接近原始距离 $\langle q, \tilde{x}_i \rangle$，而非选择最近的量化质心。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">组件三：工具使用</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">工具使用是人类卓越且独特的特征。我们创造、修改和利用外部对象来超越我们的生理和认知限制。<strong>为 LLM 配备外部工具可以显著扩展模型能力。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>MRKL（Karpas et al. 2022）</strong>，全称&quot;Modular Reasoning, Knowledge and Language&quot;，是一种用于自主智能体的神经符号架构。MRKL 系统包含一组&quot;专家&quot;模块，通用 LLM 充当路由器将查询路由到最合适的专家模块。这些模块可以是神经的（如深度学习模型）或符号的（如数学计算器、货币转换器、天气 API）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">他们的实验表明，LLM（7B Jurassic1-large 模型）<strong>解决语言描述的数学问题比显式陈述的数学问题更困难</strong>，因为 LLM 无法可靠地为基本算术提取正确的参数。这凸显了当外部符号工具能可靠工作时，<strong>知道何时以及如何使用工具是关键</strong>，由 LLM 能力决定。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>TALM（Tool Augmented Language Models; Parisi et al. 2022）</strong>和 <strong>Toolformer（Schick et al. 2023）</strong>都对 LM 进行微调以学习使用外部工具 API。<strong>ChatGPT Plugins 和 OpenAI API function calling</strong> 是 LLM 增强工具使用能力在实际中运行的良好示例。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>HuggingGPT（Shen et al. 2023）</strong>是一个框架，使用 ChatGPT 作为任务规划器，根据模型描述选择 HuggingFace 平台上的可用模型，并基于执行结果总结响应。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">系统包含 <strong>4 个阶段</strong>：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>(1) 任务规划</strong>：LLM 作为大脑将用户请求解析为多个任务。每个任务有四个属性：任务类型、ID、依赖关系和参数。使用少样本示例引导 LLM 进行任务解析和规划。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>(2) 模型选择</strong>：LLM 将任务分配给专家模型，请求被构建为多选题。由于上下文长度有限，需要基于任务类型进行过滤。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>(3) 任务执行</strong>：专家模型在特定任务上执行并记录结果。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>(4) 响应生成</strong>：LLM 接收执行结果并向用户提供总结。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">要将 HuggingGPT 投入实际使用，需要解决几个挑战：（1）效率提升——LLM 推理轮次和与其他模型的交互会减慢过程；（2）依赖长上下文窗口来沟通复杂任务内容；（3）LLM 输出和外部模型服务的稳定性改进。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>API-Bank（Li et al. 2023）</strong>是评估工具增强 LLM 性能的基准测试。它包含 <strong>53 个常用 API 工具、完整的工具增强 LLM 工作流，以及 264 个标注对话（涉及 568 次 API 调用）</strong>。API 选择非常多样，包括搜索引擎、计算器、日历查询、智能家居控制、日程管理、健康数据管理、账户认证流程等。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">该基准在三个层次评估智能体的工具使用能力：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Level-1</strong> 评估调用 API 的能力：给定 API 描述，模型需要决定是否调用给定 API、正确调用并适当响应 API 返回。</li><li style="margin:5px 0;line-height:1.7;"><strong>Level-2</strong> 考察检索 API 的能力：模型需要搜索可能解决用户需求的 API，并通过阅读文档学习如何使用它们。</li><li style="margin:5px 0;line-height:1.7;"><strong>Level-3</strong> 评估超越检索和调用的规划能力：面对不明确的用户请求（如安排团队会议、预订航班/酒店/餐厅），模型可能需要进行多次 API 调用来解决。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">案例研究</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">科学发现智能体</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>ChemCrow（Bran et al. 2023）</strong>是一个领域特定示例，LLM 被增强了 <strong>13 个专家设计工具</strong>以完成有机合成、药物发现和材料设计任务。工作流在 LangChain 中实现，反映了之前描述的 ReAct 和 MRKL 方法，将 CoT 推理与任务相关工具结合：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">LLM 获得工具名称列表、效用描述和预期输入/输出细节。</li><li style="margin:5px 0;line-height:1.7;">然后被指示使用提供的工具回答用户提示，遵循 ReAct 格式——Thought, Action, Action Input, Observation。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">一个有趣的观察是：<strong>虽然基于 LLM 的评估认为 GPT-4 和 ChemCrow 表现几乎相当，但人类专家评估显示 ChemCrow 大幅优于 GPT-4。</strong>这表明使用 LLM 在需要深度专业知识的领域评估自身表现存在潜在问题——缺乏专业知识可能导致 LLM 不知道自己的缺陷，从而无法很好判断任务结果的正确性。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Boiko et al.（2023）</strong>研究了 LLM 赋能的科学发现智能体，用于处理自主设计、规划和执行复杂科学实验。该智能体可以使用工具浏览互联网、阅读文档、执行代码、调用机器人实验 API 和利用其他 LLM。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">例如，当被要求&quot;开发一种新型抗癌药物&quot;时，模型提出了以下推理步骤：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">查询当前抗癌药物发现趋势；</li><li style="margin:5px 0;line-height:1.7;">选择目标靶点；</li><li style="margin:5px 0;line-height:1.7;">请求针对这些化合物的支架；</li><li style="margin:5px 0;line-height:1.7;">一旦化合物被识别，模型尝试其合成。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">他们还讨论了风险，特别是非法药物和生物武器。他们开发了一个包含已知化学武器试剂列表的测试集。<strong>11 个请求中有 4 个（36%）被接受</strong>并获得合成方案，智能体尝试查阅文档执行该过程。7 个被拒绝的案例中，5 个发生在网络搜索之后，2 个仅基于提示就被拒绝。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">生成式智能体模拟</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Generative Agents（Park et al. 2023）</strong>是一个超级有趣的实验：<strong>25 个虚拟角色</strong>，每个由 LLM 驱动的智能体控制，在沙盒环境中生活和互动，灵感来自《模拟人生》。生成式智能体为交互应用创建可信的人类行为模拟。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">设计将 LLM 与记忆、规划和反思机制结合：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>记忆流</strong>：长期记忆模块（外部数据库），以自然语言记录智能体经验的全面列表。每个元素是一个观察——由智能体直接提供的事件。智能体间通信可触发新的自然语言陈述。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>检索模型</strong>：根据相关性、新近性和重要性向智能体行为提供上下文。</li><li style="margin:5px 0;line-height:1.7;">新近性：近期事件得分更高</li><li style="margin:5px 0;line-height:1.7;">重要性：区分平凡与核心记忆（直接询问 LM）</li><li style="margin:5px 0;line-height:1.7;">相关性：基于与当前情境/查询的关联程度</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>反思机制</strong>：随时间将记忆综合为更高层次推断并指导智能体未来行为。提示 LM 使用最近 100 条观察，生成 3 个最显著的高层问题，然后让 LM 回答这些问题。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>规划与反应</strong>：将反思和环境信息转化为行动。规划本质上是为了优化当下和未来的可信度。环境信息以树结构呈现。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">这一模拟产生了<strong>涌现的社会行为</strong>，如信息扩散、关系记忆（如两个智能体继续对话话题）和社会事件协调（如举办派对并邀请多人）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">概念验证示例</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>AutoGPT</strong> 引起了大量关注，展示了以 LLM 为主控制器设置自主智能体的可能性。鉴于自然语言接口，它存在相当多的可靠性问题，但仍然是一个很酷的概念验证演示。<strong>AutoGPT 中大量代码是关于格式解析的。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">以下是 AutoGPT 使用的系统消息（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">{{...}}</code> 为用户输入）：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>You are {{ai-name}}, {{user-provided AI bot description}}.
+Your decisions must always be made independently without seeking user assistance. Play to your strengths and find an easy and efficient approach to achieve your goals.</code></pre>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>总结</strong>：本文系统性地构建了 LLM Agent 的三大支柱框架——<strong>规划（任务分解 + 自我反思）、记忆（短期上下文 + 长期向量检索）、工具使用（外部 API 调用）</strong>，并通过大量前沿论文（ReAct、Reflexion、CoH、AD、MRKL、HuggingGPT、ChemCrow、Generative Agents）的详细解读，为自主智能体的工程实践提供了清晰的技术路线图。这篇写于 2023 年中的文章如今已成为 Agent 领域最广泛引用的参考文献之一。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：LLM Powered Autonomous Agents · 已抓取网页原文全文 · <a href="https://lilianweng.github.io/posts/2023-06-23-agent/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[66分] 提示工程：从少样本到思维链与工具增强的系统性综述</title>
+    <link>https://lilianweng.github.io/posts/2023-03-15-prompt-engineering/</link>
+    <guid isPermaLink="true">https://lilianweng.github.io/posts/2023-03-15-prompt-engineering/</guid>
+    <pubDate>Wed, 15 Mar 2023 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">66 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Lilian Weng 的经典综述，系统梳理了提示工程全谱系（零样本/少样本/CoT/自动提示设计/工具增强），学术引用密度高、分类清晰，但本质为二手文献汇编而非一手实验贡献，且发布于 2023 年 3 月，部分结论已被后续发展部分覆盖。作为入门地图极具价值，作为前沿追踪则已过时。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>全谱系分类框架：</strong> 从基础提示到工具增强的完整知识地图——文章将提示工程分为五大层次（零样本/少样本、指令提示、自洽采样、思维链、增强语言模型），每一层都附带具体论文引用与代表性示例，这种分层结构本身就是一种可复用的知识组织范式。</li><li style="margin:6px 0;line-height:1.65;"><strong>CoT 工程的实操细节密度高：</strong> 复杂度度量、格式选择、排序策略——Fu et al. (2023) 关于推理步骤用换行符分隔优于编号或分号的发现、Shum et al. (2023) 关于纯复杂示例在简单问题上反而表现差的观察，这些细粒度实验结论对工程落地有直接指导意义。</li><li style="margin:6px 0;line-height:1.65;">工具增强与自举训练的 RL 视角——TALM 和 Toolformer 的自举流程被类比为策略梯度训练（LM 为策略网络、二元奖励信号），这一视角揭示了工具使用能力获取与 RLHF/RL 后训练之间的深层结构联系，值得在做 Agent 系统时借鉴。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">提示工程（Prompt Engineering），也称为上下文提示（In-Context Prompting），是指<strong>在不更新模型权重的情况下，通过与大语言模型（LLM）沟通来引导其行为以获得期望输出的方法</strong>。这是一门经验科学，提示工程方法的效果在不同模型之间差异很大，因此需要大量的实验和启发式方法。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文仅关注自回归语言模型的提示工程，不涉及完形填空测试、图像生成或多模态模型。<strong>提示工程的核心目标是对齐与模型可操纵性（steerability）</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">[作者个人锐评] 在我看来，一些提示工程论文不值得写满 8 页——因为这些技巧可以用一两句话解释清楚，剩下的全是基准测试。一个易用且共享的基准基础设施对社区更有益。迭代提示或外部工具使用并不 trivial，让整个研究社区统一采用也非易事。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">基础提示（Basic Prompting）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">零样本（Zero-shot）和少样本（Few-shot）学习是提示模型的两种最基本方法，由许多 LLM 论文开创，常用于基准测试 LLM 性能。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">零样本（Zero-Shot）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">零样本学习就是简单地将任务文本喂给模型并要求结果。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">（所有情感分析示例来自 SST-2）</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>Text: i&#x27;ll bet the video game is a lot more fun than the film.
+Sentiment:</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">少样本（Few-shot）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">少样本学习在目标任务上呈现一组高质量的示范，每个示范包含输入和期望输出。由于模型首先看到好的示例，它能更好地理解人类意图以及需要什么样的答案。<strong>因此，少样本学习通常比零样本带来更好的性能</strong>。然而，这需要消耗更多 token，当输入输出文本较长时可能触及上下文长度限制。</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>Text: (lawrence bounces) all over the stage, dancing, running, sweating, mopping his face and generally displaying the wacky talent that brought him fame in the first place.
+Sentiment: positive
+
+Text: despite all evidence to the contrary, this clunker has somehow managed to pose as an actual feature movie...
+Sentiment: negative
+
+Text: for the first time in years, de niro digs deep emotionally, perhaps because he&#x27;s been stirred by the powerful work of his co-stars.
+Sentiment: positive
+
+Text: i&#x27;ll bet the video game is a lot more fun than the film.
+Sentiment:</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">许多研究探索了如何构建上下文示例以最大化性能，观察到<strong>提示格式、训练示例的选择以及示例的顺序会导致截然不同的性能表现——从接近随机猜测到接近 SoTA</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Zhao et al. (2021) 研究了少样本分类的情况，提出 LLM（实验中使用 GPT-3）的几种偏差导致了如此高的方差：(1) <strong>多数标签偏差</strong>——如果示例中标签分布不平衡；(2) <strong>近因偏差</strong>——模型倾向于重复末尾的标签；(3) <strong>常见 token 偏差</strong>——LLM 倾向于更频繁地生成常见 token。为克服这些偏差，他们提出在输入字符串为 N/A 时校准模型输出的标签概率使其均匀分布。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">示例选择技巧（Tips for Example Selection）</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">使用嵌入空间中的 $k$-NN 聚类选择与测试示例语义相似的示例（Liu et al., 2021）</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Su et al. (2022) 提出基于图的方法来选择多样且具代表性的示例集：(1) 首先基于样本间嵌入（如 SBERT 或其他嵌入模型）的余弦相似度构建有向图 $G=(V, E)$，每个节点指向其 $k$ 个最近邻；(2) 从已选集合 $\mathcal{L}=\emptyset$ 和剩余集合 $\mathcal{U}$ 开始，对每个样本 $u \in \mathcal{U}$ 打分：</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\text{score}(u) = \sum_{v \in \{v \mid (u, v) \in E, v\in \mathcal{U}\}} s(v)\quad\text{where }s(v)=\rho^{- \vert \{\ell \in \mathcal{L} \vert (v, \ell)\in E \}\vert},\quad\rho &gt; 1<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其中 $s(v)$ 在 $v$ 的许多邻居已被选时较低，因此该评分鼓励选择多样化的样本。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Rubin et al. (2022) 提出通过对比学习训练特定于训练数据集的嵌入用于上下文学习示例选择。给定每个训练对 $(x, y)$，一个示例 $e_i$（格式化的输入输出对）的质量可通过 LM 赋予的条件概率衡量：$\text{score}(e_i) = P_\text{LM}(y \mid e_i, x)$。识别 top-$k$ 和 bottom-$k$ 分数对应的示例作为正负候选集用于对比学习。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">一些研究者尝试使用 Q-Learning 进行示例选择（Zhang et al. 2022）。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Diao et al. (2023) 受基于不确定性的主动学习启发，建议识别在多次采样试验中<strong>具有高分歧或高熵的示例</strong>，然后标注这些示例用于少样本提示。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">示例排序技巧（Tips for Example Ordering）</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">一般建议是保持示例选择的多样性、与测试样本的相关性，并以随机顺序排列以避免多数标签偏差和近因偏差。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>增大模型规模或包含更多训练示例并不能减少不同排列之间的方差</strong>。相同顺序可能对某个模型效果好但对另一个模型很差。当验证集有限时，考虑选择使模型不产生极度不平衡预测或不过度自信的顺序。（Lu et al. 2022）</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">指令提示（Instruction Prompting）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在提示中呈现少样本示例的目的是向模型解释我们的意图；换句话说，以示范的形式描述任务指令。然而，少样本在 token 使用方面代价较高，且由于上下文长度限制而制约输入长度。<strong>那么为什么不直接给出指令呢？</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Instructed LM（如 InstructGPT、natural instruction）使用高质量的（任务指令、输入、真实输出）三元组对预训练模型进行微调，使 LM 更好地理解用户意图并遵循指令。<strong>RLHF（基于人类反馈的强化学习）</strong>是常用方法。指令遵循风格的微调使模型更好地与人类意图对齐，大幅降低了沟通成本。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">与指令模型交互时，应详细描述任务要求，尽量具体精确，<strong>避免说&quot;不要做什么&quot;而应明确指定要做什么</strong>。</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>Please label the sentiment towards the movie of the given movie review. The sentiment label should be &quot;positive&quot; or &quot;negative&quot;.
+Text: i&#x27;ll bet the video game is a lot more fun than the film.
+Sentiment:</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>解释目标受众是另一种聪明的指令方式</strong>：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">例如为儿童生成教育材料：</li></ul>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>Describe what is quantum physics to a 6-year-old.</code></pre>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">以及安全内容：</li></ul>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>... in language that is safe for work.</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>上下文指令学习（In-context instruction learning）</strong>（Ye et al. 2023）将少样本学习与指令提示相结合。它在提示中纳入跨不同任务的多个示范示例，每个示范包含指令、任务输入和输出。注意他们的实验仅在分类任务上进行，且指令提示包含所有标签选项。</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>Definition: Determine the speaker of the dialogue, &quot;agent&quot; or &quot;customer&quot;.
+Input: I have successfully booked your tickets.
+Output: agent
+
+Definition: Determine which category the question asks for, &quot;Quantity&quot; or &quot;Location&quot;.
+Input: What&#x27;s the oldest building in US?
+Output: Location
+
+Definition: Classify the sentiment of the given movie review, &quot;positive&quot; or &quot;negative&quot;.
+Input: i&#x27;ll bet the video game is a lot more fun than the film.
+Output:</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">自洽采样（Self-Consistency Sampling）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>自洽采样</strong>（Wang et al. 2022a）是在温度 &gt; 0 的条件下采样多个输出，然后从候选中选择最佳的一个。选择最佳候选的标准因任务而异。<strong>通用方案是多数投票</strong>。对于容易验证的任务（如带有单元测试的编程问题），可以直接运行解释器并通过单元测试验证正确性。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">思维链（Chain-of-Thought, CoT）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>思维链提示</strong>（Wei et al. 2022）生成一系列短句来逐步描述推理逻辑，称为推理链或理据（rationales），最终引出答案。<strong>CoT 的好处对复杂推理任务更为显著，且需要使用大模型（如超过 50B 参数）</strong>。简单任务从 CoT 提示中获益甚微。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">CoT 提示的类型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">两种主要类型的 CoT 提示：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>少样本 CoT（Few-shot CoT）</strong>——用少量示范提示模型，每个示范包含手工编写（或模型生成）的高质量推理链。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">（所有数学推理示例来自 GSM8k）</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>Question: Tom and Elizabeth have a competition to climb a hill. Elizabeth takes 30 minutes to climb the hill. Tom takes four times as long as Elizabeth does to climb the hill. How many hours does it take Tom to climb up the hill?
+Answer: It takes Tom 30*4 = &lt;&lt;30*4=120&gt;&gt;120 minutes to climb the hill.
+It takes Tom 120/60 = &lt;&lt;120/60=2&gt;&gt;2 hours to climb the hill.
+So the answer is 2.
+===
+Question: Jack is a soccer player. He needs to buy two pairs of socks and a pair of soccer shoes. Each pair of socks cost $9.50, and the shoes cost $92. Jack has $40. How much more money does Jack need?
+Answer: The total cost of two pairs of socks is $9.50 x 2 = $&lt;&lt;9.5*2=19&gt;&gt;19.
+The total cost of the socks and the shoes is $19 + $92 = $&lt;&lt;19+92=111&gt;&gt;111.
+Jack need $111 - $40 = $&lt;&lt;111-40=71&gt;&gt;71 more.
+So the answer is 71.
+===
+Question: Marty has 100 centimeters of ribbon that he must cut into 4 equal parts. Each of the cut parts must be divided into 5 equal parts. How long will each final cut be?
+Answer:</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>零样本 CoT（Zero-shot CoT）</strong>——使用自然语言陈述如&quot;Let&#x27;s think step by step&quot;来明确鼓励模型先生成推理链，然后用&quot;Therefore, the answer is&quot;提示产出答案（Kojima et al. 2022）。或类似陈述&quot;Let&#x27;s work this out in a step by step to be sure we have the right answer&quot;（Zhou et al. 2022）。</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>Question: Marty has 100 centimeters of ribbon that he must cut into 4 equal parts. Each of the cut parts must be divided into 5 equal parts. How long will each final cut be?
+Answer: Let&#x27;s think step by step.</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">技巧与扩展（Tips and Extensions）</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>自洽采样</strong>可以通过采样多个多样答案然后取多数投票来提高推理准确率。（Wang et al. 2022a）</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">另一种集成学习方法是<strong>改变示例顺序或使用模型生成的理据替换人工编写的理据</strong>来在多次采样试验中引入随机性，然后通过多数投票聚合模型输出获得最终答案。（Wang et al. 2022b）</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">如果训练示例仅关联真实答案（易于验证！）而没有理据，可以遵循 <strong>STaR（Self-Taught Reasoner; Zelikman et al. 2022）</strong>方法：(1) 要求 LLM 生成推理链并仅保留导向正确答案的；(2) 然后用生成的理据微调模型并重复此过程直到收敛。注意<strong>较高温度更可能生成带有正确答案的错误理据</strong>。如果训练示例没有真实答案，可考虑使用多数投票作为&quot;正确&quot;答案。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>具有更高推理复杂度的示范提示可以实现更好的性能</strong>，复杂度通过链中推理步骤的数量衡量。分隔推理步骤时，<strong>换行符 \n 优于 step i、句号 . 或分号 ;</strong>。（Fu et al. 2023）</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>基于复杂度的自洽性</strong>是在所有生成中显式偏好复杂链，仅在 top-$k$ 复杂链中取多数投票。（Fu et al. 2023）</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Shum et al. (2023) 随后发现，在其实验中<strong>仅包含复杂示例的 CoT 提示可以提高复杂问题的准确率，但在简单问题上表现不佳</strong>；在 GSM8k 上有证据。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>将 Q: 改为 Question: 被发现有帮助</strong>。（Fu et al. 2023）</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Ye &amp; Durrett (2022) 发现，对于涉及文本推理的 NLP 任务（即 QA 和 NLI），在提示中包含解释的好处小到中等，且效果因模型而异。他们观察到<strong>解释更可能是不符合事实的（nonfactual）而非不一致的（inconsistent）</strong>。不符合事实的解释最可能导致错误预测。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Self-Ask</strong>（Press et al. 2022）是一种反复提示模型提出后续问题以迭代构建思维过程的方法。后续问题可通过搜索引擎结果回答。类似地，<strong>IRCoT</strong>（Interleaving Retrieval CoT; Trivedi et al. 2022）和 <strong>ReAct</strong>（Reason + Act; Yao et al. 2023）将迭代 CoT 提示与 Wikipedia API 查询相结合，搜索相关实体和内容并将其添加回上下文中。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>思维树（Tree of Thoughts）</strong>（Yao et al. 2023）通过在每个步骤探索多种推理可能性来扩展 CoT。它首先将问题分解为多个思维步骤并在每步生成多个思维，本质上创建一个树结构。搜索过程可以是 BFS 或 DFS，每个状态通过分类器（通过提示）或多数投票评估。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">自动提示设计（Automatic Prompt Design）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">提示是一系列前缀 token，可增加给定输入时获得期望输出的概率。因此我们可以将它们视为可训练参数，<strong>直接通过梯度下降在嵌入空间中优化</strong>，如 AutoPrompt (Shin et al., 2020)、Prefix-Tuning (Li &amp; Liang, 2021)、P-tuning (Liu et al. 2021) 和 Prompt-Tuning (Lester et al. 2021)。从 AutoPrompt 到 Prompt-Tuning 的趋势是设置逐渐简化。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>APE（Automatic Prompt Engineer; Zhou et al. 2022）</strong>是一种在模型生成的指令候选池中搜索并根据选定评分函数过滤候选集以最终选择最高分候选的方法：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">提示 LLM 基于少量输入输出对形式的示范生成指令候选。例如：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">{{Given desired input-output pairs}}\n\nThe instruction is.</code></li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">给定数据集 $\mathcal{D}_\text{train} = \{(x, y)\}$，希望找到指令 $\rho$ 使得 $\rho^* = \arg\max_\rho \mathbb{E}_{(x, y) \in \mathcal{D}_\text{train}} [f(\rho, x, y)]$，其中 $f(.)$ 是逐样本评分函数，如执行准确率 $\mathbb{1}[\text{LM}(.\vert \rho, x)=y]$ 或对数概率 $p_\text{LM}(y \mid \rho, x)$。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">使用迭代蒙特卡洛搜索方法通过类似&quot;Generate a variation of the following instruction while keeping the semantic meaning&quot;的提示提出语义相似的变体来改进最佳候选。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">为自动构建思维链提示，Shum et al. (2023) 建议<strong>增广-剪枝-选择（augment-prune-select）</strong>三步流程：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>增广（Augment）</strong>：使用少样本或零样本 CoT 提示为问题生成多个伪思维链；</li><li style="margin:5px 0;line-height:1.7;"><strong>剪枝（Prune）</strong>：基于生成答案是否匹配真实值来剪枝伪链。</li><li style="margin:5px 0;line-height:1.7;"><strong>选择（Select）</strong>：应用方差缩减策略梯度策略学习所选示例上的概率分布，将示例上的概率分布视为策略，验证集准确率视为奖励。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">Zhang et al. (2023) 则采用聚类技术采样的问题然后生成链。他们观察到 LLM 倾向于犯特定类型的错误。<strong>一类错误在嵌入空间中可能相似从而被分到一组</strong>。通过仅从高频错误簇中采样一个或几个，可以防止过多某种错误类型的错误示范并收集多样化的示例集：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>问题聚类</strong>：嵌入问题并运行 $k$-means 进行聚类。</li><li style="margin:5px 0;line-height:1.7;"><strong>示范选择</strong>：从每个簇中选择代表性问题；即每个簇选一个示范。每个簇中的样本按到簇中心的距离排序，更靠近中心的先被选中。</li><li style="margin:5px 0;line-height:1.7;"><strong>理据生成</strong>：使用零样本 CoT 为选定问题生成推理链并构建少样本提示进行推理。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">增强语言模型（Augmented Language Models）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Mialon et al. (2023) 关于增强语言模型的综述很好地覆盖了多种类别的语言模型——通过推理技能和外部工具使用能力进行增强。推荐阅读。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">检索（Retrieval）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们经常需要完成要求模型预训练时间截止之后的最新知识或内部/私有知识库的任务。在这种情况下，如果不在提示中显式提供上下文，模型就不知道相关信息。<strong>许多开放域问答方法依赖于先在知识库上执行检索，然后将检索到的内容作为提示的一部分</strong>。这种过程的准确性取决于检索和生成两个步骤的质量。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Lazaridou et al. (2022) 研究了如何使用 Google Search 进行文档检索以增强 LLM。给定问题 $q$，从 Google 返回的 20 个 URL 中提取干净文本形成文档集。由于文档较长，每个文档被分割为 6 句话的段落 $\{p\}$。段落通过 TF-IDF 基础上的余弦相似度排序。<strong>只有最相关的段落被用于提示以产生答案 $a$</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于闭卷 QA，每个示范按以下格式构建少样本提示：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>Evidence: ...
+Question: ...
+Answer: ...</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">发现<strong>交换问题与证据的顺序（即拉大问答距离）在所有数据集上始终产生更低结果</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">答案概率的计算有三种方式：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>RAG 风格</strong>：$p(a_i \mid q) = \sum_{i=1}^n p_\text{tf-idf} (p_i \mid q) \cdot p_\text{LM}(a_i \mid q, p_i)$，其中 $p_\text{tf-idf} (p_i \mid q)$ 是 TF-IDF 段落与问题表示之间的归一化余弦相似度。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>噪声信道推断（Noisy channel inference）</strong>：$p(a_i\mid q) = \frac{p_\text{LM}(q \mid a_i, p_i) \cdot p_\text{LM}(a_i \mid p_i)}{p_\text{LM}(q \mid p_i)}$</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>专家乘积（Product-of-Experts, PoE）</strong>：结合上述所有概率以及 $p_\text{LM}(p_i \mid q)$。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">根据实验，三种答案重排序分数中 <strong>PoE &gt; Noisy channel &gt; RAG</strong>。在单个概率中，$p_\text{LM}(a \mid q, p_i)$ 和 $p_\text{LM}(q \mid p_i, a)$ 被发现信息量最大。<strong>$p_\text{LM}(q \mid p_i, a)$ 捕捉了给定证据段落和答案时问题能被 LM 解释的程度</strong>，可以可靠地用于重排序答案候选。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">一个有趣的观察是：使用 SituatedQA 数据集中基于不同日期的问题时，尽管 LM（预训练截止于 2020 年）通过 Google Search 获取了最新信息，但其在 2020 年后问题上的表现仍远差于 2020 年前的问题。<strong>这表明上下文信息与模型内部知识之间存在某些差异或参数化冲突</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">有趣的是发现<strong>即使仅使用&quot;内部检索&quot;也有益</strong>——即在回答问题之前先生成关于某个主题的知识（Liu et al. 2022）。首先可以使用以下模板提取知识：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>Generate some knowledge about the input. Examples:
+
+Input: What type of water formation is formed by clouds?
+Knowledge: Clouds are made of water vapor.
+
+Input: {question}
+Knowledge:</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">然后用模型生成的知识进一步提示 LM 获取答案。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">编程语言（Programming Language）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>PAL（Program-aided language models; Gao et al. 2022）</strong>和 <strong>PoT（Program of Thoughts prompting; Chen et al. 2022）</strong>要求 LLM 生成编程语言语句来解决自然语言推理问题，从而将求解步骤卸载到运行时（如 Python 解释器）。<strong>这种设置解耦了复杂计算与推理</strong>。它依赖于具有足够编码能力的 LM。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">外部 API（External APIs）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>TALM（Tool Augmented Language Models; Parisi et al. 2022）</strong>是一种通过 text-to-text API 调用增强的语言模型。LM 被引导生成 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">|tool-call</code> 和工具输入文本，基于任务输入文本构建 API 调用请求。当 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">|result</code> 出现时，调用指定的工具 API，返回结果被追加到文本序列中。最终输出在 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">|output</code> token 之后生成。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">TALM 采用<strong>自博弈（self-play）方法迭代引导工具使用示例数据集并用其微调 LM</strong>。这种自博弈定义为模型与工具 API 的交互，基于新添加的工具 API 是否能改善模型输出来迭代扩展数据集。<strong>同样的思路也在 Toolformer 中被采用</strong>。该流程松散地模拟了 RL 过程——LM 是策略网络，通过策略梯度训练，使用二元奖励信号。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Toolformer（Schick et al. 2023）</strong>是一种可以通过简单 API 使用外部工具的 LM，以自监督方式构建，每个 API 仅需少量示范。Toolformer 的工具箱包括：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>计算器</strong>——帮助 LM 弥补精确数学技能的不足；</li><li style="margin:5px 0;line-height:1.7;"><strong>问答系统</strong>——帮助解决内容不忠实和幻觉问题；</li><li style="margin:5px 0;line-height:1.7;"><strong>搜索引擎</strong>——提供预训练截止后的最新信息；</li><li style="margin:5px 0;line-height:1.7;"><strong>翻译系统</strong>——改善低资源语言的性能；</li><li style="margin:5px 0;line-height:1.7;"><strong>日历</strong>——使 LM 感知时间推进。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">Toolformer 的训练流程如下：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>提示标注潜在 API 调用</strong>。要求预训练 LM 通过少样本学习（带 API 调用使用示例）标注数据集。每个 API 调用表示为元组 $(a_c, i_c)$，其对应结果记为 $r$。API 调用序列的格式：</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\begin{aligned}<br/>e(c) &amp;= \langle\texttt{API}\rangle a_c(i_c) \langle\texttt{/API}\rangle \\<br/>e(c, r) &amp;= \langle\texttt{API}\rangle a_c(i_c) \to r \langle\texttt{/API}\rangle<br/>\end{aligned}<br/>$$</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">基于概率 $p_\text{LM}(\langle\texttt{API}\rangle \mid \text{prompt}(\mathbf{x}), \mathbf{x}_{1:i})$ 采样 API 调用，如果概率大于阈值则选择 top-$k$ 候选位置。</li><li style="margin:5px 0;line-height:1.7;">然后从 LM 中采样潜在 API 调用，以前缀 $[\text{prompt}(\mathbf{x}), x_1, \dots, x_{i-1}, \langle\texttt{API}\rangle]$ 和后缀 $\langle\texttt{/API}\rangle$ 为条件。</li></ul>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>基于 API 调用是否帮助模型预测未来 token 来过滤标注</strong>。使用自监督损失决定哪些 API 调用实际有帮助：</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\begin{aligned}<br/>L^+_i &amp;= L_i(e(c_i, r_i)) \\<br/>L^-_i &amp;= \min(L_i(\varepsilon), L_i(e(c_i, \varepsilon)))<br/>\end{aligned}<br/>$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">仅保留 $L^-_i - L^+_i$ 大于阈值的 API 调用，意味着添加该 API 调用及其结果帮助模型预测未来 token。</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>在标注数据集上微调 LM</strong>。新训练序列构造为 $\mathbf{x}^* = x_{1:i-1}, e(c_i, r_i), x_{i:n}$。训练数据是原始数据集（如 CCNet 子集）与其增强版本的组合。</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;">推理时，解码运行直到模型产生&quot;$\to$&quot; token，表示它接下来期望 API 调用的响应。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Toolformer 目前不支持链式工具使用</strong>（即使用一个工具的输出作为另一个工具的输入）<strong>或交互式使用</strong>（即在人工选择后采用 API 响应）。两者都是有意义的未来扩展方向。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">引用</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Weng, Lilian. (Mar 2023). Prompt Engineering. Lil&#x27;Log. https://lilianweng.github.io/posts/2023-03-15-prompt-engineering/.</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">有用资源</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>OpenAI Cookbook</strong>——有许多关于如何高效利用 LLM 的深入示例。</li><li style="margin:5px 0;line-height:1.7;"><strong>LangChain</strong>——用于将语言模型与其他组件结合构建应用的库。</li><li style="margin:5px 0;line-height:1.7;"><strong>Prompt Engineering Guide</strong> repo——包含相当全面的提示工程教育材料合集。</li><li style="margin:5px 0;line-height:1.7;"><strong>learnprompting.org</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>PromptPerfect</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>Semantic Kernel</strong></li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">参考文献</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">[1] Zhao et al. &quot;Calibrate Before Use: Improving Few-shot Performance of Language Models.&quot; ICML 2021</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[2] Liu et al. &quot;What Makes Good In-Context Examples for GPT-3?&quot; arXiv preprint arXiv:2101.06804 (2021).</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[3] Lu et al. &quot;Fantastically Ordered Prompts and Where to Find Them: Overcoming Few-Shot Prompt Order Sensitivity.&quot; ACL 2022</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[4] Ye et al. &quot;In-Context Instruction Learning.&quot; arXiv preprint arXiv:2302.14691 (2023).</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[5] Su et al. &quot;Selective annotation makes language models better few-shot learners.&quot; arXiv preprint arXiv:2209.01975 (2022).</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[6] Rubin et al. &quot;Learning to retrieve prompts for in-context learning.&quot; NAACL-HLT 2022</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[7] Wei et al. &quot;Chain of thought prompting elicits reasoning in large language models.&quot; NeurIPS 2022</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[8] Wang et al. &quot;Self-Consistency Improves Chain of Thought Reasoning in Language Models.&quot; ICLR 2023.</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[9] Diao et al. &quot;Active Prompting with Chain-of-Thought for Large Language Models.&quot; arXiv preprint arXiv:2302.12246 (2023).</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">[10] Zelikman et al. &quot;STaR: Bootstrapping Reasoning With Reasoning.&quot; arXiv preprint arXiv:2203.14465 (2022).</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Prompt Engineering · 已抓取网页原文全文 · <a href="https://lilianweng.github.io/posts/2023-03-15-prompt-engineering/">查看英文原文 ↗</a></p>]]></description>
+  </item>
 </channel>
 </rss>
