@@ -7,6 +7,74 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/huggingface-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[67分] 会醒来的 Agent：CUGA 如何监听、行动并汇报</title>
+    <link>https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up</guid>
+    <pubDate>Wed, 09 Dec 2026 17:04:49 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">67 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>11</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>IBM CUGA 团队的工程实践文，核心亮点是事件驱动（CRON/PUSH/POLL）+ 多渠道的 Agent 运行时架构设计，实操性强但技术深度偏浅、缺少量化评测数据，更像一篇高质量产品教程而非深度研究。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>事件驱动的 Agent 唤醒范式：</strong> 三种触发机制值得关注</li><li style="margin:6px 0;line-height:1.65;">双层解耦架构的工程设计价值</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发与局限：</strong> 从 Demo 到生产的差距被轻描淡写</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">让一个 CUGA Agent 跑起来很容易，现在你希望它能<strong>定期自主醒来、无需提示词就工作、并把结果发到你团队使用的聊天应用里</strong>。让我们来展示怎么做！</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">周五，09:00。cuga-agent 仓库里有三个 Pull Request 仍在等待审查。从昨天起，贡献者提交了六个 PR 和八个 Issue。<strong>CUGA 的维护者在打开 GitHub 之前就已经知道了这些信息</strong>——每日报告已经在他们的 Discord 里，每个新 Issue 在不到 30 分钟内就出现在信息流中。没有人主动询问。一个 Agent 醒来、读取仓库、告诉团队，然后重新入睡。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">大多数 AI Agent 都等在聊天窗口里，只有人打字时才回答。它们是好的倾听者，但从不主动开口。然而我们交给 Agent 的大部分工作并不是一个问题。这就是本文的主题：<strong>从信号而非提示词启动的 Agent，在你团队已经在用的聊天应用中给出答案</strong>。在本文中，聊天应用是 Discord。同一个 Agent 也适用于 Slack、WhatsApp、Telegram 和 CUGA 网页聊天。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的示例是 <strong>GitHub Watcher</strong>：一个监控 CUGA GitHub 仓库并在 Discord 中向团队汇报的 CUGA Agent。下表展示了它带来的变化：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 任务 | 没有 Agent | 有 GitHub Watcher |<br/>|------|-----------|-------------------|<br/>| 早间状态 | 有人打开 GitHub 扫描 | 每日报告在 09:00 发到 #cuga-news |<br/>| 待审 Review | 偶然发现 | 按编号列出：#1170、#1104、#1026 |<br/>| 新 Star 和 PR | 有人看时才发现 | 约一分钟内（webhook）或半小时后（轮询）发到 #cuga-watch |<br/>| 仓库相关问题 | 手动搜索 Issue、代码和 CI 日志 | 在 #ask-cuga 中问 @cuga-agent-bot |<br/>| 答案去向 | 多一个标签页 | 就在提问的线程里 |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这项工作始于 <strong>OpenClaw</strong> 在 2026 年初走红之后。OpenClaw 表明很多人想要一个始终在线、在 Telegram 上主动对话的个人 Agent。我们追问：同样的思路如何服务于企业团队——共享自动化、只读访问、管理员可查看每次运行。<strong>CUGA 的 Events 和 Channels 是我们的第一个答案</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">CUGA 简介</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>CUGA（Configurable Generalist Agent）</strong>是 IBM 的开源 Agent 框架。它能制定计划、运行工具和代码、并检查每一步。CUGA 在 <strong>AppWorld 和 WebArena 上均排名第一</strong>。工具（OpenAPI、MCP、LangChain）、策略、子 Agent 和模型配置均已内置。你只需编写 Agent 本身：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">pip install cuga</code>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">两个新组件赋予 CUGA 耳朵和声音：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Events</strong>：Agent 可按计划启动（CRON）、在其他系统发生变化时启动（PUSH：42 个内置触发器或任意 webhook）、或在 CUGA 检查工具时启动（POLL）。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Channels</strong>：一个 Agent 在每个聊天应用中回答，且在同一线程中回复。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">GitHub Watcher 的一天</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Watcher 监控 CUGA 仓库，并向包含三个频道的 Discord 服务器发送报告。<strong>它只读取 GitHub，不评论、不加标签、不合并</strong>。把它想象成一个替你阅读每条通知的队友。四种事件可以唤醒它：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">⏰ <strong>09:00，时钟唤醒它（CRON）</strong>。Agent 在 #cuga-news 中发布每日报告。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">🔔 <strong>GitHub 唤醒 CUGA（PUSH）</strong>。有人 Star 了 cuga-apps。GitHub 发送 webhook，约一分钟后 Agent 发出一行信息。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">🔁 <strong>每 30 分钟，一次检查唤醒 CUGA（POLL）</strong>。大多数检查没有发现变化，Agent 不发布任何内容。工作在进行中，只有相关信息才会被发出。在这个例子中，一个 Issue 被打开、一个被关闭。<strong>一次 1.5 秒的检查在没有使用 LLM 的情况下发现了这两个变化</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">💬 <strong>一个人唤醒它（chat）</strong>。在 #ask-cuga 中，一位维护者向 Bot 询问仓库信息。Bot 立即回复「On it」，答案稍后在同一线程中出现。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Bot 还能回答的其他问题：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">&quot;为审阅者总结 PR #1112：它改了什么，我应该检查什么？&quot;</li><li style="margin:5px 0;line-height:1.7;">&quot;cuga-agent 今天的 CI 失败了吗？为什么？&quot;</li><li style="margin:5px 0;line-height:1.7;">&quot;cuga-agent 中哪些开放 Issue 适合作为 first issues？&quot;</li><li style="margin:5px 0;line-height:1.7;">&quot;比较 cuga-agent 最近两个 release。&quot;</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">内部机制</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">一个会醒来的 Agent 使用与其他 Agent 相同的循环。当它等待时，不产生任何模型调用。<strong>一次触发启动一次短暂运行：无变化的检查不到 2 秒，信息流发布约 1 分钟，复杂问题需要几分钟</strong>。不同之处在于循环周围的系统。这个系统启动 Agent、维护其记忆、限制其行为并发送结果。CUGA 将这些功能放在模型之外，分为两层。每层都是独立服务。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>事件服务（Events Service）是运行时层</strong>。它不调用模型。它接收每个事件、验证其真实性、找到应运行的自动化流程。它还运行计划和检查、记住已发布的内容、并将 GitHub Token 等密钥与 Agent 隔离。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这一层是<strong>可组合的</strong>。Events 和 Channels 位于 CUGA 核心之外，因此你可以将它们放在任何 Agent 前面——无论是否用 CUGA 构建。可以两者都用，也可以只用一个：用 Events 按计划或 webhook 启动 Agent，用 Channels 将其接入 Slack、Discord、Telegram 或 WhatsApp。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>CUGA 核心是 Agent 层</strong>。一个 Supervisor 读取每条消息的开头，将运行分配给一个子 Agent。子 Agent 编写简短的 Python 代码来调用工具。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 子 Agent | 唤醒方式 | 职责 | 工具 |<br/>|---------|---------|------|------|<br/>| assistant | Chat | 回答人的问题 | 官方 GitHub MCP Server（只读，25 个工具） |<br/>| feed_writer | PUSH | 将一个 webhook 事件变成一行文字 | 无：事件本身已足够 |<br/>| news_editor | CRON | 撰写每日报告 | repo_pulse.daily_activity：用代码计算统计量 |<br/>| （无） | POLL | 决定是否发布 | 预检查直接调用 repo_pulse.activity 和 repo_pulse.stars |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>运行时层决定一次运行是否启动以及结果发往何处。Agent 决定说什么。</strong>你可以修改一层而不动另一层。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">完整的 Agent 由三个 YAML 文件（agents、tools、automations）和一个小工具组成。所有子 Agent 使用 <strong>watsonx.ai 上的 gpt-oss-120b</strong>。这个较小的开源模型之所以表现良好，是因为框架负责计数和决策。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从 Demo 到企业级</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Demo 使用单个用户的只读 GitHub Token。Agent 只能看到该用户能看到的内容，Token 过期后即停止工作。<strong>在企业环境中，Agent 使用属于组织而非个人的身份</strong>。架构和 Agent 保持不变。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 领域 | 本 Demo | 企业环境 |<br/>|------|--------|---------|<br/>| GitHub 访问 | 单用户只读 Token | 组织级 GitHub App，只读，一小时 Token |<br/>| 密钥管理 | IBM Cloud Code Engine secrets，仅工具进程可见 | 你的密钥管理器，使用方式相同 |<br/>| 谁可以提问 | 一个 Discord 服务器 | Slack 或 Teams，在你的 SSO 之后 |<br/>| 自动化 | 管理员在 YAML 中声明 | 相同，由团队拥有并在 git 中审查 |<br/>| 模型 | watsonx.ai 上的 gpt-oss-120b | 你的组织批准的模型 |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在两种配置中，<strong>管理员从 YAML 启动自动化</strong>。管理员在 CUGA Studio 中监控每次运行（已发布、无变化或失败）。要将每日报告从 Discord 切换到 Slack，只需更改一行 YAML。<strong>用户无法从聊天中启动团队自动化</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">构建你自己的</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">事件服务在 CUGA 旁边运行。CUGA README 说明了如何设置：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Events 部署指南</strong>：在本地或服务器上启动 CUGA 和事件服务。</li><li style="margin:5px 0;line-height:1.7;"><strong>连接器和频道设置</strong>：Discord、Slack、Telegram、WhatsApp 和 GitHub webhook 的密钥配置。</li><li style="margin:5px 0;line-height:1.7;"><strong>示例名册</strong>：可复制修改的现成 Agent 团队。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文中的 GitHub Watcher 有自己的运行手册，位于 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">cuga-apps: build/github_demo/README.md</code>。其中列出了 Agent、工具、自动化和测试。如果你不了解 CUGA，可以从 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">cuga-harness-kit</code> 开始。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更多创意</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">相同的模式（触发器 + 工具 + 频道）可以完成不同的工作：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>合同接收</strong>：Box 文件夹中的新文件 → 当事方、日期和风险条款 → Slack 的 #legal。</li><li style="margin:5px 0;line-height:1.7;"><strong>PR 风险审查</strong>：触及 auth 或 billing 的 PR → 摘要和代码 Owner → #eng-review。</li><li style="margin:5px 0;line-height:1.7;"><strong>升级分流</strong>：标记为 &quot;escalation&quot; 的 Gmail 消息 → 账户、其开放工单和回复草稿 → 发给 Owner。</li><li style="margin:5px 0;line-height:1.7;"><strong>依赖监控</strong>：对安全公告工具的 POLL → 仅在新 CVE 影响你的仓库时才发帖。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">试试看。选一个你团队每天手动完成的任务，为它创建一个 Watcher。上面「构建你自己的」中的指南展示了如何开始。当它运行起来后，在 cuga-agent 中告诉我们——我们想看到你构建了什么。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">迈向完全主动式 Agent</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">越来越多的 Agent 正在变得主动。<strong>它们在人们睡觉时工作，早上结果就在你的手机上、在你已经使用的应用中。你不是去找 Agent，Agent 来找你。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Events 和 Channels 是 CUGA 在这个方向上的第一步。今天，每个自动化是一个触发器和一次 Agent 轮次。真正的工作往往更长：&quot;当新 PR 到达时，检查它、打标签、审查有风险的那些并汇报结果。&quot;这类工作跨越多个触发器。<strong>Agent 不能重复执行动作，必须记住它在哪里停了</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这就是我们接下来要构建的。你用自然语言描述工作，CUGA 将其转化为步骤计划——主要是代码，辅以少量模型调用和人工审批——并在你批准后才运行。事件服务保持状态，确保没有步骤会运行两次。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">工作尚未完成。有些回答很慢，有些工具调用会失败。我们希望改进它，也需要你的帮助。<strong>用它来处理你自己的任务，告诉我们你希望 Agent 为你监控什么，或在 cuga-agent 中提 Issue 或 Pull Request</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">致谢</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">感谢 Vinod Muthusamy、Roy Abitbol、Hamid Adebayo、Punluek Oum、Gaodan Fang、Erez Bilgory、Asaf Adi 和 Merve Unuvar。他们帮助我们塑造了这个想法，与我们讨论设计并在工作期间给予反馈。我们也感谢 CUGA 团队所有成员的审查、测试和支持。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">了解更多</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>代码</strong>：cuga-agent（框架、事件和频道）和 cuga-apps（工具、示例应用、本 Demo）</li><li style="margin:5px 0;line-height:1.7;"><strong>文档</strong>：cuga.dev</li><li style="margin:5px 0;line-height:1.7;"><strong>安装</strong>：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">pip install cuga</code></li><li style="margin:5px 0;line-height:1.7;"><strong>Hugging Face 上</strong>：CUGA on Hugging Face: Democratizing Configurable AI Agents · Same Model, Different Harness: CUGA, Hermes, and Deep Agents · Build real agentic apps using CUGA</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">让你的 Agent 在工作中入睡。它们会在重要时刻醒来。🦉</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Agents That Wake Up: How CUGA Listens, Acts and Reports Back · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[76分] 你的 Agent 记忆能找到答案吗？介绍 recall-eval 基准</title>
     <link>https://huggingface.co/blog/recall-eval</link>
     <guid isPermaLink="true">https://huggingface.co/blog/recall-eval</guid>
@@ -1107,84 +1175,6 @@ print(processor.decode(out[0, inputs[&quot;input_ids&quot;].shape[1]:], skip_spe
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>编者点评：</strong> 这篇公告虽然篇幅简短，但提出了一个对语音 Agent 开发者极具价值的问题——WER 作为传统指标在关键实体场景下的失效。8.5 个百分点的差距足以说明问题。不过，300 条录音的规模较小，且使用 LLM-as-Judge 的评分方式可能引入模型偏差（例如 Qwen 系列对某些格式的理解偏好），未来需要更多模型和更大规模数据的交叉验证来巩固结论。对于正在选型 ASR 模型的团队，建议至少将 Entity Match 作为辅助参考指标纳入评估流程。</blockquote>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Voice Code Bench joins the Open ASR Leaderboard · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/voice-code-bench">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[72分] 通过配置实现 Agent 框架工程：VAKRA 基准教会 CUGA 什么</title>
-    <link>https://huggingface.co/blog/ibm-research/cuga-lessons-from-vakra</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/ibm-research/cuga-lessons-from-vakra</guid>
-    <pubDate>Tue, 01 Dec 2026 15:50:26 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">72 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>IBM Research 基于 VAKRA 基准对开源 Agent CUGA 做的系统性改进实验，核心洞察「不改模型、只改框架」有实操价值，配置化思路可复用，但仅在单一模型和单一基准上验证，部分数据为估算，属于高质量工程实践报告而非范式突破。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>框架工程的核心杠杆：</strong> 在开源权重模型上，Agent 框架（harness）的改进可以大幅弥补与前沿模型的差距——多跳任务成功率从 19% 跃升至 52.8%，完全不需要更换底层模型</li><li style="margin:6px 0;line-height:1.65;"><strong>三个可复用的配置点：</strong> 原生函数调用（替代代码优先执行）、可配置工具筛选器（shortlister）、最终答案管线，分别贡献约 45%/30%/20% 的增益，且均为通用配置而非基准特化代码</li><li style="margin:6px 0;line-height:1.65;"><strong>值得注意的局限：</strong> 仅在 GPT-OSS-120B 一个开源模型上验证，前沿模型（GPT-5.5）在多数能力维度仍明显领先；消融实验未单独测试各配置点的独立贡献，数据存在估算成分</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>TL;DR：</strong> 不改模型，只改 Agent 框架能提升多少？IBM Research 团队在 VAKRA 基准上对开源 Agent CUGA 使用 GPT-OSS-120B 进行测试。他们没有更换模型，而是改进了 Agent 的 harness——即工具选择、多步任务执行和答案生成的方式。这些改进是可复用的配置选项，而非针对特定基准的修补。CUGA 在使用相同模型的情况下，在 VAKRA 全部四项能力维度上均超越了 LangGraph ReAct agent。在多跳任务中，成功率从 <strong>19% 提升至 52.8%</strong>。所有改进均已开源，VAKRA 特定的集成代码放在独立适配器中。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么框架（Harness）对开源权重模型至关重要</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">一个 Agent 由<strong>模型</strong>和<strong>框架（harness）</strong>两部分组成。框架控制着模型看到什么信息、Agent 如何调用工具以及如何给出最终答案。前沿模型对弱框架的容忍度更高，但 <strong>100B 级别的开源权重模型往往做不到这一点</strong>，而许多企业出于成本、隐私或本地部署的考虑，必须使用开源权重模型。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">团队想知道：在模型不变的情况下，<strong>框架能弥合多少差距</strong>。VAKRA 提供了一个度量方式。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">起点</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">VAKRA 从四个能力维度评估企业级 Agent：<strong>商业智能（BI）API</strong>、<strong>工具选择任务</strong>、<strong>多跳任务</strong>以及<strong>跨多源且需遵守策略的多跳任务</strong>。为了公平比较，CUGA 的参照基准是一个使用相同模型的 <strong>LangGraph ReAct agent（GPT-OSS-120B）</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">第一次测试中，CUGA 保持原样未做任何改动。在部分任务样本上，CUGA 仅解决了 <strong>12% 的工具选择任务</strong>和 <strong>19% 的多跳任务</strong>。而参照 agent 分别达到了 <strong>50.5%</strong> 和 <strong>25.1%</strong>。<strong>每一个失败案例都指向了框架本身，而非模型能力不足。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">VAKRA 教会了我们什么</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>模型无法从数百个看起来几乎相同的工具中做出正确选择。</strong> VAKRA 给 Agent 提供了一个庞大的 API 目录，其中许多工具的命名和 schema 高度相似。当所有工具都被塞进 prompt 时，模型就会选错工具或编造参数。<strong>工具选择需要在模型看到目录之前拥有独立的筛选步骤。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>代码优先执行会在看到任何结果之前就提交一整条工具调用链。</strong> 默认情况下，CUGA 会编写一段简短的 Python 脚本，按顺序调用多个工具。当各步骤相互独立时这没问题。但在多跳任务中，每一步都需要前一步的输出，模型预先编写的脚本往往会使用错误的值。<strong>这类任务需要 Agent 在看到每个结果之后再决定下一步。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">以下是 VAKRA 训练集中的真实任务：<em>&quot;在哈佛大学所在的国家，2016 年女大学生占比是多少？&quot;</em> 该任务需要两个顺序工具：一个识别大学所在国家，另一个检索该国和年份对应的百分比。在代码优先模式下，CUGA 调用了两个工具却没有检查中间结果。第一个工具返回了 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">{&quot;country_name&quot;: &quot;United States of America&quot;}</code>，但 CUGA 将整条记录传给了第二个工具，而不是提取出国家名称。查找失败。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>答案必须来自模型实际看到的数据。</strong> 有些运行找到了正确数据，却以错误格式输出答案，或给出了数据不支持的答案。当运行中途失败时，Agent 有时返回的内容根本无法被评分。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">三个新的配置点</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">每个教训都变成了一个<strong>任何 CUGA 部署都可以使用的设置</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>1. 原生函数调用（Native Function Calling）。</strong> 这是与代码优先执行并列的第二种执行模式。Agent 进行一次真实的工具调用，检查结果，然后选择下一次调用。<strong>适用于与 API 的对话式任务序列。这个模式打破了多跳任务的天花板。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>2. 可配置的短列表筛选器（Shortlister）。</strong> Shortlister 在模型选择之前将工具目录缩减为一小组候选工具。其策略现在是每个部署的配置项。你可以选择三种内置策略之一，也可以插入自己的实现：<strong>llm</strong>（由模型挑选工具，默认选项）；<strong>embedding</strong>（快速相似度搜索，无需模型调用）；<strong>hybrid</strong>（先用相似度搜索缩短列表，再由模型挑选）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>3. 最终答案管线（Final-Answer Pipeline）。</strong> 一个受控步骤负责生成答案：<strong>严格的输出格式、确定性清理和重试门控</strong>。即使运行在完成前失败，Agent 也能给出一个可评分的答案。</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code># CUGA 三个配置点的设置示例
-# 文件：cuga-agent: src/cuga/settings.toml
-
-[advanced_features]
-cuga_lite_execution_mode = &quot;function_calling&quot;   # 默认值：&quot;codeact&quot;（代码优先）
-cuga_lite_step_discipline = &quot;one_tool_per_step&quot; # 默认值：&quot;off&quot;
-
-[shortlister]
-strategy = &quot;embedding&quot;    # 默认值：&quot;llm&quot;；也可选 &quot;hybrid&quot;，或自定义类
-top_k = 128               # 相似度搜索保留的工具数量
-
-[final_answer]
-instructions = &quot;Answer with the value only.&quot;   # 模型应如何撰写答案
-function = &quot;my_package.clean_answer&quot;           # 清理答案文本的自定义函数</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>哪个改动帮助最大？</strong> 团队估计约 <strong>45% 的增益来自函数调用</strong>，<strong>30% 来自短列表筛选器</strong>，<strong>20% 来自最终答案管线</strong>，<strong>5% 来自较小的改动</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么这对企业自动化很重要</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">CUGA 是一个面向企业自动化的框架，Agent 需要跨多个业务系统执行工作。VAKRA 之所以有用，是因为其任务与这类工作的形态高度一致。<strong>每个配置点都对应着企业团队面临的一个实际问题：</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| VAKRA 测试内容 | 企业自动化中的问题 | CUGA 配置项 |<br/>|---|---|---|<br/>| 数百个命名和 schema 相似的 API | 企业系统暴露大量 API 目录，同一操作有多个版本 | <strong>可配置的短列表筛选器</strong> |<br/>| 多跳任务，每步依赖上一步输出 | 业务流程读取记录、做出决策、再写入下一个系统 | <strong>原生函数调用</strong> |<br/>| 评分者必须能读取的答案 | 下游系统或人员需要无需手动清理即可接受的输出 | <strong>最终答案管线</strong> |<br/>| 跨多源且需遵守策略的多跳任务 | 自动化必须遵守关于数据和操作的书面规则 | <strong>三者协同</strong> |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>能力维度 4（跨多源、多步骤、需遵守策略）最接近真实的企业工作场景。</strong> 有趣的是，这也是 CUGA 在 GPT-OSS-120B 上得分超过 GPT-5.5 ReAct agent 的唯一维度：<strong>33.4% 对 28.8%</strong>。当然，所有模型在该维度上的分数都很低，这个问题远未解决。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">由于每个修复都是一个配置项，<strong>企业团队不需要为每个工作流编写新的框架</strong>。同一个部署中，团队可以为独立步骤选择代码优先执行，为依赖链式步骤选择函数调用。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结果</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">以下是 VAKRA 测试集上的最终结果。CUGA 和参照 agent 均使用 GPT-OSS-120B。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 能力维度 | CUGA（首次运行） | 参照 Agent | CUGA（改进后） |<br/>|---|---|---|---|<br/>| 1 · BI APIs | ~20% * | 41.9% | <strong>47.2%</strong> |<br/>| 2 · 工具选择 | 12% | 50.4% | <strong>67.9%</strong> |<br/>| 3 · 多跳任务 | 19% | 27.9% | <strong>52.8%</strong> |<br/>| 4 · 多跳+多源+策略 | ~16% * | 18.7% | <strong>33.4%</strong> |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>注：能力维度 1 和 4 的首次运行分数为估算值。</em></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">相对于 LangGraph ReAct 参照 agent，<strong>最大增益出现在多跳任务上（+24.9 个百分点）</strong>，其次是工具选择（+17.5 个百分点）和策略约束下的多跳任务（+14.7 个百分点）。BI API 上的增益最小（+5.3 个百分点）。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">数字没有展示的内容</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">这些结果来自<strong>一个基准和一个模型</strong>，存在局限性。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>前沿模型在大多数能力维度上仍然表现更好。</strong> GPT-5.5 搭配 ReAct agent 在能力维度 1 到 3 上分别得分 <strong>50.3%、72.2% 和 54.7%</strong>。CUGA 在 GPT-OSS-120B 上仅在能力维度 4 得分更高（33.4% 对 28.8%）。<strong>更好的框架缩小了开源权重模型与前沿模型之间的差距，但并未消除差距。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">部分数字是估算值。能力维度 1 和 4 的首次运行分数为估算，因此这两个维度的增益是近似值。三个配置点之间的增益分配也是估算的，因为没有单独测试每一个。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>VAKRA 的任务评分机制：</strong> VAKRA 重新运行 Agent 的工具调用并检查两件事。第一，答案必须正确：要么工具调用返回了参考解法使用的全部数据，要么由一个评判模型（GPT-OSS-120B，temperature 为 0）判定答案与预期答案匹配。第二，答案必须有据可依：评判模型会检查工具返回的数据是否支持该答案。在能力维度 4 上，还有一项基于规则的检查——如果 Agent 违反了工具使用策略，对话会被判为失败。<strong>本文中的每个分数均来自单次运行。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">配置化，而非基准特化代码</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>CUGA 的核心中不包含任何 VAKRA 特定的代码。</strong> 所有工作都已合并到 cuga-agent 和 cuga-eval 中。对 CUGA 的改动通过 <strong>15 个 Pull Request</strong> 合并到了 cuga-agent，其中三个核心配置点分别是 <strong>#777（函数调用）、#664（短列表筛选器）和 #707（最终答案）</strong>。VAKRA 特定的部分放在 cuga-eval 中的一个开源适配器里。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这就是团队称之为<strong>「通过配置实现框架工程」</strong>的原因。下一个基准或下一次部署，从这些设置开始即可，不需要新的框架。每个新基准仍然需要配置工作，但对 CUGA 来说，现在是一个可重复的序列：<strong>研究任务 → 连接工具 → 配置 Agent → 适配不兼容部分 → 迭代</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">为了保持增益，CUGA 的 Pull Request 会针对基准的回归数据集进行测试。<strong>一个让 Agent 在 VAKRA 上表现变差的改动会在合并前被拦截。</strong></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>相关链接：</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">CUGA · 代码 · 论文：<em>From Benchmarks to Business Impact</em></li><li style="margin:5px 0;line-height:1.7;">VAKRA 论文 · 代码 · 数据集 · 排行榜</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>延伸阅读（CUGA 相关）：</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><em>Introducing CUGA: The enterprise-ready configurable generalist agent</em>（IBM Research 博客）</li><li style="margin:5px 0;line-height:1.7;"><em>Democratizing Configurable AI Agents: CUGA arrives on Hugging Face</em></li><li style="margin:5px 0;line-height:1.7;"><em>Build real agentic apps using CUGA: two dozen working examples on a lightweight harness</em></li><li style="margin:5px 0;line-height:1.7;"><em>Same Model, Different Harness: CUGA, Hermes, and Deep Agents — When to Pick CUGA?</em>：在 AppWorld 上对同一框架问题的探讨</li><li style="margin:5px 0;line-height:1.7;"><em>An Indic Voice Agent with CUGA</em></li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>延伸阅读（VAKRA 相关）：</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><em>Introducing VAKRA</em>（IBM 公告）</li><li style="margin:5px 0;line-height:1.7;"><em>Inside VAKRA: Reasoning, Tool Use, and Failure Modes of Agents</em>：VAKRA 团队的错误分析，是本文所述失败案例的有用补充</li><li style="margin:5px 0;line-height:1.7;"><em>If you run another agent on VAKRA, we want to see the results.</em> Register for the VAKRA shared task at SemEval 2027</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>致谢：</strong> CUGA 团队设计并构建了本文中的配置改动。VAKRA 团队帮助他们理解了任务的本质，并在工作过程中评估了中间结果。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Harness Engineering Through Configuration: What VAKRA Taught CUGA · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/ibm-research/cuga-lessons-from-vakra">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
     <title>[67分] Hugging Face 开源生态秋季报告：中国模型主导、成本仅十分之一、Agent 与机器人数据爆发</title>

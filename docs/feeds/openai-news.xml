@@ -7,6 +7,64 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/openai-news.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[54分] 马自达与 OpenAI 如何借助 Astra 重新思考汽车设计</title>
+    <link>https://openai.com/index/mazda-openai-automotive-design-astra</link>
+    <guid isPermaLink="true">https://openai.com/index/mazda-openai-automotive-design-astra</guid>
+    <pubDate>Wed, 09 Dec 2026 16:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">54 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>10</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>OpenAI 官方合作案例，展示了 AI Agent 在工程仿真闭环（设计-网格划分-CFD 仿真-迭代）中的端到端能力，数据点较丰富但本质为商业宣传稿，技术细节有限、方法论未完全公开，干货与包装各占一半。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>Agent 驱动的工程仿真闭环：</strong> Astra 在 Codex 技能框架内自主完成设计→网格划分→CFD 仿真→分析迭代的全流程，碰撞吸能盒实现近两倍能量吸收且减重，前脸面板局部压降降低 12.8%，整车风阻估计降低 9.3%</li><li style="margin:6px 0;line-height:1.65;"><strong>代理模型（Surrogate）加速优化：</strong> 基于 DrivAerML 数据集训练代理模型后预测误差降至 0.95%，四小时内探索超 1200 个设计方案，但文章未讨论代理模型被 Agent「欺骗」的鲁棒性问题</li><li style="margin:6px 0;line-height:1.65;"><strong>多 Agent 协作与工程落地启示：</strong> 四组各四个 Agent 并行探索并共享消息板协作，展示了可扩展的工程优化范式；但全文缺乏方法论细节、消融实验和失败案例分析，作为技术参考的深度不足</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 近日分享了其与马自达（Mazda）合作利用 AI 模型 Astra 重塑汽车设计流程的最新进展。此前 OpenAI 曾展示过模型能力在物理工程领域的应用加速，如今这一能力正被落地到真实的工业场景中。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">马自达的设计流程内部实践</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 的前线部署工程师（Forward Deployed Engineers）与马自达的空气动力学团队及碰撞安全团队并肩工作，深入了解其工程挑战，并探索 AI 如何融入现有的工具链、工作流程和设计约束之中。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>碰撞安全场景：吸能盒的自主设计</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在马自达碰撞安全团队方面，双方的目标是设计一个&quot;碰撞吸能盒&quot;（crash can）——位于保险杠后方、在碰撞中通过压溃来吸收能量的关键部件。设计从一个简单的矩形毛坯开始，要求 Astra 找到一种形状，使其在传递到车身其余部分的峰值力低于指定限值的前提下，尽可能多地吸收能量。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队首先将马自达的设计与仿真指南编码为 <strong>Codex 技能（skills）</strong>。随后，Astra 利用这些技能在 <strong>Siemens NX</strong> 中自主探索不同的吸能盒形状，使用 <strong>HyperMesh</strong> 进行网格划分（将数字模型分割为更小单元的过程），并运行复杂的碰撞仿真。通过分析零件在仿真中的折叠方式，Astra 能够决定在下一轮迭代中如何以及在哪里修改吸能盒的三维形状。经过数十次迭代后，Astra 找到了一个设计方案——<strong>在仿真中吸收的能量接近矩形毛坯的两倍，同时重量更轻、传递的峰值力相同。</strong></p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Astra 自主设计并网格划分碰撞吸能盒，然后进行碰撞仿真。它分析零件的压溃方式，并利用学到的知识迭代设计以吸收更多能量。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>空气动力学场景：前脸面板减阻</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队对马自达空气动力学团队采用了类似的方法，旨在降低车辆风阻。切入点是一块名为&quot;前脸上部&quot;（face upper）的面板——连接格栅和发动机盖的部件。当气流沿车头向上流动时，可能从表面脱离，导致湍流、能量损失，最终增加车辆阻力。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 与 Astra 合作探索能帮助气流保持附着的前脸面板形状。为了比较不同设计，团队使用<strong>局部总压降（local total-pressure deficit）</strong>作为衡量气流经过车头时能量损失大小的指标。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Astra 自主重塑面板形状、运行 <strong>OpenFOAM</strong> 仿真分析车头前端的气流，并据此指导下一轮迭代。<strong>在约 24 小时内，它测试了数十种设计方案，最终找到了一个局部压降比量产面板低 12.8% 的设计。</strong>在此过程中，Astra 还生成了可视化图表和报告，帮助工程师和设计师理解为什么某些形状表现更优。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">「非得长这样吗？」当我们找到一个能改善气流的形状时，设计师经常这样问。通过探索和仿真数十种变体，Codex 中的 Astra 帮助我们理解哪些特征对空气动力学至关重要，以及设计师在哪些方面还有探索空间。这就是 Astra 和与 OpenAI 合作的价值所在——它不仅仅是任务自动化和缩短开发周期：它帮助我们将马自达独特的设计与空气动力学性能融合在一起，而无需将任何一方视为妥协。<br/>——中田晃弘（Akihiro Nakata），马自达首席工程师</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">随后，马自达使用 <strong>STAR-CCM+</strong> 对整车周围的气流进行了更高保真度的仿真。<strong>车头的改善效果得到了验证，但出乎意料的是，整车总风阻反而增加了。</strong>马自达工程师的分析揭示了原因：从车头溢出的气流保留了更多能量，被引导至车身两侧，最终卷曲到车辆后方，扰乱了车尾的尾流。这导致后部阻力增加，抵消了前部的收益。这一发现促使团队探索使用 <strong>AI Agent 团队协作</strong>进行整车优化。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Astra 重塑格栅与发动机盖之间的面板，以减少车头的气流分离——这是风阻的主要来源之一。每次仿真后，Astra 分析气流在何处损失能量，以决定下一步的修改方向。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">利用 Agent 团队优化设计</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">马自达项目中探索的这些挑战具有共同的底层结构：<strong>目标是在满足工程约束的前提下，找到在仿真中表现更优的设计方案。</strong>对于前脸面板而言，这意味着在保持安装点固定并限制面板延伸范围的同时降低局部压降。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">整车优化需要评估数十个组件之间的交互作用，而不仅仅是各组件的独立性能。这使得它成为 <strong>AI Agent 团队</strong>的理想应用场景——多个 Agent 可以并行探索设计可能性，同时协调以考虑它们之间的交互影响。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队将这一方法应用于优化 <strong>2017 款马自达 CX-5</strong> 的空气动力学性能，组建了<strong>四组各四个 Agent</strong>的团队，每个 Agent 由 OpenAI 内部模型驱动，所有团队共同致力于降低整车风阻。每个团队开发自己的设计方案，由一个<strong>主导 Agent（lead agent）</strong>协调三个分别探索车辆不同区域的子 Agent。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">各组并行工作，Agent 具备以下能力：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>探索新设计。</strong>修改几何形状、探索替代方案，并在自身或其他团队的有前景设计基础上继续改进。</li><li style="margin:5px 0;line-height:1.7;"><strong>评估性能。</strong>运行仿真以估算整车风阻、检查设计约束条件，并将结果与之前的设计进行对比。</li><li style="margin:5px 0;line-height:1.7;"><strong>共享发现。</strong>通过<strong>共享消息板（shared message board）</strong>传递设计方案、结果和观察记录，使各团队能够在彼此的发现基础上继续推进。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">当一个团队分享了一个延伸后扰流板并重塑后角的设计方案时，另一个团队复现了这些改动，并将其与自身正在研究的前脸和车轮修改相结合。<strong>Agent 随后测试了一种替代扰流板形状，比较结果，并选择了更有前景的设计进行更长时间的 OpenFOAM 仿真，估计风阻比 CX-5 基准设计降低了 9.3%。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">随着 Agent 并行探索更多设计方案，<strong>仿真时间日益成为瓶颈</strong>。这促使团队探索如何更高效地评估更多候选方案，同时将优化建立在准确的物理仿真基础之上。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">AI Agent 团队协作探索马自达 CX-5 的空气动力学改进。一个团队发现了有利的后扰流板和后角改动，并通过共享消息板传达给其他团队。另一个团队随后将其与正在研究的前脸和车轮配置相结合。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">利用代理模型加速优化</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 AI 驱动的工程中，<strong>生成新设计变得更快、成本更低，瓶颈随之转移到通过高保真物理仿真评估这些设计上。</strong>单个设计的仿真可能需要数天甚至数周。为解决这一问题，团队探索了 AI Agent 能否基于过往仿真数据预测设计方案的性能。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队使用了开源的 <strong>DrivAerML 数据集</strong>（Ashton et al., 2024），该数据集包含对 DrivAer 参考车型 500 种几何变体的高保真 CFD 仿真结果。团队在两种设置下评估了 Astra：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>零样本预测（Zero-shot prediction）：</strong>给定测试车辆的形状，Astra 在其表面预测压力和壁面剪切应力（气流摩擦力），但无法访问数据集的训练样本。</li><li style="margin:5px 0;line-height:1.7;"><strong>构建预测模型（Build a predictive model）：</strong>给定一组训练车辆的仿真数据，Astra 构建一个<strong>代理模型（surrogate）</strong>——即近似仿真结果的模型——用于预测测试车辆上的压力和壁面剪切应力。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Astra 预测车辆风阻的平均误差从零样本模式下的 5.7% 降至使用 67 辆车仿真数据训练代理模型时的 1.14%，进一步增至 400 辆车时降至 0.95%</strong>，优于在该数据集上训练的专用 NVIDIA Domino 代理模型。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Astra 可以直接预测车辆周围的流场，并能利用过往仿真数据构建最先进的代理模型。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">使用其构建的预测模型，<strong>Astra 在四小时的主动搜索中探索了超过 1200 个设计试验，找到了一个预计整车风阻相对于基准降低 8% 的设计方案。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">有了训练好的代理模型，Astra 可以快速优化车辆几何形状，不再受仿真时间的瓶颈制约。<strong>此时，代理模型的精度和有效域成为新的瓶颈。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">更快的预测模型允许 Agent 探索数千种设计方案，但<strong>针对近似模型进行优化引入了一个新挑战：Agent 可能找到利用代理模型误差的设计方案，而非真正改善空气动力学性能。</strong>一个关键的研究方向是教会 Agent <strong>何时信任近似预测、何时投入高保真仿真，以及如何将两者结合以高效发现更优的物理设计方案。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将工作流程转化为训练任务</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">与马自达的合作引发了一个更广泛的问题：<strong>模型能否利用仿真在其他工程领域中改进设计？</strong>为探索这一问题，OpenAI 创建了涵盖<strong>流体力学、结构力学和机器人学</strong>的仿真优化任务，并将其作为内部模型的训练任务。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队在一组模型训练中未见过的任务上评估了性能，例如降低车辆风阻、设计能承受不同载荷的自行车车架、以及构建能操纵物体的机械手。<strong>模型输出由仿真工具根据其满足任务功能目标的程度进行评分。</strong>当给予更多推理时间时，<strong>内部模型的平均表现从 0.26 提升至 0.52，而 Astra 保持在 0.21 至 0.25 之间。</strong>OpenAI 认为这为下一代模型解锁了令人兴奋的前沿能力。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">展望</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">与马自达的合作展示了 AI 如何变革物理工程设计的缩影。<strong>当 Astra 承担设计、网格划分、仿真和优化的工作时，工程师可以将更多时间用于创造性地探索新设计、研究其背后的物理原理，并在发现可行方案的过程中引入新的约束条件。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">随着模型的持续改进，OpenAI 期待继续与马自达及其他工程合作伙伴并肩工作，应对日益宏大的挑战。这些合作有助于了解模型在真实工程任务中的不足之处，并将这些挑战转化为推动下一代模型改进的研究方向。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">在马自达，我们一直在寻找为客户打造更好汽车的方法，即使是一个零件形状的最微小变化也要进行测试以提升性能。即便一个组件就有无数的设计可能性，而当你把所有这些组件组合成一辆汽车时，组合数量之多是根本无法全部测试的。与 AI Agent 合作可以为我们打开更广泛的设计探索空间，最终帮助我们交付以前无法达到的性能水平的汽车。作为一名工程师，我觉得这个前景令人振奋。<br/>——西原刚（Tsuyoshi Nishihara），马自达技术负责人</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：How Mazda and OpenAI are rethinking automotive design with Astra · 已抓取网页原文全文 · <a href="https://openai.com/index/mazda-openai-automotive-design-astra">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[50分] OpenAI 以 Codex 与 Daybreak 模型规模化协调关键漏洞响应</title>
     <link>https://openai.com/index/vulnerability-response-with-ai</link>
     <guid isPermaLink="true">https://openai.com/index/vulnerability-response-with-ai</guid>
@@ -471,52 +529,6 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <p style="margin:0 0 13px 0;line-height:1.75;"><em>来源：OpenAI News（中文），2026 年 12 月 2 日</em></p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：How Leave a Nest’s CIO caught an outdated slide with his dot · 已抓取网页原文全文 · <a href="https://openai.com/business/customer-stories/leave-a-nest">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[27分] OpenAI 与 Salesforce 扩大合作：将 Salesforce 工作流带入 ChatGPT 与 dots</title>
-    <link>https://openai.com/index/expanding-our-salesforce-partnership</link>
-    <guid isPermaLink="true">https://openai.com/index/expanding-our-salesforce-partnership</guid>
-    <pubDate>Wed, 02 Dec 2026 01:05:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">27 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>6</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>典型的企业合作通稿，无任何技术细节、量化数据或工程洞察，仅告知「谁和谁合作做什么」，对 AI Agent / RSI / RL 后训练方向几乎无实质信号增量。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>Dots 定位：</strong> OpenAI 的主动式 Agent 产品线首次与 CRM 深度绑定，但文中未披露任何架构或能力边界</li><li style="margin:6px 0;line-height:1.65;"><strong>产品集成广度大、深度浅：</strong> Sales Cloud / Marketing Cloud / Revenue Cloud / Tableau / Data 360 均被提及，却无一个 API 调用示例或性能指标</li><li style="margin:6px 0;line-height:1.65;"><strong>对从业者的实际价值有限：</strong> 通稿仅说明管理员可控制插件权限，未涉及数据隐私模型、Agent 自主度边界或多租户隔离等工程关键问题</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">OpenAI 与 Salesforce 扩大合作，将 Salesforce 工作流引入 ChatGPT 与 dots</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">团队可以在 ChatGPT 和 dots 中与 Salesforce 协同工作，同时 Salesforce 使用 OpenAI 模型构建更多产品，并扩大对 ChatGPT 和 Codex 的使用。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 正在扩大与 Salesforce 的合作关系，<strong>将新的销售、营销和收入运营工作流引入 ChatGPT</strong>，并为更多 Salesforce 产品提供 OpenAI 模型驱动能力。此外，Salesforce 将向所有开发者和知识工作者开放 <strong>ChatGPT Enterprise</strong> 和 <strong>Codex</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">增强版 Salesforce 插件现已进入 Beta 阶段。<strong>Go-to-market（市场进入）团队</strong>可以通过语音在 ChatGPT 中讨论客户信息，并将持续性工作委派给 <strong>dots——OpenAI 的主动式 Agent</strong>。增强版 Salesforce 插件新增了来自 Marketing Cloud 和 Revenue Cloud 的工作流，以及新的 Sales Cloud 技能。已经在使用 Salesforce 的团队可以<strong>减少汇总客户信息的时间</strong>，将更多精力用于响应客户需求、优化营销活动和推进交易，而无需迁移数据或替换现有流程。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将持续性工作委派给 dots</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Dots 是个人 AI Agent，能够承担持续性工作并在对话之间持续推进进展。</strong>团队可以在 ChatGPT 或 Slack（包括共享频道）中为其分配任务。Dots 可以利用 Salesforce 客户信息来准备材料、执行任务和跟进工作进展。这让团队能够将日常协调工作委派出去，同时保留决策权。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">举个例子：一位销售人员在准备客户会议时，可以通过语音在 ChatGPT 中讨论该客户账户的最新变化，提出后续问题，然后让一个 dot 持续更新简报。<strong>如果会前出现支持问题升级，dot 可以从 Salesforce 拉取最新详情、更新简报，并在 Slack 中主动提醒变化</strong>，给销售人员留出时间决定如何处理。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">ChatGPT 中的新 Salesforce 工作流</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在销售、营销和收入运营各环节，增强版 Salesforce 插件帮助团队利用已有的客户信息和工作流，从分析推进到下一步行动：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Sales（销售）</strong>：使用 Sales Cloud 信息审查管道风险、准备会议、起草跟进邮件和更新商机状态。</li><li style="margin:5px 0;line-height:1.7;"><strong>Marketing（营销）</strong>：使用 Marketing Cloud 信息准备针对性营销活动进行审查、评估表现并识别改进点。</li><li style="margin:5px 0;line-height:1.7;"><strong>Revenue Operations（收入运营）</strong>：使用 Revenue Cloud 的产品和定价数据构建或修改报价，并通过 Salesforce 的审批流程路由。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 OpenAI 内部，我们的 go-to-market 团队也在使用 ChatGPT + Salesforce 来准备客户会议、管理商机和客户跟进。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">团队还可以使用独立的 <strong>Tableau 插件</strong>在 ChatGPT 中探索受信任的 Tableau 数据、创建和优化可视化图表，并将其发布回 Tableau 以实现安全的可共享分析。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">广告主还可以使用 <strong>Salesforce Data 360</strong> 来衡量归因于其 ChatGPT Ads 的转化，通过共享在线和离线转化事件（如购买行为）与 ChatGPT Ads 对接。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Salesforce 基于 OpenAI 构建产品</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 和 Salesforce 自 2023 年起就在共同构建。<strong>OpenAI 模型已经驱动了 Agentforce、Fin、Listen Labs 和 Qualified。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">现在，Salesforce 正在扩大其团队使用 AI 的方式，向所有开发者和知识工作者开放 ChatGPT Enterprise 和 Codex。这些工具可以帮助 Salesforce <strong>加速产品开发、做出更好的业务决策，并向客户更快交付新能力</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">两家公司还在扩展客户在 Salesforce 产品中语音交互的能力范围：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Slack Voice</strong>（由 OpenAI 的 <strong>GPT-Live</strong> 模型驱动）将让所有人都能与 Slackbot 对话以推进工作。无论是营销人员准备发布、工程师追踪事件，还是销售人员促成交易，都可以全程通过语音提问、获取反馈并执行下一步。Slack 还计划在 Bedrock 上政府工作负载可用后，为 GovSlack 提供 OpenAI 模型选项。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Fin Voice</strong> 已经使用 GPT-Live 处理客户服务电话。GPT-Live 已经在驱动 Qualified 的 Piper 销售 Agent 的语音能力，Qualified 正在开发能够加入实时销售电话的版本。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">此外，Salesforce 将作为合作伙伴和客户加入 <strong>OpenAI 的 Daybreak 计划</strong>，以进一步增强其产品的安全性。其专业服务团队也将使用 Daybreak 帮助客户加强 Salesforce 实施的安全防护。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">使用现有 Salesforce 权限和控制机制</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">企业可以将 AI 扩展到客户工作流中，同时将访问和审批绑定到现有系统。<strong>ChatGPT 工作区管理员控制插件的访问权限以及是否启用写入操作。Salesforce 应用已连接账户的权限、业务规则和必要的审批流程。</strong>用户在屏幕上审查并批准提议的记录更新。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">可用性</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">增强版 Salesforce 插件已在 ChatGPT 中进入 Beta，Tableau 插件现已可用并将很快推出新功能。插件和 dots 的访问权限取决于计划和工作区设置。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">ChatGPT Business 和 Enterprise 管理员可以在管理控制台的「Plugins」下向团队开放 Salesforce 插件。管理员可以审查插件访问权限和允许的操作，工作区成员可在提示时连接其 Salesforce 账户。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>来源：OpenAI News，2026 年 12 月 2 日</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：OpenAI and Salesforce expand partnership to bring Salesforce workflows to ChatGPT and dots · 已抓取网页原文全文 · <a href="https://openai.com/index/expanding-our-salesforce-partnership">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
