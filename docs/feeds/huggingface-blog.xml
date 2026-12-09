@@ -7,6 +7,128 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/huggingface-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[62分] 在联想 ThinkStation PGX（NVIDIA GB10）上用小型语言模型 24 小时能构建什么</title>
+    <link>https://huggingface.co/blog/Dharma-AI/lenovo-nvidia-hackathon-thinkstation-pgx</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/Dharma-AI/lenovo-nvidia-hackathon-thinkstation-pgx</guid>
+    <pubDate>Wed, 09 Dec 2026 19:14:53 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">62 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>11</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>9</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>来自真实黑客松的一手工程报告，量化数据扎实（合成测试 98.5% vs 真实流量 68.0% 的诚实差距、持续学习一夜拉升至 87.6%），但整体属于企业合规场景的方案展示，非范式级突破。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>合成-真实分布漂移是核心教训：</strong> 决策模型合成测试 98.5% 准确率，真实流量骤降至 68.0%，持续学习一夜恢复至 87.6%，揭示生产部署不能依赖合成数据</li><li style="margin:6px 0;line-height:1.65;"><strong>小模型做关键决策的工程可行性：</strong> 600M 决策模型 + 2B 匿名化器 + 专用 OCR 在单台 128GB 桌面机上同时服务四模型并训练两个影子学习器，证明专业化小模型可承担安全边界的基础角色</li><li style="margin:6px 0;line-height:1.65;"><strong>GPU 调度与持续学习的实时抢占架构：</strong> Nemotron 作为空闲教师模型，用户请求到达时教师被抢占释放槽位，前缀缓存使恢复代价极低，实现了推理与训练的时分复用</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Dharma 是联想和 NVIDIA 为其黑客松挑选的初创公司之一。在那里，他们在一台 ThinkStation PGX 上训练了两个模型、量化了两个、同时服务了四个，并让其中两个整夜持续学习。以下是架构设计、训练运行、持续学习循环、实测数据，以及仍然存在的不不足之处。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">11 月 28 日和 29 日，Dharma 的五名成员在联想工厂度过了一个周末，参加由联想和 NVIDIA 举办的黑客松。任务要求是在 ThinkStation PGX 上构建一些东西——<strong>联想基于 NVIDIA GB10 Grace Blackwell 芯片的桌面工作站，配备 128 GB 统一内存</strong>——并将硬件推到极限。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">他们两天都在解决一个受监管行业企业反复提出的问题：<strong>让员工使用他们已经依赖的 AI 助手，同时不让敏感公司信息随每条提示泄露出去。</strong> 对于一家大公司而言，这些信息就是其竞争优势——专有研究、技术诀窍、产品设计、定价模型和客户合同。这些花费数年建立起来，是公司区别于市场对手的核心。一旦这些数据到达第三方 API，公司就不再控制存储位置、谁能读取、或是否最终进入他人的训练数据。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在这两天里，在那块 GB10 上，他们训练了两个模型、量化了两个、同时为推理服务了四个模型，并建立了两个持续学习循环，整夜更新了训练模型四次。以下是设计方案、在机器上测量的数据，以及那些数据尚未达到理想状态的环节。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">助手已经存在于公司内部</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">生成式 AI 已经成为日常工作的一部分，包括那些明令禁止它的公司。Gartner 在 2025 年 3 月至 5 月对 302 位网络安全负责人进行的调查中，<strong>69% 的组织怀疑或有证据表明员工在使用公司禁止的公共 GenAI 工具</strong>。Gartner 还预测，到 2030 年，超过 40% 的企业将面临由这种未授权使用引起的安全或合规事件。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">禁止工具并没有阻止使用。没有边界的情况下，敏感信息已经在流失——没有任何控制和记录。大多数公司还需要解决的是：当人们使用外部 AI 时，什么信息跨越了边界，由谁来判定。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么 PII 过滤器不够用</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">通常的做法是在提示发出之前过滤掉个人数据。他们针对准备的演示文档测试了这个思路，发现它在三个地方失效。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>知识产权没有 CPF（个人标识符）</strong>。产品配方、源代码、路线图或研发数据不携带任何个人标识符。他们的一份演示文档——一份包含 1.95 亿雷亚尔收购上限、12.4% 价格调整和 140 个职位削减的董事会会议纪要——<strong>包含零个人数据实体</strong>。完美的 PII 过滤器会原封不动地放行。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>机密信息不是个人数据</strong>。数据库密码、API 密钥、AWS 密钥和 JWT 令牌需要不同的规则。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>有时任务依赖于数据本身</strong>。验证 CPF 是否有效需要真实的 CPF。占位符如 [CPF_1] 没有校验位。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">关于什么信息可以离开的决策不能仅依赖个人数据。它必须考虑<strong>内容是什么以及任务需要什么</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">策略：三级主权体系</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">每个来自公司内任何人的请求，都在 PGX 上被逐页分类为三个保密级别之一。级别取决于使内容敏感的原因。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">前两个级别的分界线在于使内容敏感的因素。一张 PIX（巴西即时支付系统）收据敏感是因为携带的姓名、CPF 和账号，去掉这些后任务仍然有意义。一份投标书敏感是因为其中的数字，而<strong>那些数字本身就是任务</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">系统采用<strong>失败即关闭</strong>设计。如果匿名化器或占位符保管库宕机，什么都不会离开。如果本地模型宕机，用户收到错误提示，绝不会静默回退到云端。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">单台机器上的完整流程</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">一切都在公司内部的一台 ThinkStation PGX 上运行。外部模型在其外部，只能看到占位符。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">请求从 Claude 到达——员工已经在工作的前端界面——附带指令和附件：PDF、照片、Word、CSV 或 Excel。</li><li style="margin:5px 0;line-height:1.7;"><strong>DharmaOCR V2</strong> 在 PGX 上读取 PDF 和图片附件。</li><li style="margin:5px 0;line-height:1.7;"><strong>第一次决策调用分类敏感度</strong>：不敏感、可匿名化或不可匿名化。不可匿名化直接进入本地模型。如果请求的任何一页不可匿名化，<strong>整个请求留在本地</strong>。</li><li style="margin:5px 0;line-height:1.7;">可匿名化内容经过匿名化器，将敏感值替换为占位符。不敏感内容跳过此步骤。</li><li style="margin:5px 0;line-height:1.7;"><strong>第二次决策调用评估复杂度</strong>：简单、中等或复杂。在自动模式下，简单留在 PGX 上的 Nemotron，中等发往 Claude Sonnet，复杂发往 Claude Opus。</li><li style="margin:5px 0;line-height:1.7;">答案返回后，PGX 将占位符替换为来自<strong>从不离开机器的保管库</strong>中的真实值。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">每个决策都被记录，用于审计和下一轮训练。第二次决策也是一个<strong>成本决策</strong>：简单工作永远不花 API 调用的钱，中等工作为 Sonnet 付费，只有复杂工作才为 Opus 付费。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">网关内部</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">网关是 PGX 上的一个 FastAPI 服务，使用 Anthropic Messages 格式通信。助手的客户端指向它就像指向模型端点一样，因此对员工来说完全无感。路由规则可以用几行代码表示：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>pages = ocr(attachments)  # DharmaOCR V2, local
+levels = [decisor.sensitivity(p) for p in pages]  # N, A or X, per page
+
+if X in levels:
+    route = LOCAL  # one page is enough: the whole request stays
+else:
+    if A in levels:
+        text = anonymize(text)  # values -&gt; placeholders, map -&gt; vault
+    c = decisor.complexity(instruction, text)  # A, B or C, on anonymized text
+    route = {A: LOCAL, B: SONNET, C: OPUS}[c]  # Auto mode
+
+answer = deanonymize(call(route, text))  # vault lookup on PGX
+log(decision)</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">四个实现细节值得关注：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>敏感度逐页判定，路由按请求决定。</strong> N 为不敏感，A 为可匿名化，X 为不可匿名化。复杂度仅对可能离开的请求评估，运行在匿名化文本上。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>保管库是 PGX 上持久化的 Redis 实例。</strong> 它保存占位符与真实值之间的映射。恢复答案中的值只需 1-2 毫秒。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>对话是增量的。</strong> 客户端随每条消息重新发送完整历史。网关不重复 OCR，只匿名化新增部分。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>其他客户端也可以使用。</strong> 网关已经包含 OpenAI 格式的转换桩，这是接入 Codex 等工具的路径。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">三个小型模型，各司其职</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">整个边界由三个专门化模型支撑，每个为一个步骤构建，旁边还有一个更大的本地模型负责生成答案。其中两个在黑客松期间在 PGX 上训练。第三个——他们的 OCR——来自已有研究成果的下一个版本。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">DharmaOCR V2：为葡萄牙语定制的词表</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在已发布的巴西文档基准测试中，<strong>DharmaOCR 得分 0.925，而 Claude Opus 4.6（他们测试的最佳通用模型）得分 0.833</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">通用模型将词表分散在数十种语言上。通过 VocabX，他们为巴西文档的葡萄牙语重建了分词器，分两步：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>删除葡萄牙语从不使用的部分。</strong> 语料库有 2.97 亿字符，一半法律文本一半通用巴西葡萄牙语。删除从未出现的书写系统后，原始 Qwen 词表从 248,320 缩减到 145,863 个 token。从剩余部分中保留语料库上最有用的 72,000 个子词，每个保留其原始嵌入向量。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>合并葡萄牙语中重复出现的部分。</strong> 他们在五个层级（词、短语、从句、n-gram 和结构）中挖掘出 10,827 个宏，每个分配一个单独 token。法律引文 &quot;nos termos do art. 42, parágrafo único, da Lei nº 8.078/1990&quot; 从 28 个 token 缩减到 17 个。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>最终词表为 83,831 个 token，仅为原始词表的三分之一。</strong> DharmaOCR V2 的训练分三个阶段：只更新新嵌入向量的预热、SFT、以及掩码 DPO 阶段（用于对抗文本退化的偏好训练）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">更小的输出词表缩小了嵌入层和输出层，宏缩短了解码器需要生成的序列，因此模型每步做更少的工作，每页需要更少的步骤。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">NVFP4 量化：硬件驱动的选择</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">PGX 基于 NVIDIA GB10 Grace Blackwell 超级芯片构建。其 Blackwell GPU 拥有<strong>第五代 Tensor Core，可在硬件中运行 NVFP4</strong>——从块缩放到 4-bit 矩阵运算。相比 FP8，NVFP4 将模型内存减少约 1.8 倍，NVIDIA 报告在 DeepSeek-R1 上精度损失不超过 1%。GB10 在此格式下达到峰值算力，<strong>最高 1 petaFLOP 稀疏 FP4</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在每台机器所有进程共享同一 128 GB 内存的环境中，这种节省决定了能同时容纳多少模型。因此，他们在黑客松期间将 DharmaOCR V2 量化为 NVFP4。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">匿名化器：2B 参数，19 个标签</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">匿名化器是 <strong>Qwen3.5-2B 配合 rank-16 LoRA</strong>，训练为仅返回每个敏感值及其标签。占位符由代码构建而非模型，因此模型无需在长文档中计数或保持一致性。19 个标签遵循 LGPD（巴西数据保护法）和 ANPD（国家数据保护局）指南：人名、CPF、银行账户、PIX 密钥、地址、健康数据、机密等。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">他们在活动期间在 PGX 上训练：<strong>7,695 个文档，2 个 epoch，68 分钟，GB10 上内存峰值 10.95 GB。</strong> 训练数据结合公开数据集和自有生成器的文档。合成数据示例：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>输入: &quot;Pague a Marina Tavares, CPF 946.580.982-96&quot;
+模型: [{&quot;valor&quot;: &quot;Marina Tavares&quot;, &quot;tipo&quot;: &quot;PESSOA&quot;}, ...]
+输出: &quot;Pague a [PESSOA_hash], CPF [CPF_hash]&quot;</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">他们在 11 月 28 日在 PGX 自己的 vLLM 上评估了完整流水线（模型 + 输出验证 + 正则表达式），使用五个固定样本集。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">最后一列是评判安全边界应依据的指标。<strong>实体级召回率 96.2%</strong> 听起来接近完成，但机密集有长文档，每篇包含 10-20 个实体，<strong>漏掉一个就足以泄露整篇文档。在该集上 15% 的文档存在泄漏。</strong> 凭证是这个模型最难的案例，也是黑客松后留待解决的问题。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">模型在 1,313 个文档上返回有效 JSON 的比例为 100%。他们也将其量化为 NVFP4：缩小到 2.8 GB，召回率损失约一个百分点。由于有 128 GB 可用内存，他们以未量化形式服务，因为<strong>在这里漏掉一个实体比节省的内存更重要</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">决策模型：输出概率而非文本</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">决策模型是 <strong>d1-600M 的微调</strong>。它不生成文本。它读取指令和内容，为每个选项返回概率，零输出 token——这就是为什么一次决策只需约 60 毫秒。每个请求进行两类本地调用：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>敏感度</strong>，逐页，基于指令和页面内容：不敏感、可匿名化或不可匿名化。</li><li style="margin:5px 0;line-height:1.7;"><strong>复杂度</strong>，逐请求，基于指令和匿名化文本：简单、中等或复杂。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">在活动期间，他们生成了包含 3,000 个带指令文档的合成数据集，分两个模块对应两次调用。训练使用 2,403 个文档，3 个 epoch、726 步，学习率在主干上为 2e-5，分类头上为 1e-4，<strong>在 PGX 上 51.4 分钟完成</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">留出测试集包含 298 个合成文档、481 页和 137 个请求。<strong>页面级敏感度达到 98.5% 准确率和 98.3% 宏 F1</strong>，复杂率达到 98.5% 准确率，0.7% 的请求被低估。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">敏感内容的精确率为 100%，模型没有误报。所有 7 个错误都在另一个方向——<strong>允许某些内容离开</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这才是安全边界中真正重要的错误。在 93 个不可匿名化页面中，5 个未被识别：2 个会作为占位符离开，3 个以明文离开。这也是来自同一生成器的合成数据上的测试。在使用演示文档的端到端轮次中，<strong>模型将机密内容作为可匿名化放行了</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">实验室 98.5%，现场 68.0%，次日早晨 87.6%</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">决策模型在合成测试上得分 98.5%，在真实流量上得分 68.0%。<strong>一夜的持续学习将其提升至 87.6%，无需人工标注，无需停止服务。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">下降是预期之中的。决策模型从一个对服务上下文一无所知的合成通用数据集出发，而真实请求看起来不同。数据集是在黑客松期间构建的：<strong>前沿模型从简短提示生成，几乎没有上下文，没有人工审核。</strong> 在黑客松之外，他们会使用更健壮的合成数据生成方法来使数据集更接近真实流量，并人工审核选定案例以保持一致性。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">即使使用了这些技术，生产中的模型仍然会遇到偏离合成数据、甚至偏离过去真实数据的分布漂移。这就是他们<strong>从第一天起就在边界内嵌入持续学习</strong>的原因，而不是留到后续阶段。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">他们建立了两个循环，一个对应活动上训练的每个模型（匿名化器和决策模型）。当需求低时，Nemotron 成为匿名化器和决策模型的教师，使用随时间通过 PGX 的请求。每个循环有四个部分：一个裁判、一个影子学习器、一个触发器和一个门控。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">裁判：仅在空闲时工作的教师</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Nemotron 审查匿名化器和决策模型的日志调用。对匿名化器，它对每个提取项给出判定（正确、多余、或值正确但标签错误）并列出遗漏项，通过多次遍历达成共识。对决策模型，它选择它认为正确的选项。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">裁判与真实用户共享 vLLM 服务器，因此<strong>必须可抢占</strong>。Nemotron 以四个请求槽位运行，裁判一次使用一个请求槽位。一个 worker 轮询服务器的 /metrics 端点。当用户请求出现在本地路由时，worker 关闭裁判连接，vLLM 中止生成并释放槽位，worker 保留部分输出。之后从断点恢复，<strong>前缀缓存使恢复代价极低</strong>。用户永远不会排在裁判后面等待。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">影子学习器：每次调用一步</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">每个生产模型（冠军）旁边都有一个影子——一个初始为副本的 LoRA 适配器。评估是预序贯的：每个新的被裁判的调用先评估影子，然后才成为训练样本。影子每次调用接受一个梯度步，配合早期样本回放。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>匿名化器</strong>：SFT 基于裁判的修正，加上具有可验证奖励的 GRPO。</li><li style="margin:5px 0;line-height:1.7;"><strong>决策模型</strong>：SFT 基于裁判选择的选项。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">两个学习器轮流使用 GPU，决策模型的学习器仅在没有用户使用本地模型时训练。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">触发器与门控：影子何时成为冠军</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">当影子的增益相对冠军的移动平均值具有高于零的置信区间时，影子成为候选者。然后在<strong>审计过的黄金集</strong>上测试——匿名化器 150 个文档，决策模型 45 个条目——使用配对 bootstrap 检验。<strong>只有改进在统计上显著时才提升。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">提升通过内存中替换适配器完成——匿名化器通过 vLLM 的原地适配器加载，决策模型通过管理端点。<strong>无需重启，无需权重合并。</strong> 如果影子变差，则重置为冠军的副本。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Nemotron 的判定可能是错的，这就是提升依赖于审计黄金集的原因。裁判只产生训练信号，不直接决定是否替换。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">一块 GB10，七个 AI 进程</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">PGX 是使这个设计能放在桌面上的关键。<strong>128 GB 的 CPU-GPU 共享内存同时容纳了 OCR、匿名化器、决策模型、30B 本地模型和两个学习循环。</strong> Nemotron 3.5 30B-A3B 以 NVFP4 格式完整运行仅需约 24 GB，同一台机器在服务用户的同时训练模型——使用的是数据中心同款的 CUDA 和 vLLM 技术栈。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">他们测量了端到端测试运行期间的机器状态，共 1,728 个请求，持续学习开启。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">服务布局全部在 ARM 上的 Docker 中运行。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">三个 vLLM 服务器共预留 45% 的内存，为影子学习器在服务请求的同时留出训练空间。他们<strong>不公布此次运行的 OCR 或 Nemotron 延迟数据</strong>：GPU 与持续学习共享时两者延迟都会急剧上升，现有数据反映的是这种竞争状态。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">小型专门化模型，基础角色</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">他们构建的是一个示例，展示小型专门化模型在大公司内部能做什么。<strong>决定什么可以离开和保护敏感数据是基础角色，它们在这里运行在 600M 和 2B 参数的模型上</strong>，在一台能放在桌面上的机器上。他们带着已有的训练、量化和服务流水线抵达 Indaiatuba，这才是两天能完成的原因。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">从工作负载角度看，这个周末是一个<strong>调度问题</strong>。一块 GPU 同时承载四个推理模型、两个影子学习器和一个裁判，整夜竞争相同的内存和算力。用户不等待是因为实时请求优先，训练和裁判填补空隙。当用户到达时，裁判让出槽位稍后恢复。<strong>这是一块桌面 GPU。在服务器 GPU 上，更多内存更多卡，同样的设计能以另一个规模运行。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这正是他们在《GPU 管理：为什么闲置 GPU 是新的停飞飞机》和《同一集群，利用率提升 33 个百分点》中讨论的问题。实时推理不能等待；训练、裁判和批处理可以，它们属于低谷时段。在 PGX 上他们为七个进程手动接好了这个规则。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这个论证的另一半也显现出来：<strong>专门化释放容量，编排消耗容量。</strong> 做决策的模型很小——决策模型 600M 参数，匿名化器 2B——OCR 以 4-bit 运行。这在同样的 128 GB 中为 30B 通用模型、两个学习器和一个裁判留出了空间。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">下一步</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">上述薄弱环节决定了工作优先级。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>决策模型</strong>。用真实数据重训，加入更多不携带个人标识符的机密内容案例，测试稍大的模型。600M 参数的 d1 遗漏了一些敏感度和复杂性的细微差别。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>匿名化器</strong>。降低上述报告的文档泄漏率，从最弱的评估集——机密和凭证——开始。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>OCR</strong>。将已在生产中使用、在内部半 H100 切片测试中将延迟降低 48% 的多 token 预测加入流程。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>决策流程</strong>。使不可匿名化阈值更保守，只要模型存疑就让请求留在 PGX。让流程更精简：敏感度逐页判定，一旦有一页不可匿名化，剩余页可以跳过直接移到下一步。复杂度可以在匿名化之前评估：简单任务直接去本地模型，无需匿名化。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>与工具链的连接</strong>。端到端保护工具调用和 MCP 服务器，将 Codex 等 Claude 之外的工具指向同一网关。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">专门化专有模型可以服务对大公司至关重要的需求，例如将最有价值的数据保持在自身控制之下。在 24 小时内，在单台桌面机器上，这个概念验证并行运行了三个专门模型，并让其中两个持续学习。在专业基础设施上（如 NVIDIA B200 或 B300 系统），同样的方法有空间容纳更大模型、更多数据和更多用户。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：What You Can Build in 24 Hours with Small Language Models on a Lenovo ThinkStation PGX (NVIDIA GB10) · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/Dharma-AI/lenovo-nvidia-hackathon-thinkstation-pgx">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[67分] 会醒来的 Agent：CUGA 如何监听、行动并汇报</title>
     <link>https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up</link>
     <guid isPermaLink="true">https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up</guid>
@@ -1282,34 +1404,6 @@ print(processor.decode(out[0, inputs[&quot;input_ids&quot;].shape[1]:], skip_spe
   url = {https://huggingface.co/blog/huggingface/state-of-os-hf-fall-2026}
 }</code></pre>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：State of Open Source on Hugging Face: Fall 2026 · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/huggingface/state-of-os-hf-fall-2026">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[54分] Granite Docling V2：IBM 发布紧凑视觉-语言模型，实现端到端文档结构化转换</title>
-    <link>https://huggingface.co/blog/ibm-granite/granite-docling-v2-compact-vision-language-models</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/ibm-granite/granite-docling-v2-compact-vision-language-models</guid>
-    <pubDate>Mon, 30 Nov 2026 15:10:01 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">54 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>10</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>官方发布公告，信息完整但缺乏技术细节与量化对比数据；DocLang 开放格式和 Flash 变体值得关注，适合作为工具选型速览而非深度阅读。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>DocLang 统一文档标记语言：</strong> 跨平台生态信号明显</li><li style="margin:6px 0;line-height:1.65;"><strong>自适应精度-速度分层策略：</strong> 500M 模型的选择性细看机制是实用工程亮点</li><li style="margin:6px 0;line-height:1.65;">作为产品发布公告的技术深度有限，需等待技术报告补充细节</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">文档不仅仅是文本。表格、公式、代码、列表、图片以及阅读顺序都承载着语义信息，而大多数转换工具在这一过程中会丢失部分含义。今天，IBM 的 Docling 团队发布了 <strong>Granite Docling V2</strong>：两个紧凑的开放模型，能够在一步操作中把任何页面转化为完整的结构化文档，每个元素都各归其位。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Granite Docling V2 是 SmolDocling 和 Granite Docling 258M 之后的下一步演进。它保留了让前代产品实用的核心特性——<strong>一个小模型读取整个页面</strong>——并在准确性上大幅提升；新的 <strong>500M 模型甚至比 Granite Docling 258M 更快</strong>。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Granite Docling V2 2B</strong>：最准确的模型，在十项基准测试中 Accuracy 最高，页面布局效果最佳。它能读取密集页面、小字印刷体、复杂表格和公式，并处理各种类型的文档——从科学论文、财务报告到表单、报纸和幻灯片。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Granite Docling V2 500M</strong>：准确性紧随其后，在单块 H100 上达到 <strong>每秒 18.49 页</strong>的转换速度。它只对需要细看的页面（如密集页面和小字印刷体）进行更仔细的分析，因此在其他所有页面上保持高速。<strong>专为大规模文档集合转换而构建</strong>。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">Granite Docling V2 在十项文档转换基准测试中设定了<strong>精度-速度前沿</strong>：2B 模型准确性最高，500M 模型以更高的速度提供接近的准确性能。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">两个模型都使用 <strong>DocLang</strong>——一种开放的文档格式，由 IBM、NVIDIA、Red Hat、ABBYY 和 HumanSignal 在 LF AI &amp; Data 框架下成立的工作组开发。<strong>每个标题、段落、表格、公式和图片都保留其类型、页面位置和阅读顺序位置</strong>，不会被压平为纯文本。使用 Docling 可以轻松将一种输出转换为 Markdown、HTML 或 JSON，用于搜索、RAG 和 Agent 场景。只需要页面的某部分？直接请求表格、公式或文本即可。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">需要更快的速度？<strong>Granite Docling V2 2B Flash</strong> 和 <strong>500M Flash</strong> 在 IBM watsonx 及 IBM watsonx Software 的 Docling 中提供相同准确性但速度更快。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">两个模型均以 <strong>Apache 2.0 许可证</strong>开放，支持 Hugging Face Transformers、vLLM（快速推理服务）、MLX-VLM（Apple Silicon）和 Docling。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">立即体验：在 Granite Docling V2 Playground 试用，在 Docling Benchmark Explorer 查看对比结果，阅读技术报告了解构建细节。更多信息请访问 docling.ai。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Granite Docling V2: Compact Vision-Language Models for End-to-End Document Conversion · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/ibm-granite/granite-docling-v2-compact-vision-language-models">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
