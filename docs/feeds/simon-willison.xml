@@ -347,6 +347,36 @@ space:town.dbshare.vault
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：LLM UI Smells &amp; How to Avoid Them · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/7/llm-ui-smells/">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[29分] Simon Willison 的小工具：用 Pyodide 在浏览器中运行 Sphinx，将 Datasette 发布说明从 rST 转为 Markdown</title>
+    <link>https://simonwillison.net/2026/Dec/7/datasette-release-notes/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/7/datasette-release-notes/</guid>
+    <pubDate>Mon, 07 Dec 2026 02:22:36 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">29 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>3</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇极短的开发者日常工具记录，展示了 Pyodide + Sphinx 在浏览器端做文档格式转换的思路，但无任何技术深度展开、无评测数据、与 AI/Agent 方向无关，属于个人博客流水账级别。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;">Pyodide 浏览器端运行 Python 工具链的轻量实践：Simon Willison 用 Pyodide 在浏览器中直接调用 Sphinx 解析 rST 文件，避免了本地环境依赖，这是一个有趣的工程模式——将重型 Python 文档工具完全搬到客户端。</li><li style="margin:6px 0;line-height:1.65;">intersphinx 链接解析与绝对路径处理的细节价值：工具会自动解析 objects.inv 来还原跨站引用链接，并将内部链接和图片转为绝对路径，这说明从 rST 到 Markdown 的转换并非简单的语法映射，还需要处理 Sphinx 特有的对象引用体系。</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发有限、技术深度不足：</strong> 本文仅是对一个小工具的简短说明，未涉及 Pyodide 性能限制、rST 解析边界情况或大规模文档迁移的方案对比，对于想构建类似工具链的读者参考意义不大。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Simon Willison 的网络日志</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Datasette 发布说明转 Markdown</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">——「Datasette release notes to Markdown」可以将 Datasette 更新日志中的 changelog.rst 文件里的某个版本发布说明转换为可直接用于 GitHub 的 Markdown 格式，其核心机制是<strong>通过 Pyodide 在浏览器中运行 Sphinx</strong>。该页面能够针对文档站点的 objects.inv 文件解析 intersphinx 交叉引用链接，将内部链接和图片地址转为绝对路径，并允许用户选择特定版本、复制结果或在文档站点中直接查看。页面还会展示 Sphinx 的警告信息以及解码后的 inventory 内容，方便排查问题。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">又一个<strong>极度垂直细分的小工具</strong>。Datasette 的更新日志以 changelog.rst 文件的形式维护，但我喜欢同时以 Markdown 格式通过 GitHub 的「Releases」功能发布这些发布说明。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这意味着我需要将 <strong>reStructuredText 转换为 Markdown</strong>。此前我一直使用自己的「Rich text to Markdown」工具来完成这项工作——把渲染后的发布说明粘贴进去，再从中提取出 Markdown——但每次使用时仍然需要手动清理格式。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">现在我有了一个页面，可以<strong>直接访问并使用 Pyodide 对从 GitHub 获取的最新 rST 版发布说明运行 Sphinx</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">发布于 2026 年 12 月 7 日凌晨 2:22</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">近期文章</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">dbshare.town 通过 AT Protocol 和 Bluesky 发布 SQLite 数据库 - 2026 年 12 月 9 日</li><li style="margin:5px 0;line-height:1.7;">一个通过 Cohere Transcribe 2 运行实时转录的 Web 应用 - 2026 年 12 月 7 日</li><li style="margin:5px 0;line-height:1.7;">Lenny&#x27;s Podcast：编程已被解决——接下来我们做什么？ - 2026 年 11 月 29 日</li><li style="margin:5px 0;line-height:1.7;">代码驱动的 AI 插图比专用图像模型生成的图片更有用 - 2026 年 11 月 28 日</li></ul>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">本文由 Simon Willison 撰写，发布于 2026 年 12 月 7 日。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>标签统计：</strong> python（1,299）、restructuredtext（5）、markdown（37）、datasette（1,600）、sphinx-docs（10）、pyodide（55）</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Datasette release notes to Markdown · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/7/datasette-release-notes/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[17分] Datasette Apps：在 Datasette 中构建自定义 HTML+JS 数据应用（Advent Day 6）</title>
     <link>https://simonwillison.net/2026/Dec/6/datasette-apps/</link>
     <guid isPermaLink="true">https://simonwillison.net/2026/Dec/6/datasette-apps/</guid>
@@ -466,34 +496,6 @@ space:town.dbshare.vault
 <ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">AI 在形式化推理和模式发现方面的能力已超出多数人的预期；</li><li style="margin:5px 0;line-height:1.7;">这种能力同样可能被滥用——如果模型能发现防御方的漏洞，攻击方理论上也能利用类似工具；</li><li style="margin:5px 0;line-height:1.7;">后量子密码迁移的紧迫性可能比政策制定者预估的更高。</li></ol>
 <p style="margin:0 0 13px 0;line-height:1.75;">总体而言，这是一条<strong>信号价值大于信息价值</strong>的短讯。声明本身几乎没有技术细节，但 OpenAI 与 Anthropic 罕见地就同一议题联合发声这一行为本身，以及「AI 模型在测试中自主发现密码学弱点」这一叙事，值得安全研究者和 AI 从业者持续关注后续进展。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Quoting Joint statement from OpenAI and Anthropic · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/5/joint-statement-from-openai-and-anthropic/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[19分] Simon Willison 转载 Lawrence Lessig：为何权贵用助手写稿不被指责，普通人用 AI 却要挨骂？</title>
-    <link>https://simonwillison.net/2026/Dec/5/lawrence-lessig/</link>
-    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/5/lawrence-lessig/</guid>
-    <pubDate>Sat, 05 Dec 2026 06:14:18 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">19 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>4</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>仅为 Simon Willison 博客上的一段名人名言摘录，无原创分析、无技术细节、无实证数据，属于社交评论类碎片内容，可略过。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>观点层面：</strong> Lessig 揭示了 AI 道德争议中的双重标准——权贵阶层长期使用助手代笔已成共识，而普通人使用 AI 辅助却遭受舆论谴责，这一类比有一定修辞力量但缺乏系统性论证</li><li style="margin:6px 0;line-height:1.65;">与 AI Agent/RSI/RL 后训练等核心技术方向无交集：文章不涉及任何模型架构、训练方法、评测数据或工程实践，纯为伦理立场表达</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">关键在于，我们生活在一个这样的社会里：各种重要人物始终在利用他人为自己写作、发言以及准备演讲材料。我们所有人都已经适应了这一现实——对「作品并非完全由署名者本人撰写」这一事实视而不见。我们都心知肚明，这些重要人物拥有为他们工作的其他人。<br/>那么为什么普通人就不能享有同样的特权？……<br/>或者退一步说，如果我们作为一个文化群体，真的要开始因使用 AI 而羞辱普通人，那至少让我们保持一致。<strong>如果相对无权无势的人要因为使用 AI 而被指责，那就也让相对有权有势的人因为使用助手（staff）而被指责。</strong></blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">—— Lawrence Lessig,《Against AI-shaming》（《反对 AI 羞耻化》）</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">发布于 2026 年 12 月 5 日上午 6:14</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">近期文章列表</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>A web app for running live transcription through Cohere Transcribe 2</strong> — 2026 年 12 月 7 日</li><li style="margin:5px 0;line-height:1.7;"><strong>Lenny&#x27;s Podcast: Coding is solved—now what do we do?</strong> — 2026 年 11 月 29 日</li><li style="margin:5px 0;line-height:1.7;"><strong>Code-driven AI illustrations are more useful than images from dedicated image models</strong> — 2026 年 11 月 28 日</li><li style="margin:5px 0;line-height:1.7;"><strong>Three LLM inflection points in twelve months</strong> — 2026 年 11 月 24 日</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文为 Simon Willison 收集的一段引言摘录，发布于 2026 年 12 月 5 日。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">标签：lawrence-lessig（11 篇）、ai（2,353 篇）、ai-ethics（350 篇）</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Quoting Lawrence Lessig · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/5/lawrence-lessig/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>

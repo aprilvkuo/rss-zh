@@ -7,6 +7,98 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/huggingface-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[76分] 你的 Agent 记忆能找到答案吗？介绍 recall-eval 基准</title>
+    <link>https://huggingface.co/blog/recall-eval</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/recall-eval</guid>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">76 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>针对编码 Agent 记忆评测的空白，构建了一个包含 676 题、三语六集的真实会话基准，附带零依赖评分器和基线工具，工程实用性极强；但本质是一个领域特定的评测数据集发布，并非范式级突破。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>填补编码 Agent 记忆评测空白：</strong> 现有 LongMemEval 基于聊天历史设计，无法覆盖编码 Agent 以工具调用为主的会话特征，recall-eval 用真实 Parquet 会话轨迹 + 消息级标注解决了这一问题</li><li style="margin:6px 0;line-height:1.65;"><strong>精巧的问题设计防止答案泄露：</strong> 每个问题与目标消息之间不允许共享连续四词（中文六字），迫使记忆系统依赖语义理解而非关键词匹配——这直接暴露了 BM25 在编码 Agent 场景下 19%-33% 的召回盲区</li><li style="margin:6px 0;line-height:1.65;"><strong>消融实验揭示关键工程洞察：</strong> Exchange Framing（会话上下文帧）对编码 Agent 场景 found@8 提升显著但对纯聊天几乎无效；分块类型等权池分配可防止 tool_result 淹没对话内容</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">编码 Agent 都是「金鱼记忆」，而记忆工具让它们在不同会话之间保持一致性。为了改进我们自己开发的 <strong>funes</strong>，我们需要一个基准测试。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>LongMemEval 并不合适</strong>：它基于聊天历史构建，而编码 Agent 的会话大部分是工具调用和工具结果。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">因此我们构建了 <strong>huggingface/recall-eval</strong>——一个用于衡量记忆工具在真实编码 Agent 会话记录中查找答案能力的评测数据集。该数据集包含标准的 Parquet 格式会话轨迹、消息级真值标注（ground truth）、零依赖评分器以及一个基线记忆工具，任何人都可以评估自己的方案。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">三语六集的编码 Agent 与聊天记录</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">recall-eval 数据集在<strong>英语、中文和葡萄牙语</strong>中横跨六个集合，共包含 <strong>676 个问题</strong>：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 集合 | 问题数 | 会话数 | 消息数 | 会话内容 |<br/>|------|--------|--------|--------|----------|<br/>| funes-memory | 240（英文） | 139 | 38,703 | 构建 funes：94 个 Claude Code、38 个 Codex 和 7 个 pi 会话 |<br/>| thomasmustier-pi-sessions | 100（英文） | 715 | 161,068 | 一位开发者在 16 个项目中使用 pi |<br/>| swe-chat（中文） | 100（中文） | 635 | 104,646 | 527 个 SWE-chat 会话（Claude Code、OpenCode、Cursor、Codex）和 108 个 pi-web 会话 |<br/>| swe-chat（葡萄牙语） | 36（葡萄牙语） | 153 | 39,414 | SWE-chat 会话（Claude Code、Gemini CLI） |<br/>| sharegpt（英文） | 100（英文） | 2,000 | 6,738 | 与模型的编程聊天，无工具调用 |<br/>| sharegpt（中文） | 100（中文） | 2,000 | 6,738 | 同样的 2,000 个编程聊天和 100 个问题，中文版 |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">四个集合来自 Hub 上发布的<strong>真实编码 Agent 会话记录</strong>：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">huggingface/funes-memory</li><li style="margin:5px 0;line-height:1.7;">16 个 thomasmustier/*-sessions 数据集</li><li style="margin:5px 0;line-height:1.7;">SALT-NLP/SWE-chat（Baumann et al., 2026）</li><li style="margin:5px 0;line-height:1.7;">woxQAQ/pi-web</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">两个 sharegpt 集合来自 shareAI/ShareGPT-Chinese-English-90k。由于它们<strong>不包含工具调用</strong>且同一批聊天以两种语言配对，因此作为干净的聊天对照组发挥作用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">funes-memory、sharegpt 和 swe-chat 的轨迹直接以 Parquet 文件形式随仓库发布，遵循 Hub 的会话轨迹 schema（messages、tools、trace、harness、sent_at 和 metadata）。pi-web 和 thomasmustier 的会话则直接从 Hub 为其源仓库生成的 Parquet 转换中读取，通过每个集合的 sessions*.jsonl 文件中的修订版本锁定。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">不会泄露答案的问题设计</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">每个问题询问的是过去工作中的<strong>一件事</strong>。在编码 Agent 集合中，其类型（kind）为以下之一：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>decision</strong>：用户陈述的一个选择</li><li style="margin:5px 0;line-height:1.7;"><strong>investigation</strong>：用户要求 Agent 检查的某件事</li><li style="margin:5px 0;line-height:1.7;"><strong>verdict</strong>：测试、构建或基准的结果</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">以下是 thomasmustier-pi-sessions/questions.jsonl 中的第一个条目：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>{
+  &quot;id&quot;: &quot;t001&quot;,
+  &quot;kind&quot;: &quot;investigation&quot;,
+  &quot;question&quot;: &quot;Once reasoning traces became clickable, what did the defensiveness and verbosity review of pine-of-glass PR #108 call its biggest remaining problem?&quot;,
+  &quot;gold&quot;: [
+    {&quot;session_id&quot;: &quot;01a07c52-130c-769d-bafe-dae209dd616d&quot;, &quot;message&quot;: 341}
+  ],
+  &quot;quote&quot;: &quot;Reviewed revision `801c841`. There are still useful cuts; the biggest remaining issue is test realism, not comments. No changes made. ### Findings 1. **The streaming test updates an already-completed call.** `tests/contract/pi-traceline-click.test.ts:118–122` creates `b` with a final result, then su&quot;
+}</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">gold 指向消息 341，该消息包含答案但<strong>从未提及</strong> pine-of-glass、PR #108、clickable、defensiveness 或 verbosity。这些信息位于会话更早的位置，在该消息之前 16 条工具调用和工具结果消息处。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">每个问题都遵循措辞规则，确保不会逐字匹配其答案：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">以人们<strong>数周后提问的方式</strong>措辞，并指明主题</li><li style="margin:5px 0;line-height:1.7;"><strong>不携带任何答案内容</strong></li><li style="margin:5px 0;line-height:1.7;">与包含答案的消息之间<strong>不共享连续四个词（中文六个字）</strong></li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">答案通常会在后续被重复——出现在摘要、commit message 或后续会话中。gold 也会列出这些重述，找到其中任何一个都算命中。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">如何在 recall-eval 上评测你的记忆工具</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在一个集合上评估记忆工具需要四个步骤：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">导入集合 sessions*.jsonl 文件中列出的<strong>精确会话记录</strong>。</li><li style="margin:5px 0;line-height:1.7;">逐字提问每个问题一次，使用该集合的语言。</li><li style="margin:5px 0;line-height:1.7;">将每个返回的命中映射到它实际展示的消息，为每个问题写一行 JSON，包含完整的回复字符长度：</li></ol>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>{&quot;id&quot;: &quot;t001&quot;, &quot;hits&quot;: [[{&quot;session_id&quot;: &quot;…&quot;, &quot;message&quot;: 41}], [{&quot;session_id&quot;: &quot;…&quot;, &quot;message&quot;: 7}, {&quot;session_id&quot;: &quot;…&quot;, &quot;message&quot;: 8}]], &quot;chars&quot;: 9120}</code></pre>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">用 score.py 对文件评分，该脚本<strong>仅使用 Python 标准库</strong>：</li></ol>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>python3 score.py thomasmustier-pi-sessions/questions.jsonl hits.jsonl</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">例如，对该集合评分已发布的 funes 1.14.0 的命中结果如下：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>thomasmustier-pi-sessions/questions.jsonl: 100 questions, scored on their first 8 hits. 0 got no hits.
+
+hit@1 hit@5 found@8 MRR questions
+all   38    79    87    0.543 100
+decision 12  17    19    0.646 21
+investigation 22 57 63    0.496 73
+verdict  4   5     5    0.750 6
+
+reply size: median 15,656 chars</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">当<strong>前 8 个命中中</strong>有一个展示了 gold 中列出的消息时，答案算作被找到（found@8）。评分器还报告 hit@1、hit@5 和 MRR，以及中位回复大小。<strong>没有回复大小作为参照，工具可以通过将整个会话记录倾倒进 Agent 上下文来简单膨胀 found@8</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">用一键基线验证 recall-eval</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为验证数据集和 score.py，recall-eval 在 baseline.py 中提供了一个简单的记忆工具。它返回的每个命中都是单条消息，其得分为你提供了比较基准：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>BM25</strong>：使用 SQLite 全文索引的关键字搜索，保留前 8 条消息</li><li style="margin:5px 0;line-height:1.7;"><strong>Reranked</strong>：BM25 的前 30 条消息，由 <strong>BAAI/bge-reranker-v2-m3</strong> cross-encoder 重排序，保留前 8</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">一条命令在全部六个集合上运行两者并评分：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>uv run baseline.py</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">sharegpt 聊天和编码 Agent 会话记录<strong>立即分化</strong>：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在 sharegpt 上，BM25 的前 30 条几乎为每个问题都包含答案，重排序将其带入前 8。</li><li style="margin:5px 0;line-height:1.7;">在编码 Agent 会话记录上，<strong>BM25 的前 30 条对 19% 到 33% 的问题遗漏了答案</strong>，因此重排序器根本看不到它。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">替换其他 cross-encoder（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">uv run baseline.py --rerankers</code>）可以改善排序，但无法恢复这些遗漏。在数据集卡中的五个开源重排序器中：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Qwen3-Reranker-0.6B</strong> 和 <strong>bge-reranker-v2-m3</strong> 在六个集合上平均排名最佳</li><li style="margin:5px 0;line-height:1.7;"><strong>gte-reranker-modernbert-base</strong> 在 funes-memory 上排名最佳</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">五个开源 cross-encoder 对 BM25 前 30 条消息重排序在 funes-memory 上的表现。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在 recall-eval 上评分 funes</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">funes 是我们为编码 Agent 构建的开源记忆工具：它将会话记录本地索引到 Lance 数据集中，为你的 Agent 提供一个召回工具，返回<strong>带有精确来源的逐字段落</strong>。尽管 funes 在本地运行的是同一个紧凑的 gte-reranker-modernbert-base 重排序器（而非更大的多语言版本），但<strong>混合搜索和 Exchange Framing 将 found@8 推得远超单条消息的上限</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>公平警告</strong>：funes 在此数据集上进行了调优，因此这里是它的主场。所有运行和脚本都在 dacorvo/funes-recall-eval 中公开。以下是 funes 1.14.0 在六个集合上的表现：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">funes 1.14.0 在默认设置下（从 30 个候选中重排序 8 个命中）与单条消息基线的对比。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了查看每个组件的贡献，我们还在关闭重排序器或池份额的情况下对 funes 1.14.0 进行了评分，对照同一混合索引在每个集合上的表现，并统计了仅 Exchange Framing 才展示的答案：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Exchange Framing、cross-encoder 重排序和分块类型等权池分配各自在 funes 1.14.0 上的增量贡献。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>混合语义与关键字搜索</strong>。funes 不是对整条消息运行 BM25，而是<strong>对每个 block 进行分块</strong>，将语义搜索（bge-small-en-v1.5，或设置 --multilingual 时使用 multilingual-e5-small）与 BM25 融合以填充其 30 候选池。这能引入用不同词汇表达相同概念的段落：即使关闭重排序器，funes（带 Exchange Framing）在四个编码 Agent 集合上已经达到 <strong>71% 到 86% 的 found@8</strong>。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Exchange Framing（会话上下文帧）</strong>。搜索可能匹配到引出决策的讨论或检查过程，而包含答案的消息是一条简短的用户回复（&quot;go with the second option&quot;）或结束摘要。<strong>附加开启该 exchange 的 prompt、助手的结束消息以及下一个 prompt</strong>，在编码 Agent 集合上大幅提升 found@8（但在 sharegpt 上几乎无效），同时将中位回复大小控制在合理范围。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>本地 cross-encoder 重排序</strong>。一旦混合搜索填满了 30 候选池，用 gte-reranker-modernbert-base 在本地重排序能<strong>在每个集合上提升 found@8，并在六个集合中的五个上提高 hit@1</strong>。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>分块类型等权池分配</strong>。当所有 block 在单一池中竞争时，tool_result 分块会在重排序器运行前挤掉对话内容。<strong>对每种 block 类型（text、thinking、tool_use 和 tool_result）分别运行一次混合搜索并给予等权池份额</strong>，在 funes-memory 和 thomasmustier-pi-sessions 上提升 found@8，在 swe-chat 上变化可忽略不计，在纯文本 sharegpt 上为零变化。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在你的记忆工具上试用 recall-eval，或试用 funes</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果你正在为编码 Agent 构建记忆工具，克隆 huggingface/recall-eval，将你的工具指向其会话列表，然后对命中结果运行 score.py。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果你想让你自己的编码 Agent <strong>跨会话和跨机器</strong>回忆过去的工作，funes 是一个单一本地二进制文件，无需账户或 API key，并可选择同步到你拥有的私有 Hugging Face 数据集。截至 v1.14.0，它原生支持 Windows（ alongside macOS 和 Linux），Google Antigravity（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">funes add agy</code>）加入了 Claude Code、Codex、pi 和 Hermes 的支持列表。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">macOS 和 Linux 安装：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>curl -fsSL https://huggingface.co/buckets/huggingface/funes/resolve/install.sh | sh</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">Windows（PowerShell）安装：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>irm &quot;https://huggingface.co/buckets/huggingface/funes/resolve/install.ps1&quot; | iex</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">然后接入你的 Agent：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>funes add claude</code></pre>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Can Your Agent&#x27;s Memory Find the Answer? Introducing recall-eval · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/recall-eval">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[73分] SPECTER3：面向科学文献检索与专利搜索的嵌入模型家族</title>
     <link>https://huggingface.co/blog/allenai/specter3</link>
     <guid isPermaLink="true">https://huggingface.co/blog/allenai/specter3</guid>
@@ -1228,85 +1320,6 @@ function = &quot;my_package.clean_answer&quot;           # 清理答案文本的
 <p style="margin:0 0 13px 0;line-height:1.75;">两个模型均以 <strong>Apache 2.0 许可证</strong>开放，支持 Hugging Face Transformers、vLLM（快速推理服务）、MLX-VLM（Apple Silicon）和 Docling。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">立即体验：在 Granite Docling V2 Playground 试用，在 Docling Benchmark Explorer 查看对比结果，阅读技术报告了解构建细节。更多信息请访问 docling.ai。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Granite Docling V2: Compact Vision-Language Models for End-to-End Document Conversion · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/ibm-granite/granite-docling-v2-compact-vision-language-models">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[78分] AutoFA：迈向精准的 AI 失败归因分析</title>
-    <link>https://huggingface.co/blog/nvidia/autofa</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/nvidia/autofa</guid>
-    <pubDate>Mon, 30 Nov 2026 13:56:10 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">78 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>NVIDIA 开源的失败模式自动分析工具，双视角（自顶向下分类 + 自底向上发现）设计思路清晰，有量化评测数据与真实案例支撑，对 RL 后训练数据归因和 Agent 评测改进有很强的实践指导价值；不足在于尚属首个版本，部分结论仍依赖 LLM-as-Judge 的可靠性。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>双视角互补架构是核心亮点：</strong> 自顶向下用固定分类学保证跨模型可比性（份额加总100%），自底向上用编码 Agent 自动发现未知失败模式并生成可复用的 Python 检测器，两者交叉验证避免单一方法的盲区</li><li style="margin:6px 0;line-height:1.65;"><strong>失败模式 ≠ 评测分数：</strong> 文章用 CharXiv 和 DeepSWE 两个具体案例说明，同一个聚合分数背后可能是完全不同的机制（如模型学会了「不敢弃权」或「自创规则推翻正确答案」），只有拆解到模式层面才能指导精准干预</li><li style="margin:6px 0;line-height:1.65;"><strong>对 RL 后训练的启发：</strong> 文中明确指出训练数据缺乏「无法判断/none」类样本会导致模型在图表问答中过度自信，以及编码 Agent 删除自己正确测试用例的行为应在 RL reward 中被惩罚——这些都是可直接落地的数据与奖励设计方向</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">一个评测分数告诉你模型失败了，但不会告诉你为什么失败。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评分只告诉你「失败了」，而非「为何失败」</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">一个评测分数只能告诉我们模型<strong>多频繁地失败</strong>，却无法揭示失败的方式和原因。在聚合指标中，一次任务失败看起来都一样——无论模型是误读了图像、利用了评测中的捷径，还是被错误的参考答案所惩罚。然而，每一种失败都对应着不同的干预方式：更好的训练数据、修正后的奖励信号、对评测框架的修改，或者对基准本身的纠正。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>失败分类学（Failure Taxonomy）</strong> 通过将失败组织为一组共享的错误类别来帮助弥合这一差距。然而，预定义的类别往往会掩盖需要不同修复方案的底层机制。此外，随着模型的演进，分类学难以捕捉未知的新型失败模式，使得在没有持续人工监督的情况下很难维护一个全面且可操作的分类体系。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在这篇简短的博客文章中，我们展示了 NVIDIA 如何通过 <strong>AutoFA</strong> 来应对这一挑战——一个用于失败分析的开源工具包，旨在超越聚合分数和静态分类学，迈向对模型如何以及为何失败的更系统性理解。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">什么是失败模式？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>失败模式（Failure Mode）</strong> 是被评估系统在不同轨迹中、有时甚至跨基准反复出现的失败方式中的某种规律性模式。它捕捉的是共享的行为、症状或机制，而非单个错误答案或基准类别。以下两个例子可以让这一概念更加具体：一个是模型回答图表问题的场景，另一个是编码 Agent 的场景。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">示例一：回答基准「通常期望」的答案</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>发生了什么？</strong> CharXiv 要求模型回答关于科学论文中图表的问题。在这里，被检测的模型需要指出哪条线始终位于其他线之上。它正确读取了图表：蓝色超过了黄色，因此没有线保持在最上方，它在推理轨迹中也确实如此表述。然后，它推断基准问题通常会期望一个答案，于是在三次尝试中都指定了黄色的那条线——<strong>展示了当问题确实没有正确答案时无法弃权的能力缺陷</strong>。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 1. CharXiv，Nemotron 3.5 Super VL。引文来自模型的推理过程。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>失败模式：</strong> 当证据没有给出明确答案时，模型会用从基准答案惯例中假设的偏差来替代：例如每道题都应该在标签中有一个正确答案、第一个选项通常是正确答案。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>影响范围：</strong> 它解释了 BabyVision <strong>26%</strong> 的失败、CharXiv <strong>21%</strong> 以及 ChartQA Pro <strong>12%</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>如何改进？</strong> 模型的「视觉」没有问题，但它已经学会了图表问题总是有答案的。我们推测这是因为图表问答训练数据中极少出现「无」或「无法判断」。包含「none」「cannot tell」等答案的数据可以直接针对这一习惯进行教学。<strong>更多同类型的图表数据并不会解决问题。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">示例二：发明任务从未声明的规则</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>发生了什么？</strong> DeepSWE 给编码 Agent 提供真实仓库中的功能需求。在这里，GLM-5.3 被要求让脚本语言改变字符串中的一个字符。读取 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">s[-1]</code> 返回最后一个字符。然而，Agent 做了一个假设——<strong>负数位置禁止用于赋值/写入</strong>，从数组操作中复制了这条规则（步骤 1）。基于这个假设，它随后删除了自己的测试（步骤 3），并在恰好是该测试用例的隐藏测试上失败了。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 2. DeepSWE v1.1，GLM-5.3。引文来自 Agent 的推理过程。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>失败模式：</strong> 当规范不存在时，Agent 用自身更严格的规则填补空白，这些规则通常从附近代码或知识中借用，并且会<strong>针对相反证据（包括自己的测试）进行辩护</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>影响范围：</strong> 它是 GLM-5.3 在 DeepSWE 上最常见或第二常见的失败原因（35 次失败中有 9 次），Kimi K3（47 次中 10 次）和 Qwen 3.8（48 次中 10 次）。<strong>Kimi K3 在同一任务上发明了完全相同的规则。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>如何改进？</strong> Agent 两次得到了正确答案——在读取行为中和在自己的测试中——然后说服自己放弃了。应该用故意包含规范空白的训练任务来训练，其隐藏测试奖励与现有代码的一致性。<strong>删除失败测试也应要求提供理由，且几乎不应获得 RL 奖励。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">好的失败模式定义是什么样的？</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>它解释了相当比例的失败。</strong> 答案惯例偏差解释了 CharXiv 21% 的失败。</li><li style="margin:5px 0;line-height:1.7;"><strong>它的定义是明确的。</strong> 评审者在「何时发生」上达成一致，且不与其他模式重叠。</li><li style="margin:5px 0;line-height:1.7;"><strong>它暗示了下一步该做什么</strong>，如两个示例所示。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">接下来，我们描述如何通过各个维度进行评估和估计。但首先，让我们了解 AutoFA 的工作原理。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">AutoFA 如何工作</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">AutoFA 通过<strong>两个互补的视角</strong>来分析评测运行。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">自顶向下分类（Top-down Taxonomy Classification）</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">覆盖已知的失败模式。<strong>一个 Agent 化的评审（Agentic Judge）</strong> 为每次失败的尝试从固定分类学中指定一个主要原因，并指明责任方：模型、框架还是任务及其评分器。每个分类都基于证据：评审引用支持性的轨迹事件和评分器输出，在证据不足时弃权，并标记落在现有分类学之外的失败。<strong>第二次审查环节</strong>验证每个分类，可以确认、修改或撤回。我们采用 Scale AI 的「Model or Harness? An Interaction-Centric Taxonomy for Localizing Agent Failures」中引入的分类学和定义作为起点，并通过跨模型和基准的迭代自底向上分析，逐步扩展分类学以纳入新发现的失败模式。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">自底向上发现（Bottom-up Failure Discovery）</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">寻找<strong>未知之未知</strong>——即分类学尚未命名的失败模式，通常特定于某个模型或基准。它通过一个<strong>自动研究循环（Auto Research Loop）</strong> 运作：编码 Agent 分析轨迹、假设反复出现的失败机制，并将其实现为可复用的 Python 检测器，通常利用基于 LLM 的分类器。检测器会接受评估（见下文），并基于结果迭代优化假设。<strong>只有可靠识别预期失败模式并解释可观比例已观察失败的检测器才会被纳入最终报告。</strong></p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 3. AutoFA 如何分析评测运行。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">两个视角产生互补的结果。<strong>分类学</strong>为每个失败分配恰好一个标签，追溯到模型从未恢复的最早错误，因此份额加总为 100%，可以直接跨模型和基准进行比较。<strong>自底向上发现</strong>则生成可复用的失败检测器，可在成功和失败的尝试上同时运作，并沿三个维度评估：覆盖率、精确度和一致性（被标记的尝试是否确实展示了假设的失败机制）。由于检测器以可执行代码实现，<strong>相同的检查可以在后续模型检查点上重新运行</strong>，实现对失败模式的系统性追踪。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">两个视角互相校验</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们首先在四个视觉基准上运行了 Scale AI 的分类学：BabyVision（测试视觉推理）和三个图表基准 ChartMuseum、CharXiv 和 ChartQA Pro。它给出了一个一致的地图：<strong>感知观察问题居首</strong>，平均 <strong>55%</strong> 的失败始于误读图像（图 4）。它还识别了基准和评分器的潜在问题：<strong>8%</strong> 是任务或评分器缺陷。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 4. 按 Scale AI 分类学统计的各基准主要失败原因。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">Scale AI 的分类学故意保持宽泛，以实现跨模型和基准的一致比较。在 BabyVision 上，<strong>一个类别「观察失败」占了 89% 的失败</strong>。虽然这告诉我们模型误解了视觉信息，但对底层机制或如何解决几乎毫无揭示。<strong>自底向上发现通过分析轨迹、识别反复出现的失败机制并将其操作化为可测试的检测器，提供了更细粒度、更可操作的视角。</strong> 在 BabyVision 上，它揭示了多个不同的感知失败模式：幻觉化图像中不存在的空间布局或结构（如 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">invented_grid_structure</code>）、错误估计数量和尺寸（如 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">overestimates_cube_stack_heights</code>），以及幻觉化物体或其属性。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这种自底向上发现还识别了示例一中描述的失败模式——模型过度依赖基准答案惯例中的假设偏差（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">answer_convention_overrides_evidence</code>）。虽然初始分类学是一个良好的起点，但它将 CharXiv 的大部分观察失败归入一个桶中（<strong>58%</strong>）。自动发现则进一步指出：模型改进可以具体从额外的训练数据开始，教模型如何弃权并以「none」作答，或引入询问布局细节、量化和物体组成的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;question, answer&gt;</code> 对。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">持续演进的分类学</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们将这些发现转化为新的、持久的失败模式。<strong>AutoFA 分类学版本 1 新增了 13 个</strong>：5 个命名了什么被误读（布局或结构、物体或属性、数量或关系、文本、视觉关联），6 个拆分推理失败，以及 2 个评分器缺陷（错误参考、有效等价答案被拒绝）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在相同的失败集合上（图 5），版本 1 将 BabyVision 宽泛的观察错误类别（89%）分解为更具体的失败模式：<strong>布局或结构的误读（43%）、物体或属性（31%）、数量（11%）</strong>。相比之下，CharXiv 最常见的失败模式涉及<strong>数量（38%）</strong>，暗示了不同的修复优先级。细粒度分类学还揭示了基准本身的缺陷：<strong>CharXiv 11% 的失败归因于错误的参考答案</strong>而非模型错误。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 5. Nemotron 3.5 Super VL 的相同失败尝试，分别用 Scale AI 分类学（前）和 AutoFA 版本 1（后）标注。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">在你的评测中看到了分类学遗漏的失败模式？请在 GitHub 上提交 Issue，附上描述和示例轨迹。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">我们如何评估 AutoFA</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们用三个指标对每个失败模式检测器进行评分，以基准自身的通过/失败结果作为真实值：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>精确度（Precision）</strong>：被标记尝试中实际失败的比例，重新缩放至 30% 失败率以便不同失败率的基准之间公平比较。</li><li style="margin:5px 0;line-height:1.7;"><strong>覆盖率（Coverage）</strong>：检测器标记的失败尝试占总失败尝试的比例。</li><li style="margin:5px 0;line-height:1.7;"><strong>一致性（Adherence）</strong>：被标记尝试中确实展示了声称行为的比例，由 LLM 评审在样本上检查。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们将 AutoFA 与一个起始基线进行比较——一个编码 Agent 用同样的标准、分类器和评审，<strong>一次性为相同失败编写检测器</strong>。AutoFA 发现了 <strong>31 个「优质」失败模式</strong>（图 6 左），其声明在审查中的匹配一致性为 <strong>78% 至 90%</strong>，而基线仅为 <strong>60% 至 69%</strong>（图 6 右）。<strong>一致性至关重要</strong>，因为一个捕获了正确尝试但给出错误解释的检测器会引导团队走向错误的修复方向，或者当失败模式描述与轨迹不匹配时给从业者造成困惑。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 6. AutoFA 与一次性 Agent 基线在 Nemotron 3.5 Super VL 的相同 4,110 次失败尝试上的表现。左：评级为「优质」的失败模式数量。右：LLM 评审发现声称行为的采样匹配。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">精确度对两者相似（<strong>0.75 至 0.97</strong>）。在三个指标的几何平均值上，AutoFA 在每个基准上都领先——从 BabyVision 上的 <strong>0.91 对 0.61</strong>，到 ChartQA Pro 上的 <strong>0.63 对 0.59</strong>（后者中任务缺陷限制了任何模型侧检测器的上限）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">除了每个基准单独运行外，我们还将每种方法在四个基准合并后的数据集上各运行一次：对相同的 4,110 次失败尝试进行单次合并运行。在那里两者在几何平均值上打平（<strong>0.75</strong>），但原因不同。基线的五个宽泛检测器捕获了更多失败（<strong>63% 对 53%</strong>），而 AutoFA 的检测器在审查中表现更好（一致性 <strong>0.88 对 0.75</strong>）并包含 <strong>7 个优质失败模式</strong>，基线为零。<strong>平局掩盖了真正重要的差异：基线标记的内容中有四分之一与其检测器声称的不符。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为协作而设计</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文中的失败模式来自少数模型和基准。每个评估其他模型、框架和基准的团队都会发现我们尚未见过的机制。<strong>AutoFA 的设计使得每次分析都建立在上一次的基础上，无论由谁运行。</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>跨运行复用检测器。</strong> 检测器是代码，因此它们比发现它们的运行更长寿。通过 CLI 菜单中的「Continue from Library」或传入运行 ID，从之前的检测器开始新的分析，检查某个失败模式在下一个检查点上是否消失。随着反馈的涌入，我们计划维护一个<strong>开放的专业检测器库</strong>，例如一个针对 CharXiv 误读的专用检测器，能捕获该基准超过一半的失败。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>共同决定修复方案。</strong> 一旦拥有数据、奖励或框架的所有者查看证据，失败模式就变得有用。用「autofa serve」托管报告，将运行发布为工作文档，并为队友留下关于行动方向的备注。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>扩展分类学。</strong> 版本 1 来自自底向上发现。如果你的评测显示了它遗漏的失败模式，请在 GitHub 上提交 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">failure-mode-proposal</code> Issue，附上描述和示例轨迹，以便在下一版本中考虑纳入。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">要试用，请克隆 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">github.com/NVIDIA/AutoFA</code>，在 Claude Code 或 Codex 中打开，让 Agent 阅读 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">AGENTS.md</code> 并分析你的运行。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 7. AutoFA 的主菜单。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">路线图</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">这是 AutoFA 的首个版本，我们还有许多想构建的内容。我们的路线图包括：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>数据与 RL 归因：</strong> 将失败模式与导致它们的训练数据和奖励信号连接起来，使我们能够设计和验证针对性的干预措施，如示例 1 和 2 中建议的那样。</li><li style="margin:5px 0;line-height:1.7;"><strong>框架特定的失败检测：</strong> 扩展对源于框架的失败的覆盖，如过早执行终止或上下文压缩期间的信息丢失。</li><li style="margin:5px 0;line-height:1.7;"><strong>能力级失败分析：</strong> 将失败模式映射到特定能力，以回答诸如「浏览器和网页任务中的主要失败机制是什么？」等问题。</li><li style="margin:5px 0;line-height:1.7;"><strong>社区驱动的分类学扩展：</strong> 建立端到端的贡献工作流，使社区能够提出、验证并将新失败模式及其可复用检测器集成到分类学中。</li><li style="margin:5px 0;line-height:1.7;"><strong>开放失败分析报告：</strong> 与更广泛的研究社区分享对开放模型的系统性失败分析。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">基准将继续告诉我们模型表现如何。<strong>AutoFA 的目标是以能够指导下一步训练内容的粒度来解释它们为何失败。</strong></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>感谢所有有耐心发送反馈并与我们一起试用的早期用户：Pascal Berard、Grzegorz Chlebus、Ricardo Da Silveira Cabral、Alessio Devoto、Ellie Evans、Zoe Faul、Paul Furgale、Harshil Kotamreddy、Frederic Lafrance、Gosia Lazuka、Linda Liu、Giulio Lovisotto、Elisa Martinez Abad、James Nolan、Jesse Oliver、Aalhad Patankar、Krzysztof Pawelec、Wahidur Rahman、Riccardo Roveri 和 Velen Wu！</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：AutoFA: Towards Targeted AI Improvement · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/nvidia/autofa">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
