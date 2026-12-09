@@ -7,6 +7,71 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/simon-willison.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[61分] dbshare.town：通过 AT Protocol 与 Bluesky 发布 SQLite 数据库的巧妙实践</title>
+    <link>https://simonwillison.net/2026/Dec/9/dbshare-town/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/9/dbshare-town/</guid>
+    <pubDate>Wed, 09 Dec 2026 04:01:29 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">61 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>10</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Simon Willison 以第一人称实操视角拆解了一个去中心化文件托管的巧妙架构设计，对理解 AT Protocol 的工程潜力和「内容托管责任外包」模式有较高实践启发价值，但与 AI Agent/RSI 核心方向关联较弱，属于优秀工程随笔而非重磅技术突破。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>去中心化文件托管的责任转嫁模型：</strong> dbshare.town 将文件存储在用户自己的 PDS 上，平台本身仅作为聚合工具，内容审核与 DMCA 责任被「外包」给用户选择的提供商——这大幅降低了开发者上线服务的法律门槛</li><li style="margin:6px 0;line-height:1.65;">AT Protocol 的 CORS 开放策略使纯前端应用可直接读写用户 PDS：无需后端代理，浏览器端 JS 即可通过 Datasette Lite 等工具直接查询托管在 PDS 上的 SQLite 数据库，这对轻量级数据分享应用的架构设计极具参考价值</li><li style="margin:6px 0;line-height:1.65;"><strong>Spaces 机制与细粒度权限控制：</strong> AT Protocol 新增的 Spaces 允许用户在 PDS 内创建私有命名空间并按用户/组授权访问，为去中心化场景下的隐私数据共享提供了原语级支持</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>dbshare.town</strong> 由 Alex Garcia 开发，是一个基于 Bluesky 的 AT Protocol 分布式社交网络之上分享 SQLite 数据库的全新平台。AT Protocol 主要用于社交媒体帖子、图片和视频的发布，但其底层的 <strong>PDS（Personal Data Server，个人数据服务器）</strong> 机制同样可以托管其他类型的文件，而且该协议积极支持对不同格式的实验性探索。dbshare.town 利用这一特性将公开的 SQLite 数据库文件直接存储在用户自己的 PDS 上，同时借助于 12 月 1 日进入公测阶段的 <strong>Spaces 机制</strong>，还支持私有数据库的分享。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">以下是作者登录后的界面截图（原文配图）。作者分享了一份整理为 SQLite 数据库的<strong>纽约松鼠普查数据</strong>副本。可以在 dbshare.town 上看到对应页面，但需要注意：<strong>实际数据存储在作者自己的 PDS 上</strong>。如果点击「Open in Datasette Lite」链接，会得到如下 URL：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>https://lite.datasette.io/?url=https%3A%2F%2Fshimeji.us-east.host.bsky.network%2Fxrpc%2Fcom.atproto.sync.getBlob%3Fdid%3Ddid%253Aplc%253Akft6lu4trxowqmter2b6vg6z%26cid%3Dbafkreide26nce64d5hprjsb24o24m2ha4hsa6uuo5ejzkfbes2b6hih2py%26name%3D%2F3n46v7zz7ud2d.db</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">解码后为：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>...?url=https://shimeji.us-east.host.bsky.network/xrpc/com.atproto.sync.getBlob?did=did%3Aplc%3Akft6lu4trxowqmter2b6vg6z&amp;cid=bafkreide26nce64d5hprjsb24o24m2ha4hsa6uuo5ejzkfbes2b6hih2py&amp;name=/3n46v7zz7ud2d.db</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">这个用于从 PDS 获取 SQLite 数据库文件的 URL 是<strong>稳定的</strong>——<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">?did=</code> 是作者的身份标识，<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&amp;cid=</code> 是内容哈希。作者表示不确定 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&amp;name=</code> 参数的用途，因为在 getBlob 文档中并未列出——也许它只是为了确保 URL 以 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">.db</code> 结尾？</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Bluesky 的 PDS 开放了 CORS 头</strong>（已通过作者的 CORS fetch tester 工具确认），这意味着像 Datasette Lite 这样的客户端 Web 应用可以<strong>直接访问托管在 PDS 上的文件</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将文件托管外包给他人</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为他人托管文件是一项充满风险的业务，尤其是作为免费的、由志愿者运营的服务。一份关于 Mastodon 实例运营者潜在法律陷阱的指南，很好地描述了其中涉及的挑战。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">将文件托管在 PDS 中的一个巧妙之处在于：<strong>内容审核和 DMCA 下架通知的复杂性与法律责任被外包给了用户自己选择的提供商</strong>。像 dbshare.town 这样的应用作为工具和聚合器运作，但本身不负责托管内容。这使得更多人可以构建有趣的文件存储与分享应用，而<strong>无需在服务上线前聘请律师</strong>！</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">工作原理详解</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">用户使用 AT Protocol handle（作者的是 simonwillison.net）登录 dbshare.town——这会重定向到你的宿主服务器（很可能是 Bluesky 本身），并呈现授权对话框。请注意，它请求了对 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">town.dbshare.vault</code> 的 <strong>Spaces 访问权限</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果查看 dbshare.town/client-metadata.json 文件，可以看到它请求的编码范围（scopes），格式化后如下：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>atproto
+repo:town.dbshare.database
+repo:town.dbshare.like
+repo:town.dbshare.profile
+blob:application/x-sqlite3
+blob:image/*
+space:town.dbshare.vault
+?collection=town.dbshare.database
+&amp;action=read_self
+&amp;action=create
+&amp;action=update
+&amp;action=delete
+&amp;manage=create</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">repo:town.dbshare.</code> 范围定义了用户仓库中的<strong>集合（collections）</strong>——顺带一提，用户的仓库是一个「内容寻址的 Merkle 树」——应用程序可以向其中写入数据。<strong>你公开分享的数据库就存储在这里——在你自己的 PDS 上，而非 dbshare.town 的服务端</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">blob:</code> 范围定义了应用可以上传的文件类型——这里是 SQLite 数据库文件和任意类型的图片。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">space:town.dbshare.vault</code> 部分有专门的文档说明。<strong>Space 本质上是 PDS 内的一个命名空间</strong>，你可以控制对它的访问权限——默认是私有的，但可以将特定 AT Protocol 用户（或用户组）授权访问。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">支持 CORS 的文件上传</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">作者通过 dbshare.town UI 上传了一个新文件，并使用「copy as curl」功能抓取了浏览器发出的请求。<strong>上传的数据直接通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">com.atproto.repo.uploadBlob</code> 方法发送到作者的 PDS</strong>：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>curl &#x27;https://shimeji.us-east.host.bsky.network/xrpc/com.atproto.repo.uploadBlob&#x27; \
+-X &#x27;POST&#x27; \
+-H &#x27;Content-Type: application/x-sqlite3&#x27; \
+-H &#x27;Accept: */*&#x27; \
+-H &#x27;Authorization: DPoP eyJ0e...&#x27; \
+-H &#x27;Sec-Fetch-Site: cross-site&#x27; \
+-H &#x27;Sec-Fetch-Mode: cors&#x27; \
+-H &#x27;Origin: https://dbshare.town&#x27; \
+-H &#x27;Content-Length: 835584&#x27; \
+-H &#x27;DPoP: eyJhb...&#x27; \
+-H &#x27;Priority: u=3, i&#x27; \
+-H &#x27;atproto-accept-labelers: did:plc:ar7c4by46qjdydhdevvrndac;redact&#x27; \
+--data-raw $&#x27;SQLite format 3\x00\x10\x00...&#x27;</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>能够使用 Bluesky / AT Protocol 登录任何 Web 应用，然后让该应用将文件上传直接推送到你的 PDS</strong>（通过支持 CORS 的 API，因此无需应用代理文件上传），这感觉是一项非常有用的能力。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">标签：sqlite, datasette-lite, alex-garcia, cors, bluesky</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：dbshare.town publishes SQLite databases via AT Protocol and Bluesky · <a href="https://simonwillison.net/2026/Dec/9/dbshare-town/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[15分] Datasette JSON API 介绍（Datasette Advent Day 8）</title>
     <link>https://simonwillison.net/2026/Dec/8/the-datasette-json-api/</link>
     <guid isPermaLink="true">https://simonwillison.net/2026/Dec/8/the-datasette-json-api/</guid>
@@ -429,39 +494,6 @@
 <p style="margin:0 0 13px 0;line-height:1.75;">这是 Simon Willison 于 2026 年 12 月 4 日发布的一篇链接博客文章。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">标签：youtube（74）、datasette（1,596）、webassembly（139）、pyodide（54）、datasette-lite（30）</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Datasette in WebAssembly using Datasette Lite (Datasette Advent Day 4) · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/4/datasette-lite/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[16分] Simon Willison 十一月赞助商专属月报摘要</title>
-    <link>https://simonwillison.net/2026/Dec/4/november/</link>
-    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/4/november/</guid>
-    <pubDate>Fri, 04 Dec 2026 18:48:52 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">16 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>2</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>2</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>2</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一篇付费订阅通讯的目录索引页，仅列出本月话题标题（如 Claude Fable 5.2 体验、Riemann 假说被 Claude 辅助解决等），无任何实质内容展开，属于纯导航/引流性质页面，信息密度极低。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>话题线索值得关注但无正文：</strong> 列出的「三个月内三个 LLM 拐点」「Claude 辅助解决 Riemann 假说」「编码 Agent 外部沙箱」等标题暗示了 2026 年 11 月的重要事件方向，但本文仅为目录条目，无任何论据或数据。</li><li style="margin:6px 0;line-height:1.65;"><strong>付费墙模式下的内容可见度有限：</strong> Simon Willison 以每月 10 美元的赞助模式提供深度月度简报，本文本身只是广告入口，无法评估其订阅内容的实际质量与深度。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Simon Willison 的 Weblog</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>通讯简报</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">赞助商：Oracle——通过 MCP 让你的 AI 拥有一个所有工具共享的第二大脑。立即构建。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">2026 年 12 月 4 日</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我刚发出了十一月期的赞助商专属月度通讯。如果你是赞助者（或现在就开始赞助），可以在此处查看。本月内容包括：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>AIE Code Summit 上的 LLM 拐点</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>LLM 对工程的影响——来自 Lenny&#x27;s Podcast</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>我使用 Claude Fable 5.2 的一个月体验</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>编码 Agent 的外部沙箱机制</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>Claude 帮助解决了 Riemann 假说</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>十一月的模型发布汇总</strong></li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">十月份的通讯可在此处预览，了解订阅内容的大致风格。每月支付 10 美元，即可比免费副本提前一个月阅读！</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">发布于 2026 年 12 月 4 日下午 6:48</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">近期文章</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>基于 Cohere Transcribe 2 的实时转录 Web 应用</strong> — 2026 年 12 月 7 日</li><li style="margin:5px 0;line-height:1.7;"><strong>Lenny&#x27;s Podcast：编码已被解决——接下来怎么办？</strong> — 2026 年 11 月 29 日</li><li style="margin:5px 0;line-height:1.7;"><strong>代码驱动的 AI 插图比专用图像模型生成的图片更有用</strong> — 2026 年 11 月 28 日</li><li style="margin:5px 0;line-height:1.7;"><strong>十二个月内的三个 LLM 拐点</strong> — 2026 年 11 月 24 日</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">这是 Simon Willison 于 2026 年 12 月 4 日发布的一则笔记。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>标签：newsletter</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">月度简报服务：每月赞助 10 美元，获取当月最重要的 LLM 进展精选邮件摘要。「付钱让我给你发更少的内容！」——赞助与订阅入口。</blockquote>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：November sponsors-only newsletter · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/4/november/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
