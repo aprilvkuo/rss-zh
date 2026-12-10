@@ -236,6 +236,55 @@ tts.save(&quot;annyeong.wav&quot;, &quot;안녕하세요, 저는 포논이에요
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Phonon TTS now speaks 15 languages · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/phonon-15-languages">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[60分] Color 利用开源模型加速 Beta 版语音助手开发</title>
+    <link>https://huggingface.co/blog/color-speech</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/color-speech</guid>
+    <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">60 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>8</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇工程实践复盘，核心亮点是端点检测模型替换（Smart Turn v3.2 替代 LiveKit 多语言模型）和 TTS 唇形同步管线优化的详细量化数据，对语音 Agent 开发者有直接参考价值；但整体属于产品合作博客，非前沿研究，信号强度有限。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>端点检测替换的实证收益：</strong> Smart Turn v3.2 仅 8.68 MB（缩小 98%），等待时间降 61%，过早接管率从 33% 降至 25%，启动耗时从 1.63s 压到 178ms——这是可直接复用的工程经验</li><li style="margin:6px 0;line-height:1.65;"><strong>TTS 部署去 Fork 化：</strong> 用一个 11 KB speaker profile 替代多 GB 自定义 vLLM-Omni 镜像，实现声音跨轮次连续性同时保持上游可升级性，对任何需要定制音色又要跟进开源迭代的团队都是好范式</li><li style="margin:6px 0;line-height:1.65;"><strong>唇形同步管线优化：</strong> 从每 40ms 做一次 GPU forward 改为每 200ms 批量处理（5 帧），并引入最多 3.2s 历史 + 200ms 前瞻上下文，H100 上 8 并发中位延迟从 23s 降至 7.6s，对齐一致率从 33% 升至 93%</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">用开源模型加速 Color Beta 版开发</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">周三了，你妈周六生日。想象一下有人提前跟你提了一嘴，然后帮你订好了她最喜欢的那家餐厅靠窗的位子——在你开口之前就已经搞定了。<strong>这就是 Color 在做的事。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然后她把这个消息分享给你，你的反应大概是&quot;嗯，晚餐听起来不错……你能帮我查一下我姐几点到吗？&quot;如果 Color 只在你说了&quot;不错&quot;之后的停顿处才响应，她就完全错过了你真正要表达的重点。人类口语对话是嘈杂的、断续的、迂回的。<strong>一个真正有用且有同理心的助手应该关注完整的句子和论点，而不是只抓住几个词就做出反应。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们正在打造 Color——一个属于你的 AI 守护者。她拥有个性、声音，以及一种不同于任何其他 AI Agent 的关怀方式。Color 会记住对你重要的事，在你开口之前就能处理好各种事务。我们的目标是让你能把手机放到一边，放松下来，专注于生活中真正重要的人和事。<strong>这需要极高的情商，包括在实时对话中的表现。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">基于 Hugging Face S2S 框架的语音管线设计</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们将 Color 的语音管线设计建立在 <strong>Hugging Face 的 speech-to-speech（S2S）框架</strong>之上。这让我们能够替换系统中的不同组件——比如端点检测模型（轮次判定器）或 STT/TTS 推理引擎——并观察它们在真实对话中的表现，从而最大化用户体验质量并对齐产品方向。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在集成 S2S 框架各模块的同时，我们保留了核心的 <strong>LiveKit Agents 编排管线</strong>来处理房间管理、工具调用和打断逻辑。我们适配了 Hugging Face 的 analyzer 来对接 Pipecat 的 Smart Turn 模型，并将其 HTTP client 用于流式语音生成。最终成果是一个高性能模块化系统，让我们能够灵活调节 Color 何时响应用户以及响应时的声音表现。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">得益于框架的模块化和开源语音 AI 生态的活跃度，我们可以随着新开源模型的涌现持续改进产品。以下是 HF S2S 框架在构建这一架构中发挥关键作用的几个实例。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">用户与 Color 对话时发生了什么（系统流程拆解）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">当 <strong>Silero VAD</strong> 模型检测到用户语音时，我们开启一条到 ASR 引擎的音频流，ASR 将转写增量发送到后端。当检测到停顿时，缓冲音频被传递给端点检测模型进行评分，同时 ASR 完成最终转写。<strong>我们的 Agent 同时使用两者的结果和等待策略来决定何时接管轮次。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Color 的语音响应由 <strong>vLLM-Omni 引擎</strong>驱动，运行一个 CustomVoice Qwen3-TTS checkpoint，并由 <strong>Charsiu 神经对齐模型</strong>实时对齐生成音素以驱动唇形同步。所有这些模型都是开放权重的，LiveKit 和 vLLM 项目都是开源软件。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">让 Color 听懂停顿</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在我们的 Alpha 版本中，Silero VAD 检测到停顿时，LiveKit 的多语言端点检测模型会读取转写内容来判断轮次是否结束。<strong>但这让我们无法区分一个坚定的&quot;是&quot;（轮次结束）和一个犹豫的&quot;嗯&quot;（后面还有话要说）</strong>，导致过多的虚假轮次结束事件。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">新设计中，Silero 仍然负责门控短暂静默期，但 <strong>Pipecat 的 Smart Turn v3.2 模型</strong>分析用户音频来理解他们的说话方式——不仅仅是说了什么——同时 Qwen3-ASR 完成语音转写。除了实现声学端点检测之外，它还轻得多：<strong>我们使用的 Smart Turn ONNX 模型仅 8.68 MB，比 LiveKit 多语言模型 checkpoint 小 98%。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们进行了一项配对实验：将相同录音实时播放通过两套系统，保持声学降噪管线和转写后端启用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 指标 | 原 LiveKit 端点检测模型 | 新 Smart Turn 端点检测模型 |<br/>|------|------------------------|---------------------------|<br/>| Agent 等待检测器调用的中位时间 | 92 ms | 36 ms |<br/>| 从最后一个语音样本到 Color 接管轮次的中位时间 | 585 ms | 529 ms |<br/>| 在连续语句中 Agent 在说话者恢复前就接管的占比 | 33% | 25% |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>对于实时响应式语音管线来说，这是一个巨大的差异：等待检测器的时间减少了 61%（整体响应更快），过早轮次处理率降低了 25%（更少打断、更少因截断响应浪费的 token）。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">更小的端点检测模型还让我们语音输入路径（本地音频处理和轮次检测）在速度和资源效率上大幅提升：启动时间从 <strong>1.63 秒降至仅 178 毫秒（减少 89%）</strong>，处理一分钟音频的 CPU 时间从 <strong>6.33 CPU-秒降至 3.45 秒（减少 45%）</strong>——这是实时管线中一个关键环节。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在 vLLM-Omni 上大规模部署 Color 的声音</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在之前的系统中，我们使用了一个打过补丁的 vLLM-Omni 推理引擎来服务自定义 Qwen3-TTS checkpoint——该模型基于 Color 的声音训练，以特殊方式定制以保持跨轮次的音色连续性，避免 AI 语音系统中常见的那种刺耳语调跳跃。这能工作，但要求我们维护自己的 vLLM-Omni fork，自定义镜像落后于上游版本，每次升级都需要耗时工作。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们切换到了 <strong>HF S2S Qwen 语音客户端</strong>，它已经兼容独立的推理引擎如 vLLM-Omni。我们只需要用微调后的音色 checkpoint 和 speaker embedding anchor 定制那一层，就能在同一用户会话中保持跨轮次的音色连续性。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我们不再重建自定义镜像，而是将 Color 的声音 speaker embedding（来自微调 Qwen3-TTS checkpoint）连同参考音频编码打包成一个仅 11 KB 的 speaker profile——而不是多 GB 的自定义 vLLM-Omni 镜像。</strong>这让我们能保持使用原版 vLLM-Omni 镜像，轻松升级到最新版本，并在每条回复的各个 chunk 之间以及会话内跨轮次保持解码器上下文。简而言之，<strong>Color 的声音现在跟着模型数据走，我们退役了自己的私有引擎 monkey patch。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">让 Color 的嘴唇和声音同步</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">试着大声说&quot;妈&quot;：你的嘴唇在第一个&quot;m&quot;时闭合，元音时张开，然后再次闭合。<strong>大多数 TTS 系统不会将生成的音频与可用于驱动动画系统的音素信息配对。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了在不增加管线延迟的情况下为 Color 做唇形动画，我们在 TTS 服务旁边运行 <strong>Charsiu</strong>——一个基于 wav2vec2 的神经对齐模型。该模型估计每个音素在音频中出现的时间点，我们将这些声音映射到 viseme（嘴型），这个过程称为对齐。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的第一版实现是每产生 40ms 语音就做一次前向传播。这意味着每秒每个说话者 <strong>25 次 GPU 调用</strong>，每次都在模型还没听到后续内容时就试图预测嘴型——这过于激进，也导致唇形同步质量差。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">随后我们优化了服务管线，保持 40ms 分辨率不变，改为<strong>每 200ms 音频（5 帧）执行一次 GPU pass</strong>，使用最多 <strong>3.2 秒的近期音频</strong>和最多 <strong>200ms 的前瞻音频</strong>（让嘴唇能&quot;听到&quot;过去和未来的语音）。每个音频帧随后携带自己的 viseme 发送到客户端。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在同一块 H100 GPU 上同时运行 8 个请求的情况下，<strong>完整对齐回复的中位交付时间从 23 秒降至 7.6 秒（减少 67%）</strong>。额外上下文也带来了质量提升：在 Color 声音录音的测试集上，实时对齐与事后对齐的一致性从 <strong>33% 升至 93%</strong>（跨所有语音帧）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结语</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们要感谢 Andi Marafioti 和 Hugging Face 团队在构建丰富的开源语音工具与模型生态方面付出的努力和用心，以及在我们构建 Color 的过程中与我们一起思考这些问题。我们想要的那种 AI 会记住周六很重要，给你时间把话说完，帮你处理好餐厅预订和生活抛给你的其他一切事务。<strong>我们迫不及待想让你认识你的 Color。</strong></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Accelerating Color’s beta development with open models · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/color-speech">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[66分] 欧盟AI办公室「有害操纵」评估的开放标准化报告发布</title>
     <link>https://huggingface.co/blog/evaleval-eu-ai-office</link>
     <guid isPermaLink="true">https://huggingface.co/blog/evaleval-eu-ai-office</guid>
@@ -1294,78 +1343,6 @@ print(response.choices[0].message.content)</code></pre>
 <h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">总结</h3>
 <p style="margin:0 0 13px 0;line-height:1.75;">我们非常高兴能与千问团队合作发布 Qwen4-35B-A3B——一个面向本地部署的高质量中等规模模型。我们期待看到你们用它创造出什么，快来试试吧！</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Welcome Qwen 4: Cutting-edge intelligence on-device · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/qwen4">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[71分] EVA-Bench 扩展多语言评测：英文分数无法告诉你的事</title>
-    <link>https://huggingface.co/blog/ServiceNow-AI/eva-bench-goes-multilingual</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/ServiceNow-AI/eva-bench-goes-multilingual</guid>
-    <pubDate>Wed, 02 Dec 2026 15:06:47 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">71 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>ServiceNow-AI 团队对 EVA-Bench 的多语言扩展，覆盖 9 种语言 × 213 个企业场景，揭示英文排名在多语言下完全失效、日韩语准确率暴跌等硬数据，属于中等偏上质量的评测扩展工作，但本质是已有基准的横向平移而非全新范式。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>英文排名在多语言下不可迁移：</strong> Cartesia 和 ElevenAgents 在英文准确率领先，日语却跌至末位，暴露了当前语音 Agent 对非拉丁语系的严重脆弱性</li><li style="margin:6px 0;line-height:1.65;">日韩语准确率断崖式下降（EVA-A pass@1 平均低于英文 35/26 分），核心瓶颈在于字母-数字同音歧义、性别语法一致性和跨语言实体识别</li><li style="margin:6px 0;line-height:1.65;">没有任何系统在全部 9 种语言中准确率超过 12%，这对需要多语言覆盖的企业部署构成实质性警告</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">背景与动机</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">目前绝大多数语音 Agent 基准测试（包括 EVA-Bench 的原始版本）仅在英语环境下评估 Agent 的表现。然而，企业级语音 Agent 通常需要服务多种语言的来电者，而这些场景下会出现英语评测中永远不会遇到的挑战：Agent 可能混淆发音相同的字母和数字、使用与其配置性别不匹配的动词形式，或者篡改来电者用印地语逐字拼出的英文产品名称。<strong>纯英语评估从不向 Agent 呈现这些情境，因此无法衡量语音 Agent 处理它们的能力。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">今天，ServiceNow-AI 团队发布了 EVA-Bench 的多语言扩展版本 <strong>EVA-Multilingual</strong>，覆盖全部 213 个企业场景、9 种语言（英语 + 8 种其他语言）。本文描述了语音 Agent 面临的特定语言挑战、对 EVA 数据和指标所做的改动、评测中暴露的错误示例，以及六个语音 Agent 系统的结果。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">语音 Agent 的多语言挑战</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">部分语音 Agent 挑战是与语言无关的，例如正确调用工具和 manages turn-taking（轮流发言管理）。但另一些挑战取决于所使用的语言，在纯英语评估中不会出现。此次多语言版本针对以下三类特定语言挑战：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>实体识别。</strong> 字母、数字、日期和电话号码在每种语言中的发音不同，且部分发音存在重叠。例如在日语中，字母 Q 和数字 9 都可以读作 kyū。来电者可能使用其母语的字母名称来拼写姓名，但系统中存储的可能是罗马化形式。Agent 必须将听到的内容转换为工具所需的精确字符。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>语法一致性与正式度。</strong> 许多语言通过动词形式标记说话者的性别。如果 Agent 的动词形式与其配置的人设矛盾，或在通话中途在阳性与阴性形式之间切换，对母语者来说会显得不自然，并可能损害来电者对服务的信任。当动词还需要与所称呼的人保持一致时（如印地语中），同类错误可能导致对来电者的性别误判。许多语言还要求英语不表达的礼貌等级，例如法语中的 tu/vous 区分或日语中的敬语体系（keigo）。在这两种情况下，Agent 可能正确完成了任务，但使用了母语者会认为不正确或不恰当的语法形式。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>跨语言边界。</strong> 来电者经常在全非英语的对话中使用英文产品名称和外来词。在印地语中，在单句内混合使用英语和印地语（code-switching）是标准做法而非错误。企业后端通常以英文或罗马化形式存储数据。Agent 必须在口语语言和后端之间传递标识符而不做修改、在朗读工具输出前进行翻译，并区分可接受的外来词与使用了错误语言的回答。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将 EVA-Bench 扩展到现实多语言场景</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">EVA 的场景横跨三个企业领域（航空客服 CSM、医疗 HR 和 IT 服务管理 ITSM），每段对话通过两组指标评分：<strong>准确性（EVA-A）</strong>，综合任务完成度、忠实度和语音保真度；以及<strong>对话体验（EVA-X）</strong>，涵盖对话推进、简洁性和轮流发言。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">此次发布覆盖英语、欧洲法语、欧洲西班牙语、意大利语、德语、荷兰语、日语、韩语和印地语，每种语言均横跨三个领域。为评估上述特定语言挑战，团队从两方面扩展了 EVA：<strong>本地化场景数据</strong>和<strong>语言感知的评审引导</strong>。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">本地化数据</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">每个场景保留其原始任务和业务策略，因此结果仍可与英语版本进行对比。面向来电者的内容针对每种语言环境进行了本地化：来电者姓名（使用原生文字及相关罗马化形式）、电话号码、开场请求和问候语。每个本地化值被一致地应用于用户模拟器指令、工具数据库和预期结果，使得每个场景在每种语言中都可以用相同方式解决。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">语言感知的指标</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">团队与受训的母语语言学家合作，为 EVA 的 LLM 评审编写了特定语言的引导规则。在这些引导下：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>语音保真度</strong>接受字母、数字和时间的有效本地发音和读法。</li><li style="margin:5px 0;line-height:1.7;"><strong>忠实度</strong>区分已确立的外来词与使用了错误语言的内容，检查 Agent 是否以配置的性别进行自称，以及检查 Agent 是否解决了影响结果的歧义。</li><li style="margin:5px 0;line-height:1.7;"><strong>简洁性</strong>允许一种语言通常使用的礼貌用语、敬语和句子长度，同时仍惩罚不必要的重复。</li><li style="margin:5px 0;line-height:1.7;"><strong>对话推进</strong>处理在某些语言中发音相同的值（如字母与数字），或可以不同方式书写的姓名，并在歧义本应要求澄清而 Agent 未这样做时予以惩罚。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">实际中的语言特定失败案例</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">以下摘录来自评测运行结果。每段对话记录以原始语言展示并附英文翻译，工具调用显示预期参数和 Agent 实际提交的参数。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>字母-数字同音词。</strong> 在一通日语 IT 支持对话中，来电者更正了一个诊断代码，并将每个歧义字符标注为字母或数字，但 Agent 写入了数字，尽管来电者指定的是字母，导致记录被错误更新。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>说话者性别一致性。</strong> 在一通法语设施管理对话中，Agent 被配置为女性说话人设，但 Agent 使用了阳性形式。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>跨文字拼写标识符。</strong> 来电者使用印地语字母名称拼写了其想要访问的应用名称（Datadog），但 Agent 在将印地语字母名称转换为拉丁文字段时多附加了一个 I，导致查找失败。值得注意的是，该对话中印地语-英语的正常混合（如&quot;Datadog&quot;和&quot;match&quot;）不会被惩罚，因为 code-switching 到英语在印地语中很常见。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">多语言性能的表征方式</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">团队对每个系统提出三个问题，各有独立的测量方式：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>一个系统在给定语言中表现如何？</strong> 报告每个系统和每种语言的 pass@1 及各指标分数，三个领域等权。区间为 95% bootstrap 置信区间（每个领域内 10,000 次重采样）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>某种语言的表现是否与英语有显著差异？是更好还是更差？</strong> 报告与英语的 delta：对每个系统、语言和指标，本地化分数减去相同场景的英语分数，在每个领域内平均并跨领域等权，使用 95% 配对 bootstrap 区间。显著性通过配对置换检验确定，p 值使用 Holm–Bonferroni 方法在 384 个检验族（6 系统 × 8 语言 × 8 指标）中进行多重比较校正。Delta 以 0-100 分制表示。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>系统在多种语言中整体表现如何？</strong> 报告两个多语言分数，基于在全部九种语言中评分的场景计算。<strong>多语言 pass@1</strong> 对每个场景的 pass@1 在九种语言上取平均。<strong>多语言 pass^k</strong> 仅当场景在所有语言中都通过时才计为通过。两者均为 0-1 量表。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结果</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">团队在全部 213 个场景 × 9 种语言上评估了六个系统：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>端到端语音模型：</strong> Grok Voice 3.0、Gemini 3.8 Live、Gemini 3.8 Live Extended Thinking (Low)、GPT Realtime 2.1</li><li style="margin:5px 0;line-height:1.7;"><strong>级联系统：</strong> Cartesia Managed Agents（Ink-2 + GPT-5.5 + Sonic 3.6）和 ElevenAgents（Scribe v2 Realtime + GPT-6.2-sol + Eleven Flash v2.5）</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>每个系统在其余八种语言中的得分都低于英语。</strong> 跨系统和语言的平均值，EVA-A pass@1 比英语低 17 分，EVA-X pass@1 低 11 分。在平均配对 delta 中，384 个配对差距中有 153 个显著低于零。下降远非均匀分布，有四个突出模式：</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">发现 1：英文排名并非在所有语言中成立</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">英语领先的系统在特定语言中可能跌至中游。<strong>日语中</strong>，英语准确率最高的两个系统——Cartesia Managed Agents（0.86）和 ElevenAgents（0.79）——分别跌至 0.32 和 0.26，落后于 Gemini 3.8 Live Extended Thinking (Low) 的 0.50。<strong>韩语中</strong>，Cartesia Managed Agents 从体验维度的第二名跌至最后一名，从 0.96 跌至 0.35。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">发现 2：某些语言的难度远高于其他语言</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">相对于英语，系统在<strong>日语和韩语</strong>中的准确性表现最差：EVA-A pass@1 平均分别低于英语 35 分和 26 分，且六种系统在两种语言中均显著下降。<strong>德语最接近英语</strong>（平均低 6 分，仅一个系统显著）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">体验维度在<strong>德语、法语和西班牙语</strong>中几乎没有变化：在这些语言中，没有任何系统的 EVA-X pass@1 显著低于其英语分数。但在<strong>韩语和印地语</strong>中，EVA-X pass@1 分别平均低于英语 29 分和 18 分，且六个系统中各有五个显著更低。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">注意这些平均值可能掩盖系统间的大幅差异。在韩语中，ElevenAgents 的 EVA-X pass@1 仅比英语低 4.2 分，而 Cartesia Managed Agents 低了 61.2 分。<strong>对某个系统而言特别困难的语言，对另一个系统可能接近英语水平。</strong></blockquote>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">发现 3：系统在某些指标上的挣扎程度超过其他指标</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">对每个指标，团队在 48 个系统-语言对上平均其与英语的 delta。与其他指标相比，<strong>对话推进（−9.0 分）、忠实度（−8.5）和任务完成（−8.3）</strong>的平均 delta 最大。<strong>语音保真度（−4.0）和简洁性（−2.2）</strong>的平均 delta 较小（约一半或更小），但它们显著低于英语的频率大致相当：在 48 对中分别为 20 次和 19 次，而忠实度为 22 次、对话推进为 18 次、任务完成为 15 次。<strong>轮流发言的平均 delta 接近零（−0.7）。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">忠实度和任务完成依赖于正确处理特定语言的细节。当 Agent 将同音的字母写成数字、篡改拼写出的姓名或以错误语言回答时，就会在任务或忠实度检查中失败。对话推进可能因类似原因下降：当 Agent 持续误听标识符时，对话会陷入重复确认或澄清请求的停滞。语音保真度在许多对中小幅下降，这与语音合成系统在非英语语言中读取字母、数字和其他标识符可靠性较低相一致。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">EVA-A pass@1 和 EVA-X pass@1 要求其所有三项指标均通过，因此它们可能下降更多（分别为 −16.5 和 −10.6）。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">发现 4：没有系统在全部语言中保持准确</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">即使在英语中通过最多场景的系统，在全部九种语言中也仅通过极少数。<strong>准确性方面</strong>，Cartesia Managed Agents 在英语中通过了 86% 的场景，但在所有语言中都通过的仅为 <strong>7%</strong>，且没有任何系统在全部语言中超过 12%。体验方面，ElevenAgents 是唯一在所有语言中表现一致的系统，在全部九种语言中通过了 <strong>71%</strong> 的场景；次优系统仅达到 23%。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">多语言 pass@1 对每个场景的 pass@1 在九种语言上取平均，因此数值介于上述两个极端之间。所有系统、语言和指标的完整结果（含区间和显著性）可在 EVA 网站上查阅。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">局限性</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>系统覆盖。</strong> 仅评估了少量语音 Agent 系统，因此结果描述的是这些系统而非语音 Agent 整体。</li><li style="margin:5px 0;line-height:1.7;"><strong>语言覆盖。</strong> 9 种语言遗漏了许多广泛使用的语言和语言类型，包括声调语言（如普通话）和从右到左书写系统（如阿拉伯语）。</li><li style="margin:5px 0;line-height:1.7;"><strong>本地化而非原生场景。</strong> 每个场景均改编自英语原版，任务和策略相同。这保持了可比性，但无法捕捉特定地区或文化特有的工作流程或服务期望。</li><li style="margin:5px 0;line-height:1.7;"><strong>模拟来电者。</strong> 来电者使用合成语音模拟。真实来电者带来的口音、方言、不流畅表达和背景条件是模拟器所不能复现的。</li><li style="margin:5px 0;line-height:1.7;"><strong>评审可靠性。</strong> 尽管母语语言学家为评审提供了引导，LLM 评审在某些语言中的准确性可能低于英语。</li><li style="margin:5px 0;line-height:1.7;"><strong>试验次数。</strong> 英语运行每个场景三次试验，本地化运行因资源限制仅一次。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">扩展到更多语言</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">此次发布覆盖英语 (en)、欧洲法语 (fr)、欧洲西班牙语 (es)、德语 (de)、印地语 (hi)、意大利语 (it)、荷兰语 (nl)、日语 (ja) 和韩语 (ko)，每种语言横跨全部三个领域。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果你在这些语言之外工作，EVA-Bench 包含了易于使用的工具来添加更多语言和 locale。生成脚本可产出本地化的来电者姓名和开场请求、翻译别名和问候语、注册新语言、创建语音识别规范化与用户模拟器的初始配置文件，并创建语言感知的评审引导。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">虽然这提供了一个起点，但仍建议由目标 locale 的母语者审查生成的数据和评审引导。然后运行评测时，只需选择兼容的用户模拟器语音和语音提供商即可。在扩展规模之前应完成数据库完整性测试和对样本对话的人工审查。完整说明见仓库的语言扩展指南。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心要点</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>英文排名并非在所有语言中成立。</strong> Cartesia Managed Agents 和 ElevenAgents 在英语准确率领先，但在日语中落后于 Gemini 3.8 Live Extended Thinking (Low)；Cartesia Managed Agents 在韩语体验维度从第二名跌至最后一名。</li><li style="margin:5px 0;line-height:1.7;"><strong>某些语言的难度远高于其他语言。</strong> 所有六种系统在日语和韩语中的准确性均显著更低，而德语最接近英语。体验维度在德语、法语和西班牙语中几乎没有变化，但在韩语和印地语中下降。</li><li style="margin:5px 0;line-height:1.7;"><strong>系统在某些指标上的挣扎程度超过其他指标。</strong> 对话推进、忠实度和任务完成与英语的平均 delta 最大。语音保真度和简洁性 delta 较小但显著降低的频率相当，轮流发言几乎没有变化。</li><li style="margin:5px 0;line-height:1.7;"><strong>没有系统在全部语言中保持准确。</strong> 没有任何系统在全部九种语言的准确性上通过超过 12% 的场景。体验方面，仅 ElevenAgents 保持一致，在全部九种语言中通过 71%。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">未来工作</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">下一步，团队将扩展 EVA-Bench，加入更具挑战性和现实性的对话条件，包括来电者打断和 back-channeling（对话中的简短回应语）。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：EVA-Bench Goes Multilingual: What English Scores Don&#x27;t Tell You · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/ServiceNow-AI/eva-bench-goes-multilingual">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>

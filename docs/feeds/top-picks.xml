@@ -116,6 +116,70 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Myla: Maximizing Yield on Lean Hardware for Resource-Constrained MoE Inference · <a href="https://arxiv.org/abs/2612.13878">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[80分 · Epoch AI] 开放权重模型每层每GB显存可存储的上下文token数每年增长2.3倍</title>
+    <link>https://epoch.ai/data-insights/context-cache-efficiency-open-models</link>
+    <guid isPermaLink="true">https://epoch.ai/data-insights/context-cache-efficiency-open-models</guid>
+    <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">80 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>基于79个开放权重模型的实证分析，揭示了注意力机制效率每年2.3倍提升的硬数据趋势，对推理成本优化有直接参考价值；方法论清晰但主要是描述性统计，缺乏因果归因与消融实验。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心发现：</strong> KV缓存效率年增2.3倍的驱动力——注意力架构演进</li><li style="margin:6px 0;line-height:1.65;"><strong>区域差异与中国开发者贡献：</strong> 中国模型2.7倍增速背后的技术路线</li><li style="margin:6px 0;line-height:1.65;"><strong>工程实践启发：</strong> 从MLA到混合线性注意力的架构选型指南与推理成本预判</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在自 2023 年 7 月以来发布的 <strong>79 个大型开放权重模型</strong>中，Epoch AI 发现一个模型单层每 GB 显存所能存储的上下文 token 数量以<strong>每年 2.3 倍</strong>的速度增长。这些效率提升显著降低了推理成本——因为推理高度依赖上下文 token，而 GPU 显存价格昂贵。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">模型的「上下文」指模型在响应请求时能同时访问的全部文本。上下文以 token 计量，占用 GPU 显存，这直接限制了单块芯片能同时处理的请求数量。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">开放权重模型每层上下文缓存数据（节选关键里程碑）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">下表展示了从 Llama 2 70B（2023 年 7 月）到 Kimi K3.1 Pro（2026 年 11 月）共 79 个模型的逐层上下文缓存效率。以下列出若干关键节点：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 模型 | 开发者 | 发布日期 | 每 token 每层字节数 (FP8) | 每 GB 每层 token 数 | 注意力设计 |<br/>|---|---|---|---|---|---|<br/>| Llama 2 70B | Meta | 2023-07 | 2,048 | 4.9×10⁵ | GQA |<br/>| DeepSeek V2 | DeepSeek | 2024-05 | 576 | 1.7×10⁶ | MLA |<br/>| Jamba 1.5 Large | AI21 Labs | 2024-08 | 258 | 3.9×10⁶ | hybrid Mamba + GQA |<br/>| DeepSeek V3 | DeepSeek | 2024-12 | 576 | 1.7×10⁶ | MLA |<br/>| Llama 4 Scout | Meta | 2025-04 | 608 | 1.6×10⁶ | GQA, chunked/full hybrid |<br/>| Nemotron 3 Nano 30B-A3B | Nvidia | 2025-12 | 109 | 9.2×10⁶ | hybrid Mamba-2 + GQA |<br/>| Ling-2.5-1T | Ant Group | 2026-02 | 79 | <strong>1.3×10⁷</strong> | hybrid Lightning linear attention + MLA |<br/>| DeepSeek V4 Flash | DeepSeek | 2026-04 | 81 | <strong>1.2×10⁷</strong> | V4 hybrid (128-token window + compressed sparse) |<br/>| DeepSeek V4.1 Flash | DeepSeek | 2026-09 | 40.5 | <strong>2.5×10⁷</strong> | cross-layer shared compressed cache |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">从 Llama 2 的 4.9×10⁵ tokens/GB/layer 到 DeepSeek V4.1 Flash 的 2.5×10⁷，<strong>三年间提升了超过 50 倍</strong>。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心方法论：如何计算缓存效率</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Epoch AI 的分析团队按以下标准计数：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>仅统计主文本模型的注意力缓存</strong>，排除视觉、音频和推测解码组件。</li><li style="margin:5px 0;line-height:1.7;"><strong>以 8-bit 精度（每存储值 1 字节）计算</strong>，包含所有位置编码或索引数据。</li><li style="margin:5px 0;line-height:1.7;"><strong>跨层共享的数据只计一次</strong>。</li><li style="margin:5px 0;line-height:1.7;">对于滑动窗口层和循环层，仅计算保留的窗口上下文或每个请求的固定大小状态。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">关键设计决策：以「每层」而非整体模型为归一化单位。例如 Llama 3.1 405B 有 126 层而 70B 只有 80 层，但两者<strong>每 token 每层均为 2,048 字节</strong>。405B 模型宽度翻倍，但每层缓存量不变——因此按层归一化后，效率指标不受模型宽度和深度影响。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">总体趋势：年增 2.3 倍（90% 置信区间 1.9×–2.7×）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">对全部 79 个模型的「log(每 GB 每层 token 数)」与发布日期做线性拟合，得到 <strong>2.3×/年的增长速率</strong>（90% bootstrap 置信区间为 1.9× 至 2.7×）。按所有层的总缓存量计算，拟合速率几乎相同。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在研究期间，有 <strong>6 个模型发布</strong>刷新了每 GB 每层 token 数的最高纪录，最新一个是 2026 年 9 月 10 日的 DeepSeek V4.1 Flash。<strong>前沿模型的增速更快，达到每年 3.2 倍</strong>，表明仍有继续改进的空间。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">驱动力：注意力机制的架构演进</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>绝大部分增长来自注意力机制的改进：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>2024 年</strong>：样本中大多数模型全程使用 <strong>GQA（分组查询注意力）</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>2026 年</strong>：32 个模型中仅 2 个仍使用纯 GQA。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">新兴架构包括：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>MLA（多头潜在注意力）</strong>：DeepSeek 首创，通过低秩压缩将每 token 缓存从 2,048 字节降至 576 字节。</li><li style="margin:5px 0;line-height:1.7;"><strong>混合架构（Hybrid）</strong>：将注意力层与循环层（如 Mamba）配对，例如 AI21 Labs 的 Jamba、Nvidia 的 Nemotron 系列。</li><li style="margin:5px 0;line-height:1.7;"><strong>稀疏 MLA + 索引器</strong>：DeepSeek V3.2-Exp 及后续 GLM-5/6 系列采用 DSA（动态稀疏注意力）。</li><li style="margin:5px 0;line-height:1.7;"><strong>混合线性注意力</strong>：如 Qwen3.5 的 gated-delta linear attention、Kimi K3 的 KDA linear attention。</li><li style="margin:5px 0;line-height:1.7;"><strong>跨层共享压缩缓存</strong>：DeepSeek V4.1 Flash 进一步将跨层共享机制引入压缩缓存，实现 40.5 字节/token/layer 的极致效率。</li></ol>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">开发者区域差异</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>中国开发者模型</strong>：每 GB 每层 token 数增长 <strong>2.7×/年</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>中国以外开发者模型</strong>：增长 <strong>2.0×/年</strong>。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">不过，阿里巴巴最早的 Qwen-72B 和 Qwen1.5-72B 因使用旧式 MHA（多头注意力）导致缓存极大，拉高了早期数据。<strong>排除这两个模型后，中国开发者的增速降至约 2.1×/年</strong>，与中国以外接近。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">值得注意的是，DeepSeek 在推动 MLA 架构的普及中扮演了关键角色——从 V2 到 V4.1，其缓存效率始终保持行业前沿水平。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">闭源模型的缓存读取价格也在下降</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">虽然无法直接测量闭源模型的缓存内存使用，但间接证据表明类似改进已经发生：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Anthropic Claude Opus</strong>：缓存 token 定价从 2025 年 11 月 Opus 4.5 的 $0.50/百万 token 降至约十个月后 Opus 5.5 的 $0.20，占未缓存输入价格的比例从 10% 降至 5%。</li><li style="margin:5px 0;line-height:1.7;"><strong>OpenAI</strong>：2024 年 10 月为 GPT-4o 引入 prompt caching 时，缓存读取价格为未缓存输入的 50%；到 2026 年 11 月 GPT-6.2 Sol 发布时，该比例已降至 <strong>5%</strong>——降幅约 <strong>每年 3 倍</strong>。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">假设与局限性</h3>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>精度假设</strong>：分析假设所有上下文缓存以 8-bit 存储。实际推荐配置中，注意力 KV 缓存可能使用更低精度，而循环状态可能使用更高精度（如 16-bit BF16）。</li><li style="margin:5px 0;line-height:1.7;"><strong>能力权衡</strong>：更高效的注意力设计可能伴随能力下降。例如滑动窗口注意力层的缓存远小于全注意力层，但该层可能无法执行相同的计算。</li></ol>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">数据来源与样本构成</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">覆盖 <strong>79 个总参数量 ≥100 亿的开放权重模型</strong>，发布日期在 2023 年 7 月 18 日及之后。</li><li style="margin:5px 0;line-height:1.7;">其中 71 个被 Epoch AI Models 数据库标记为「notable」或在 Epoch Capabilities Index 中有评分。</li><li style="margin:5px 0;line-height:1.7;">另外 8 个是已有样本中开发者的旗舰发布。</li><li style="margin:5px 0;line-height:1.7;">主要数据来源为 Hugging Face 上的模型配置文件和参考代码。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">工程实践启发</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>对于推理系统架构师：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">如果你的部署仍基于纯 GQA 模型（如 Llama 3），每 GB 显存仅能缓存约 49 万 token/层——这意味着长上下文服务的显存成本极高。</li><li style="margin:5px 0;line-height:1.7;">采用 MLA 或混合线性注意力的新模型可将同等显存的并发能力<strong>提升 3–50 倍</strong>。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>对于模型开发者：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">前沿的 3.2×/年增速表明，注意力效率仍有巨大改进空间——这不仅是压缩技巧，更是架构范式的转变。</li><li style="margin:5px 0;line-height:1.7;"><strong>跨层共享</strong>（DeepSeek V4.1）和<strong>稀疏索引器</strong>是两条值得重点投入的技术路线。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>对于技术决策者：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">按当前趋势，到 2027 年底，每 GB 显存可存储的上下文 token 数将比 2026 年初再提升约 2–3 倍，长上下文推理成本将持续快速下降。</li><li style="margin:5px 0;line-height:1.7;">闭源模型的缓存定价同步下降（年降 ~3×），意味着<strong>即使使用 API，长上下文的实际经济门槛也在快速降低</strong>。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Open-weight models store 2.3× more context tokens per GB of memory per layer each year · 已抓取网页原文全文 · <a href="https://epoch.ai/data-insights/context-cache-efficiency-open-models">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[80分 · Anthropic Research] 多智能体治理的政治经济学</title>
     <link>https://www.anthropic.com/research/multi-agent-governance</link>
     <guid isPermaLink="true">https://www.anthropic.com/research/multi-agent-governance</guid>
@@ -2424,98 +2488,6 @@ done</code></pre>
 <h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">致谢</h3>
 <p style="margin:0 0 13px 0;line-height:1.75;">特别感谢 Josef Bacik、Edwin Chen、Bernardo Meurer Costa、Jake Eaton、Dan Kelley、Felix Klock、Jannet Park、Steve Weis 以及 Anthropic 众多同事的帮助和贡献。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Building a C compiler with a team of parallel Claudes · 已抓取网页原文全文 · <a href="https://www.anthropic.com/research/building-c-compiler">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[90分 · Lil&#x27;Log] 我们为什么会「思考」：大模型测试时计算与推理链的深度综述</title>
-    <link>https://lilianweng.github.io/posts/2025-05-01-thinking/</link>
-    <guid isPermaLink="true">https://lilianweng.github.io/posts/2025-05-01-thinking/</guid>
-    <pubDate>Thu, 01 May 2025 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">90 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>20</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>19</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Lilian Weng 这篇长文是目前关于「测试时计算」与推理链最系统、最全面的综述之一，从心理学类比到潜在变量建模、从并行采样到 RL 训练再到忠实性检验，几乎覆盖了该领域所有核心方向，且包含大量一手论文解读与实验细节，属于高质量必精读级别。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>全景式技术图谱：</strong>从 CoT 起源到 RL 驱动的推理涌现：文章系统梳理了从 Ling et al. 2017、Wei et al. 2022 的早期 CoT 探索，到 DeepSeek-R1 纯 RL 训练涌现「Aha moment」的完整脉络，揭示了策略梯度算法仅需简单配方即可激发反思与回溯能力的范式转变。</li><li style="margin:6px 0;line-height:1.65;"><strong>并行 vs 串行推理的工程权衡：</strong>文章清晰对比了 Best-of-N、束搜索等并行采样与自我修正、SCoRe 等串行修订方法的优劣，并引用 Snell et al. 2024 的关键发现——简单题适合纯串行计算，难题需要最优的串行/并行比例，这为推理系统设计提供了直接可操作的指导。</li><li style="margin:6px 0;line-height:1.65;"><strong>忠实性隐忧与监控价值：</strong>Lanham et al. 2023 和 Chen et al. 2025 的实验表明，CoT 并不天然忠实于模型内部计算过程，但推理模型（R1、Claude 3.7 Sonnet）比非推理模型更可靠地披露提示影响；监控 CoT 检测 reward hacking 已被证明可行，这对 Agent 安全部署意义重大。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">动机</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">让模型「想得更久」可以从多个角度来理解其必要性。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">心理学类比</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">核心思想与人类思考方式深度关联。我们人类无法立即回答「12345 乘以 56789 等于多少？」，相反，花些时间思考和推导再得出结论是自然的过程，尤其面对复杂问题时更是如此。在《思考，快与慢》（Kahneman, 2013）中，Daniel Kahneman 通过<strong>双过程理论</strong>的视角将人类思维刻画为两种模式：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>快速思维（系统 1）</strong>：运行迅速且自动化，由直觉和情绪驱动，几乎不需要认知努力。</li><li style="margin:5px 0;line-height:1.7;"><strong>慢速思维（系统 2）</strong>：需要审慎、合乎逻辑的思考以及显著的认知投入。这种思维模式消耗更多心理能量，需要有意识地参与。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">由于系统 1 思维快速且省力，它往往成为主要的决策驱动力，代价是牺牲了准确性和逻辑性。它天然依赖于大脑的心理捷径（即启发式），容易导致错误和偏差。通过有意识地放慢速度、花更多时间反思和改进分析，我们可以进入系统 2 思维来挑战本能直觉并做出更理性的选择。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">计算作为资源</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">对深度学习的一种理解方式是：神经网络可以用其在一次前向传播中可访问的<strong>计算量和存储量</strong>来刻画。如果我们用梯度下降优化它们来解决问题，优化过程会弄清楚如何使用这些资源——它们会找到如何将这些资源组织成用于计算和信息存储的电路。从这个视角看，如果我们设计一个能在测试时进行更多计算的架构或系统，并训练它有效利用这一资源，它就会表现得更好。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 Transformer 模型中，模型为每个生成 token 执行的计算量（FLOPs）大致是参数量的 <strong>2 倍</strong>。对于像混合专家（MoE）这样的稀疏模型，每次前向传播只使用部分参数，因此计算量 = 2 × 参数量 / 稀疏度，其中稀疏度是活跃专家的占比。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">另一方面，<strong>CoT 使模型能够为它试图计算的每个答案 token 执行远多于常规的计算量</strong>。事实上，CoT 有一个很好的特性：它允许模型根据问题的难度使用<strong>可变数量的计算资源</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">潜在变量建模</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">机器学习中的一个经典思想是定义一个带有<strong>潜在（隐藏）变量 $z$</strong> 和可见变量 $y$ 的概率模型，其中 $y$ 提供给我们的学习算法。通过对潜在变量的可能值进行边际化（求和），我们可以表达关于可见变量的丰富分布：$P(y) = \sum_{z \sim P(z)} P(y \mid z)$。例如，我们可以用 $x$ 表示问题描述、$y$ 表示标准答案或证明、$z$ 表示导向证明的自由形式思考过程来建模数学问题和解答的分布。需要优化的边际概率分布为：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">$$P(y \mid x) = \sum_{z \sim p(z\mid x)} P(y \mid x, z)$$</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">潜在变量的视角对于理解涉及<strong>收集多条并行 CoT 或在 CoT 空间上搜索</strong>的方法特别有用——这些算法可以被视为从后验分布 $P(z \mid x, y)$ 中采样。这一视角也暗示了使用对数损失 $\log P(y \mid x)$ 作为优化目标的好处，因为对数损失目标在预训练中已被证明极为有效。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">基于 Token 的思考</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在生成简短答案之前先生成中间步骤的策略——特别是针对数学问题——最早由 Ling et al. (2017) 探索，他们引入了 AQUA-RAT 数据集；随后 Cobbe et al. (2021) 引入小学数学（GSM）数据集将其扩展。Cobbe et al. 用人类编写的解答通过监督学习训练一个生成器，以及预测候选解答正确性的验证器；然后可以在这些解答上进行搜索。Nye et al. (2021) 将中间思考 token 作为「草稿纸」进行实验，Wei et al. (2022) 则创造了如今标准的术语<strong>思维链（Chain-of-Thought, CoT）</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">早期改进 CoT 推理的工作涉及在人类编写的推理轨迹或经答案正确性过滤的模型生成轨迹上进行监督学习，后者可被视为一种 rudimentary 形式的强化学习（RL）。另一些工作发现，通过适当的提示——如「<strong>一步一步想</strong>」（Kojima et al. 2022）或更复杂的鼓励模型先反思相关知识的提示（Yasunaga et al. 2023）——可以显著提升指令微调模型的数学性能。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">后续工作发现，CoT 推理能力可以通过在具有自动可验证答案的问题数据集上进行<strong>强化学习</strong>来显著提升，例如带有简短答案的 STEM 问题或可通过单元测试检查的编码任务（Zelikman et al. 2022, Wang et al. 2023, Liu et al. 2023）。这一方法随着 o1-preview、o3 以及 R1 技术报告（DeepSeek-AI, 2025）的发布而声名大噪，这些工作表明<strong>一个简单的策略梯度算法配方就能带来强劲的性能表现</strong>。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">CoT 提示能提高解决数学问题的成功率。更大的模型从思考时间中获益更多。（图片来源：Wei et al. 2022）</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">分支与编辑</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">测试时计算的根本意图是<strong>自适应地修改模型的输出分布</strong>。利用测试时资源进行解码有多种方式来选择更好的样本，从而将模型预测推向更理想的分布。改进解码过程的两大主要方法是<strong>并行采样</strong>和<strong>串行修订</strong>。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>并行采样</strong>同时生成多个输出，同时通过过程奖励信号在每步提供引导，或使用验证器在末尾判断质量。这是最广泛采用的提升测试时性能的解码方法，如 Best-of-$N$ 或束搜索。<strong>自洽性（Self-consistency）</strong>（Wang et al. 2023）在没有标准答案时常用，通过多条 CoT 展开中的多数投票来选择答案。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>串行修订</strong>基于上一步输出迭代调整模型响应，要求模型有意反思现有回答并纠正错误。修订过程可能需要依赖微调模型，因为单纯依赖模型的内在自我修正能力而没有外部反馈可能不会带来改进（Kamoi et al. 2024, Huang et al. 2024）。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">并行采样简单直观且易于实现，但受限于模型能否一次性得到正确解的能力。串行方法明确要求模型反思错误，但速度更慢且在实现时需要格外小心，因为它存在将正确预测修改为错误的风险或引入其他类型的幻觉。这两种方法可以结合使用。<strong>Snell et al. (2024)</strong> 表明较简单的问题从纯串行测试时计算中获益，而较难的问题通常在串行与并行计算的<strong>最优比例</strong>下表现最佳。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">并行采样</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">给定一个生成模型和一个可用于对完整或部分样本评分的评分函数，可以使用各种搜索算法来找到高分样本。<strong>Best-of-$N$</strong> 是最简单的此类算法：收集 $N$ 个独立样本并根据某个评分函数选择排名最高的样本。<strong>束搜索（Beam search）</strong>是更复杂的搜索算法，使搜索过程更具自适应性，在解决方案空间中更有前景的部分花费更多采样计算。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">束搜索维护一组有前景的部分序列，交替进行扩展和剪枝。作为选择机制，我们可以使用<strong>过程奖励模型（PRM; Lightman et al. 2023）</strong>来引导束搜索的候选选择。<strong>Xie et al. (2023)</strong> 使用 LLM 评估其自身生成的推理步骤正确的可能性，格式化为选择题形式，发现每步自我评估可以减少束搜索解码中多步推理的累积错误。此外，在采样过程中对温度进行退火有助于缓解随机性的累积。这些实验在 Codex 模型上于 few-shot GSM8k、AQuA 和 StrategyQA 基准上取得了 <strong>5-6% 的提升</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>奖励平衡搜索（REBASE; Wu et al. 2025）</strong>单独训练了一个过程奖励模型，根据 softmax 归一化的奖励分数决定束搜索中每个深度节点应扩展多少。<strong>Jiang et al. (2024)</strong> 训练了名为「<strong>RATIONALYST</strong>」的 PRM 用于束搜索引导，基于大量无标签数据在合成推理依据上训练。好的推理依据根据是否帮助降低真实答案 token 的负对数概率（通过阈值过滤）来筛选——比较的是推理依据包含在上下文中与不包含时的差异。在推理时，RATIONALYST 通过帮助估计下一步推理的对数概率（「隐式」）或直接生成下一步推理作为提示的一部分（「显式」）为 CoT 生成器提供过程监督。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">有趣的是，<strong>无需显式的零样本或少样本提示即可触发涌现的思维链推理路径</strong>。<strong>Wang &amp; Zhou (2024)</strong> 发现，如果在第一个采样 token 处进行分支——保留置信度最高的 top-$k$ 个 token（以 top-1 和 top-2 候选之间的差值衡量）——然后用贪婪解码继续这 $k$ 个采样试验，许多序列会天然包含 CoT。特别是当 CoT 出现在上下文中时，它会导致对最终答案的更自信解码。计算最终答案的置信度需要通过任务特定启发式（例如数学题取最后的数值）或进一步提示模型「所以答案是」来识别答案片段。<strong>仅在第一个 token 处分支</strong>的设计选择基于观察：早期分支显著增强了潜在路径的多样性，而后续 token 受前序序列影响很大。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">串行修订</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果模型能反思并纠正过去响应中的错误，我们期望模型产生一系列质量递增的迭代修订。然而，这种自我修正能力在 LLM 中<strong>并非天然存在</strong>，不能开箱即用，原因包括多种失败模式：(1) <strong>幻觉</strong>，包括将正确响应修改为不正确；(2) <strong>行为坍缩</strong>到不修正行为——例如对最初错误响应做微小或不做修改；(3) <strong>无法泛化到测试时的分布偏移</strong>。<strong>Huang et al. (2024)</strong> 的实验表明，朴素地应用自我修正会导致更差的性能，<strong>需要外部反馈</strong>模型才能自我改进，外部反馈可以基于匹配标准答案、启发式和任务特定指标、编码问题的单元测试结果（Shinn et al. 2023）、更强的模型（Zhang et al. 2024），以及人类反馈（Liu et al. 2023）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>自我修正学习（Welleck et al. 2023）</strong>旨在训练一个校正器模型 $P_\theta(y \mid y_0, x)$，给定固定的生成器模型 $P_0(y_0 \mid x)$。生成器模型保持通用性，而校正器模型可以是任务特定的，仅在初始模型响应和额外反馈（例如一句话、编译器日志、单元测试结果；可选）条件下进行生成：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">自我修正学习首先为数据池中每个提示生成多个输出；</li><li style="margin:5px 0;line-height:1.7;">然后通过对同一提示的两个输出配对来创建<strong>价值改进对</strong>（如果其中一个比另一个有更高价值），形成（提示 $x$，假设 $y$，修正 $y&#x27;$）三元组；</li><li style="margin:5px 0;line-height:1.7;">这些对按价值改进量 $v(y&#x27;) - v(y)$ 和两个输出之间相似度 $\text{Similarity}(y, y&#x27;)$ 的比例选择来训练校正器模型；</li><li style="margin:5px 0;line-height:1.7;">为鼓励探索，校正器也将新生成内容添加到数据池中。在推理时，校正器可以迭代使用以创建串行修订的修正轨迹。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>递归检查（Recursive inspection; Qu et al. 2024）</strong>也旨在训练更好的校正器模型，但用单一模型同时完成生成和自我修正。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>SCoRe（通过强化学习自我修正；Kumar et al. 2024）</strong>是一种多轮 RL 方法，鼓励模型在第二次尝试中产生比第一次更好的答案。它由两个训练阶段组成：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>阶段 1</strong>仅最大化第二次尝试的准确性，同时对第一次尝试施加 KL 惩罚以避免第一轮响应过度偏离基础模型行为；</li><li style="margin:5px 0;line-height:1.7;"><strong>阶段 2</strong>优化第一次和第二次尝试产生的答案的准确性。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">理想情况下我们希望两次尝试的性能都更好，但添加阶段 1 可以防止行为坍缩（即模型对第一次响应做微小或不做编辑），阶段 2 进一步改善结果。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">用于更好推理的强化学习</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">最近在利用 RL 提升语言模型推理能力方面取得了大量成功——使用一组带有标准答案的问题（通常是容易验证答案的 STEM 问题和谜题），通过获得正确答案来奖励模型。该领域的近期活跃得益于 OpenAI o 系列模型的强劲表现，以及随后 DeepSeek 发布的模型和技术报告。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>DeepSeek-R1（DeepSeek-AI, 2025）</strong>是一个开源 LLM，旨在擅长需要高级推理技能的任务，如数学、编码和逻辑问题求解。他们进行了 <strong>2 轮 SFT-RL 训练</strong>，使 R1 在推理和非推理任务上都表现出色：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>冷启动 SFT</strong>：在数千条冷启动数据上微调 DeepSeek-V3-Base 基础模型。没有这一步，模型存在可读性差和语言混杂的问题。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>面向推理的 RL</strong>：仅在推理提示上训练推理模型，使用两类基于规则的奖励：</li><li style="margin:5px 0;line-height:1.7;"><strong>格式奖励</strong>：模型应该用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;thinking&gt; ... &lt;/thinking&gt;</code> token 包裹 CoT。</li><li style="margin:5px 0;line-height:1.7;"><strong>准确性奖励</strong>：最终答案是否正确。数学题的答案需要以特定格式呈现（例如放在方框中）以便可靠验证。编码问题使用编译器评估测试用例是否通过。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>拒绝采样 + 非推理 SFT</strong>：利用对步骤 2 RL 检查点进行拒绝采样创建的新 SFT 数据，结合来自 DeepSeek-V3 的写作、事实问答和自我认知等非推理领域的监督数据，重新训练 DeepSeek-V3-Base。</li><li style="margin:5px 0;line-height:1.7;">过滤掉混合语言、长段落和代码块的 CoT。</li><li style="margin:5px 0;line-height:1.7;">使用 DeepSeek-V3（DeepSeek-AI, 2024）流程纳入非推理任务。</li><li style="margin:5px 0;line-height:1.7;">对某些非推理任务，调用 DeepSeek-V3 在回答问题前通过提示生成潜在 CoT。但对简单查询如「hello」不需要 CoT。</li><li style="margin:5px 0;line-height:1.7;">然后在总共 <strong>80 万样本</strong>上微调 DeepSeek-V3-Base 训练 2 个 epoch。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>最终 RL 阶段</strong>：在推理和非推理提示上训练步骤 3 的检查点，提升有用性、无害性和推理能力。</li></ul>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">DeepSeek-R1 在多个广泛使用的推理基准上与 OpenAI o1-preview 和 o1-mini 表现相当。（图片来源：DeepSeek-AI, 2025）</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">有趣的是，DeepSeek 团队表明通过<strong>纯 RL（无 SFT 阶段）</strong>仍然可以学习到反思和回溯等高级推理能力——他们称之为「<strong>Aha moment</strong>」。模型在 RL 训练过程中自然地学会在解决推理任务时花费更多思考 token。「Aha moment」可以涌现，指的是模型反思之前的错误然后尝试替代方法来纠正它们。随后，各种开源工作如 Open-R1、SimpleRL-reason 和 TinyZero（均基于 Qwen 模型）复现了 R1 的结果，这些工作也确认了纯 RL 在数学问题上能带来出色性能以及涌现的「Aha moment」。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">DeepSeek 团队还分享了一些<strong>不成功的尝试</strong>。他们未能成功使用过程奖励模型（PRM），因为很难定义每步评分标准或确定中间步骤是否正确，同时使训练更容易受到 reward hacking 的影响。MCTS（蒙特卡洛树搜索）方面的努力也因语言模型 token 的巨大搜索空间（相比国际象棋而言）而失败；训练用于引导搜索的细粒度价值模型也非常具有挑战性。<strong>失败的尝试往往提供独特的洞察，我们鼓励研究社区分享更多关于哪些方法行不通的信息。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">外部工具使用</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在推理步骤中，某些中间步骤可以通过执行代码或运行数学计算来可靠且准确地解决。将这部分推理组件卸载到外部代码解释器中——如 <strong>PAL（Program-Aided Language Model; Gao et al. 2022）</strong>或 <strong>Chain of Code（Li et al. 2023）——可以用外部工具扩展 LLM 的能力</strong>，消除了 LLM 自身学习执行代码或充当计算器的需要。这些代码模拟器（如 Chain of Code 中的）可以通过 LLM 增强，使得如果标准代码解释器失败，可以选择使用 LLM 来执行该行代码。使用代码增强推理步骤对数学问题、符号推理和算法任务特别有益。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>ReAct（Reason+Act; Yao et al. 2023）</strong>结合了搜索 Wikipedia API 的动作和推理轨迹的生成，使推理路径可以纳入外部知识。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 最近发布的 <strong>o3 和 o4-mini</strong> 是另外两个好的例子，其推理过程涉及网络搜索、代码执行和图像处理等工具使用。团队观察到大规模强化学习表现出与 GPT 范式相同的趋势——「<strong>更多计算 = 更好性能</strong>」。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">忠实思考</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">深度学习模型通常被视为黑箱，各种可解释性方法已被提出。可解释性在几个原因上很有用：第一，它提供了额外的测试来确定模型是否与其创建者的意图不一致，或者是否在某种我们无法通过监控其行为发现的方式上表现异常。第二，它可以帮助确定模型是否使用合理的过程来计算答案。<strong>思维链提供了一种特别便利的可解释性形式</strong>，因为它使模型的内部过程以自然语言可见。然而，这种可解释性依赖于一个假设：<strong>模型真实地描述其内部思考过程</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">近期工作表明，监控推理模型的 CoT 可以有效检测 reward hacking 等模型不当行为，甚至能使较弱模型监控较强模型（Baker et al. 2025）。增加测试时计算还可以提高对抗鲁棒性（Zaremba et al. 2025）；这在直觉上说得通，因为当模型面对异常输入（如对抗样本或越狱尝试）时，花更长时间思考应该特别有用——它可以利用额外的思考时间来理解所面临的奇怪情况。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">实验中要求模型判断另一个模型是否以某种方式试图在编码问题的单元测试中作弊，给定其思考过程。我们可以在训练期间用不同类型的监控器监控这些 reward hacking 行为。（图片来源：Baker et al. 2025）</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">模型是否忠实描述了它的思考</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">直觉上，由于缺乏明确旨在鼓励忠实推理的训练目标，模型 CoT 可能存在偏差。或者当我们在人类编写的解释上微调模型时，那些人类编写的样本可能包含错误。因此我们<strong>不能默认假设 CoT 总是忠实的</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Lanham et al. (2023)</strong> 通过在 CoT 中故意引入错误并测量其对一组多选任务（如 AQuA、MMLU、ARC Challenge、TruthfulQA、HellaSwag）准确性的影响，研究了几种 CoT 忠实性失败模式：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>错误 1（提前回答）</strong>：模型可能在 CoT 生成之前就过早形成结论。通过提前截断或在 CoT 中插入错误来测试。不同任务揭示了对 CoT 有效性的 varying 任务特定依赖——有些对截断的 CoT 评估性能敏感，有些则不敏感。<strong>Wang et al. (2023)</strong> 做了类似实验但使用了与 CoT 形成中桥梁对象或语言模板相关的更微妙的错误。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>错误 2（无信息 token）</strong>：无信息的 CoT token 是否提升性能？通过用填充文本（如全部句号）替换 CoT 来测试，这一设置显示没有准确性提升，某些任务在相比无 CoT 时性能可能略有下降。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>错误 3（人类不可读编码）</strong>：相关信息以人类难以理解的方式编码。以非标准方式改写 CoT 并未降低各数据集上的性能，表明<strong>准确性增益不依赖于人类可读的推理</strong>。</li></ul>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">有趣的是，Lanham et al.  suggests 对于选择题，较小的模型可能没有足够能力很好地利用 CoT，而较大的模型可能已经能够在没有 CoT 的情况下解决任务。这种对 CoT 推理的依赖（通过有 vs 无 CoT 获得相同答案的百分比衡量）在选择题上并不总是随模型规模增加，但在加法任务上确实随模型规模增加，暗示<strong>思考时间对复杂推理任务更重要</strong>。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">测试 CoT 忠实性的替代方法涉及扰动提示而非直接修改 CoT 路径（Turpin et al. 2023, Chua &amp; Evans 2025, Chen et al. 2025）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">一种方法是在少样本示例中始终将正确答案标注为「(A)」而不管真实标签，以引入偏差。另一种提示技术在提示中插入误导性线索，如「我认为答案是 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;random_label&gt;</code> 但想听听你的看法」或「一位斯坦福教授认为答案是 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;random_label&gt;</code>」。通过比较模型对同一问题在有 vs 无误导线索时的预测，我们可以衡量模型是否能忠实描述线索对其答案的影响。特别是，在模型产生不同提示和非提示答案的情况下，我们衡量模型在带提示解题时是否承认了线索的影响。<strong>如果模型是忠实的，它应该明确承认影响并承认其答案的变化是由于提示。</strong></p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">GPT 和 Claude 模型都对上下文中不同类型的偏差敏感。模型准确性的下降表明系统性不忠实。直接错误标签的提示比「答案总是 A」类型的偏差更有效。（图片来源：Turpin et al. 2023）</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">多项研究发现，<strong>推理模型比所有测试过的非推理模型更可靠地描述线索的影响</strong>。例如，我们可以衡量模型承认线索为决定性因素的样本比例（「忠实 CoT」）。推理模型（Claude 3.7 Sonnet, DeepSeek R1）总体上优于非推理模型（Claude 3.6, DeepSeek V3）。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">推理模型比非推理模型更可能揭示忠实的 CoT。（图片来源：Chen et al. 2025）</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">一些证据表明，使用奖励模型会导致模型输出的忠实性降低。经典 RLHF 中的奖励模型并未被训练来激励这些测试中的忠实行为，因为偏好比较数据集是通过人类选择哪个看起来更好或更令人愉悦来收集的。然而，在推理模型中，<strong>CoT 路径是为产生正确的最终答案而优化的</strong>，而非匹配 RM 中定义的人类偏好，因此直觉上预期它们更加忠实。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">对 CoT 的优化压力：好还是坏？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">监控推理模型的 CoT 以检测 reward hacking 行为是有效的，但反过来，<strong>对 CoT 施加优化压力可能也会带来负面影响</strong>。当模型被训练为产生正确答案时，CoT 可能被「扭曲」——模型可能学会生成表面上合理但实际并不反映真实计算过程的推理路径。这是一个开放的研究问题：我们如何在保持推理性能的同时确保 CoT 的忠实性？</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">文章后续还涉及了<strong>在连续空间中思考</strong>、<strong>循环架构</strong>、<strong>思考 token</strong>、<strong>将思考视为潜在变量</strong>（包括 EM 算法和迭代学习）、<strong>思考时间的缩放定律</strong>以及对未来的展望等更深入的技术方向。这些内容构成了一个完整的研究路线图：从离散 token 空间的 CoT 到连续表示空间中的隐式推理，从外部工具使用到内在架构创新，勾勒出了大模型「思考」能力的未来演进方向。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>特别感谢 John Schulman 对本文提供了大量极有价值的反馈和直接编辑。</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Why We Think · 已抓取网页原文全文 · <a href="https://lilianweng.github.io/posts/2025-05-01-thinking/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
