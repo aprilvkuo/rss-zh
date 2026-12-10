@@ -7,6 +7,66 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/huggingface-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[65分] Nemotron 模型背后的开放数据全景解读</title>
+    <link>https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models</guid>
+    <pubDate>Thu, 10 Dec 2026 19:15:09 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">65 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>11</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>NVIDIA 官方披露 Nemotron 系列训练数据的构成与发布策略，提供了具体的数据集规模、合成数据生成管线与 RL 环境细节，但整体偏企业宣传口径，技术深度有限，评论区对「开放」的质疑颇具价值。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>合成数据生成是核心杠杆：</strong> Nemotron 使用 DeepSeek、Qwen、Mistral 等开源教师模型大规模生成训练样本，经结构检查→自动验证→定向过滤三层管线清洗后发布，这套管线本身具有工程参考价值</li><li style="margin:6px 0;line-height:1.65;"><strong>RL 后训练数据的发布粒度值得关注：</strong> 仅 3 Ultra 就公开了约 33.8 万条 prompt 的七个 RL blend，覆盖指令遵循、工具调用、软件工程与数学，为社区复现 RL 训练提供了实际材料</li><li style="margin:6px 0;line-height:1.65;"><strong>「开放」的边界与争议：</strong> 评论区指出合成数据继承了教师模型的不透明来源，且未提及版权审查，说明当前行业对「开放训练数据」的定义仍缺乏共识</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">探索 Nemotron 3 与 3.5 系列模型背后的已发布训练数据、构建方式以及在 Hugging Face 上的获取路径。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">TL;DR</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Nemotron 是业界最开放的模型家族之一</strong>，Nemotron 3 Nano、3 Super、3 Ultra 和 3.5 Super VL 在 Artificial Analysis 开放度指数上均获得 <strong>83/100</strong> 分。</li><li style="margin:5px 0;line-height:1.7;">在 Mozilla 2026 年 9 月对 16 个知名开源模型发布的审查中，Nemotron 被识别为<strong>唯一提供任何训练数据的模型家族</strong>。</li><li style="margin:5px 0;line-height:1.7;">NVIDIA 在合成数据生成方面的投入使其能够<strong>大规模创建并发布高质量训练数据</strong>。</li><li style="margin:5px 0;line-height:1.7;">可在 Hugging Face 上探索 Nemotron 3 和 3.5 背后的预训练与后训练数据集，每张 NVIDIA 数据集卡片均标明其协助训练的模型。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">可构建的开放数据</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Nemotron 建立在开源社区多年贡献的基础之上——从 Common Crawl 等网络语料到开源代码，再到帮助生成合成训练数据的模型。NVIDIA 对这些数据进行<strong>策展、丰富和验证</strong>，并将其中许多数据集与模型及训练配方一同发布，使他人能够在其工作基础上继续构建。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">独立评估反映了 NVIDIA 对开放性的承诺。Nemotron 3 Nano、3 Super、3 Ultra 和 3.5 Super VL 在 <strong>Artificial Analysis 开放度指数</strong>上均获得 83/100 分，该指数评估模型可用性、训练数据访问权限以及模型构建过程的透明度。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>训练数据是尤为关键的差异化因素。</strong> 在 Mozilla 2026 年 9 月发布的《开源 AI 现状》报告中，Mozilla 审查了 16 个值得关注的开源模型发布，将 Nemotron 识别为唯一提供部分训练数据的模型家族。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">所发布的数据集代表用于训练 Nemotron 模型数据的<strong>一个子集</strong>。对于图像数据，NVIDIA 发布标注信息并指向源图像的指针。随着该系列从 Nemotron 3 Nano、3 Super、3 Ultra 扩展到 Nemotron 3.5 模型，已发布数据的可导航性得到了提升。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">NVIDIA 计划在五年内投资 <strong>260 亿美元</strong>，其中大部分将支持开放模型开发。随着 Nemotron 家族的成长，NVIDIA 旨在向社区提供更多底层训练数据。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">在本文涵盖的七个 Nemotron 3 和 3.5 模型中，训练所使用的 <strong>72 个 Hugging Face 数据集已公开发布</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">各训练阶段发布的内容</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">预训练（Pretraining）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">预训练教会模型语言、代码和世界知识。<strong>Nemotron 3 Nano 和 3 Super 在约 25 万亿 token 上训练，3 Ultra 则在约 20 万亿 token 上训练。</strong> 已发布的语料库包括：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Nemotron-CC</strong>：从 Common Crawl 中过滤的英文网络文本，占 3 Ultra 混合数据中 <strong>9.1 万亿 token</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>Nemotron-Pretraining-Code</strong>：精选 GitHub 代码加合成代码。</li><li style="margin:5px 0;line-height:1.7;"><strong>Nemotron-CC-Math</strong>：数学语料。</li><li style="margin:5px 0;line-height:1.7;">以及面向 STEM 推理、科学编码和法律的专用数据集。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">其中部分数据为合成数据，例如经过改写或翻译的网页内容，以及数学解答和法律文本等领域材料。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">后训练（Post-training）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">后训练在模型基础知识之上发展特定能力和行为。NVIDIA 使用的两种主要技术是<strong>监督微调（SFT）</strong>和<strong>强化学习（RL）</strong>。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">监督微调（SFT）</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">SFT 使用示例对话和解决方案，教会预训练模型遵循指令、逐步推理和使用工具。NVIDIA 已发布涵盖以下领域的 SFT 数据集：聊天与指令遵循、数学、科学、代码与软件工程、Agent 工具使用、安全以及多语言应用，汇总在 Hugging Face 的 <strong>Nemotron-Post-Training</strong> 合集中。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些数据的<strong>大部分为合成数据</strong>——从精选来源获取 prompt，由强大的开源教师模型撰写答案，再经过过滤和验证。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">强化学习（RL）</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 RL 中，模型在可自动验证的任务上练习——例如代码的单元测试、数学的已知答案以及工具调用的 schema 检查——并从评分中学习。由于模型在 RL 过程中生成响应或采取行动，因此发布的数据是 <strong>prompt 集合与环境配置</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于 Nemotron 3 Nano、3 Super、3 Ultra 和 3.5 Lightning，NVIDIA 发布了每个模型的 <strong>RL 训练混合方案</strong>，基于 <strong>NeMo Gym</strong> 构建。仅 3 Ultra 的七个公开混合方案就包含约 <strong>338,000 条 prompt</strong>，其中约四分之一用于指令遵循训练，其余大部分覆盖工具使用、软件工程、数学和编码。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">合成数据的使用方式</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">NVIDIA 大规模生成高质量合成数据的能力是其能够分享如此多训练数据的原因之一。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>合成数据生成使 NVIDIA 能够创建针对性的训练样本</strong>——例如逐步数学解答或多轮工具使用示例——而无需完全依赖手动收集和标注的数据。它也为组织提供了在不暴露敏感或专有源记录的情况下共享有用训练数据的机会。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">NVIDIA 使用一系列开源模型生成合成训练数据，包括 <strong>DeepSeek、GLM、gpt-oss、Kimi、Mistral、phi-4、Qwen</strong> 以及 NVIDIA 自己的 Nemotron 模型。<strong>没有 Nemotron 模型从这些生成模型的权重出发构建。</strong> Nemotron 3.5 Bolt E4B 基于 Google 的 Gemma 模型。生成模型在数据集卡片、模型卡片和技术报告中均有记录。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">三层质量检查管线</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在生成的样本用于训练之前，需经过三类检查：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>结构检查</strong>：丢弃格式错误的样本，过滤器移除重复推理内容。</li><li style="margin:5px 0;line-height:1.7;"><strong>自动验证</strong>：包括编译器、数值检查和语言识别，捕获错误或损坏的输出。</li><li style="margin:5px 0;line-height:1.7;"><strong>定向过滤</strong>：标记并移除与特定政治实体一致或 promoting 民族主义叙事的输出。NVIDIA 表示在审查已发布数据的过程中持续改进这些过滤器。</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些检查同样运行于聊天数据。数据集卡片标明了生成每个聊天数据集的模型，任何人都可以检查数据并反馈发现。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">开放数据集的教育价值</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">开放的开源数据集也是教育资源。通过分享训练数据并记录创建方式，NVIDIA 为开发者提供了可学习、实验和构建的实际示例。NVIDIA 希望这能帮助更多组织开发自己的合成数据能力，并为不断增长的开放训练数据公共池做出贡献。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">开始使用 Nemotron 构建</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在 Hugging Face 上探索开放的 Nemotron 模型、预训练和后训练数据集以及训练配方。每张 NVIDIA 数据集卡片均标明其协助训练的 Nemotron 模型，以及创建信息和许可证。</li><li style="margin:5px 0;line-height:1.7;">使用 <strong>NVIDIA NeMo Data Designer</strong> 生成自己的合成训练数据，使用 <strong>NeMo Gym</strong> 构建强化学习环境。</li><li style="margin:5px 0;line-height:1.7;">访问 Nemotron 开发者页面获取技术资源，并在 NVIDIA Developer Forum 和 Discord 上与开发者社区交流。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评论区值得关注的质疑</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">一位 Hugging Face 社区用户（BarraHome）提出了尖锐的批评，值得转述：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;指出教师模型的名字并不能解决溯源问题，只是把它推后了一步。gpt-oss、phi-4、Mistral、Qwen、DeepSeek、Kimi 以及 NVIDIA 自己早期的 Nemotron 模型，它们的数据从未被完全披露，因此这些「开放」合成数据继承了不透明的起源。它是他人数据的衍生输出，而非干净或原始数据。&quot;</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">该评论还指出文章<strong>未提及版权清理或法律审查</strong>，且按文中自述仅为训练所用数据的子集。考虑到 NVIDIA 已面临 Nazemian v. NVIDIA 关于 NeMo 中 Books3 的诉讼，「查看数据集卡片」并不构成溯源保证。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这一质疑揭示了当前行业对「开放训练数据」概念的核心张力：<strong>合成数据的「透明度」究竟应该追溯到哪一层？</strong> 发布最终产物与发布完整可验证的数据谱系之间存在巨大鸿沟。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：The Open Data Behind Nemotron Models · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[57分] 用 Google Cloud TPU 训练下一代 Olmo：72.6B MoE 模型与混合注意力架构的工程实践</title>
     <link>https://huggingface.co/blog/allenai/google-cloud-neurips</link>
     <guid isPermaLink="true">https://huggingface.co/blog/allenai/google-cloud-neurips</guid>
@@ -931,418 +991,6 @@ ssh.hf.jobs ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTkAAAVAXZD9Pc3wUos1
 <h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">参考文献</h3>
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Physical Intelligence et al., π0.5: a Vision-Language-Action Model with Open-World Generalization, arXiv:2504.16054, and the openpi repository.</li><li style="margin:5px 0;line-height:1.7;">LIBERO-PRO, arXiv:2510.03827, and the LIBERO-PRO leaderboard at vlaleaderboard.com.</li><li style="margin:5px 0;line-height:1.7;">MolmoSpaces, Allen Institute for AI, arXiv:2602.11337, and its leaderboard.</li><li style="margin:5px 0;line-height:1.7;">RoboLab, NVIDIA, arXiv:2604.09860, and its leaderboard.</li><li style="margin:5px 0;line-height:1.7;">LIBERO (arXiv:2306.03310) and DROID (arXiv:2403.12945).</li></ul>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Ash: a leading Physical AI model built for the edge · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[72分] Qwen4-35B-A3B 正式发布：端侧智能的前沿水平</title>
-    <link>https://huggingface.co/blog/qwen4</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/qwen4</guid>
-    <pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">72 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇高质量的新模型发布博客，架构细节（混合 DeltaNet+QSA 注意力、PLE 嵌入表、多残差流）有实质技术价值，TRL 强化学习微调示例和全平台部署代码极具实践参考性；但本质仍是官方发布通稿，缺少独立评测与对比实验。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>架构创新：</strong>混合线性注意力+稀疏注意力的四层循环模式值得关注</li><li style="margin:6px 0;line-height:1.65;"><strong>工程落地密度极高：</strong>从 GGUF 量化到云端部署的完整工具链 day-0 支持，MTP 推测解码实测数据可直接参考</li><li style="margin:6px 0;line-height:1.65;">TRL GRPO 微调示例虽好但样本量小、结论有限，12 个 held-out 任务上 update-50 仅 6/12，需警惕过拟合风险</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">阿里巴巴通义千问团队发布的 <strong>Qwen4-35B-A3B</strong> 现已上线 Hugging Face。继 Qwen3.8-Flash-Next 中的架构预览之后，Qwen4-35B-A3B 将千问的完整新一代混合设计带入生产环境。它是一个<strong>原生多模态混合专家（MoE）模型</strong>，拥有约 350 亿主参数、每个 token 约 38 亿活跃参数，以及约 205 亿的逐层 N-gram 嵌入（PLE）参数（总计约 560 亿）。它原生支持文本、图像和视频输入，具备 <strong>100 万 token 上下文窗口</strong>，采用 Apache-2.0 许可证发布。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Hugging Face 团队与千问团队合作，在 transformers、llama.cpp、Llama App、vLLM、SGLang、MLX、Inference Providers 和 Inference Endpoints 等平台实现了 <strong>day-0 支持</strong>。本文介绍架构的显著特征、运行方式以及针对特定任务的微调方法。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">要点概览</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>架构</strong>：多模态 MoE，256 个路由专家，约 350 亿参数中约 38 亿活跃，外加约 205 亿逐层 N-gram 嵌入。</li><li style="margin:5px 0;line-height:1.7;"><strong>模态与上下文</strong>：原生文本、图像和视频输入 → 文本输出，100 万 token 原生上下文窗口。</li><li style="margin:5px 0;line-height:1.7;"><strong>检查点格式</strong>：BF16、FP8、OMLX、GGUF 量化版本。</li><li style="margin:5px 0;line-height:1.7;"><strong>推理特性</strong>：Multi-Token Prediction（MTP）drafter 支持 GGUF 和 OMLX；可调节的 reasoning_effort 级别（&quot;xhigh&quot;、&quot;high&quot;、&quot;low&quot;、&quot;off&quot;）。</li><li style="margin:5px 0;line-height:1.7;"><strong>Day-0 生态支持</strong>：transformers、llama.cpp / Llama App、vLLM、SGLang、TRL、Inference Providers 和 Inference Endpoints。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Qwen4 有哪些新特性？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Qwen4-35B-A3B 是一个多模态混合专家模型，具备 100 万 token 上下文窗口。<strong>文本解码器重复相同的四层模式十次</strong>。前三层使用 <strong>Gated DeltaNet</strong>，在读取每个 token 时更新一个固定大小的记忆。第四层使用 <strong>Qwen Sparse Attention（QSA）</strong>，让当前 token 可以回顾上下文中任意位置的单个 token。为了决定关注哪些位置，一个小型索引器将 token 按四个一组进行分组并平均其 key。对于每个 query，它选择最多 512 个组。注意力层随后读取这些组中的各个 token，以及最后一个未完成组中的所有 token。这给它提供了最多 <strong>2,048 个选定 token</strong>，加上末尾最多再增加三个。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Qwen4-35B-A3B 还改变了信息在层间的流动方式。每个 token 以其 2,048 维嵌入的<strong>四份副本</strong>开始。这些构成四条残差流。在每个注意力或 MoE 块之前，学习到的门控将各流混合为单一输入。八个被选中的专家和共享专家处理该输入并产生一个组合输出。然后每条流将同一输出的缩放副本加到自身状态上，一个学习到的门控为每条流分别设置缩放比例。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">模型中最大的组件位于第二个解码器层。该层有一个<strong>逐层嵌入表（PLE）</strong>，包含 205 亿参数。每个 token 仅读取 PLE 表的 16 行：其中 8 次查找编码最后两个 token，另外 8 次查找编码最后三个 token（当前 token 及其前面的两个 token）。该层将这 16 个嵌入合并为一个，门控它们对每条残差流的贡献，并使用短卷积混合邻近模式。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">模型采用<strong>视觉 Transformer</strong> 来编码图像和视频。ViT 将图像读入 16×16 的 patch，并将每 2×2 组的空间 patch 合并为一个视觉 token，传递给文本解码器。对于视频，处理器以每秒 2 帧采样，并将连续采样帧配对。视觉 Transformer 然后让每个 patch 关注该帧对中的其他所有 patch。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">基准测试结果</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">千问团队已在模型卡中发布了模型基准测试数据，我们从中选取了社区关注的不同任务。<strong>Qwen4-35B-A3B 在各项基准上的表现远超其体量和级别</strong>。例如，它与大得多的 Qwen 3.8 Flash Next 相当，甚至在某些任务上更优。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">推理支持</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Qwen4-35B-A3B 在 transformers、llama.cpp、vLLM、SGLang、Inference Providers 和 Inference Endpoints 中均提供 day-0 支持。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Transformers</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">运行模型最快的方式是使用 any-to-any pipeline：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>from transformers import pipeline
-
-pipe = pipeline(&quot;image-text-to-text&quot;, model=&quot;Qwen/Qwen4-35B-A3B&quot;, processor=&quot;huggingface/Qwen4-35B-A3B-processor&quot;, device_map=&quot;auto&quot;)
-
-messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Who are you?&quot;}]
-outputs = pipe(messages, max_new_tokens=2048, return_full_text=False)
-print(outputs[0][&quot;generated_text&quot;])</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">更进一步，可以使用 AutoModelForMultimodalLM 和 AutoProcessor 加载模型和处理器。你可以直接控制推理力度（reasoning effort），它接受四个值（&quot;xhigh&quot;、&quot;high&quot;、&quot;low&quot; 或 &quot;off&quot;），默认值为 high。</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>from transformers import AutoModelForMultimodalLM, AutoProcessor
-
-model_id = &quot;Qwen/Qwen4-35B-A3B&quot;
-
-processor = AutoProcessor.from_pretrained(&quot;huggingface/Qwen4-35B-A3B-processor&quot;)
-model = AutoModelForMultimodalLM.from_pretrained(
-    model_id,
-    device_map=&quot;auto&quot;
-)
-
-messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Who are you?&quot;}]
-inputs = processor.apply_chat_template(
-    messages,
-    add_generation_prompt=True,
-    tokenize=True,
-    return_dict=True,
-    return_tensors=&quot;pt&quot;,
-    reasoning_effort=&quot;off&quot;,  # &quot;xhigh&quot;, &quot;high&quot;, &quot;low&quot;, or &quot;off&quot;
-).to(model.device)
-
-outputs = model.generate(**inputs, max_new_tokens=512)
-print(processor.batch_decode(outputs, skip_special_tokens=True))</code></pre>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">不同模态的推理</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">以下部分展示如何在不同模态上运行推理。所有部分的通用设置是加载模型和处理器：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>from transformers import AutoModelForMultimodalLM, AutoProcessor
-
-model_id = &quot;Qwen/Qwen4-35B-A3B&quot;
-
-processor = AutoProcessor.from_pretrained(&quot;huggingface/Qwen4-35B-A3B-processor&quot;)
-model = AutoModelForMultimodalLM.from_pretrained(
-    model_id,
-    device_map=&quot;auto&quot;
-)</code></pre>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">纯文本推理</h4>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>messages = [
-    {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;You should only answer with a number.&quot;},
-    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What is 17 * 23?&quot;},
-]
-
-inputs = processor.apply_chat_template(
-    messages,
-    add_generation_prompt=True,
-    tokenize=True,
-    return_dict=True,
-    return_tensors=&quot;pt&quot;,
-    reasoning_effort=&quot;off&quot;,
-).to(model.device)
-
-outputs = model.generate(**inputs, max_new_tokens=512)
-print(processor.batch_decode(outputs, skip_special_tokens=True))</code></pre>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">图像与文本</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">要向推理中添加图像，只需在消息中加入图像并传递给 apply_chat_template：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>messages = [
-    {
-        &quot;role&quot;: &quot;user&quot;,
-        &quot;content&quot;: [
-            {&quot;type&quot;: &quot;image&quot;, &quot;image&quot;: &quot;https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/llama.cpp/pills.jpg&quot;},
-            {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Do the components of these drugs interact with each other?&quot;},
-        ],
-    }
-]
-
-inputs = processor.apply_chat_template(
-    messages,
-    add_generation_prompt=True,
-    tokenize=True,
-    return_dict=True,
-    return_tensors=&quot;pt&quot;,
-    reasoning_effort=&quot;off&quot;,
-).to(model.device)
-
-outputs = model.generate(**inputs, max_new_tokens=512)
-print(processor.batch_decode(outputs, skip_special_tokens=True))</code></pre>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">视频推理</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">类似地，你也可以在消息中添加视频并传递给 apply_chat_template。注意需要安装 torchcodec 和 ffmpeg：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>messages = [
-    {
-        &quot;role&quot;: &quot;user&quot;,
-        &quot;content&quot;: [
-            {&quot;type&quot;: &quot;video&quot;, &quot;video&quot;: &quot;https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/llama.cpp/pf.mp4&quot;},
-            {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;What is this video about?&quot;},
-        ],
-    }
-]
-
-inputs = processor.apply_chat_template(
-    messages,
-    add_generation_prompt=True,
-    tokenize=True,
-    return_dict=True,
-    return_tensors=&quot;pt&quot;,
-    reasoning_effort=&quot;off&quot;,
-).to(model.device)
-
-outputs = model.generate(**inputs, max_new_tokens=512)
-print(processor.batch_decode(outputs, skip_special_tokens=True))</code></pre>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">工具调用</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们还可以提供模型可用于解决请求的工具：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>def get_current_temperature(location: str, unit: str):
-    &quot;&quot;&quot;
-    Get the current temperature at a location.
-
-    Args:
-        location: The location to get the temperature for, in the format &quot;City, Country&quot;
-        unit: The unit to return the temperature in. (choices: [&quot;celsius&quot;, &quot;fahrenheit&quot;])
-    &quot;&quot;&quot;
-    return 22.0  # A real function would call a weather API here
-
-messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hey, what&#x27;s the temperature in Paris right now?&quot;}]
-inputs = processor.apply_chat_template(
-    messages,
-    tools=[get_current_temperature],
-    add_generation_prompt=True,
-    tokenize=True,
-    return_dict=True,
-    return_tensors=&quot;pt&quot;,
-    reasoning_effort=&quot;off&quot;,
-).to(model.device)
-
-outputs = model.generate(**inputs, max_new_tokens=512)
-print(processor.batch_decode(outputs, skip_special_tokens=True))</code></pre>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">llama.cpp</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Qwen4-35B-A3B 提供 day-0 的 llama.cpp 和 Llama App 支持。我们在 Hub 上发布了 3 个量化版本：<strong>Q4_K_M（4-bit）、Q6_K（6-bit）和 Q8_0（8-bit）</strong>，可在 GGUF 仓库中找到。</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code># llama serve
-llama serve -hf ggml-org/Qwen4-35B-A3B-GGUF:Q6_K</code></pre>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code># llama cli
-llama cli -hf ggml-org/Qwen4-35B-A3B-GGUF:Q6_K</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>MTP 推测解码开箱即用</strong>。只需使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--spec-type</code> 和 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--spec-draft-n-max</code> 选项启用。我们在使用 3 个 draft token 时获得了很好的效果：在 Apple Silicon M5 上使用 Q4 量化版本，<strong>生成速度提升了 22%</strong>。</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>llama serve -hf ggml-org/Qwen4-35B-A3B-GGUF:Q4_K_M --spec-type draft-mtp --spec-draft-n-max 3</code></pre>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">MLX</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Qwen4-35B-A3B 可通过 oMLX 和 mlx-lm 在 Apple Silicon 上运行。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">oMLX 使用自定义 Metal 内核实现 QSA 和门控残差。它还支持图像输入、MTP 以及 <strong>PLE 卸载到 SSD</strong>，并提供针对 oMLX 和 mlx-lm 优化的 oQ 量化版本。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">mlx-lm 对语言模型的支持正在推进中。传递 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--chat-template-config &#x27;{&quot;reasoning_effort&quot;: &quot;low&quot;}&#x27;</code> 可更改推理力度。</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>mlx_lm.generate --model mlx-community/Qwen4-35B-A3B-4bit-text \
-    --prompt &quot;Explain sparse attention like I am 5&quot; \
-    --max-tokens 4096</code></pre>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">SGLang 和 vLLM</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Qwen4-35B-A3B 可在 vLLM 和 SGLang 上通过专用的 qwen4 镜像运行。以下配置在单块 NVIDIA H200 141GB 上提供 BF16 检查点服务，启用 MTP 推测解码（2 个 draft token）、工具调用和推理功能。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">vLLM</h4>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>docker run --gpus all --shm-size 16g -p 8000:8000 \
-    -v ~/.cache/huggingface:/root/.cache/huggingface \
-    -e HF_TOKEN \
-    vllm/vllm-openai:qwen4 \
-    --model Qwen/Qwen4-35B-A3B \
-    --trust-remote-code \
-    --max-model-len auto \
-    --kv-cache-dtype nvfp4 \
-    --attention-config.indexer_kv_dtype fp8 \
-    --enable-auto-tool-choice \
-    --tool-call-parser qwen4 \
-    --reasoning-parser qwen4 \
-    --speculative-config &#x27;{&quot;method&quot;: &quot;mtp&quot;, &quot;num_speculative_tokens&quot;: 2, &quot;index_share_for_mtp_iteration&quot;: true}&#x27;</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">在该配置的基准测试中，<strong>单个请求生成速度约 330 tokens/秒</strong>（首 token 延迟约 90ms），服务器在 64 个并发请求下可持续输出约 <strong>2,660 tokens/秒</strong>。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">SGLang</h4>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>docker run --gpus all --shm-size 16g -p 30000:30000 \
-    -v ~/.cache/huggingface:/root/.cache/huggingface \
-    -e HF_TOKEN \
-    lmsysorg/sglang:qwen4 \
-    python3 -m sglang.launch_server \
-    --model-path Qwen/Qwen4-35B-A3B \
-    --host 0.0.0.0 \
-    --port 30000 \
-    --trust-remote-code \
-    --qsa-indexer-dtype fp8_e4m3 \
-    --linear-attn-prefill-backend flashinfer \
-    --linear-attn-decode-backend flashinfer \
-    --linear-attn-verify-backend triton \
-    --mamba-ssm-dtype bfloat16 \
-    --tool-call-parser qwen4 \
-    --reasoning-parser qwen4 \
-    --speculative-algorithm NEXTN \
-    --speculative-num-steps 2 \
-    --speculative-eagle-topk 1 \
-    --speculative-num-draft-tokens 3</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">在该配置的基准测试中，<strong>单个请求生成速度约 260 tokens/秒</strong>（首 token 延迟约 80ms），服务器在 64 个并发请求下可持续输出约 <strong>2,180 tokens/秒</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">两个服务器均暴露 OpenAI 兼容 API，可以发送包含文本、图像或视频输入的 Chat Completions 请求，并通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">chat_template_kwargs</code> 调整推理力度：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>curl http://localhost:8000/v1/chat/completions \
-  -H &quot;Content-Type: application/json&quot; \
-  -d &#x27;{
-    &quot;model&quot;: &quot;Qwen/Qwen4-35B-A3B&quot;,
-    &quot;messages&quot;: [
-      {
-        &quot;role&quot;: &quot;user&quot;,
-        &quot;content&quot;: [
-          {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;What do you see in this image?&quot;},
-          {&quot;type&quot;: &quot;image_url&quot;, &quot;image_url&quot;: {&quot;url&quot;: &quot;https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/transformers/rabbit.png&quot;}}
-        ]
-      }
-    ],
-    &quot;max_tokens&quot;: 1024,
-    &quot;chat_template_kwargs&quot;: {&quot;reasoning_effort&quot;: &quot;low&quot;}
-  }&#x27;</code></pre>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">使用 TRL 对 Qwen4 进行网络防御强化学习</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">使用 Qwen4 harness-adapter 方案训练一个模型，用于分类安全警报并引用每个决策背后的证据。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">流程</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们使用 TRL 中的 <strong>AsyncGRPOTrainer</strong> 来训练 Qwen4-35B-A3B 标注漏洞并引用代码库中的证据。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">首先，向 Qwen4 发送一个案例：给它一个经过清理的警报及其证据记录。例如，在一个包含重复登录失败和不完整设备数据的案例中，分析师期望的回复可能是升级处理并引用类似&quot;A17&quot;的事件。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">接下来，采样并评分回复。<strong>vLLM 为同一警报采样多个回复</strong>。每个回复在分类标签和引用与分析师标准匹配时获得奖励 1，否则为 0。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">然后更新适配器。TRL 的异步 GRPO 训练器使用每组回复中的<strong>相对奖励</strong>来更新 LoRA 适配器。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">最后，评估留出事件。给基础模型和保存的适配器相同的案例和解码设置，比较分类标签准确率、引用准确率和遗漏升级率。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在 Hugging Face Jobs 上运行流程</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">使用双 GPU Job 和包含训练器、vLLM 及分类验证器的 CUDA 镜像。Bucket 中有一个脚本在一张 GPU 上运行 vLLM，在另一张上运行训练。</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>hf jobs run --name qwen4-alert-triage \
-    --flavor h200x2 --timeout 3h \
-    --secrets HF_TOKEN \
-    --volume hf://Qwen/qwen4-35b-a3b:/model \
-    --volume hf://datasets/burtenshaw/alert-triage:/triage \
-    --volume &#x27;hf://buckets/&lt;your-org&gt;/triage-runs:/outputs&#x27; \
-    ghcr.io/openenv/qwen4-triage:latest \
-    /opt/qwen4/train-triage /model /triage /outputs</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf jobs logs JOB_ID</code> 跟踪训练并从 bucket 中检索保存的检查点。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">训练奖励与网络评估</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">每个数据点显示该日志步骤中训练 rollouts 的平均奖励。验证器为成功结果提供奖励，并对使用较少的工具调用给予少量加分。使用留出的 CyberDefense Bench 结果帮助选择保留哪个检查点。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在相同的 <strong>12 个留出 CyberDefense Bench 任务</strong>上，基础模型通过了 4/12，update-50 适配器通过了 <strong>6/12</strong>，而 update-100 适配器仅通过 3/12。<strong>较早的检查点在样本上表现最佳</strong>，即使整体训练奖励呈上升趋势。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果你训练了自己的适配器，欢迎在 Hub 上分享！</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">演示</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们使用 Qwen4-35B-A3B 搭配 Pi 编码 Agent，并配上一些技能来观察其零样本能力。所有 HTML 文件和视频均可在此找到。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">动画视频</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们要求千问为其开发的推测解码基准测试工具制作介绍视频。它从 Google 学到了前端设计技巧，从 Vercel 学到了 Web 动画技巧，构建了一个介绍视频。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">幻灯片</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们仅用一个提示让 Qwen4-35B-A3B 制作演示文稿：<em>&quot;make an educational slide deck on how llama app and llama.cpp relates to each other, here&#x27;s the docs use the similar branding on the website for the slide deck&quot;</em>。千问采用了 frontend-slides 技能并询问了关于密度和受众的后续问题，我们要求它构建面向开发者的高信息密度幻灯片。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">实时场景生成</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们要求 Qwen4-35B-A3B 在<strong>不使用任何技能</strong>的情况下生成电影式飞越山脉和云层的风景画面。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">云端部署</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">AWS SageMaker AI</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Qwen4-35B-A3B 可通过 Hugging Face vLLM SageMaker 容器（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">public.ecr.aws/huggingface/huggingface/hubcap:vllm-qwen4</code>）部署在 Amazon SageMaker AI 上，该容器从 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">SM_VLLM_*</code> 环境变量读取 vLLM 参数。由于 SageMaker AI 仅从私有 Amazon ECR 仓库拉取镜像，需要为 Amazon ECR Public 创建 pull through cache rule（每个区域一次），并在账户中缓存镜像：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>aws ecr create-pull-through-cache-rule \
-    --ecr-repository-prefix ecr-public \
-    --upstream-registry-url public.ecr.aws \
-    --region us-east-1
-
-aws ecr batch-get-image \
-    --repository-name ecr-public/huggingface/huggingface/hubcap \
-    --image-ids imageTag=vllm-qwen4 \
-    --region us-east-1</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">以下配置在 ml.p5.4xlarge 实例（1 × NVIDIA H100 80GB）上提供 FP8 检查点服务，<strong>LMCache 已禁用</strong>（因为 Qwen4-35B-A3B 的混合注意力层不受其支持）：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import json
-import os
-import boto3
-
-region = &quot;us-east-1&quot;
-name = &quot;qwen4-35b-a3b&quot;
-
-sagemaker = boto3.client(&quot;sagemaker&quot;, region_name=region)
-account_id = boto3.client(&quot;sts&quot;).get_caller_identity()[&quot;Account&quot;]
-
-sagemaker.create_model(
-    ModelName=name,
-    ExecutionRoleArn=os.getenv(&quot;SAGEMAKER_ROLE_ARN&quot;),
-    PrimaryContainer={
-        &quot;Image&quot;: f&quot;{account_id}.dkr.ecr.{region}.amazonaws.com/ecr-public/huggingface/huggingface/hubcap:vllm-qwen4&quot;,
-        &quot;Environment&quot;: {
-            &quot;HF_ENABLE_LMCACHE&quot;: &quot;0&quot;,
-            &quot;SM_VLLM_MODEL&quot;: &quot;Qwen/Qwen4-35B-A3B-FP8&quot;,
-            &quot;SM_VLLM_TRUST_REMOTE_CODE&quot;: &quot;true&quot;,
-            &quot;SM_VLLM_MAX_MODEL_LEN&quot;: &quot;auto&quot;,
-            &quot;SM_VLLM_KV_CACHE_DTYPE&quot;: &quot;nvfp4&quot;,
-            &quot;SM_VLLM_ENABLE_AUTO_TOOL_CHOICE&quot;: &quot;true&quot;,
-            &quot;SM_VLLM_TOOL_CALL_PARSER&quot;: &quot;qwen4&quot;,
-            &quot;SM_VLLM_REASONING_PARSER&quot;: &quot;qwen4&quot;,
-            &quot;SM_VLLM_SPECULATIVE_CONFIG&quot;: json.dumps({&quot;method&quot;: &quot;mtp&quot;, &quot;num_speculative_tokens&quot;: 2, &quot;index_share_for_mtp_iteration&quot;: True}),
-        },
-    },
-)
-
-sagemaker.create_endpoint_config(
-    EndpointConfigName=name,
-    ProductionVariants=[{
-        &quot;VariantName&quot;: &quot;AllTraffic&quot;,
-        &quot;ModelName&quot;: name,
-        &quot;InstanceType&quot;: &quot;ml.p5.4xlarge&quot;,
-        &quot;InitialInstanceCount&quot;: 1,
-        &quot;ContainerStartupHealthCheckTimeoutInSeconds&quot;: 1800,
-    }],
-)
-
-sagemaker.create_endpoint(EndpointName=name, EndpointConfigName=name)
-sagemaker.get_waiter(&quot;endpoint_in_service&quot;).wait(EndpointName=name)</code></pre>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Google Cloud</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">你可以在 Gemini Enterprise Agent Platform（原 Vertex AI）上使用 Hugging Face vLLM Google Cloud 容器部署 Qwen4-35B-A3B。以下配置在 a3-highgpu-2g 实例（2 × NVIDIA H100 80GB）上运行上述 vLLM 设置：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import os
-from google.cloud import aiplatform
-
-aiplatform.init(project=os.getenv(&quot;PROJECT_ID&quot;), location=&quot;us-central1&quot;)
-
-model = aiplatform.Model.upload(
-    display_name=&quot;qwen4-35b-a3b&quot;,
-    serving_container_image_uri=&quot;us-docker.pkg.dev/huggingface-public/containers/vllm:qwen4&quot;,
-    serving_container_args=[
-        &quot;--model=Qwen/Qwen4-35B-A3B&quot;,
-        &quot;--trust-remote-code&quot;,
-        &quot;--max-model-len=auto&quot;,
-        &quot;--kv-cache-dtype=nvfp4&quot;,
-        &quot;--attention-config.indexer_kv_dtype=fp8&quot;,
-        &quot;--enable-auto-tool-choice&quot;,
-        &quot;--tool-call-parser=qwen4&quot;,
-        &quot;--reasoning-parser=qwen4&quot;,
-        &#x27;--speculative-config={&quot;method&quot;: &quot;mtp&quot;, &quot;num_speculative_tokens&quot;: 2, &quot;index_share_for_mtp_iteration&quot;: true}&#x27;,
-        &quot;--tensor-parallel-size=2&quot;,
-    ],
-    serving_container_invoke_route_prefix=&quot;/*&quot;,
-    serving_container_shared_memory_size_mb=192 * 1024,
-    serving_container_deployment_timeout=3600,
-)
-
-endpoint = aiplatform.Endpoint.create(display_name=&quot;qwen4-35b-a3b&quot;, dedicated_endpoint_enabled=True)
-
-model.deploy(
-    endpoint=endpoint,
-    machine_type=&quot;a3-highgpu-2g&quot;,
-    accelerator_type=&quot;NVIDIA_H100_80GB&quot;,
-    accelerator_count=2,
-    deploy_request_timeout=3600,
-)</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">部署后，向专用端点发送 OpenAI 兼容请求：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import google.auth
-from google.auth.transport.requests import Request
-from openai import OpenAI
-
-credentials, _ = google.auth.default(scopes=[&quot;https://www.googleapis.com/auth/cloud-platform&quot;])
-credentials.refresh(Request())
-
-client = OpenAI(
-    base_url=f&quot;https://{endpoint.dedicated_endpoint_dns}/v1/{endpoint.resource_name}/invoke/v1&quot;,
-    api_key=credentials.token,
-)
-
-response = client.chat.completions.create(
-    model=&quot;Qwen/Qwen4-35B-A3B&quot;,
-    messages=[{
-        &quot;role&quot;: &quot;user&quot;,
-        &quot;content&quot;: [
-            {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;What do you see in this image?&quot;},
-            {&quot;type&quot;: &quot;image_url&quot;, &quot;image_url&quot;: {&quot;url&quot;: &quot;https://huggingface.co/datasets/huggingface/documentation-images/resolve/main/transformers/rabbit.png&quot;}},
-        ],
-    }],
-    max_tokens=1024,
-    extra_body={&quot;chat_template_kwargs&quot;: {&quot;reasoning_effort&quot;: &quot;low&quot;}},
-)
-print(response.choices[0].message.content)</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">完成后，使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">endpoint.delete(force=True)</code> 和 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">model.delete()</code> 删除资源以停止计费。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Inference Endpoints</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Qwen4-35B-A3B 和 Qwen4-35B-A3B-FP8 均已收录在 Inference Endpoints 目录中，可使用经过测试的 vLLM 配置在 1 × NVIDIA H200 141GB 上部署：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>pip install huggingface_hub openai --upgrade
-hf endpoints catalog deploy --repo Qwen/Qwen4-35B-A3B --name qwen4-35b-a3b</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">要部署 FP8 检查点，使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--repo Qwen/Qwen4-35B-A3B-FP8</code>。运行 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf endpoints catalog ls</code> 可列出其他配置（如 2 × NVIDIA H200 141GB），并通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--recipe</code> 部署。端点运行后，发送 OpenAI 兼容请求：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>from huggingface_hub import get_inference_endpoint, get_token
-from openai import OpenAI
-
-endpoint = get_inference_endpoint(&quot;qwen4-35b-a3b&quot;).wait()
-client = OpenAI(base_url=f&quot;{endpoint.url}/v1&quot;, api_key=get_token())
-
-response = client.chat.completions.create(
-    model=&quot;Qwen/Qwen4-35B-A3B&quot;,
-    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Explain sparse attention like I am 5&quot;}],
-    max_tokens=1024,
-    extra_body={&quot;chat_template_kwargs&quot;: {&quot;reasoning_effort&quot;: &quot;low&quot;}},
-)
-print(response.choices[0].message.content)</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">完成后，使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf endpoints delete qwen4-35b-a3b</code> 删除端点。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Dell Enterprise Hub</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Qwen4-35B-A3B 可在 Dell Enterprise Hub 上获取，提供针对 Dell AI Server 的优化配置。注意这是本地部署方案而非托管云服务，需要拥有或访问 Dell AI Server。安装 dell-ai CLI：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>pip install dell-ai &amp;&amp; dell-ai login</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">然后在 Dell PowerEdge XE9680（NVIDIA H200）上部署：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>dell-ai models deploy --model-id Qwen/Qwen4-35B-A3B \
-    --engine docker \
-    --platform-id xe9680-nvidia-h200 \
-    --gpus 1</code></pre>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">总结</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们非常高兴能与千问团队合作发布 Qwen4-35B-A3B——一个面向本地部署的高质量中等规模模型。我们期待看到你们用它创造出什么，快来试试吧！</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Welcome Qwen 4: Cutting-edge intelligence on-device · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/qwen4">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
