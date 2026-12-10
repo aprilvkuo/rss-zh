@@ -7,6 +7,114 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/simon-willison.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[47分] 在 Datasette 内运行本地 Qwen 模型：数据分析与自定义应用构建（Advent Day 9）</title>
+    <link>https://simonwillison.net/2026/Dec/9/running-local-llms/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/9/running-local-llms/</guid>
+    <pubDate>Wed, 09 Dec 2026 23:56:27 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">47 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>7</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Simon Willison 的短平快链接博文，展示了一个新 Datasette 插件可调用本地 llama.cpp 运行 Qwen 模型做数据分析，实操性强但技术深度极浅，属于工具尝鲜速览级别。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>零门槛本地 LLM + 数据库分析管线：</strong> datasette-llama-server 将 llama.cpp 的 llama-server 作为子进程集成进 Datasette，配合 datasette-agent 插件即可在浏览器中用自然语言查询 SQLite 数据，全程离线可运行，对隐私敏感场景有实际价值。</li><li style="margin:6px 0;line-height:1.65;"><strong>模型规模选择灵活：</strong> 演示同时跑了 Qwen 3.5 4B（2.7 GB）和 Qwen 4 35B-A3B（58.8 GB），说明该方案对小显存设备到大内存工作站均有覆盖，但文章未给出任何推理质量对比或 benchmark。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发与局限：</strong> 一行 uvx 命令即可拉起完整工具链（apps + llama-server + agent），部署成本极低；但全文无任何评测数据、prompt 设计细节或错误处理讨论，仅适合作为「可以这样玩」的灵感触发，距离生产可用还有距离。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Simon Willison 的网络日志</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Newsletter</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">赞助商：Oracle——给你的 AI 一个所有工具都能通过 MCP 共享的第二大脑。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;">2026 年 12 月 9 日 - 链接博客</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>在 Datasette 内运行本地 LLM（如 Qwen）来分析数据并构建自定义应用（Advent Day 9）</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>datasette-llama-server</strong> 是一个全新的 Datasette 插件，它使用 <strong>llama-server 子进程</strong>（来自 llama.cpp）来提供本地模型服务，随后可通过 <strong>Datasette Agent</strong> 对这些模型进行提示交互。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在这段视频中，Simon 演示了新插件运行 <strong>Qwen 3.5 4B</strong>（2.7 GB）和 <strong>Qwen 4 35B-A3B</strong>（58.8 GB）两个模型，用于在 Datasette 中探索数据、回答问题，甚至使用 <strong>Datasette Apps</strong> 构建自定义仪表板。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">由于这些都是本地模型，<strong>一旦模型本身安装完毕，所有操作都可以完全离线运行</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">以下是他在 Mac 上启动 Datasette 并加载必要插件（以及捆绑的 llama-server 副本）所用的命令：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>uvx --with datasette-apps \
+--with datasette-llama-server-mac \
+--with datasette-agent \
+datasette content.db --root --internal internal.db</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">你可以通过以下命令获取他使用的 content.db 数据库：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>wget https://datasette.io/content.db</code></pre>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;">发布于 2026 年 12 月 9 日 晚 11:56</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">近期文章</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>dbshare.town</strong> 通过 AT Protocol 和 Bluesky 发布 SQLite 数据库 - 2026 年 12 月 9 日</li><li style="margin:5px 0;line-height:1.7;">一个用于通过 Cohere Transcribe 2 运行实时转录的 Web 应用 - 2026 年 12 月 7 日</li><li style="margin:5px 0;line-height:1.7;">Lenny&#x27;s Podcast：编程已被解决——接下来我们做什么？ - 2026 年 11 月 29 日</li><li style="margin:5px 0;line-height:1.7;">代码驱动的 AI 插图比专用图像模型生成的图片更有用 - 2026 年 11 月 28 日</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;">这是 Simon Willison 于 2026 年 12 月 9 日发布的一篇链接博文。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">标签：youtube、ai、datasette、generative-ai、local-llms、llms、qwen、datasette-agent</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Running local LLMs like Qwen inside Datasette to analyze data and build custom apps (Advent Day 9) · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/9/running-local-llms/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[39分] datasette-llama-server-mac 1.1.1a0：一行命令在 Mac 上跑起本地大模型 + Datasette Agent</title>
+    <link>https://simonwillison.net/2026/Dec/9/datasette-llama-server-mac/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/9/datasette-llama-server-mac/</guid>
+    <pubDate>Wed, 09 Dec 2026 22:58:54 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">39 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>5</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一个极轻量的工具发布说明，技术深度几乎为零，但「一行命令拉起本地 LLM + Agent」的工程组合思路对快速原型演示有实用参考价值。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>一行命令的本地 AI 全栈体验：</strong> Simon Willison 通过 uvx 将 datasette、datasette-agent 与 llama-server（Apple Silicon 编译版）打包为单一插件，实现了零配置启动本地大模型推理服务 + Agent UI 的开发体验。</li><li style="margin:6px 0;line-height:1.65;"><strong>工具链选型信号：</strong> 选择 uv/uvx 作为 Python 包运行器、llama.cpp 作为本地推理后端、Datasette 作为数据展示层，这套组合体现了「轻量、可复现、一键演示」的工程哲学，值得做 Demo 或教育场景的开发者关注。</li><li style="margin:6px 0;line-height:1.65;"><strong>局限与定位：</strong> 这只是一个 alpha 版本的小插件发布，没有技术细节、性能数据或架构说明，本质上是作者为了方便自己录演示视频而写的便利工具，不构成范式级进展。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">——为 Datasette Agent 打包的 llama-server Apple Silicon 版本</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Simon Willison 发布了一个「俏皮的小插件」（原文：a cheeky little plugin），它将来自 <strong>llama.cpp</strong> 的最新 macOS 编译版 <strong>llama-server</strong> 二进制文件捆绑打包，使其成为 Datasette 生态的一个可安装插件。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">他构建这个插件的动机非常直接：<strong>为了在演示视频中能通过一条 uvx 单行命令就启动一套完整可用的 Datasette + Datasette Agent + llama-server 组合环境</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">具体命令如下：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>uvx --with datasette-llama-server-mac \
+--with datasette-apps --with datasette-agent \
+datasette --root --internal internal.db</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 Mac 上运行这条命令后，应该会启动一个 <strong>Datasette 服务器</strong>，该服务器会运行捆绑的 llama-server 二进制文件，并提供一个用于<strong>安装和运行本地模型的 UI 界面</strong>。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">近期文章列表</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>dbshare.town</strong> 通过 AT Protocol 和 Bluesky 发布 SQLite 数据库 — 2026年12月9日</li><li style="margin:5px 0;line-height:1.7;">一个通过 <strong>Cohere Transcribe 2</strong> 运行实时转录的 Web 应用 — 2026年12月7日</li><li style="margin:5px 0;line-height:1.7;">Lenny&#x27;s Podcast：编程已被解决——接下来我们做什么？ — 2026年11月29日</li><li style="margin:5px 0;line-height:1.7;"><strong>代码驱动的 AI 插图</strong>比专用图像模型生成的图片更有用 — 2026年11月28日</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>本文为 Simon Willison 的博客文章，发布于 2026 年 12 月 9 日。标签：datasette、uv、llama-cpp。</em></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：datasette-llama-server-mac 1.1.1a0 · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/9/datasette-llama-server-mac/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[28分] datasette-llama-server 0.1a0：在 Datasette 中管理 llama.cpp 推理服务</title>
+    <link>https://simonwillison.net/2026/Dec/9/datasette-llama-server/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/9/datasette-llama-server/</guid>
+    <pubDate>Wed, 09 Dec 2026 22:49:53 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">28 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>4</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇极短的开源插件发布备忘，信息量极低——没有架构细节、没有性能数据、没有技术深度分析，仅是「装个插件就能在 Datasette 里管 llama-server」的一句话介绍，属于日常工具更新通告级别。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>插件定位：</strong> Datasette 生态的 LLM 推理管理界面</li><li style="margin:6px 0;line-height:1.65;">核心机制依赖 llama-server 的 HTTP API</li><li style="margin:6px 0;line-height:1.65;"><strong>实践价值有限但思路值得留意：</strong> 数据探索平台与本地推理的整合方向</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Simon Willison 的网络日志</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>赞助商：Oracle——给你的 AI 一个所有工具都能通过 MCP 共享的第二大脑。立即构建你的。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">2026 年 12 月 9 日</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">发布</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">datasette-llama-server 0.1a0</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">— 在 Datasette 内部运行 llama.cpp llama-server</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>llama.cpp 项目的 llama-server 二进制文件是一个精品</strong>——它可以从 Hugging Face 提供任意 GGUF 模型的服务，兼容 OpenAI API（包括 chat completion 和 responses 两种变体），同时还自带一个简洁的 JavaScript UI。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">该服务器还提供了 <strong>HTTP API 端点用于加载新模型和检查服务器状态</strong>……正是这些端点催生了这个新的 Datasette 插件。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">安装 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">datasette-llama-server</code> 后，Datasette 会获得一个新页面，用于管理 llama-server 子进程，包括选择要加载的模型，甚至可以直接从 Hugging Face 安装新模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在最新的 Datasette Advent Calendar 视频中可以看到该插件的完整演示。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">发布于 2026 年 12 月 9 日 晚上 10:49</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">近期文章</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">dbshare.town 通过 AT Protocol 和 Bluesky 发布 SQLite 数据库 - 2026 年 12 月 9 日</li><li style="margin:5px 0;line-height:1.7;">一个通过 Cohere Transcribe 2 运行实时转录的 Web 应用 - 2026 年 12 月 7 日</li><li style="margin:5px 0;line-height:1.7;">Lenny&#x27;s Podcast：编程已被解决——接下来我们做什么？ - 2026 年 11 月 29 日</li><li style="margin:5px 0;line-height:1.7;">代码驱动的 AI 插图比专用图像模型生成的图片更有用 - 2026 年 11 月 28 日</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文是 Simon Willison 的一篇文章，发布于 2026 年 12 月 9 日。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">标签：datasette（1,603）、hugging-face（28）、llm（663）、llama-cpp（32）、datasette-agent（36）</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：datasette-llama-server 0.1a0 · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/9/datasette-llama-server/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[20分] Datasette 1.0a48 发布：数据探索工具持续迭代，新增拖拽导入与可信查询等功能</title>
     <link>https://simonwillison.net/2026/Dec/9/datasette/</link>
     <guid isPermaLink="true">https://simonwillison.net/2026/Dec/9/datasette/</guid>
@@ -406,96 +514,6 @@ space:town.dbshare.vault
 <p style="margin:0 0 13px 0;line-height:1.75;">这是 Simon Willison 于 2026 年 12 月 6 日发布的一篇链接帖子。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">标签：datasette（1,596）、datasette-apps（12）</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Datasette Apps - build custom HTML+JS apps against your data in Datasette (Datasette Advent Day 6) · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/6/datasette-apps/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[28分] Datasette Agent——基于 SQLite 的 AI 数据分析助手（Advent Day 5）</title>
-    <link>https://simonwillison.net/2026/Dec/5/datasette-agent/</link>
-    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/5/datasette-agent/</guid>
-    <pubDate>Sat, 05 Dec 2026 23:57:34 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">28 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>4</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一条极简的链接博客，仅附带一段视频演示介绍，无技术细节、无架构解析、无评测数据，信息密度极低，属于日常产品更新速览级别。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>产品定位：</strong> SQLite 数据库的自然语言交互层——Datasette Agent 将 LLM 能力嵌入 Datasette 平台，让用户通过对话方式分析和探索 SQLite 中的数据，本质上是 Text-to-SQL 的一个垂直落地场景。</li><li style="margin:6px 0;line-height:1.65;"><strong>功能亮点有限但实用：</strong> 演示中展示了与 Datasette Charts 的集成，包括让 Agent 为图表添加注释以解释数据缺口，说明其定位不仅是查询生成，还涉及数据叙事与可视化辅助。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发与局限：</strong> 提供了公开预览实例（agent.datasette.io）可试用，但本文本身没有任何技术实现细节、模型选择说明或性能评测，对想复现类似系统的工程师几乎没有参考价值。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Simon Willison 的网络日志</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">2026 年 12 月 5 日 - 链接博客</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Datasette Agent——基于 SQLite 的 AI 数据分析助手（Datasette Advent Day 5）</strong>。这是一段视频介绍，展示了 <strong>Datasette Agent</strong>——一个为 Datasette 平台打造的 AI 助手，能够帮助用户分析和探索存储在 SQLite 数据库中的数据。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">该演示还展示了 <strong>Datasette Agent 与 Datasette Charts 的集成能力</strong>，包括要求 Agent 为图表添加注释，以解释可视化数据中出现的缺口（gap）。这意味着 Agent 不仅能生成查询，还能理解数据分布并主动提供上下文说明。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">作者使用 <strong>agent.datasette.io</strong> 预览实例录制了该视频。用户可以通过 GitHub 账号登录试用（认证机制仅用于防止滥用），亲自体验 Datasette Agent 的功能。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">此外，Simon Willison 还更新了 <strong>datasette.io 首页</strong>，展示了圣诞倒计时日历（Advent Calendar）的入口。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>发布于 2026 年 12 月 5 日 晚上 11:57</em></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">近期文章</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">一个基于 Cohere Transcribe 2 的实时转录 Web 应用 - 2026 年 12 月 7 日</li><li style="margin:5px 0;line-height:1.7;">Lenny&#x27;s Podcast：编程已被解决——接下来我们做什么？ - 2026 年 11 月 29 日</li><li style="margin:5px 0;line-height:1.7;">代码驱动的 AI 插画比专用图像模型生成的图片更有用 - 2026 年 11 月 28 日</li><li style="margin:5px 0;line-height:1.7;">十二个月内的三个 LLM 拐点 - 2026 年 11 月 24 日</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文为 Simon Willison 于 2026 年 12 月 5 日发布的链接博客。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Datasette Agent - an AI assistant for analyzing data in SQLite (Datasette Advent Day 5) · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/5/datasette-agent/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[33分] datasette-llm 0.2a0 发布：为 Datasette 插件生态提供统一 LLM 集成层</title>
-    <link>https://simonwillison.net/2026/Dec/5/datasette-llm/</link>
-    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/5/datasette-llm/</guid>
-    <pubDate>Sat, 05 Dec 2026 23:12:52 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">33 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>5</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一条极简的开源插件版本发布公告，仅说明了一个 CLI 子命令的新增和依赖链路调整，无技术深度、无评测数据、无架构讨论，属于日常维护性质的 changelog，速览即可跳过。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>插件依赖链路设计：</strong> datasette-llm 作为中间层被 Datasette Agent 拉取，自身再依赖 LLM，形成三级依赖链，体现了 Simon Willison 在 Datasette 生态中「让 LLM 能力可插拔复用」的设计思路</li><li style="margin:6px 0;line-height:1.65;"><strong>CLI 可用性痛点修复：</strong> 通过 Homebrew 或 uv tool install 安装 Datasette 时 LLM 不在 PATH 上，0.2a0 新增 datasette llm 子命令解决了这一工程细节，对实际使用者有小幅便利</li><li style="margin:6px 0;line-height:1.65;"><strong>整体信息量极低：</strong> 全文不足 300 字有效内容，无 API 设计讨论、无性能数据、无与其他方案对比，不构成深度阅读价值</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>datasette-llm 0.2a0</strong> —— 供其他插件依赖的 LLM 集成插件。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">安装 <strong>Datasette Agent</strong> 时始终会拉入 datasette-llm 作为依赖，而 datasette-llm 自身又依赖 <strong>LLM</strong>（Simon Willison 开发的通用 LLM 命令行工具与 Python 库）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">datasette-llm 0.2a0 现在为 Datasette 新增了一个 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">datasette llm</code> 子命令，使得所有标准的 LLM 命令都可以通过 Datasette CLI 调用。这意味着用户可以这样配置 API key：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>datasette llm keys set openai
-# 在此粘贴你的 key</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">此前你需要直接使用 LLM 工具本身来完成这一操作。但如果你是通过 <strong>Homebrew</strong> 或 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">uv tool install datasette</code> 安装 Datasette、然后再装插件的话，LLM 并不会出现在你的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">$PATH</code> 上——这个新版本解决了该可用性痛点。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>发布于 2026 年 12 月 5 日 晚 11:12</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：datasette-llm 0.2a0 · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/5/datasette-llm/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[38分] OpenAI 与 Anthropic 罕见联合声明：两家在测试中各自发现互联网基础密码学弱点</title>
-    <link>https://simonwillison.net/2026/Dec/5/joint-statement-from-openai-and-anthropic/</link>
-    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/5/joint-statement-from-openai-and-anthropic/</guid>
-    <pubDate>Sat, 05 Dec 2026 18:13:53 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">38 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一则简短的引用摘录，并非原创分析。但 OpenAI 与 Anthropic 罕见联合发声、承认在测试未发布模型时各自独立发现互联网底层密码学数学弱点，信号意义值得关注；声明本身信息量极低，无技术细节可挖。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>联合声明的信号价值：</strong> 两家直接竞争对手罕见同步发声，且均提到是在「测试未发布模型」过程中发现弱点，暗示前沿 AI 系统可能已具备自主发现密码学漏洞的能力</li><li style="margin:6px 0;line-height:1.65;">与格密码（lattice cryptography）的关系被刻意切割：声明特意强调这些弱点与 Anthropic 近期关于格密码学的论文无关，说明此前社区可能存在将两者关联的误读，需要厘清</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发极为有限但方向性启示重要：</strong> AI 模型在安全研究中的「意外发现」能力正成为双刃剑——既可能加速后量子密码迁移，也引发对 AI 辅助攻击能力的深层担忧</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">近几个月来，OpenAI 和 Anthropic 的研究人员在分别测试未发布模型时，各自独立发现了保护互联网的部分密码学中存在的一些弱点。这些弱点存在于底层数学之中，并且一直存在。<strong>这些发现不影响 NIST 的后量子标准，也不对公众构成直接威胁。</strong> [...]<br/>我们强烈支持政府加速向后量子密码学迁移的呼吁——新标准所依赖的不同数学原理并不共享相同的弱点。<strong>这些弱点也与 Anthropic 近期关于格密码学的论文无关。</strong></blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">—— OpenAI 与 Anthropic 联合声明，论近期密码学进展</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">背景与语境解读</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">这是 Simon Willison 于 2026 年 12 月 5 日在其个人博客上摘录的一则简短引用。原文本身仅是一段来自 <strong>OpenAI 和 Anthropic 的联合声明</strong>，两家 AI 公司就近期密码学领域的一项发现进行了同步公开说明。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心信息拆解</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">尽管声明极短，但其中包含几个值得注意的信号：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>发现过程与「未发布模型」相关</strong>：两家公司均表示是在测试尚未对外发布的模型时发现了这些密码学弱点。这意味着前沿大模型的推理能力可能已经触及了密码学数学层面的深层模式识别，甚至具备自主发现加密算法缺陷的潜力。</li><li style="margin:5px 0;line-height:1.7;"><strong>弱点是「一直存在」的底层数学问题</strong>：声明强调这些弱点并非新引入的漏洞，而是基础数学结构中固有的薄弱环节。这一定性降低了恐慌的必要性，但也说明互联网现有加密体系的根基比公众认知的更为脆弱。</li><li style="margin:5px 0;line-height:1.7;"><strong>与 NIST 后量子标准无关</strong>：NIST 已经制定并推广的后量子密码学（PQC）标准不受影响，因为新标准基于完全不同的数学难题体系。</li><li style="margin:5px 0;line-height:1.7;"><strong>与 Anthropic 格密码学论文的切割</strong>：声明特意指出这些弱点与 Anthropic 近期发表的关于格密码学（lattice cryptography）的研究论文无关。这一澄清可能是因为社区中存在将两者混为一谈的倾向。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">值得关注但文中未展开的问题</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">这篇引用摘录的信息量极为有限，以下关键问题均未得到回答：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>具体是哪些密码算法或协议存在弱点？</strong> 声明未指明涉及的加密方案（如 RSA、ECC、Diffie-Hellman 等）。</li><li style="margin:5px 0;line-height:1.7;"><strong>「测试未发布模型」的具体场景是什么？</strong> 是模型在做数学推理时偶然发现了反例，还是被专门用于安全审计？</li><li style="margin:5px 0;line-height:1.7;"><strong>两家是否独立发现的是同一组弱点？</strong> 声明用了&quot;separately found weaknesses&quot;的措辞，但未说明是否指向相同的数学结构。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">对 AI 行业的间接启示</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">这则声明最值得深思的一点在于：<strong>AI 模型正在成为密码学安全研究的「意外发现者」</strong>。当两家头部 AI 实验室的未发布模型都能自主识别底层加密数学中的弱点时，这意味着：</p>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">AI 在形式化推理和模式发现方面的能力已超出多数人的预期；</li><li style="margin:5px 0;line-height:1.7;">这种能力同样可能被滥用——如果模型能发现防御方的漏洞，攻击方理论上也能利用类似工具；</li><li style="margin:5px 0;line-height:1.7;">后量子密码迁移的紧迫性可能比政策制定者预估的更高。</li></ol>
-<p style="margin:0 0 13px 0;line-height:1.75;">总体而言，这是一条<strong>信号价值大于信息价值</strong>的短讯。声明本身几乎没有技术细节，但 OpenAI 与 Anthropic 罕见地就同一议题联合发声这一行为本身，以及「AI 模型在测试中自主发现密码学弱点」这一叙事，值得安全研究者和 AI 从业者持续关注后续进展。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Quoting Joint statement from OpenAI and Anthropic · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/5/joint-statement-from-openai-and-anthropic/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
