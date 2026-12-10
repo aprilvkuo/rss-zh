@@ -7,6 +7,106 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/huggingface-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[66分] QVAC TranscribePsy2：更精准的多语言语音识别，从手机到 GPU 全覆盖</title>
+    <link>https://huggingface.co/blog/qvac/transcribepsy2</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/qvac/transcribepsy2</guid>
+    <pubDate>Thu, 10 Dec 2026 09:18:08 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">66 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>扎实的第二代开源 ASR 模型发布博客，有完整的 leaderboard 对比数据、量化量化精度损失表和可运行代码示例，工程参考价值高；但核心创新是在 Parakeet-TDT-0.6B-v3 上做微调+重标注蒸馏，属于增量改进而非范式突破。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>数据重标注驱动的提升策略：</strong> 用 Nemotron-3.5-Transcribe-30B 和 whisper-large-v3-turbo 两个大模型对训练数据重新标注，保留人工转写作为校验，本质上是用大模型蒸馏提升小模型精度的经典路线</li><li style="margin:6px 0;line-height:1.65;"><strong>量化部署的精度-体积权衡非常实用：</strong> GGUF Q8_0 几乎无损（WER 变化 +0.02~0.03），Q4_0 仅增加 0.17~0.21 WER，意味着 4-bit 量化后模型仍可跑在手机端且精度可控</li><li style="margin:6px 0;line-height:1.65;"><strong>与 AI Agent/RSI 方向的关联较弱：</strong> 本文聚焦语音识别垂直领域的工程优化，不涉及推理、Agent 或递归自进化等前沿方向，但对需要语音输入能力的端侧 Agent 应用有直接支撑价值</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Tether AI Research 今日发布了 <strong>TranscribePsy2</strong>——其开源语音识别模型家族的第二代产品。本次共推出两个规格：<strong>TranscribePsy2-0.6B</strong>（627M 参数）覆盖 25 种欧洲语言，在 Open ASR Leaderboard 的每一个测试集上均超越 NVIDIA Parakeet-TDT-0.6B-v3；以及 <strong>TranscribePsy2-250M-EU-sub</strong>（254M 参数）覆盖 Multilingual LibriSpeech 的 8 种语言，在同等参数量下错误率比第一代减少约四分之一。两个模型均以 GGUF 格式在手机、笔记本和工作站上通过 qvac-fabric-speech.cpp 运行，也可在 GPU 上以 PyTorch（NeMo）或 TensorRT（fast-gpu-asr）方式部署。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">资源一览</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 资源 | 说明 | 运行时 |<br/>|------|------|--------|<br/>| TranscribePsy2-0.6B | 25 语言模型，可选 clean 模式 | NeMo (PyTorch)、示例 TensorRT 构建 |<br/>| TranscribePsy2-0.6B-ggufs | GGUF 版本，16-bit 到 4-bit | qvac-fabric-speech.cpp |<br/>| TranscribePsy2-250M-EU-sub | 8 语言模型，254M 参数 | NeMo (PyTorch)、示例 TensorRT 构建 |<br/>| TranscribePsy2-250M-EU-sub-ggufs | GGUF 版本，8-bit 到 4-bit | qvac-fabric-speech.cpp |</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心亮点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>两个模型，一个家族。</strong> TranscribePsy2-0.6B 覆盖 25 种欧洲语言；TranscribePsy2-250M-EU-sub 以 254M 参数覆盖 Multilingual LibriSpeech 的 8 种语言。两者均可在手机、笔记本和工作站上以 GGUF 格式运行，也可通过 NVIDIA NeMo 或 TensorRT（fast-gpu-asr）在 GPU 上运行。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>TranscribePsy2-0.6B 在 Open ASR Leaderboard 全部 25 个测试集上击败 Parakeet-TDT-0.6B-v3</strong>，英语错误率降低 19%，多语言赛道降低 17%；在 Common Voice 24 种语言的测试集上平均减少 20% 的错误——参数量和速度不变。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>TranscribePsy2-250M-EU-sub 在全部 25 个测试集上优于前代</strong>，英语错误率降低 27%，多语言赛道降低 25%——参数量不变。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>两个模型均在 Open ASR Leaderboard 的帕累托前沿（精度 vs. 速度、精度 vs. 模型大小）上刷新了数据点。</strong> TranscribePsy2-0.6B 在英语和多语言赛道均创新高，TranscribePsy2-250M-EU-sub 在多语言赛道创新高。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>GPU 推理极快。</strong> 使用 fast-gpu-asr，TranscribePsy2-0.6B 在同一 GPU 上的速度是 NeMo 的 2.5~3.3 倍；TranscribePsy2-250M-EU-sub 在单块 NVIDIA H100 上英语推理速度超过 <strong>17,000 倍实时</strong>。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>开放权重，Apache 2.0 许可。</strong> 提供 PyTorch (NeMo) checkpoint、示例 TensorRT 构建以及从 16-bit 到 4-bit 的 GGUF 版本，供研究和教育用途。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">TranscribePsy2 介绍</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Tether Data, S.A. de C.V.（Tether AI Research）发布了两个模型：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>TranscribePsy2-0.6B</strong>（627M 参数）覆盖与 Parakeet-TDT-0.6B-v3 相同的 25 种欧洲语言：保加利亚语、克罗地亚语、捷克语、丹麦语、荷兰语、英语、爱沙尼亚语、芬兰语、法语、德语、希腊语、匈牙利语、意大利语、拉脱维亚语、立陶宛语、马耳他语、波兰语、葡萄牙语、罗马尼亚语、俄语、斯洛伐克语、斯洛文尼亚语、西班牙语、瑞典语和乌克兰语。默认逐字转写（verbatim），可选 clean 模式输出编辑后的文本。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>TranscribePsy2-250M-EU-sub</strong>（254M 参数）覆盖 Multilingual LibriSpeech 的 8 种语言：荷兰语、英语、法语、德语、意大利语、波兰语、葡萄牙语和西班牙语。是 TranscribePsy-250M-EU-sub 的第二代，参数量不变。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评测结果</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">本文中的排行榜对比基于 2026 年 12 月 2 日的 Open ASR Leaderboard 数据制作并经内部审核，不反映后续模型或排行榜变更。所有数字均使用 Open ASR Leaderboard 协议和文本归一化器测量。</blockquote>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">TranscribePsy2-0.6B vs Parakeet-TDT-0.6B-v3</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">TranscribePsy2-0.6B <strong>在全部 25 个 Open ASR Leaderboard 测试集上均更优</strong>，英语错误率降低 19%，多语言赛道降低 17%。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 Common Voice 25.0（24 种语言的多语言基准）上，平均减少 20% 的错误，其中<strong>斯洛文尼亚语、拉脱维亚语、保加利亚语和瑞典语提升最大</strong>。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">TranscribePsy2-250M-EU-sub vs 第一代</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">在同等参数量下，TranscribePsy2-250M-EU-sub <strong>在全部 25 个测试集上均更优</strong>，英语错误率降低 27%，多语言赛道降低 25%。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">帕累托前沿</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">与 Open ASR Leaderboard 上的所有开源模型相比，TranscribePsy2 在<strong>精度 vs. 速度</strong>和<strong>精度 vs. 模型大小</strong>的帕累托前沿上均新增了数据点。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">构建方法</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>TranscribePsy2-0.6B</strong> 基于 NVIDIA Parakeet-TDT-0.6B-v3 微调。训练数据使用 <strong>NVIDIA-Nemotron-3.5-Transcribe-30B-A4B</strong> 和 <strong>TheStageAI thewhisper-large-v3-turbo</strong> 重新标注，同时保留可用的人工转写。其可选的 clean 模式基于 FluidVoice 的 Fluid Speech Pro 中的 clean-mode 模块微调而来。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>TranscribePsy2-250M-EU-sub</strong> 从第一代 TranscribePsy-250M-EU-sub 出发，使用 TranscribePsy2-0.6B 在其覆盖的 8 种语言上进行<strong>知识蒸馏</strong>，训练数据同样经过重标注。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">两个模型的训练数据集包括：Common Voice 25.0、Multilingual LibriSpeech、LibriSpeech（含 LibriSpeech-PC）、AMI、VCTK、National Speech Corpus、VoxPopuli、YODAS2、YODAS-Granary、Libri-Light、Europarl-ASR、FalAR 和 People&#x27;s Speech。完整技术报告将随后发布。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在 GPU 上运行：NeMo</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">两个模型均可通过 NeMo（nemo_toolkit[asr]，测试版本 2.7.2）加载。音频必须为 <strong>16 kHz 单声道</strong>。</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import nemo.collections.asr as nemo_asr
+
+model = nemo_asr.models.ASRModel.from_pretrained(&quot;qvac/TranscribePsy2-250M-EU-sub&quot;).eval()
+print(model.transcribe([&quot;audio_en.wav&quot;])[0].text)</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">TranscribePsy2-0.6B 在一个 checkpoint 中包含两种转写模式，需通过仓库中的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">transcribepsy2.py</code> 脚本加载：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>hf download qvac/TranscribePsy2-0.6B transcribepsy2.py --local-dir .</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">Clean 模式默认关闭，建议仅在需要去除重复词和填充词的编辑文本时开启：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import transcribepsy2
+
+model = transcribepsy2.load(&quot;qvac/TranscribePsy2-0.6B&quot;)  # verbatim，默认模式
+clean = transcribepsy2.load(&quot;qvac/TranscribePsy2-0.6B&quot;, clean_mode=True)  # 编辑后文本</code></pre>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在 GPU 上运行：TensorRT + fast-gpu-asr</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">两个模型与 Parakeet-TDT-0.6B-v3 同属一个架构家族，可导出为 fast-gpu-asr 格式以获得更高的 NVIDIA GPU 吞吐量。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 模型 | 运行时/解码方式 | 英语 WER | 多语言 WER | RTFx（英语） | RTFx（多语言） |<br/>|------|----------------|----------|-----------|-------------|---------------|<br/>| TranscribePsy2-0.6B | NeMo, beam 4 | 5.46 | 4.39 | 4,216 | 4,132 |<br/>| TranscribePsy2-0.6B | fast-gpu-asr, beam 4 | 5.48 | 4.39 | <strong>13,750</strong> | <strong>10,376</strong> |<br/>| TranscribePsy2-250M-EU-sub | NeMo, beam 4 | 7.26 | 4.89 | 4,817 | 4,483 |<br/>| TranscribePsy2-250M-EU-sub | fast-gpu-asr, beam 4 | 7.26 | 4.90 | <strong>17,068</strong> | <strong>12,845</strong> |</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">单块 NVIDIA H100，所有测试集上均为逐字转写。速度取决于 GPU、批大小和软件版本。上述帕累托图使用 Open ASR Leaderboard 所用的 NVIDIA H200 数据；此处数字在 H100 上测得。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">TensorRT 引擎只能在构建它的同一 GPU 和相同软件版本上运行。两个模型仓库均包含示例构建，但建议在自有 GPU 上导出 NeMo checkpoint。导出器不包含 clean-mode 权重，因此引擎仅执行逐字转写。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在手机和笔记本上运行：GGUF</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">GGUF 版本可在 <strong>qvac-fabric-speech.cpp</strong> 引擎中于 CPU 和 GPU 上运行。8-bit 文件与 NeMo checkpoint 精度几乎一致；5-bit 和 4-bit 文件对模型最敏感的部分保持较高精度。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 文件 | 大小 | 英语 WER 变化 | 多语言 WER 变化 |<br/>|------|------|--------------|----------------|<br/>| transcribepsy2-0.6b-q8_0.gguf | 715 MiB | +0.03 | +0.01 |<br/>| transcribepsy2-0.6b-q5_0-imat.gguf | 492 MiB | +0.06 | +0.03 |<br/>| transcribepsy2-0.6b-q4_0-imat.gguf | 411 MiB | +0.17 | +0.14 |<br/>| transcribepsy2-250m-eu-sub-q8_0.gguf | 291 MiB | +0.02 | +0.00 |<br/>| transcribepsy2-250m-eu-sub-q5_0-imat.gguf | 211 MiB | +0.06 | −0.02 |<br/>| transcribepsy2-250m-eu-sub-q4_0-imat.gguf | 180 MiB | +0.21 | +0.11 |</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">WER 变化为相对于 NeMo checkpoint 的平均绝对词错误率增量，贪心解码。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">值得注意的是，<strong>Q5_0-imat 量化版本在多语言指标上甚至出现了 −0.02 的负增长</strong>（即精度略有提升），说明 imat（importance matrix）量化策略在特定配置下可能优于全精度推理。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">预期用途与局限</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">TranscribePsy2 旨在支持高效多语言语音识别的研究与教育，如会议转写、媒体字幕、听写以及手机/笔记本/GPU 上的语音交互接口。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>仅覆盖 25 或 8 种欧洲语言。</strong> 列表之外的语言不受支持。</li><li style="margin:5px 0;line-height:1.7;"><strong>批量转写，非流式。</strong> 当前版本转写完整语句，不支持实时流式推理。</li><li style="margin:5px 0;line-height:1.7;"><strong>Clean 模式会编辑文本。</strong> 默认关闭；在需要精确记录的场景中请勿开启。</li><li style="margin:5px 0;line-height:1.7;"><strong>不适用于高风险场景。</strong> 未经人工监督，不得用于安全关键、医疗、法律或其他高风险系统。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">许可证</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">PyTorch (NeMo) checkpoint、示例 TensorRT 构建以及从 16-bit 到 4-bit 的 GGUF 版本由 Tether Data, S.A. de C.V. 以 <strong>Apache 2.0</strong> 许可发布，供研究和教育用途。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">致谢</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">基于 NVIDIA Parakeet-TDT-0.6B-v3 和 NeMo toolkit 构建。训练标签来自 NVIDIA-Nemotron-3.5-Transcribe-30B-A4B 和 TheStageAI thewhisper-large-v3-turbo。Clean 模式基于 FluidVoice 的 Fluid Speech Pro。GPU 推理使用 SoundsGood AI 的 fast-gpu-asr。评测使用 Open ASR Leaderboard 协议和文本归一化器。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">引用</h3>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>@misc{transcribepsy2_2026,
+title = {{QVAC TranscribePsy2: More Accurate Multilingual Speech Recognition, from Phone to GPU}},
+author = {{Tether Data, S.A. de C.V. dba Tether AI Research}},
+year = {2026},
+howpublished = {\url{https://huggingface.co/blog/qvac/transcribepsy2}},
+note = {Hugging Face blog}
+}</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">技术报告即将发布。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">参考文献</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Parakeet-TDT-0.6B-v3. NVIDIA. https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3</li><li style="margin:5px 0;line-height:1.7;">NVIDIA-Nemotron-3.5-Transcribe-30B-A4B. NVIDIA. https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B</li><li style="margin:5px 0;line-height:1.7;">thewhisper-large-v3-turbo. TheStage AI. https://huggingface.co/TheStageAI/thewhisper-large-v3-turbo</li><li style="margin:5px 0;line-height:1.7;">Fluid Speech Pro. FluidVoice. https://huggingface.co/FluidVoice-Labs/fluid-speech-pro</li><li style="margin:5px 0;line-height:1.7;">fast-gpu-asr. SoundsGood AI. https://github.com/SoundsGoodAI/fast-gpu-asr</li><li style="margin:5px 0;line-height:1.7;">Open ASR Leaderboard. Hugging Face. https://huggingface.co/spaces/hf-audio/open_asr_leaderboard</li><li style="margin:5px 0;line-height:1.7;">TranscribePsy（第一代）. https://huggingface.co/blog/qvac/transcribepsy-250m</li><li style="margin:5px 0;line-height:1.7;">TranscribePsy-250M. Liu, T. et al. arXiv, 2026. https://arxiv.org/abs/2612.01891</li><li style="margin:5px 0;line-height:1.7;">CAFE. Liu, T. et al. arXiv, 2026. https://arxiv.com/abs/2610.19134</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：QVAC TranscribePsy2: More Accurate Multilingual Speech Recognition, from Phone to GPU · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/qvac/transcribepsy2">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[62分] 在联想 ThinkStation PGX（NVIDIA GB10）上用小型语言模型 24 小时能构建什么</title>
     <link>https://huggingface.co/blog/Dharma-AI/lenovo-nvidia-hackathon-thinkstation-pgx</link>
     <guid isPermaLink="true">https://huggingface.co/blog/Dharma-AI/lenovo-nvidia-hackathon-thinkstation-pgx</guid>
@@ -1063,136 +1163,6 @@ print(response.choices[0].message.content)</code></pre>
 <h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">总结</h3>
 <p style="margin:0 0 13px 0;line-height:1.75;">我们非常高兴能与千问团队合作发布 Qwen4-35B-A3B——一个面向本地部署的高质量中等规模模型。我们期待看到你们用它创造出什么，快来试试吧！</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Welcome Qwen 4: Cutting-edge intelligence on-device · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/qwen4">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[77分] VisionPsy2：将端侧 VLM 的亚 1B 前沿推向新高度</title>
-    <link>https://huggingface.co/blog/qvac/visionpsy2-blog</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/qvac/visionpsy2-blog</guid>
-    <pubDate>Thu, 03 Dec 2026 05:01:31 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">77 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>技术干货密度极高的端侧 VLM 模型发布，2-Sign Test 深度剪枝、并行专家 GRPO + 任务向量合并、BiLD 知识蒸馏等后训练配方极具工程参考价值，但整体仍属单一团队的模型发布而非范式级突破</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>基于几何原理的无参数深度剪枝：</strong> 2-Sign Test 通过检测残差流中相邻层更新的方向对齐与径向抵消来判定可安全移除的层，零梯度计算、单次前向传播即可完成校准，为 sub-1B 模型压缩提供了优雅且实用的新工具</li><li style="margin:6px 0;line-height:1.65;">并行专家 GRPO + 任务向量合并替代串行 RL：40 轮短程 GRPO 专家训练从同一检查点出发并行运行，利用近正交方向特性做 TIES 合并，既保留各域增益又平均掉运行噪声，是 RL 后训练工程化的重要实践模式</li><li style="margin:6px 0;line-height:1.65;"><strong>端侧部署的隐私叙事与 Agent 感知层定位：</strong> 将 sub-1B VLM 定位为本地 AI 的感知层（读屏、导航 UI、代替用户操作），为轻量级 Agent 在移动端的落地提供了可行性论证</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">今天，Tether AI Research 自豪地宣布推出 <strong>VisionPsy2</strong>——我们轻量化端侧多模态模型家族的最新一代。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">迄今为止，在边缘设备上运行视觉-语言模型意味着要在糟糕的质量或糟糕的性能之间做选择。小模型难以胜任基本任务，而即便是 2B–4B 参数的模型也会让移动芯片过热、耗尽电池续航，并引入不可接受的数秒级响应延迟。<strong>VisionPsy2 解决了这些问题。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">VisionPsy2 引入了两款专为边缘执行打造的先进模型：旗舰版 <strong>VisionPsy2-850M</strong> 和全新压缩的超紧凑版 <strong>VisionPsy2-490M</strong>。基于大幅增强的后训练与失败分析流水线，配合有原则的几何深度剪枝和词表修剪，这些模型为「每参数智能密度」树立了新标准。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 资源 | 说明 | 链接 |<br/>|------|------|------|<br/>| 🏆 VisionPsy2-850M | 质量优先的 ~850M 旗舰模型。在所有评测的 4B 以下 VLM 中综合排名第一 | 打开模型卡 |<br/>| ⚡ VisionPsy2-490M | 通过 2-Sign Test 深度剪枝、MLP 宽度剪枝和词表手术创建的超紧凑 ~490M 模型。在 sub-0.5B 组别中排名第一 | 打开模型卡 |<br/>| 📦 GGUF 权重 | 量化（Q4、Q8）版本，用于 llama.cpp 和 QVAC SDK 的端侧部署 | VisionPsy2-850M-GGUF · VisionPsy2-490M-GGUF |<br/>| 🐙 GitHub 仓库 | 跨 Transformers、vLLM、llama.cpp 和 QVAC SDK 的部署脚本与运行时 | tether-ai-research/qvac-visionpsy2 |</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心亮点</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>VisionPsy2-850M 远超其体重级别：</strong> 旗舰模型 VisionPsy2-850M 在 26 个多模态基准上平均得分 <strong>69.30</strong>，是我们评测的所有 4B 参数以下 VLM 中的最高分。它超越了参数量高达其 5.3 倍的模型，包括 Qwen3.5-2B（2.4x）、LFM3-VL-2B（2.3x）、LFM2.5-VL-3B（3.7x）、Ministral-3-3B（4.5x）和 Gemma4-E4B（5.3×），并与 InternVL3.5-4B 表现持平，而后者参数量是它的 5.6 倍。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>能在手机上运行的最强 VLM：</strong> VisionPsy2-850M 在 Galaxy S26+ 上使用 1.2 GB 内存即可在 <strong>4 秒以内</strong>完成回答，而所有可比精度的模型都慢 1.8–3.9 倍且需要多 1.5–3.9 倍的内存。VisionPsy2-490M 保留了其 88% 的性能，同时响应快 23%（2.9 秒），内存少 36%（0.8 GB）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>剪枝到 490M 后仍优于 0.8B 源模型：</strong> 使用深度、MLP 宽度和词表剪枝，再进行基于蒸馏的恢复，我们削减了 Qwen3.5-0.8B <strong>44% 的参数</strong>，而最终的 VisionPsy2-490M 仍然比原始模型得分更高（60.98 vs 59.70）。它超越了我们评测的所有 1.1B 以下的竞争 VLM，以及参数量高达其 7 倍的模型。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>两款模型均以显著优势领跑各自重量级：</strong> VisionPsy2-850M 和 VisionPsy2-490M 的得分均比次优的同级别 VLM <strong>高出 9 分以上</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>代际跃升，现已支持多图和多轮对话：</strong> 在与我们之前的 VisionPsy-Nano-460M 相似的体量下，VisionPsy2-490M 平均得分高出 9 分，而 VisionPsy2-850M 将增益扩大到超过 17 分。两款模型都是 VisionPsy 家族中首次支持跨多张图像推理和保持对齐的多轮对话，其中 VisionPsy2-850M 在对齐性上甚至超越了 Qwen3.5-4B——一个参数量为其 5.5 倍的模型。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>为真实端侧任务而生：</strong> VisionPsy2-850M 阅读文档、图表和图片中文字的能力与 2B 模型持平（DocVQA 95.6，ChartQA 81.2），遵循详细指令的能力优于大多数 4B 以下的模型（MM-IFEval 58.4），且极少编造不存在的物体（POPE 88.1）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>开放且随处可运行：</strong> 两款模型均以 <strong>Apache 2.0</strong> 许可发布，提供 safetensors 和 GGUF 格式的开放权重用于研究和教育目的。它们在服务器端可直接在 Transformers 和 vLLM 中运行，在设备端可在 llama.cpp 和 QVAC SDK 中运行。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更宏大的愿景</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">基于 VisionPsy2，Tether AI Research 正朝着一个基本原则努力：<strong>视觉智能应该存在于图像所在之处——就在用户自己的设备上。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">摄像头画面、屏幕截图、文档和证件代表了我们最敏感的一些数据。VisionPsy2 证明了一个 sub-1B 模型可以在本地处理这些信息，<strong>无需将任何一张图片发送到云端</strong>。我们将 VisionPsy 视为本地 AI 的感知层：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>物理硬件：</strong> 使手机、可穿戴设备和机器人能够实时解读世界——在隐私、延迟和低功耗不可妥协的场景中。</li><li style="margin:5px 0;line-height:1.7;"><strong>自主 Agent：</strong> 赋予本地 Agent 读屏、导航用户界面并代表用户采取行动的能力。</li></ul>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 1：模型大小 vs. 26 个视觉-语言基准的综合得分。VisionPsy2 建立了一个激进的全新帕累托前沿，将此前架构的绿色包络线大幅扩展至 4B 以下。<br/>图 2：26 个多模态基准的平均分。图中所有更大的模型得分均低于 VisionPsy2-850M。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">VisionPsy2 的领先领域：核心能力板块</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为了对真实世界的多模态能力进行细致、严格的评估，我们将扩展评测套件结构化为四个核心领域，涵盖 <strong>26 个标准化基准</strong>：（1）文档理解与 OCR，（2）视觉感知，（3）推理与知识，（4）指令遵循与可靠性。所有基准均使用我们统一的 VLMEvalKit 流水线以相同方式评估，并以 Qwen3.6-27B 作为开放式问题的评审。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 能力领域 | 评测基准 | VisionPsy2-850M | VisionPsy2-490M | Qwen3.5-2B | Qwen3.5-0.8B |<br/>|----------|----------|-----------------|-----------------|------------|--------------|<br/>| 文档理解与 OCR | TextVQA, DocVQA, InfoVQA, ChartQA, OCRBench, OCRBench_v2, OmniDoc, CCOCR | <strong>77.8</strong> | 68.1 | 77.3 | 70.1 |<br/>| 视觉感知 | MMBench v1.1, MME-P, SEEDBench, RealWorldQA, BLINK, MME-RealWorld, MUIRBench, MMIU | <strong>67.5</strong> | 61.5 | 66.3 | 57.8 |<br/>| 推理与知识 | MMStar, MME-C, MMMU, AI2D, ScienceQA, MathVista, MMVet, BabyVision | 63.6 | 51.9 | <strong>64.3</strong> | 51.0 |<br/>| 指令遵循与可靠性 | MM-IFEval, POPE (F1) | <strong>73.2</strong> | 67.6 | 70.4 | 62.7 |<br/>| <strong>综合归一化平均分</strong> | 所有 26 个基准的均值 | <strong>69.30</strong> | 60.98 | 69.25 | 59.70 |</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">表 1：核心领域的归一化能力得分（0–100 分制）。VisionPsy2-850M 在文档理解与 OCR、视觉感知和指令遵循与可靠性三个领域甚至超越了 Qwen3.5-2B——即我们所做后训练的基础模型家族中更大的 2B 层级。MME Perception 和 MME Cognition 在计算综合平均时各按半权计入单一 MME 分数。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">关于所有 26 个公开基准的逐项详尽细分，请参阅我们在 qvac/VisionPsy2-850M 和 qvac/VisionPsy2-490M 的模型卡。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 3：超紧凑版 VisionPsy2-490M 与 ~0.45B–0.5B 边缘组别的性能细分。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">深度优势分析</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">对我们 26 项基准评测套件的严格审视揭示了若干独特的技术优势，解释了 VisionPsy2 相对于其参数规模为何如此高效：</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">1. 文档理解与密集 OCR：端侧云端级保真度</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">小模型在面对密集文档扫描、复杂收据、技术图表和各种信息图时历来表现崩溃。VisionPsy2-850M 在文档理解与 OCR 中取得了显著的 <strong>77.78</strong> 能力平均分，超越了所有 4B 参数以下的模型。关键结果包括：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>DocVQA（95.55%）：</strong> DocVQA 达到 95.55% 准确率，几乎追平 Qwen3.5-2B（95.83%），并超越 InternVL3.5-2B（91.94%）。</li><li style="margin:5px 0;line-height:1.7;"><strong>ChartQA（81.20%）：</strong> ChartQA 得分 81.20%，超过 Qwen3.5-2B（79.84%）、MiniCPM-V-4.7（75.88%）和 InternVL3.5-1B（79.00%）。</li><li style="margin:5px 0;line-height:1.7;"><strong>OmniDocBench（70.80%）：</strong> 在 OmniDocBench——一项严苛的全页版面与表格提取测试中，VisionPsy2-850M 得分 70.80%，超过 Qwen3.5-2B（66.20%）、InternVL3.5-4B（67.50%）和 AndesVL-4B（62.00%）。</li><li style="margin:5px 0;line-height:1.7;"><strong>OCRBench（87.50%）：</strong> OCRBench 达到 87.50%（OCRBench_v2 得分 49.43%），确立了对低对比度、旋转和倾斜文本的可靠阅读能力。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2. 科学推理与知识基础化</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">视觉推理需要将外部世界知识与紧密的空间和图表基础化相整合。VisionPsy2-850M 在推理与知识中取得了前所未有的 <strong>63.55</strong> 能力得分，显著超越其 0.8B–1B 的同级模型：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>ScienceQA（88.89%）：</strong> ScienceQA 达到 88.89%，碾压 Qwen3.5-0.8B（73.38%）、InternVL3.5-1B（83.74%）和 FastVLM-0.5B（84.68%）。</li><li style="margin:5px 0;line-height:1.7;"><strong>MathVista（68.70%）：</strong> MathVista 得分 68.70%，超越 2B+ 模型，包括 LFM2.5-VL-3B（67.50%）、InternVL3.5-2B（63.20%）和 Ministral-3-3B（62.10%）。</li><li style="margin:5px 0;line-height:1.7;"><strong>AI2D 图表推理（79.27%）：</strong> AI2D 科学图表推理达到 79.27%，超过 Qwen3.5-0.8B（66.71%）<strong>+12.56 分</strong>。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">3. 视觉感知与细粒度物体基础化</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">紧凑 VLM 经常幻觉出物体存在或误识别细微的空间关系。在视觉感知（平均 <strong>67.49</strong>）中，VisionPsy2-850M 领先 Qwen3.5-2B（66.33）、MiniCPM-V-4.7-1B（65.03）和 InternVL3.5-1B（55.8）：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>MME 基准：</strong> MME Perception 达到 79.69，MME Cognition 达到 89.20，在两个维度上均超越 Qwen3.5-2B（77.99 / 67.59）、Qwen3.5-0.8B（66.91 / 60.09）和 InternVL3.5-1B（68.61 / 64.87）。</li><li style="margin:5px 0;line-height:1.7;"><strong>RealWorldQA（70.98%）：</strong> RealWorldQA 达到 70.98%，确认了在动态真实环境中的鲁棒场景理解能力。</li><li style="margin:5px 0;line-height:1.7;"><strong>POPE（88.07 F1）：</strong> 高 POPE 分数（88.07 F1）确认了对对抗性视觉查询下物体幻觉的极强抵抗力。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">4. 指令遵循与输出可靠性</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 MM-IFEval 上——该基准严格评分对多部分、否定性和结构化格式约束的遵循（例如&quot;仅用 JSON 回复&quot;&quot;将回答限制为恰好两句话&quot;&quot;以单词 X 开头&quot;），VisionPsy2-850M 得分 <strong>58.35%</strong>。这稳健地超越了更大的模型，包括 Qwen3.5-2B（52.10%）、InternVL3.5-2B（44.73%）和 AndesVL-2B（34.29%）。该模型避免了常见的边缘失败模式，如输出冗长、JSON 截断和重复的死循环。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">超越标准 SFT：VisionPsy2 的后训练流水线</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">VisionPsy2-850M 和 VisionPsy2-490M 均构建于 <strong>Qwen3.5-0.8B</strong> 基础之上，以非思考模式运行，具有相同的图像预处理、视觉 token 预算和聊天模板。在 26 项基准套件上实现 <strong>+9.6 分的跃升</strong>——将 VisionPsy2-850M 提升至 69.30（以不到一半的参数超越 Qwen3.5-2B 的 69.25），并将超紧凑版 VisionPsy2-490M 带到 60.98（领先于未经剪枝的 Qwen3.5-0.8B 基线 59.70）——需要超越标准的监督微调。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在两款模型中，我们的后训练配方结合了三大核心支柱：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>来自同族 2B 教师的 Logit 级知识蒸馏（BiLD）</strong>，突破 sub-1B 模型早期 SFT 的瓶颈期。</li><li style="margin:5px 0;line-height:1.7;"><strong>多轮专家强化学习（GRPO）通过任务向量合并</strong>组合，在 diverse 视觉能力中积累增益而不产生灾难性干扰。</li><li style="margin:5px 0;line-height:1.7;"><strong>在线策略人类对齐配合能力回放和锚点</strong>，提供可靠的多轮助手行为而不侵蚀视觉推理。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">虽然基本原理共享，但每个模型使用适合其参数预算的定制流水线。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">VisionPsy2-850M 后训练</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">VisionPsy2-850M 保留完整的 Qwen3.5-0.8B 架构。其后训练流水线分三个阶段进行：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>知识蒸馏 SFT 与权重合并（Weight Souping）：</strong> 纯监督微调在 sub-1B 规模下很快达到瓶颈。因此每个 SFT 阶段都将助手 token 上的交叉熵损失与来自 Qwen3.5-2B 的 <strong>top-8 BiLD logit 蒸馏</strong>配对，温和地适配视觉编码器同时对投影器和语言骨干施加更高的学习率。我们首先训练一个从 Nemotron-Image-Training-v3、FineVision 和 MM-IFInstruct-23k 中抽取的 <strong>252 万行通用主干</strong>。然后，我们训练八个专家 SFT 分支覆盖四种精选配方，混合 30% 主干回放与 70% 定向真实图像、合成数据和思维链数据，并将它们合并为统一的权重汤（总共约 <strong>750 万样本</strong>）。最终的权重汤优于每个单独分支，将我们内部基准开发平均分从 58.88（原始）提升到 <strong>64.60</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>多轮专家 GRPO 与任务向量合并：</strong> 为了超越监督模仿，我们进行了大约 <strong>40 次短程 GRPO 专家训练</strong>跨多轮进行，使用 pass@8 提示过滤使训练聚焦于模型展现部分能力的样本。奖励与各领域匹配：用于 OCR 转录的严格程序化验证器（编辑距离）、关键信息提取（ANLS）、表格（TEDS）、边界框（IoU）和精确答案数学或科学；以及 Qwen3.6-27B 作为 LLM 评审用于约束密集型指令遵循和开放式视觉描述。我们不是串联长序列 RL 运行，而是从同一检查点并行训练专家并将它们的任务向量合并回基座。<strong>由于并行专家在几乎正交的方向上移动，合并保留了它们的增益同时平均掉运行噪声</strong>，将我们内部开发平均分从 64.60 提升到 <strong>68.85</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>通过在线策略 DPO 与对齐 GRPO 实现人类对齐：</strong> 为了评估真实世界的助手行为，我们构建了 AlignEval——一个内部的 3,262 项中英文基准，基于留出的 FineVision 图像，由独立评审（Qwen3.6-27B）按 <strong>15 种行为</strong>评分，包括 QVAC VisionPsy2 身份识别、拒绝错误前提、澄清模糊请求（通过清晰的双胞胎提示平衡以防止过度拒绝）、抵抗谄媚和多轮一致性。从 68.85 能力检查点（AlignScore 46.9）出发，我们运行两个在线策略 DPO 阶段，基于模型自身的通过和失败响应加上最少的风格编辑，然后合并它们（达到 AlignScore 55.3 和 69.18 开发平均分）。随后进行<strong>四轮对齐 GRPO</strong>，将对齐提示与能力回放及自动检测器（循环、提示泄漏和身份错误）混合。最终的 VisionPsy2-850M 达到 <strong>AlignScore 67.7</strong>，从原始 Qwen3.5-0.8B 的 43.0 提升而来，并超越 Qwen3.5-4B（59.7），同时保持完整的基准强度（26 项基准套件上 69.30）。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">VisionPsy2-490M 后训练</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">VisionPsy2-490M 的后训练从压缩的、词表修剪后的 490M 架构（16 个解码器层、精简的 MLP 宽度和以拉丁语为主的词表）开始，该架构由下文的结构压缩流水线生成。由于 sub-0.5B 模型对分布偏移和离策略监督远为敏感，每个阶段都针对紧凑容量进行了适配：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>BiLD KD-SFT 主干、定向退火与 TIES 合并：</strong> 从冻结嵌入的压缩 490M 模型开始，我们训练一个来自 Qwen3.5-2B 的 252 万行 BiLD logit 蒸馏主干——这是 490M 流水线中<strong>最大的单次性能跃升</strong>——随后是定向退火阶段，针对密集文档解析（OCR、表格、手写和 JSON KIE）、收据与表单、多图推理以及印刷数学与科学。然后我们从领先的 SFT 检查点分支出六个单一修复退火，并使用 TIES 合并将其中五个（覆盖指令遵循、识别、数学和场景文本）在任务向量上合并。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>轻量在线策略 DPO 与五轮专家 GRPO：</strong> 接下来，我们在 3.87 万对拒绝采样的 MM-IFInstruct 对上应用一次轻量在线策略 DPO，在不引入冗长的情况下锐化约束遵循。然后执行<strong>五轮专家 GRPO</strong>，使用 pass@8 提示过滤和加法任务向量合并，针对指令遵循、程序化推理、严格输出格式、开放生成、视觉知识、先读后算文档数学、计数和校准命名（奖励准确描述而非猜测实体名称）。与 850M 模型一样，并行专家向量保持近正交（<strong>余弦相似度 0.05–0.10</strong>），使得所有五轮的干净合并成为可能。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>带能力锚点的轻量在线策略对齐：</strong> 为了在不侵蚀多模态精度的情况下对齐 490M 模型，我们通过从 490M 检查点对每个提示采样四个响应并让 Qwen3.6-27B 评判和轻度润色最佳候选，生成了约 <strong>1.05 万对在线策略偏好对</strong>。为了保留文档到 Markdown 的解析能力并防止 yes/no 偏差，我们将这些偏好示例与能力锚点行配对（通过 NLL 项将模型锚定到其先前的答案）和平衡的 yes/no 锚点池。这最终一轮轻量对齐将 AlignScore 从 33.1 提升到 <strong>45.0</strong>，超越原始 Qwen3.5-0.8B（43.0），代价仅为平均基准得分约 0.2 分，产出最终发布的 VisionPsy2-490M（26 项基准上 60.98）。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">剪枝与压缩：VisionPsy2-490M 的工程实现</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本次发布的一大突破是 <strong>VisionPsy2-490M</strong>。我们并非从零开始在数十亿 token 上训练一个 sub-0.5B 模型（这通常导致容量不足的表征），而是通过数学上有原则的多阶段流水线压缩 Qwen3.5-0.8B 来创建 VisionPsy2-490M：<strong>基于 2-Sign Test 的渐进几何深度剪枝、结构化的仅 MLP 宽度剪枝，以及词表手术</strong>，并以分阶段的 logit 和隐状态恢复蒸馏加以稳定。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">1. 基于 2-Sign Test 的几何深度剪枝</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">传统的深度剪枝方法寻找对残差流改变最小的&quot;空闲&quot;层。虽然大型 3B–13B 模型包含许多近似恒等的层，但有能力的 sub-1B 模型的闲置计算更少；每一层都在积极变换表征，通常以耦合的&quot;推-拉&quot;对形式运作——一层向前推进，下一层则纠正或抑制它。<strong>切除一个纠正层会使所有下游模块的轨迹失衡。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 Pre-Norm 解码器（LayerNorm/RMSNorm）中，每个块根据 $h_{i+1} = h_i + \Delta_i$ 更新残差流，其中向量 $\Delta_i$ 表示第 $i$ 层贡献的方向性更新（即&quot;步&quot;）。由于归一化满足 $N(\lambda h) = N(h)$ 对任何正尺度 $\lambda &gt; 0$ 成立，后续模块仅检查流的<strong>方向</strong>（$\hat{h}_i = h_i / \|h_i\|$），而非其长度。我们的选择规则不度量变换大小，而是在单次前向传播中跨视觉 token 评估两个无参数的几何条件：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>测试 A（轨迹曲率与反转）：</strong> 第 $i$ 层是否逆着第 $i-1$ 层的步返回？我们测量连续更新之间的方向对齐：$\cos(\Delta_{i-1}, \Delta_i) &lt; 0$。如果连续更新共享方向（$\cos &gt; 0$），相邻层可以通过加长其步长来吸收被切除的块。如果更新指向相反方向（$\cos &lt; 0$），则两层作为不可分割的步进-纠正单元运作；删除纠正层会使先前的步对所有下游层不被补偿。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>测试 B（径向流抵消）：</strong> 第 $i$ 层是否抵消了流中已积累的信息？将更新沿归一化流投影（$\Delta_i \cdot \hat{h}_i$）揭示它是增强还是减去已积累的特征。当为正时，该层在此前表征之上构建。当为负（$\bar{r}_i &lt; 0$）时，该层积极抵消由更早的层或视觉编码器写入的特征；移除它会导致不需要的表征一直持续到最终读出。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>零余弦是两个测试的自然、无阈值边界。</strong> 零违规的层（$v_i = 0$）被指定为自由层——它们既不反转其前驱也不抵消已积累的流内容，因此可以安全移除。当目标剪枝超出自由层预算时，候选层按 $(v_i, b_i, -\bar{r}_i)$ 字典序排列，优先避免全局流抵消而非局部步反转。<strong>校准在 2,000 个样本的单次前向传播中执行，零梯度计算。</strong> 剪枝以阶梯式渐进执行：<strong>24L → 20L → 18L → 16L</strong>，在每个中间阶段恢复网络。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2. 宽度剪枝：仅 MLP 中间层压缩</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为了在深度剪枝之外进一步压缩网络，我们严格在前馈 MLP 的中间维度上执行结构化宽度剪枝，<strong>完全不动多头注意力和 Gated DeltaNet 线性注意力头</strong>。由于 MLP 块包含约 <strong>53% 的解码器参数</strong>（即每层 $3 \times d_{\text{intermediate}} \times d_{\text{hidden}}$），剪枝中间神经元可以吸收可观的参数缩减，同时保持多头注意力路由和 token 交互完好。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">3. 词表手术：消除嵌入膨胀</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在现代小型 VLM 中，语言骨干分词器经常分配为通用网络级多语言覆盖设计的大规模词表（例如 152k 至 248k 个 token）。在 1B 参数以下的模型中，这些过大的嵌入和 LM-head 矩阵消耗了总权重的惊人比例（<strong>通常占总参数量的 30–45%！</strong>）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在深度剪枝之后，我们执行真正的结构性词表手术：（1）按字符的 Unicode 文字系统对每个 base-BPE token 进行分类。（2）保留所有特殊/附加 token、字节片段、数字、标点、空白、emoji、ASCII 英语和拉丁扩展 token，同时修剪纯非拉丁 token（CJK、阿拉伯语、西里尔语、天城文、韩语等），因为我们目标化的边缘 VLM 部署不需要它们。（3）将存活 token 重新索引为连续 token ID，重建绑定嵌入矩阵，更新分词器合并规则，并重写配置映射。<strong>这一手术安全地将模型从 594M 缩减至 490M 参数，在英语视觉推理基准上无可测量的退化。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">真实移动硬件效率</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">一个在纸面上出色的小型视觉语言模型如果在消费级手机上降频或停滞就毫无用处。我们直接在三大移动硬件旗舰上对 VisionPsy2-850M 和 VisionPsy2-490M 进行了性能分析：Google Pixel 11 Pro（Tensor）、Samsung Galaxy S26+（Snapdragon）和 Apple iPhone 17（A-series / NPU）。测试使用标准化 llama.cpp 运行时引擎在两种输入分辨率下进行：<strong>512×512</strong> 和 <strong>2048×1024</strong>。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 4：Samsung Galaxy S26+（512×512 分辨率）上的回答时间（首 token + 128 输出 token）vs. 综合基准得分。VisionPsy2-850M 比 Qwen3.5-2B 快 <strong>2.5 倍</strong>，同时精度更高。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 模型 | 参数 | TTFT (iPhone 17) | TTFT (Galaxy S26+) | 峰值 RSS (512) | 峰值 RSS (2048) | 解码 TPS (Galaxy) |<br/>|------|------|-------------------|---------------------|----------------|-----------------|-------------------|<br/>| VisionPsy2-490M | 0.49B | 0.17 s | 1.86 s | 776 MiB | 998 MiB | 120.5 tok/s |<br/>| VisionPsy2-850M | 0.85B | 0.22 s | 2.08 s | 1,209 MiB | 1,429 MiB | 74.9 tok/s |<br/>| InternVL3.5-1B | 1.06B | 2.03 s | 27.22 s | 1,981 MiB | 1,996 MiB | 41.6 tok/s |<br/>| Qwen3.5-2B | 2.02B | 0.53 s | 5.93 s | 2,685 MiB | 3,001 MiB | 36.5 tok/s |<br/>| Gemma4-E2B-it | 2.30B | 0.47 s | 4.04 s | 4,753 MiB | 5,237 MiB | 21.0 tok/s |</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">表 2：旗舰智能手机上的端侧移动基准。VisionPsy2-490M 以 <strong>sub-1GB 内存</strong>运行，确保与后台应用的稳定共存。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">模型架构与技术规格</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 属性 | VisionPsy2-850M | VisionPsy2-490M |<br/>|------|-----------------|-----------------|<br/>| 开发者/实验室 | Tether AI Research* | Tether AI Research* |<br/>| 参数 | ~8.5 亿总参数 | ~4.9 亿总参数（深度 + 宽度 + 词表剪枝） |<br/>| 语言骨干 | Qwen3.5 骨干 | Qwen3.5 模型经深度与宽度剪枝 + 词表手术 |<br/>| 压缩方法 | 无（完整基础模型） | 2-Sign Test 深度剪枝 + 宽度剪枝 + 词表手术 |<br/>| 上下文长度 | 131,072 tokens | 131,072 tokens |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>\</em> Tether AI Research 的引用均指 Tether Data, S.A. de C.V.*</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">快速上手与部署指南</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">VisionPsy2-850M 和 VisionPsy2-490M 均可直接用于标准 Hugging Face Transformers API。有关使用 transformers、vLLM、llama.cpp 或 QVAC SDK 的详细推理脚本和要求，请参阅 qvac-visionpsy2 GitHub 仓库。</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import torch
-from transformers import AutoModelForImageTextToText, AutoProcessor
-
-model_id = &quot;qvac/VisionPsy2-850M&quot; # or &quot;qvac/VisionPsy2-490M&quot;
-processor = AutoProcessor.from_pretrained(model_id)
-model = AutoModelForImageTextToText.from_pretrained(model_id, dtype=torch.bfloat16, device_map=&quot;auto&quot;)
-
-messages = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
-    {&quot;type&quot;: &quot;image&quot;, &quot;path&quot;: &quot;sample_document.png&quot;},
-    {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Describe this image.&quot;},
-]}]
-inputs = processor.apply_chat_template(
-    messages, add_generation_prompt=True, tokenize=True, return_dict=True,
-    return_tensors=&quot;pt&quot;, enable_thinking=False,
-).to(model.device)
-
-out = model.generate(**inputs, max_new_tokens=256, do_sample=False)
-print(processor.decode(out[0, inputs[&quot;input_ids&quot;].shape[1]:], skip_special_tokens=True))</code></pre>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">预期用途</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">VisionPsy2 模型发布用于研究和教育探索高效边缘视觉-语言系统。它们旨在帮助研究者和学生在严格硬件预算下研究端侧多模态任务，包括本地视觉问答、基于摄像头的辅助感知、密集文档与图表理解，以及私有边缘机器人技术。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">局限性</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>安全关键免责声明：</strong> 不适用于未经人工验证的自主安全关键医学诊断或高风险法律自动化。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">引用</h3>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>@misc{visionpsy2_2026,
-  title = {VisionPsy2: Pushing the Sub-1B Frontier for On-Device VLMs},
-  author = {Tether Data, S.A. de C.V. dba Tether AI Research},
-  year = {2026},
-  note = {Tether AI Technical Report &amp; Release Document}
-}</code></pre>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">参考文献</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">[1] Yadav, P., Tam, D., Choshen, L., Raffel, C., and Bansal, M. &quot;TIES-Merging: Resolving Interference When Merging Models.&quot; NeurIPS 2023. https://arxiv.org/abs/2306.01708</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">[2] NVIDIA. &quot;Nemotron-Image-Training-v3.&quot; Hugging Face dataset card, 2026. https://huggingface.co/datasets/nvidia/Nemotron-Image-Training-v3</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">[3] Wiedmann, L. et al. &quot;FineVision: Open Data Is All You Need.&quot; arXiv:2510.17269, 2025. https://arxiv.org/abs/2510.17269</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">[4] Qwen Team. &quot;Qwen3.6-27B.&quot; Hugging Face model card, 2026. https://huggingface.co/Qwen/Qwen3.6-27B</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">[5] Rafailov, R., Sharma, A., Mitchell, E., Ermon, S., Manning, C. D., and Finn, C. &quot;Direct Preference Optimization: Your Language Model Is Secretly a Reward Model.&quot; NeurIPS 2023. https://arxiv.org/abs/2305.18290</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评测脚注</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">¹ 所有模型均使用相同的工具、提示和设置以内部方式评测，采用非思考模式。同级比较使用每个模型系列的最新发布版本。综合平均中 MME-Perception 和 MME-Cognition 各按半权计算。</li><li style="margin:5px 0;line-height:1.7;">² Galaxy S26+，所有模型使用 llama.cpp Q4_0 GGUF，单张 512×512 图像。回答时间 = 首 token 时间 + 128 / 解码吞吐量。内存为峰值常驻集大小。&quot;可比精度&quot;= 平均分超过 66 的模型（Qwen3.5-2B、LFM3-VL-2B、LFM2.5-VL-3B、MiniCPM-V-4.7-1B）。</li><li style="margin:5px 0;line-height:1.7;">³ AlignEval，我们的内部对齐基准：3,262 项，覆盖语气、不可行请求拒绝、错误前提、谄媚、多轮和格式遵循。</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：VisionPsy2: Pushing the Sub-1B Frontier for On-Device VLMs · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/qvac/visionpsy2-blog">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
     <title>[71分] EVA-Bench 扩展多语言评测：英文分数无法告诉你的事</title>
