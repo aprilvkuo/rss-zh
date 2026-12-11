@@ -7,6 +7,56 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/top-picks.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[83分 · arXiv] 通过可编程潜在上下文实现架构级Harness/模型协同设计</title>
+    <link>https://arxiv.org/abs/2612.15697</link>
+    <guid isPermaLink="false">oai:arXiv.org:2612.15697v1</guid>
+    <pubDate>Fri, 11 Dec 2026 05:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">83 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>提出了一种突破文本token通道瓶颈的架构级协同设计范式，用潜在激活上下文替代文本压缩，在检索、语料压缩、轨迹恢复和多智能体综合四类任务上均展示了显著的效率与保真度优势，是Agent基础设施层的重要进展。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心创新：</strong> 从后训练到架构级的协同设计跃迁——现有harness/model协同设计本质上是后训练的延伸，通信通道固定为文本token；本文让harness动态编程子模型将任意信息转化为写入嵌入层、隐层残差或KV对的潜在激活上下文，从根本上绕过了token瓶颈。</li><li style="margin:6px 0;line-height:1.65;"><strong>量化实证扎实：</strong> 检索问答用9-19倍更少token匹配或超越文本精度；LongHealth语料压缩用10倍更少token达到79.5%准确率（进一步训练达81.5%）；轨迹恢复压缩速度快5.6倍且在最难任务上需要更少续写token；多智能体综合在DeepMath-103K上以86.6%正确率超越文本方案的76.5-77.2%。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发与局限：</strong> 模型本身冻结、仅训练输入层是极其实用的设计选择，降低了部署成本；但论文未详细讨论潜在上下文的泛化边界、跨模型迁移能力以及子模型的训练开销，实际落地时需注意这些隐性成本。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文提出了一种在架构层面实现Harness与模型协同设计的新范式——<strong>可编程潜在上下文（Programmable Latent Context）</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">当前的Agent harness通过文本或视听token通道与模型通信，这种harness/model协同设计在很大程度上是后训练的延伸，通信通道保持固定不变。这迫使harness将所有信息压缩为原生token，并在关键节点截断信息：长轨迹被压缩为摘要、子智能体仅返回最终答案、检索只展示少量候选项。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文提出了一种替代方案——在架构层面进行协同设计。Harness动态编程专门的子模型，将任意信息转化为<strong>激活上下文（Activation Contexts）</strong>：潜在值以输入层嵌入、隐层残差或直接注入的键值（KV）对的形式写入模型。此前被省略或摘要化的信息因此可以高效地对模型可见，而不会溢出其上下文窗口。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在四类工作负载上评估了激活上下文的信息保留能力。在所有四个实验中，<strong>模型本身保持冻结，仅训练其输入</strong>。实验结果如下：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>检索问答</strong>：以<strong>9-19倍更少的token</strong>匹配或超越文本精度；</li><li style="margin:5px 0;line-height:1.7;"><strong>LongHealth语料压缩</strong>：以<strong>10倍更少的token</strong>达到全文语料的79.5%准确率，进一步训练后达81.5%。在同等模型规模下，Cartridges方法虽使用了约100倍更多的训练token，仅达到69%；</li><li style="margin:5px 0;line-height:1.7;"><strong>Agent轨迹恢复</strong>：保留完整上下文信息，在最难任务上甚至需要更少的续写token，同时压缩速度比文本摘要快<strong>5.6倍</strong>；</li><li style="margin:5px 0;line-height:1.7;"><strong>多智能体综合</strong>：让一个Agent读取其子Agent的轨迹，在DeepMath-103K问题上以<strong>86.6%</strong>的正确率选择正确的运行结果，而基于文本的综合方法仅为76.5-77.2%。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">该工作表明，通过在架构层面引入可编程的潜在信息通道，可以在不扩展上下文窗口的情况下显著提升Agent系统中信息保真度与token效率，为下一代Agent基础设施设计提供了新的技术路径。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Harness/Model Co-Design at the Architectural Level via Programmable Latent Context · <a href="https://arxiv.org/abs/2612.15697">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[80分 · arXiv] 两跳何时够用？在循环Transformer中学习可复用组合</title>
+    <link>https://arxiv.org/abs/2612.15632</link>
+    <guid isPermaLink="false">oai:arXiv.org:2612.15632v1</guid>
+    <pubDate>Fri, 11 Dec 2026 05:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">80 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>核心贡献是识别出循环Transformer深度泛化失败的真正原因是表征接口漂移而非原子能力缺失，并提出无需额外标签的Wait-CS自监督目标实现从2跳训练到2048跳外推（1024倍），机制分析扎实、实验力度强，但场景仍偏合成推理链，对开放域复杂推理的外溢有待验证</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>关键发现：</strong> 深度泛化崩溃的根因是表征接口漂移而非原子能力不足——单步状态可正确解码token，但跨循环时隐表征持续漂移，不仅污染新写入输出，还破坏尚未执行的等待操作</li><li style="margin:6px 0;line-height:1.65;"><strong>Wait-CS机制：</strong> 在无约束执行前沿周围对等待态施加局部压缩约束，无需路由门控、测试时离散化或更深标签，仅用≤2跳答案即可训练标准全因果循环Transformer</li><li style="margin:6px 0;line-height:1.65;"><strong>极端外推能力：</strong> 训练深度2跳，推理达2048跳仍有99.92%准确率，而CoT、深层监督、RL和先前递归目标在此规模均触及硬墙；同一方案还迁移到非双射导航和动态上下文查找</li><li style="margin:6px 0;line-height:1.65;"><strong>读容忍阈值假说：</strong> 泛化与失败的循环共享相同的单步读容忍度，深度组合在等待漂移和写入误差低于该阈值（ρ&lt;1）时激活并在局部压缩盆地内饱和——这为「两跳够用」提供了可操作的判据</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文研究循环Transformer（权重共享、每步应用同一模块的架构）如何实现超越训练深度的系统性推理组合。核心问题是：在仅用≤2跳监督信号训练的条件下，模型能否外推到远超训练范围的深度？</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">作者发现，标准循环Transformer在浅层监督下会立即越过训练范围后崩溃。通过因果干预实验，他们追溯这一崩溃的真正原因：<strong>不是原子能力缺失，而是表征接口失败</strong>。具体而言，即使单步状态能正确解码出目标token，隐表征在跨循环迭代时仍持续漂移。这种漂移不仅破坏新写入的输出，更关键的是破坏了那些尚未执行、需要等待前序循环提供输入的操作——即&quot;等待态&quot;被污染。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">基于这一诊断，作者提出<strong>等待态一致性（Wait-CS）</strong>训练目标：一种无标签的自监督损失，作用于干净或噪声扰动的合成状态上，其核心机制是在无约束执行前沿周围保持并局部压缩等待操作的表征。整个方案无需路由门控、测试时离散化或更深层标签，仅用标准全因果循环Transformer架构和≤2跳答案即可训练。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">实验结果极为显著：<strong>模型仅在≤2跳答案上训练，即可外推至训练深度的1024倍——在2048跳处达到99.92%准确率</strong>。作为对比，思维链（CoT）、更深层监督、强化学习以及先前提出的递归目标函数在此规模均遭遇急剧的深度墙。此外，同一浅层训练方案还成功迁移到非双射导航和动态上下文查找任务上。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">作者进一步通过读容忍度探针揭示：能够泛化的循环和失败的循环共享本质上相同的单步读容忍阈值。深度组合能力的开启条件是等待漂移和写入误差同时降至该阈值以下（<strong>ρ&lt;1</strong>），并在局部压缩盆地内饱和。这意味着&quot;两跳够用&quot;的条件是：循环网络学会了在跨迭代过程中保持等待操作和已写入输出均可被读取。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本工作的核心启示在于：循环架构的深度泛化瓶颈不在计算深度本身，而在表征的跨步稳定性；一旦解决接口漂移问题，极浅监督即可撬动极大深度的可靠组合推理。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：When Do Two Hops Suffice?Learning Reusable Composition in Looped Transformers · <a href="https://arxiv.org/abs/2612.15632">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[80分 · DeepMind] AlphaFold Kinome：绘制细胞内部布线图</title>
     <link>https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/</link>
     <guid isPermaLink="true">https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/</guid>
@@ -65,55 +115,6 @@
 <p style="margin:0 0 13px 0;line-height:1.75;">核心研究工作由 Souradeep Basu、Michal Zielinski 和 Yannis Assael 完成，与 Francis Crick Institute 的 Joseph Curran 和 Paul Nurse 爵士合作，Anne Mottram、Natasha Latysheva、Josh Abramson、Nigel Leung、Zoi Tsangalidou、Charlie Taylor、Sebastian Nowozin、Lindsay Willmore、Andrew Cowie、Akvilė Žemgulytė、John Jumper、Demis Hassabis 和 Pushmeet Kohli 提供了贡献与指导，Google DeepMind 和 Isomorphic Labs 的同事给予了广泛支持。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">感谢 Francis Crick Institute 质谱与蛋白质组学科学技术平台提供实验支持，以及 EMBL-EBI 的 Sameer Velankar、Jen Fleming 和 AlphaFold Database、PDBe、UniProt 团队整合与托管这些激酶组预测。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：AlphaFold Kinome: Mapping the internal wiring of the cell · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[86分 · arXiv] 异步注意力机制</title>
-    <link>https://arxiv.org/abs/2612.13771</link>
-    <guid isPermaLink="false">oai:arXiv.org:2612.13771v1</guid>
-    <pubDate>Thu, 10 Dec 2026 05:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">86 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>17</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>核心思路简洁有力——将注意力从解码关键路径上摘除，以极小精度代价换取数量级级别的延迟降低，且在12B MoE规模上完成了严谨消融实验，属于推理效率方向的高信号工作</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> 注意力输出延迟使用，脱离关键路径：传统解码中每一层都需要等待注意力读取不断增长的KV缓存才能继续计算，异步注意力将注意力计算推迟到后续步骤，使其与后续层的FFN等操作并行执行，从根本上消除了注意力成为串行瓶颈的问题</li><li style="margin:6px 0;line-height:1.65;"><strong>三种运行模式覆盖不同部署场景：</strong> GPU上可跨相邻token批量共享KV缓存读取实现1.9-4.9倍加速；GPU稀疏注意力实现3.3-7.5倍；将卸载的KV缓存放到CPU上以稀疏检索方式运行可实现52-124倍延迟降低，同时保持GPU显存恒定</li><li style="margin:6px 0;line-height:1.65;"><strong>精度代价极小但实验规模有限：</strong> 在约12B参数MoE模型和3.5T训练token的消融中平均精度仅下降0.3个百分点，这个trade-off非常划算；但实验规模相对当前前沿模型仍偏小，更大规模下效果有待验证</li><li style="margin:6px 0;line-height:1.65;"><strong>工程实践启发与局限：</strong> 该方法对prefill阶段和序列并行训练无加速，说明其本质是针对decode阶段的优化；CPU稀疏模式需要额外的KV缓存管理和检索基础设施，但换来了GPU显存占用恒定这一极具吸引力的特性，对长上下文部署意义重大</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">arXiv:2612.13771v1 · cs.AI + cs.LG</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">长上下文大语言模型的解码过程既慢又耗内存，原因在于每一层都需要等待注意力机制读取不断增长的KV缓存，而该缓存会迅速填满稀缺的GPU显存。本文提出<strong>异步注意力（Async Attention）</strong>，其核心思想是将注意力输出的使用延迟到后续步骤，从而将注意力从关键计算路径上移除。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在解码阶段，异步注意力可以与后续层并行运行，也可以跨相邻token进行批处理以共享KV缓存读取，或者作为稀疏注意力/检索任务在CPU上对卸载的KV缓存或向量数据库执行——这样既能隐藏注意力延迟，又能保持GPU显存占用恒定。需要指出的是，预填充（prefill）阶段和序列并行训练不会因此获得加速。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">作者在约<strong>12B参数的混合专家（MoE）模型</strong>上、使用约<strong>3.5T训练token</strong>进行了严格的消融实验。结果显示，平均精度仅下降<strong>0.3个百分点</strong>。作为交换，在128K至10M的上下文长度范围内，异步注意力将注意力解码延迟降低了：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>1.9–4.9倍</strong>（GPU上的密集注意力模式）</li><li style="margin:5px 0;line-height:1.7;"><strong>3.3–7.5倍</strong>（GPU上的稀疏注意力模式）</li><li style="margin:5px 0;line-height:1.7;">至少<strong>52–124倍</strong>（CPU上的稀疏注意力模式，KV缓存被卸载至CPU或向量数据库）</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">这组数据表明，该方法在几乎不损失模型质量的前提下，为长上下文推理提供了数量级级别的延迟改善，尤其是在CPU卸载场景下效果极为显著。对于需要在有限GPU资源上服务超长上下文的部署场景，异步注意力提供了一条兼顾精度与效率的可行路径。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Async Attention · <a href="https://arxiv.org/abs/2612.13771">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[80分 · arXiv] Myla：在资源受限硬件上最大化 MoE 推理吞吐</title>
-    <link>https://arxiv.org/abs/2612.13878</link>
-    <guid isPermaLink="false">oai:arXiv.org:2612.13878v1</guid>
-    <pubDate>Thu, 10 Dec 2026 05:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">80 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>针对「老 GPU + CPU 混合推理 MoE」这一被忽视场景给出了完整的系统设计与实证，工程价值极高，但属于已有 offload 思路的精细化组合创新而非范式突破</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> CPU 不再被动卸载而是主力计算引擎——Myla 把 CPU 当作一等计算资源，通过硬件实测指导专家粒度的 GPU 驻留决策与阶段分治执行（prefill vs decode），这是其区别于 llama.cpp 等通用推理框架的关键设计</li><li style="margin:6px 0;line-height:1.65;">复用感知 prefill + 权重静止 decode：prefill 阶段根据权重复用率决定在 CPU 上直接执行还是流式传输到 GPU；decode 阶段保持权重驻留避免反复搬运，这一不对称策略精准匹配了 MoE 两阶段的计算特征差异</li><li style="margin:6px 0;line-height:1.65;">解析模型预测未见模型的 decode 吞吐（平均误差仅 4.8%）：这意味着用户无需实际跑完整 benchmark 即可预估部署效果，对资源受限环境下的选型决策极具实用价值</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发与局限：</strong> 7 套精简系统的实测数据令人信服（1.35x vs llama.cpp，性价比 3.2x），但实验规模有限且聚焦于 lean hardware，能否扩展到中等规模 GPU 集群尚待验证</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">老一代 GPU 仍广泛存在于工作站和计算集群中，然而现代推理软件日益以新硬件为目标，导致这些设备在新兴工作负载上支持有限或性能欠佳。本文提出 <strong>Myla</strong>，一个面向资源受限 CPU-GPU 系统的运行时，专门用于本地 Mixture-of-Experts（MoE）模型推理。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Myla 的核心理念是将 CPU 从被动卸载设备提升为一等计算引擎，自适应适配每个平台的 GPU 显存、CPU 吞吐、算术支持能力及 PCIe 带宽。系统通过硬件实测数据指导专家粒度的 GPU 驻留策略和分阶段执行调度。<strong>复用感知 prefill</strong>（Reuse-aware Prefill）决定何时在 CPU 上直接执行专家计算，何时将权重流式传输至 GPU；而 <strong>decode 阶段则保持权重静止</strong>，避免重复的专家权重搬运开销。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在系统实现层面，Myla 设计了融合 CPU 内核、生成兼容的 GPU 内核以及轻量级层粒度协调机制，实现 CPU 与 GPU 工作的高效重叠。此外，论文提出了一个解析模型，能够以 <strong>4.8% 的平均误差</strong>预测未见模型的 decode 吞吐，从而指导部署决策而无需完整基准测试。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">实验覆盖七套精简硬件系统。结果表明，Myla 相比经过调优的 llama.cpp 实现了几何均值 <strong>1.35 倍加速</strong>。在两个平台上部署 Myla 后，精简 GPU 方案每美元 GPU 采购成本所生成的 token/s 可达消费级 RTX 3090 的 <strong>3.2 倍</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这一工作为拥有旧硬件的研究者和开发者提供了一条切实可行的路径——无需购置最新 GPU 即可在本地运行大规模 MoE 模型，将闲置算力转化为有效的推理产能。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Myla: Maximizing Yield on Lean Hardware for Resource-Constrained MoE Inference · <a href="https://arxiv.org/abs/2612.13878">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
     <title>[80分 · Anthropic Research] Anthropic 深度研究：理解 AI 能力的加速——「天才之国」或已近在咫尺</title>
