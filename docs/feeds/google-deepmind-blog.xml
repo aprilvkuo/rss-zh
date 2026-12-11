@@ -7,6 +7,53 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/google-deepmind-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[54分] DeepMind CANOS-PST 与 CANOS-Switch：用物理约束神经网络在毫秒内缓解电网阻塞</title>
+    <link>https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/</link>
+    <guid isPermaLink="true">https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/</guid>
+    <pubDate>Fri, 11 Dec 2026 14:59:34 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">54 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>11</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Google DeepMind 将图神经网络与可微分潮流求解器结合用于电网拓扑优化，属于 AI for Science 的优质应用案例，但与 AI Agent/RSI/RL 后训练方向关联度低，技术细节停留在博客摘要层面，缺乏完整实验复现信息。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心方法：</strong> GNN + 可微分潮流求解器的物理约束架构：模型将电网建模为图结构，用 GNN 提取拓扑特征，再嵌入可微分 AC 潮流方程作为物理约束层，使预测输出天然满足电力物理定律，避免了传统优化器在巨大组合空间中逐一求解交流电路的瓶颈。</li><li style="margin:6px 0;line-height:1.65;"><strong>量化结果与性能对比：</strong> 在含千余变电站、数千条线路的合成美国输电网数据上，CANOS-PST 将线路过载削减 31%（与传统精确优化器持平但快 2-3 个数量级）；CANOS-Switch 削减 21%，优于快速近似求解器的 10%，与慢速精确优化器的 20% 相当。</li><li style="margin:6px 0;line-height:1.65;"><strong>从研究到落地的现实距离：</strong> 当前模型仅分别控制 PST 和开关，尚未实现多设备联合协调；部署前还需领域专家严格离线测试与实际运行对比，距真正的控制室实时应用仍有显著工程鸿沟。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Google DeepMind 能源电网团队于 2026 年 12 月 11 日发布博客，介绍两款新机器学习模型 <strong>CANOS-PST</strong> 与 <strong>CANOS-Switch</strong>，旨在以毫秒级速度帮助电网运营商缓解输电阻塞问题。通过更智能地将电力绕过瓶颈进行路由，这些模型有望支撑更具经济性、可靠性和清洁度的能源系统。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">背景：电网阻塞为何代价高昂</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">随着电力需求增长，电网面临一个核心矛盾：<strong>即使发电总量充足，输电容量却常常不足以将电力输送到需要它的地方</strong>。这就是&quot;阻塞&quot;（congestion）问题——每条输电线只能承载有限功率，超出上限后便开始过热。由于哪怕一条线路过载都会威胁整个电网安全，运营商必须采取行动，如削减或调整发电厂出力来应对阻塞。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些行动的代价非常高昂：<strong>2025 年美国电网阻塞成本超过 170 亿美元，欧洲 2024 年的阻塞管理成本估计达 89 亿欧元</strong>。遗憾的是，消费者往往通过电费账单或供应合同中的溢价直接或间接承担这些成本。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在日常运行中，运营商通常通过最后一刻调整发电计划来缓解阻塞——在瓶颈一侧压低出力、在另一侧拉高出力。虽然存在无需这种代价即可重新路由电力的方法，但它们在实践中往往太慢而无法使用。<strong>CANOS-PST 和 CANOS-Switch 正是为了解决这一权衡而生</strong>：基于真实网络的模拟中，模型能在毫秒内找到路由方案——比传统方法快数个数量级，且不依赖昂贵的发电调整。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心技术：如何攻克电网阻塞</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">电网往往存在未充分利用的容量——只有少数线路过载，而邻近线路仍有裕度。运营商可以通过两种策略将电力转移到非阻塞线路上：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>潮流控制（Power Flow Control）</strong>：引导每条输电线上的功率流量分配</li><li style="margin:5px 0;line-height:1.7;"><strong>拓扑优化（Topology Optimization）</strong>：改变电网的连接方式</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的模型聚焦于实现这两种方法的硬件：<strong>移相变压器（PST）</strong> 用于潮流控制，<strong>变电站内的开关</strong> 用于拓扑优化。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">调整单个 PST 或开关会影响整个网络，可能在电网各处产生更广泛的连锁效应。传统优化器能够追踪这些效应，但必须在可能的设置组合中同时求解交流电的物理方程。<strong>由于这个过程极其缓慢，运营商即使现有硬件本可以消除瓶颈，也不得不退而求其次使用昂贵的发电机调整方案。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>CANOS-PST 和 CANOS-Switch 是物理约束模型（physics-constrained models）</strong>，能够以足够快的速度解决这些优化问题，使其适用于真实电网规模。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">两个模型都以电网快照作为输入，特征包括整体布局和特定节点的供需情况。然后，它们通过 <strong>将图神经网络（GNN）与嵌入式可微分潮流求解器配对</strong>，预测物理上有效的电网控制设置——CANOS-PST 输出 PST 设置，CANOS-Switch 输出变电站开关的开合状态——从而精确建模和预测电力在网络中的流动方式。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">实验结果：合成网络上的量化表现</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们在基于真实美国输电网络建模的合成数据集以及 <strong>ARPA-E Grid Optimization Competition</strong> 的数据上测试了两个模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>CANOS-PST 关键数据：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">测试网络：超过一千个变电站、数千条线路、29 台 PST</li><li style="margin:5px 0;line-height:1.7;">总线路过载削减 <strong>31%</strong>，与传统精确优化器效果匹配</li><li style="margin:5px 0;line-height:1.7;">速度提升 <strong>2-3 个数量级</strong>（即快 100-1000 倍）</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>CANOS-Switch 关键数据：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">测试网络：类似规模，含 15 台开关</li><li style="margin:5px 0;line-height:1.7;">过载削减 <strong>21%</strong>——是快速近似求解器（10%）的两倍以上，与较慢的精确优化器（20%）持平</li><li style="margin:5px 0;line-height:1.7;">速度提升幅度相近</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些结果表明，我们的模型可以通过研究数千种可能的 PST 设置和网络拓扑优化场景来帮助电网运营商——<strong>而这正是传统优化器因速度太慢而无法完成的分析工作</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">合作伙伴关系与实际影响</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">CANOS-PST 和 CANOS-Switch 是我们不断扩展的电网机器学习工具家族的一部分，构建于 <strong>CANOS 模型</strong>之上——后者通过优化发电机调度来降低成本。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>将求解时间降至毫秒级改变了电网工具能做的事情：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>短期价值</strong>：帮助运营商清除日常瓶颈，而不浪费清洁电力或增加消费者成本</li><li style="margin:5px 0;line-height:1.7;"><strong>长期价值</strong>：通过证明可再生能源项目不会受限于阻塞问题，帮助释放更多可再生能源选项</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">例如，当规划者运行模拟来筛选新的太阳能或风电场提案是否存在阻塞问题时，一个原本可能被否决的项目可能通过对 PST 或开关的精细控制而被容纳。虽然传统方法对于这种筛选过程来说太慢，但 CANOS-PST 和 CANOS-Switch 能够帮助发现那些未被开发的输电容量。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从研究到落地的挑战</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">从研究走向实际电网运行仍有大量工作要做。当前这两个新模型分别控制 PST 和开关，而<strong>真实的控制室需要联合协调多种类型的设备</strong>。将这一方法扩展为联合协调更多电网控制手段是自然的下一步，可以从现有线路中释放更多容量。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在任何模型部署到控制室之前，<strong>它必须由领域专家进行严格的离线测试，并与实际运行情况进行对比评估</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们期待与输电系统运营商、能源研究人员以及更广泛的电力系统社区合作。结合我们在能源天气预报方面的工作，我们希望这些工具能为每个人开辟通往可靠、可负担和清洁电力的新路径。如有问题，请联系：canos-grid-ai@google.com</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Easing power grid congestion · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[59分] Google DeepMind 发布 Gemini Transcribe Live 1 与 Gemini Transcribe 1：面向真实场景的高精度语音转写模型</title>
     <link>https://deepmind.google/blog/accurate-robust-transcription-for-real-world-audio/</link>
     <guid isPermaLink="true">https://deepmind.google/blog/accurate-robust-transcription-for-real-world-audio/</guid>
@@ -659,64 +706,6 @@
 <p style="margin:0 0 13px 0;line-height:1.75;"><strong>关于作者</strong></p>
 <p style="margin:0 0 13px 0;line-height:1.75;">Koray Kavukcuoglu，Google DeepMind 高级副总裁兼 Google 首席 AI 架构师。Koray 是世界领先的人工智能专家之一。作为 Google DeepMind 的高级副总裁，他领导着 Google DeepMind 最先进生成式 AI 模型的开发及其在 Google 产品中的大规模集成。在此之前的角色中，他是 Google DeepMind 的研究副总裁，创立了深度学习团队，并 pioneering 了 DQN（深度 Q-网络）和 WaveNet 等重大研究突破。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Introducing Gemini 4 Hydrogen · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/introducing-gemini-4-hydrogen/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[75分] AlphaGenome 2：解码细胞如何「阅读」DNA，以更好理解疾病</title>
-    <link>https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/</link>
-    <guid isPermaLink="true">https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/</guid>
-    <pubDate>Wed, 11 Nov 2026 15:00:15 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">75 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>DeepMind 旗舰级生物 AI 模型的迭代升级，条件化架构设计思路清晰、实证数据扎实（因果变异召回率翻倍），在计算生物学领域属里程碑式进展，但与 AI Agent/RL 后训练等核心方向关联有限。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>从并行到条件化：</strong> 架构范式的关键转变</li><li style="margin:6px 0;line-height:1.65;">跨模态推理与零样本泛化的工程价值</li><li style="margin:6px 0;line-height:1.65;">连接 GWAS 与单细胞图谱的实际落地意义</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我们的新一代 DNA 序列模型桥接单细胞生物学与人类遗传学，预测遗传变异如何影响数百种人体细胞类型。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">今天，我们正式发布 <strong>AlphaGenome 2</strong>——我们的新一代模型，能够预测 DNA 序列及其变异对特定人体细胞类型的影响，为科学家揭示疾病的细胞驱动因素提供了强大的新工具。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">细胞是生命的基本构建单元。我们体内每个细胞都携带相同的 DNA 蓝图，然而每种细胞类型和状态——比如心肌细胞或对抗感染的免疫细胞——会开关不同的基因来完成各自的功能。诸如「人类细胞图谱」（Human Cell Atlas）等全球性计划正在对数百万个细胞的基因表达进行测绘，但预测细微的 DNA 变异如何影响这些细胞中的表达仍是一个未解决的挑战，而这正是人类性状和疾病的关键驱动因素。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">去年，我们推出了 AlphaGenome，用于预测 DNA 变异如何在广泛的组织中影响分子活性。我们通过 <strong>AlphaGenome Atlas</strong> 扩展了其覆盖范围——该平台包含了对人类基因组中所有 90 亿种可能的单碱基改变的预测。这些工具帮助研究人员优先筛选和解读变异效应，推动了罕见疾病、复杂性状和基础生物学的发现。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">通过从广泛的组织平均值聚焦到单个细胞类型和细胞状态，并重新设计模型架构，<strong>AlphaGenome 2 代表了变异预测性能的阶梯式提升</strong>。更重要的是，它允许研究者在广泛组织模型会遗漏的疾病相关细胞中预测变异效应，以及提供模型此前未见过的细胞和疾病状态的预测。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">与之前的最先进模型相比，<strong>AlphaGenome 2 识别出改变细胞中基因表达的变异数量几乎翻倍</strong>。该模型在跨越 68 种组织的超过 1 亿个单细胞谱上训练，将静态的细胞图谱转化为人类遗传学的预测引擎。AlphaGenome 2 今天即可通过 AlphaGenome API 用于非商业研究，并可通过 Google Cloud 进行商业研究的私有预览。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为特定细胞类型重新设计 AlphaGenome</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>对比 AlphaGenome 1 和 2 处理细胞类型的方式。</strong> AlphaGenome 从一段 100 万碱基的 DNA 序列产生固定平行的批量组织和细胞系输出。AlphaGenome 2 是一个条件化模型，在输入 DNA 序列的同时接收一个特定的生物学条件——要么从参考细胞类型目录中选择，要么通过我们的<strong>细胞编码器（cell encoder）</strong>从科学家的单细胞实验中即时生成。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">第一代 AlphaGenome 模型接受一段 100 万碱基的 DNA 序列，同时预测来自多种组织的数千种实验中的属性。虽然高效，但这种并行方法分散了模型的容量，使其难以捕捉密切相关的细胞类型之间的细微差异。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">为改善这一点，我们从根本上重新设计了模型处理细胞类型的方式。<strong>AlphaGenome 2 不再并行预测，而是一个条件化模型，每次仅针对一个条件（定义为组织、细胞类型或状态）预测 DNA 效应。</strong> 在架构的每个阶段，它都将目标生物学条件与 100 万碱基的 DNA 序列一起作为输入。这使它学会了同一段 DNA 在不同细胞类型中如何被不同地「阅读」。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">条件化模型还允许<strong>跨模态插补（cross-modality imputation）</strong>，使 AlphaGenome 2 能够预测缺失的实验数据。模型将细胞的生物学状态与其输出分离开来，因此如果科学家仅输入一种测量值——比如单细胞基因活性——AlphaGenome 2 就能预测未测量的属性，如染色质可及性。这可以帮助研究人员优先决定下一步进行哪些实验。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们在人类和小鼠样本的批量和单细胞数据上训练了 AlphaGenome 2，包括超过 <strong>1.07 亿个单细胞谱</strong>。超越原始模型的批量组织平均值，AlphaGenome 2 能够解析特化细胞内部的活动——例如不同的心肌细胞或血液免疫细胞——以帮助揭示仅在特定细胞类型中起作用的关键 DNA 变异。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">该模型预测与 AlphaGenome 相同的核心 DNA 功能实验读数——如基因表达、组蛋白修饰和染色质可及性——但还新增了 <strong>DNA 甲基化</strong>，这是广泛被需求的一种读数。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">AlphaGenome 2 令人兴奋之处在于它无需重新训练就能直接适应新的单细胞数据，即使只有少量细胞样本，也能预测 DNA 变异在新测绘的细胞状态中的作用。<br/>——Sarah Teichmann 教授，人类细胞图谱联盟联合创始人、剑桥大学干细胞医学教授</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">最先进的细胞类型预测与变异召回率</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">AlphaGenome 2 在预测特定细胞中的基因调控方面显著更优，帮助研究人员精确定位疾病相关的变异。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>改进的细胞类型特异性</strong>：在训练数据之外的基因组区域，AlphaGenome 2 解释了更多基因表达在同一组织内不同细胞类型之间的差异——追踪基因表达的连续变化，例如人类血液干细胞成熟为红细胞和免疫谱系的过程。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>改进的变异效应预测</strong>：在 TenK10K 数据集（一个涵盖 28 种初级免疫细胞类型的大型单细胞图谱）上，AlphaGenome 2 可靠地识别出<strong>几乎两倍数量的因果变异（30% vs. 16%）和方向性基因效应（43% vs. 23%）</strong>，优于在单细胞数据上微调的原始 AlphaGenome 和其他专用工具。这种精确度帮助研究人员发现被忽视的候选变异以实现新发现。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>精确定位疾病相关变异</strong>：最近一项里程碑式研究表明，一个位于远端调控开关中的变异通过过度激活肠道免疫细胞（巨噬细胞）中的 ETS2 基因来驱动炎症性肠病（IBD）。通过在肠道中各种免疫细胞类型中进行预测，AlphaGenome 2 在计算上复现了这一发现。它精挑细选出因果变异，并显示该变异选择性地增强肠道巨噬细胞中的 ETS2 基因，而其他细胞类型和基因基本不受影响。</li></ul>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">AlphaGenome 2 的预测更接近观察到的基因表达。热力图展示了成熟红细胞（即造血过程）的基因表达，分别显示行归一化（Z-scored）的观察值（左）、AG2 预测（中）和在单细胞数据上微调的 AG1 预测（右）。每个热力图中，不同基因在水平行上，造血分化的连续阶段在垂直行上。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">无需重新训练即可分析新细胞类型和状态</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">AlphaGenome 2 还可以泛化到全新的单细胞实验，<strong>无需重新训练</strong>。科学家可以上传仅来自几十个细胞的单细胞 RNA-seq 基因活性快照；这些基因活性随后被压缩为细胞状态表示，然后用于将模型条件化于未见过的状态。AlphaGenome 2 能够匹配或超越直接在这些数据集上训练或微调的模型。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这使得 AlphaGenome 2 能够为新的细胞状态预测变异效应和基因调控，例如疾病或疫苗接种引起的细胞状态变化。例如，给定来自一项新冠 mRNA 疫苗研究的未见过的单细胞数据，<strong>AlphaGenome 2 区分了疫苗激活的免疫 T 细胞与静息 T 细胞</strong>。它还揭示了一个与重症新冠相关的变异在细胞处于这种激活状态时对基因活性的破坏更强——这一效应在未激活的细胞中会被遗漏。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">桥接人类遗传学与单细胞生物学</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">理解疾病的一种更好方式是将人类遗传学与细胞生物学联系起来。建立这种联系的重要部分需要将全基因组关联研究（GWAS）中发现的数千种性状和疾病相关变异与不断增长的人体单细胞图谱连接起来。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">为帮助研究人员在无需自行运行大规模计算的情况下建立这些联系，我们<strong>预计算了 AlphaGenome 2 对跨数百种人类细胞和组织条件的性状相关变异的预测</strong>，应对了两大挑战：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>映射真实人体细胞类型中的增强子-基因链接</strong>：许多疾病相关变异位于被称为增强子的远端调控开关中，使其效应难以追踪。由于实验性 CRISPR 筛选主要使用稳定的实验室培养细胞系，科学家通常缺乏针对人体特定细胞的这些「接线图」。<strong>AlphaGenome 2 将增强子-基因映射扩展到初级人体细胞类型</strong>——如支持保护神经元的大脑星形胶质细胞——帮助研究人员在疾病发生的特定细胞中将调控变异连接到其靶基因。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>精确定位因果 GWAS 变异及其作用的细胞</strong>：全基因组关联研究标记了与疾病相关的广泛 DNA 区段，但研究人员并不总能以高置信度找到确切的因果变异、靶基因和细胞类型。在从身高到 2 型糖尿病等多种复杂性状中，<strong>AlphaGenome 2 的预计算变异评分帮助精确定位最可能涉及的具体变异和细胞类型</strong>。在有信心的情况下，模型还能准确预测变异是上调还是下调基因活性——这是理解该基因如何促成疾病的关键线索。</li></ul>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">人类遗传学是药物发现中最强大的工具之一。GWAS 是其核心，但从关联信号到药物项目所需的信息却很困难。DNA 序列预测模型是帮助弥合这一差距的重要工具，AlphaGenome 2 代表了该领域的令人印象深刻的进步。我们期待将其整合到我们的 Mystra 平台中。<br/>——Peter Donnelly，Genomics Limited CEO</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">与科学共同体展望未来</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">随着科学家在单细胞水平上测绘更多的人体，AI 模型将继续变得更强大。通过我们持续的 collaborations——包括与 Wellcome Sanger Institute 研究人员的合作——我们正在努力刻画更广泛的人体细胞类型、发育谱系和受扰动的细胞状态谱。我们期待看到来自整个社区的研究人员如何利用 AlphaGenome 2 及其改进的细胞类型特异性预测来揭示遗传变异如何跨细胞发挥作用，以及这对基础生物学和疾病意味着什么。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">AlphaGenome 2 及用于表达条件化的交互式 Colab 教程今天即可通过 AlphaGenome API 用于非商业研究，并可通过私有预览用于商业研究。<strong>很快，我们将在 Google Antigravity（我们的智能体开发平台）上发布 AlphaGenome 2 Skills。</strong> 将 AlphaGenome 2 等专业模型与 Antigravity 中 Gemini 4 等强大的智能体科学工具相结合，将帮助科学家加速研究并取得新发现。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">阅读论文</li><li style="margin:5px 0;line-height:1.7;">访问 AlphaGenome 2 API</li><li style="margin:5px 0;line-height:1.7;">加入社区论坛</li><li style="margin:5px 0;line-height:1.7;">表达商业使用意向</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们非常感谢可信赖测试者社区对 AlphaGenome 2 的反馈，以及帮助创建训练数据集的众多个人和研究人员。我们很乐意展示社区可以从中学习的有趣的 AlphaGenome 2 用例。请在 11 月 30 日前通过此表单联系我们；选定的项目可能获得额外的配额和积分。我们也希望以社区输入为导向来塑造我们的未来路线图，请在我们的社区论坛分享您的反馈和想法。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">请注意，AlphaGenome 和 AlphaGenome 2 仅供研究使用，尚未针对临床或诊断目的进行验证或批准。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">致谢</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">核心研究工作得益于 Adam Gayoso、Anne Mottram、Alexander Karollus、Guido Novati、Pavol Drotár、John Reid、Laetitia Meng-Papaxanthos、Adam Kosiorek、Eirini Arvaniti、Vincent Dutordoir、Soham De、Tom Ward、Lai Hong Wong、Matteo Perino、Kyle Taylor、Jun Cheng、Natasha Latysheva、Joshua Pan、Dhavanthi Hariharan、Clare Bycroft、Lauren Nicolaisen、Demis Hassabis、Pushmeet Kohli 和 Žiga Avsec 的贡献。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们感谢以下人员的支持和反馈：Gabriella Stanton、Charlie Taylor、Raina Thomas、Lucas Tenório、Antonio García、Joseph Powell、Angli Xue、Trygve Bakken、Nelson Johansen、Junyue Cao、Ziyu Lu、Jacob Hepkema、Leopold Parts、Irina Voineagu、Souradeep Basu、Michal Zielinski、Jeff Cao、Ioannis Sarropoulos、Sarah Teichmann、Amanda Stafford、Eliseo Papa。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">最后，我们感谢 Evie Gray、Adriana Fernandez Lara、Alex Wilkins、Danielle Breen、Dimple Vijaykumar、Muinat Abdul、Chris Kwaku-Abdullahi、Kathryn Seager、Ryan Smith、Ross West 和 Gaby Pearl 在传播这项工作方面的专业贡献。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：AlphaGenome 2: Deciphering how cells read DNA to better understand disease · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/alphagenome-2-deciphering-how-cells-read-dna-to-better-understand-disease/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
