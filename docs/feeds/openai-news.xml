@@ -7,6 +7,43 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/openai-news.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[76分] Mozilla 如何利用 GPT-6 Cyber 在 Firefox 中发现 146 个漏洞</title>
+    <link>https://openai.com/business/customer-stories/mozilla-firefox-security</link>
+    <guid isPermaLink="true">https://openai.com/business/customer-stories/mozilla-firefox-security</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">76 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>16</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>来自 OpenAI 官方案例但信息密度不低：双 Agent 门控架构、变体扫描方法论和 Pwn2Own 实战验证均有干货，不足在于缺乏具体漏洞细节与量化评测对比表</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>双 Agent 门控管线设计：</strong> 发现-验证分离实现极低误报率</li><li style="margin:6px 0;line-height:1.65;"><strong>变体扫描成为主要产出来源：</strong> 198 个目标命中 14 个新漏洞</li><li style="margin:6px 0;line-height:1.65;"><strong>工程闭环启示：</strong> Agent 指令可持续迭代、人机协作而非替代是核心范式</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Mozilla 使用 GPT‑6 Cyber 在其浏览器 Firefox 中识别出了新的安全漏洞——而 Firefox 已经经过了数十年的安全加固。在大约三周的测试周期内，Mozilla 报告发现了 <strong>146 个漏洞</strong>，其中 <strong>17 个为高严重性级别</strong>。更引人注目的是，与 2025 年同期相比，Mozilla 安全计划在 2026 年发现和修复的漏洞数量增长了约 <strong>8 倍</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队围绕 GPT‑6 Cyber 构建了一套 <strong>Agent 化工作流</strong>（agentic workflow），用于检查 Firefox 代码、使用 Mozilla 的模糊测试工具验证疑似漏洞，并生成可复现的测试用例和建议修复方案。经过验证的发现会进入 Mozilla 的工程审查流程，由浏览器工程师评估证据、开发最终补丁，并由另一名工程师进行代码审查后方可合入 Firefox 代码库。这一流程将经验证的发现转化为保护数百万用户的安全改进。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我们修复的每一个漏洞都让 Firefox 对用户更安全。OpenAI 的网络模型如 GPT-6 Cyber，帮助我们的工程师发现更多 bug、修复它们，并向数百万用户推送安全更新。&quot;<br/>— Brian Grinstead，Mozilla 杰出工程师（Distinguished Engineer）</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">使用 GPT‑6 Cyber 发现和验证漏洞</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Mozilla 的工作流围绕其安全研究人员<strong>已有的测试工具</strong>构建，在 <strong>Codex SDK</strong> 之上封装了一层轻量的 Python wrapper 用于编排调度。该管线 combines 对选定代码的扫描、提交记录（commit）扫描以及与已知 bug 相关模式的搜索。Mozilla 的技术文档和威胁模型指导目标选择，同时结合文件级风险因素如内存安全和 Web 内容暴露面。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">每个目标被分配给一个<strong>独立虚拟机中的 Agent</strong>，该 Agent 可以访问 Firefox 源代码和 Mozilla 的模糊测试工具。Agent 对潜在漏洞形成假设并逐一验证。<strong>一个发现必须通过确定性检查</strong>——例如生成一个能让 Firefox 崩溃的测试用例。随后由<strong>第二个 Agent</strong> 负责审查该发现是否有效（包括第一个 Agent 是否篡改了代码来制造崩溃），并根据 Mozilla 的威胁模型评估其严重性。Grinstead 表示：「在这两道门控之间，我们的误报率极低。」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">管线还会生成一个<strong>建议补丁和测试用例</strong>。浏览器工程师评估证据并检查补丁是否解决了根本问题，而非仅仅修复了表面崩溃。工程师做出必要修改后提交给另一名工程师审查，审查范围涵盖代码规范和回归测试。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;可复现的测试用例和修复补丁让我们的工程师始终掌握主导权，同时帮助他们快速交付修复。&quot;<br/>— Brian Grinstead，Mozilla 杰出工程师</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">Mozilla 利用这些工作中的反馈来<strong>持续改进管线</strong>。团队汇集来自 Bugzilla、Slack 和代码审查中的评论，识别生成补丁和报告中反复出现的问题。例如，如果工程师需要为特定 harness 编写测试，团队可以将该指导添加到 Agent 的指令中。<strong>工程师的日常审查工作成为改进未来运行质量的输入源</strong>。在 Mozilla 更广泛的安全计划中，漏洞发现和修复均有显著增长。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我们发现 bug 的数量大约是 2025 年的八倍。同样重要的是，我们修复的数量也大约是八倍。&quot;<br/>— Brian Grinstead，Mozilla 杰出工程师</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">Mozilla 与 OpenAI 的合作已经帮助其在 <strong>2026 年 Pwn2Own 黑客大赛</strong>之前交付了修复。在赛事前夕，OpenAI 的网络团队报告了若干漏洞，Mozilla 迅速修复并将其纳入更新版本的 Firefox。据 Grinstead 称，部分参赛者的攻击正是依赖了这些相同的 bug，而<strong>没有任何竞争对手成功攻破 Firefox</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">架构加固与变体扫描</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">除了发现新 bug，GPT‑6 Cyber 还改变了 Mozilla 处理已知问题的方式。在某些情况下，GPT‑6 Cyber <strong>找到了绕过现有安全防护的方法</strong>，揭示出此前被视为低风险的漏洞实际上具有高严重性。「GPT‑6 Cyber 帮助我们对最重要的漏洞进行优先级排序，并识别我们可以加强 Firefox 多层防御的位置。」Grinstead 说。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Mozilla 还将 GPT‑6 Cyber 用于<strong>变体扫描（variant scanning）</strong>——Agent 在整个代码库中搜索与已知安全 bug 相关的模式。在一次运行中，团队使用了从 2023 年修复的高严重性漏洞中派生出的 <strong>198 个目标</strong>，发现了 <strong>14 个新 bug</strong>，其中 3 个被评定为高严重性。在整个团队的扫描计划中，<strong>变体扫描占九月份发现 bug 的大多数</strong>，使其成为 Mozilla 方法的核心组成部分。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Mozilla 目前正专注于改进建议补丁的质量，并扩展提交扫描以捕获新增代码中的漏洞。「我们正在朝着一个浏览器安全 bug 极难被发现的未来努力，」Grinstead 说。「我们不确定何时能到达那里，但那将比我们出发时的世界更好。」</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>关键数据速览：</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 指标 | 数值 |<br/>|------|------|<br/>| 测试周期 | ~3 周 |<br/>| 发现漏洞总数 | 146 |<br/>| 高严重性漏洞 | 17 |<br/>| 2026 vs 2025 同比增长 | ~8x |<br/>| 变体扫描单次命中率 | 14/198（~7%） |<br/>| Pwn2Own 2026 Firefox 被攻破次数 | 0 |</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：How Mozilla used GPT-6 Cyber to find 146 Firefox bugs · 已抓取网页原文全文 · <a href="https://openai.com/business/customer-stories/mozilla-firefox-security">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[17分] OpenAI 宣布向旧金山住房项目投入至多 1 亿美元贷款——科技巨头的企业社会责任还是城市发展的新推手？</title>
     <link>https://openai.com/index/investing-in-san-francisco-housing</link>
     <guid isPermaLink="true">https://openai.com/index/investing-in-san-francisco-housing</guid>
@@ -464,36 +501,6 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <p style="margin:0 0 13px 0;line-height:1.75;"><em>来源：OpenAI News，2026 年 12 月 5 日，分类标签：Security / Cybersecurity</em></p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Joint statement from OpenAI and Anthropic on recent advances in cryptography · 已抓取网页原文全文 · <a href="https://openai.com/index/joint-statement-recent-advances-cryptography">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[22分] OpenAI 与加州政府签署全州协议，向公共部门公务员开放 AI 工具</title>
-    <link>https://openai.com/index/expanding-ai-access-california-government</link>
-    <guid isPermaLink="true">https://openai.com/index/expanding-ai-access-california-government</guid>
-    <pubDate>Fri, 04 Dec 2026 16:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">22 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>4</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一篇典型的政府采购合作通稿，无任何技术细节、模型能力评测或工程洞察，核心价值仅在于披露了定价策略（免月费+五折用量）和 OneGov 2.0 项目的推进节奏，对技术从业者几乎没有实质收获。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>通稿性质：</strong>零技术增量——全文没有任何关于 ChatGPT Enterprise 在政务场景下的能力边界、部署架构、安全合规细节或效果量化数据，仅停留在「更快处理申请」「更容易获取信息」等宣传层面</li><li style="margin:6px 0;line-height:1.65;"><strong>定价信号值得关注：</strong>免平台月费+50%用量折扣+无最低席位要求，这一定价结构暗示 OpenAI 正在以激进价格抢占政府采购市场，尤其瞄准中小地方政府（农村县、小城市），与联邦层面的 OneGov 2.0 形成组合拳</li><li style="margin:6px 0;line-height:1.65;">明尼苏达与北卡的案例是唯一有信息量的段落——翻译工作从数周压缩到48小时内、州财政官用 ChatGPT 查找未兑付商户资金，但均为定性描述，无具体规模或准确率数据</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 旗下 <strong>OpenAI for Government</strong> 今日宣布与加利福尼亚州达成新的合作关系，将 OpenAI 的 AI 工具向加州州政府及地方政府工作人员开放。这项全州范围的协议旨在为公共服务人员提供创新 AI 工具，帮助他们减少行政事务时间，将更多精力投入到服务近 4000 万加州居民的工作中。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">加州是 <strong>OpenAI 的诞生地</strong>，也是其当前总部所在地。OpenAI 表示，他们 Proud to support（自豪地支持）那些在市政厅、县级办公室和州级机构中为邻里服务的公职人员。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">对于加州居民而言，这意味着<strong>更快的政府申请处理速度、更便捷的公共项目信息获取渠道，以及响应更迅速的政务服务</strong>。对于公共服务人员来说，这意味着拥有帮助审查复杂文件、管理预算以及减少日常行政工作耗时的工具。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">其他州的先行实践</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">其他州的公职人员已经在展示这类 AI 接入可能为加州居民带来的价值。在<strong>明尼苏达州</strong>，语言学家使用 ChatGPT 起草翻译初稿，再由人工审核。<strong>过去需要数周的工作现在可以在 48 小时内完成</strong>，使居民能够更早地以自己能理解的语言获取重要信息。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在<strong>北卡罗来纳州</strong>，州财政官的工作人员使用 ChatGPT <strong>查找可能持有应支付给居民资金的商户</strong>。在这项新协议下，加州的州和地方机构可以从自身社区的需求出发开始使用。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;加州长期处于美国创新的最前沿，其公共服务人员应当能够使用正在改变全州各行业的那些强大的技术。通过让先进 AI 更加触手可及、更加经济可负担，我们可以帮助加州提供更优质、更高效的服务，让纳税人的每一分钱发挥更大价值，并改善居民的日常生活。&quot;<br/>— Felipe Millon，联邦文职及州与地方政府事务负责人</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">OneGov 2.0 与定价策略</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 认为公共服务人员应当能够使用最顶尖的技术，并在塑造 AI 如何满足社区需求方面发挥作用。这项合作建立在更广泛的 <strong>OneGov 2.0 倡议</strong>之上，该倡议旨在扩大联邦、州、地方和部落政府对 AI 的获取渠道。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">符合条件的加州州及地方政府机构可以<strong>免月费使用 ChatGPT Enterprise</strong>（不按用户收取平台费），并享受 <strong>50% 的用量折扣</strong>，且<strong>没有最低席位数量或消费承诺要求</strong>。这种灵活性让一个农村县、一个小城市或一个州级机构都能从本地优先事项出发，自行决定什么方案最适合其服务对象。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">有意了解的加州州和地方政府机构可以通过加州的 OpenAI 采购目录获取全州协议和采购说明。如需启动合作，可向 sites-contract@openai.com 申请报价并提交 Form 20A。各机构还可注册参加 <strong>12 月 10 日</strong>的信息研讨会。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Expanding AI access for California’s public servants · 已抓取网页原文全文 · <a href="https://openai.com/index/expanding-ai-access-california-government">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
