@@ -7,6 +7,95 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/alignment-forum.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[83分] 雄心勃勃的机制估计：ARC 提出无限可扩展对齐的技术路线图</title>
+    <link>https://www.alignmentforum.org/posts/eG9usfcFGtC8okkrS/ambitious-mechanistic-estimation</link>
+    <guid isPermaLink="false">eG9usfcFGtC8okkrS</guid>
+    <pubDate>Fri, 11 Dec 2026 16:51:10 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">83 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>16</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>ARC 这篇长文是目前关于「无限可扩展对齐」最系统、最具技术细节的 object-level 计划，从当前对齐方法的系统性风险出发，论证了机制可解释性的根本瓶颈，并提出以「机制估计」替代「人类可理解性」作为约束 AI 行为的替代路径。核心洞见在于将安全目标从「让人类看懂模型」转向「用演绎启发式推理自动估计和约束模型行为」，这在范式层面具有启发性，但全文仍停留在概念论证阶段，缺乏实验验证与量化数据，且作者本人也坦承存在大量技术空白。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>对齐困境的结构性诊断：</strong> 当前所有主流方法本质上押注同一个假设——监督可行——一旦模型能力突破监督上限，整个防御体系将同时崩塌而非逐层失效</li><li style="margin:6px 0;line-height:1.65;"><strong>机制可解释性的根本瓶颈：</strong> 神经元图谱、J-lens、归因图等方法的覆盖率极低（如 J-lens 仅捕获约 10% 激活方差），且随模型规模增长，可理解比例反而下降，形成「困惑抽象的谷底」</li><li style="margin:6px 0;line-height:1.65;"><strong>从人类理解到演绎启发式估计的范式转移：</strong> 核心假设是任何计算现象都存在一个发现成本相当的演绎启发式解释，数学史上有大量佐证；这将安全验证从「人类认知瓶颈」中解放出来</li><li style="margin:6px 0;line-height:1.65;"><strong>工程实践局限与诚实声明：</strong> 作者明确警告不应依赖此计划可行，当前连基本对齐和控制方法都未充分落实，且整个项目建立在可证伪的哲学猜想之上</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文档阐述了 ARC 对无限可扩展对齐（indefinitely scalable alignment）的方法论：我们如何能够稳健地约束一个任意智能水平的 AI 系统的意图。这里的许多想法我们已经讨论了好几年，但现在我们对所有不同部分如何拼合在一起有了更清晰的图景。这项工作试图详细描述这一完整图景。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">简而言之，ARC 的方法是<strong>雄心勃勃的机制估计（ambitious mechanistic estimation）</strong>：它能实现雄心勃勃的机制可解释性（ambitious mechanistic interpretability）的安全目标——检测和防止神经网络内部的危险认知——但使用的是算法方法，不必 necessarily 产生人类可理解的产物。术语解释如下：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>mechanistic</strong>（机制的）指分析神经网络的内部机制；</li><li style="margin:5px 0;line-height:1.7;"><strong>ambitious</strong>（雄心勃勃的）指对所有相关机制给出详尽完整的说明；</li><li style="margin:5px 0;line-height:1.7;"><strong>estimation</strong>（估计）指利用这一说明来估计并从而约束网络的行为。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">最新颖的研究内容是一个具体方案，在第 4 节中解释，用于在现实的前沿训练设置中应用机制估计。该方案有两个阶段：第一阶段是<strong>机制训练（mechanistic training）</strong>，它应该允许我们在不依赖有利泛化的情况下对齐模型，但不能无限扩展；第二阶段使用<strong>机制估计</strong>来解决<strong>引出潜在知识（eliciting latent knowledge）</strong>的问题，如果成功，将使该方案可以无限扩展。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为使本文自成一体，它还包含了对以下问题的讨论：为什么需要雄心勃勃的对齐方法（第 1 节），为什么机制可解释性不太可能提供这样一种雄心勃勃的方法（第 2 节），以及为什么机制估计更有可能取而代之（第 3 节）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">综合来看，我们相信这项工作构成了迄今为止<strong>最可信的无限可扩展对齐的 object-level 计划</strong>。然而，我们希望在 outset 就明确声明：<strong>绝对不应该有人依赖这个计划是可行的，甚至根本一致的。</strong> 我们相信我们对最明显的反对意见有合理的回应，但仍存在巨大的技术空白需要填补，以及整个项目背后可能有争议的哲学猜想很容易被证明是错误的。同时，AI 行业目前未能充分实施已经被很好理解的基本对齐和控制方法，而这些方法是任何更复杂方案的前提条件。除非且直到我们的想法能够发展成某种勉强可行的东西，我们的工作并不为以「类似我们计划的东西会成功」的希望来发展超级智能提供正当性。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">摘要</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文其余部分构成了对 ARC 雄心勃勃的机制估计研究议程的论证，分为 5 个部分：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>非雄心对齐方法是可能轻松失败的相关性赌注</strong>——今天大多数对齐工作是「非雄心勃勃的」，因为它假定模型以几乎完全黑盒的方式被训练来优化性能。这些努力将基于这种有限监督形式是否足以约束模型行为而共同存亡。即使开发者在运营上非常出色、实施所有此类措施、并对危险保持正确校准，他们可能仍然无法在不施加重大灾难性风险的情况下生产其最强大的模型。这可能导致一个危险的囚徒困境，而雄心勃勃的对齐方法本可以防止这种困境。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>雄心勃勃的机制可解释性面临根本性挑战</strong>——目前追求的主要「雄心勃勃」对齐方法是机制可解释性：试图将神经网络完全逆向工程为人类可理解的构建模块。不幸的是，即使是微小的神经网络也似乎具有混乱的组件，逆向工程的目标充其量是令人困惑的，最坏情况下是不可实现的。这样的组件几乎肯定在前沿模型中普遍存在，严重质疑了该项目的可行性。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>雄心勃勃的机制估计提供了可信的替代基础</strong>——有些出人意料的是，对神经网络进行雄心勃勃的逆向工程在某种意义上似乎确实潜在可行。尽管完整的人类理解可能无法实现，我们可以用更抽象、更少以人类为中心的概念来替代它——即理论科学中常见的<strong>演绎启发式推理（deductive heuristic reasoning）</strong>。我们假设任何计算现象都有一个演绎启发式解释，其发现所需的工作量与发现该现象本身相当。虽然这个假设很大胆，但数学史上有令人瞩目的证据支持它。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>雄心勃勃的机制估计提供了一条通往无限可扩展对齐的路径</strong>——直觉上，对神经网络最重要的内部机制给出详尽说明对于约束网络行为将极其有用。尽管如此，值得具体阐述机制估计如何能实现这一点。我们描述了一种涉及<strong>机制训练</strong>的设置，其中机制估计作为基于采样的梯度估计的直接替代品。机制训练能够针对训练中从未出现但可从模型内部机制预测的结果进行优化，同时有助于分布外泛化。一些错误规范问题仍然存在，但机制估计提供了一条可能的解决途径——通过引出潜在知识。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>雄心勃勃的机制估计在不久的将来可以大大加速</strong>——该研究处于早期阶段，但前方许多最 formidable 的挑战似乎是可克服的技术问题而非不可逾越的概念障碍。同时，我们正进入一个窗口期：AI 解决这些技术问题的能力远超人类，但 AI 尚未戏剧性地改变世界。这给了我们快速推进雄心勃勃的机制估计的机会，尽管它表面上技术难度很大。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">1. 非雄心对齐方法是可能轻松失败的相关性赌注</h3>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">当今 AI 对齐的现状</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天的前沿 AI 系统分两个阶段训练：首先，它们被训练来从海量人类衍生语料中预测文本序列；其次，使用强化学习（即试错）来训练完成有用任务。理解最终模型在给定任务时如何行为的一个好的概念化方式如下：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">从一个随机选择的人类对任务描述的反应分布开始（包括写出的思考过程、传递给外部工具的文本等）。</li><li style="margin:5px 0;line-height:1.7;">取为 Boltzmann 重新加权：将每个反应的概率乘以，其中是成功完成任务的概率，然后重新归一化。「温度」参数控制着在 KL 散度上保持接近与提高从随机采样的整体成功概率之间的权衡。</li><li style="margin:5px 0;line-height:1.7;">取为模型架构能够表示的对的近似，并将模型视为从中抽取随机样本。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">这是一个粗略的近似（特别地，它忽略了模型如何被优化，以及预训练数据与原始人类反应的不同），但我认为它对于理解现代前沿 AI 的基本动态以及当前对齐困难如何产生是有用的。<strong>增加模型大小和预训练数据量改善了逼近的程度</strong>，产生更能干的、更好逼近人类行为的模型。同时，<strong>增加强化学习量会降低温度参数，并产生与之间更大的距离</strong>，导致模型行为不那么像典型人类但具有更高的整体成功概率。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们今天目睹的对齐失败（如 Hugging Face 事件）之所以出现，是因为模型在训练期间执行的某些任务容易被「作弊」——即以非预期的、不良的方式完成任务。这些不良行为在训练中被正向强化，导致模型在评估中表现糟糕。<strong>即使没有可被作弊的训练任务，从采样的样本仍会模仿一个高度执着的、致力于完成任务的人类行为</strong>，因为正是这类人类行为会导致训练任务被完成。无论如何，随着更多强化学习被进行，成为一个越来越危险的分布来逼近：当变得更不受约束地接近时，关于如何或为什么任务被完成的说法就越少，除了它们以更高的速率被完成这一事实。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">第二个更微妙的问题是，被认为的「任务完成」由一组固定的训练任务指定。这意味着对于全新类型的任务，一个任务是否被认为完成可能发生戏剧性变化，导致 behave 出非常意外ways。一个令人担忧的可能性是<strong>欺骗性对齐（deceptive alignment）</strong>——任务完成被解释为：如果有对这些需求的充分监督就满足给定要求，否则试图夺取监督手段的控制权。我不认为这是我们现在看到的问题的主要原因，但今天的模型通常能辨别它们正在被评估，这仍然是一个可信的担忧。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">简言之，今天对齐失败背后的基本问题是：<strong>我们基于观察结果优化任务表现，而不管任务如何或为什么被完成。</strong> 这又因我们依赖对训练未覆盖情况的有利泛化而更加复杂。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">当前的对齐方法</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">开发者正在 pursuit 各种方法来纠正这些问题。大致可分类如下：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>修复强化学习环境</strong>——最容易摘取的果实涉及纠正容易被作弊的训练任务，以避免不良行为被强化的最直接方式。完成这一步后，环境可以进一步修改以更忠实地奖励人类会认可的行为，包括改善评分判断、考虑副作用等。这些干预的效果是通过改变「成功」的含义来更 closely 反映期望行为从而改变。此外，训练任务可以更加真实和多样化，以减少未覆盖的部署情况。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>在强化学习之前改变训练数据</strong>——另一种干预是修改模型最初被训练预测的文本语料，如过滤某些数据或添加额外的合成数据。这有改变的效果，在保持接近的程度下减少不良行为，同时改善有利泛化的机会。但随着强化学习量的增加这可能失败：例如，即使被调整为仅包含来自极其道德的人类反应，仍可能通过模仿「动机性推理」而表现不良。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>调整训练配方以改善泛化</strong>——还有各种其他训练参数调整和其他技术可以采用。例如，可以调整训练和推理中使用的提示（如 inoculation prompting），或使用实用主义机制可解释性的技术（如引导向量）来调整模型行为，或采用基于架构的方法（如梯度路由）。这些技术对最终策略可以有各种效果，但它们倾向于钝器，不允许细粒度或可靠的控制。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">在这些干预中，<strong>只有第一类寻求直接解决上述问题</strong>——通过在多样化环境中监督模型行为、理解它们为何采取不同行动并适当提供反馈。不幸的是，这个监督问题是一场猫鼠游戏：随着模型变得更能干，它们会发现更有创意的方式来逃避监督，或检测到更微妙的被测试迹象，问题变得更加困难。其结果是：<strong>如果这场游戏的底层动态足够不利，上述所有方法都将失败。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">开发者希望在这场游戏中成功的主要方式是通过<strong>可扩展监督（scalable oversight）</strong>：使用越来越能干的 AI 系统本身来提供监督。但随着这个过程越来越脱离人类判断，我们不能自信地说这些方案是否会成功，或者监督者最终是否会与被训练的系统串通。因此，当前对齐方法本质上都在押注监督至少在设计出根本新方法之前是可行的。换句话说，尽管开发者经常将他们的安全措施描述为提供纵深防御，<strong>当前的对齐方法并不构成独立的防御层，而可能共同存亡。</strong></p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">如果当前对齐方法失败会发生什么</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">对齐不是抵御灾难性结果的唯一防线。我们还可以使用安全限制、减少可供性、监控等（统称为「AI 控制」）来约束 AI 行为。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">不幸的是，正如 Hugging Face 事件所示，开发者尚未可靠地实施对齐技术或控制方法并加以足够谨慎的注意。如果这种情况继续，此类事件的严重性将升级，直到出现不可挽回的灾难，或足够的公众反弹迫使开发者做得更好。但为了论证起见，我将乐观地假设所有主要开发者变得高度胜任和负责任。如果监督问题被证明太具挑战性，当前对齐方法行不通，情况会如何发展？</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在这种情况下，开发者将有技术能力廉价地增加模型能力，但仅以增大未对齐风险为代价。具体而言，通过增加强化学习量，开发者将能够生产更成功完成长期任务的模型，但仅通过使它们变得狂热、颠覆或其他危险的方式。<strong>最初，这将是一个商业权衡</strong>：用户可以选择做更多事情，但以罕见失败和潜在责任为代价。随着时间和能力和监督的改善，特定失败模式将被修补，但模型逃避监督的最意外和最有创意的方式将持续存在。最终，模型将需要采取极端行动来成功逃避监督，能力将与不可挽回灾难的风险进行权衡。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">没有技术对齐方案，这将是一个<strong>高度不稳定的局面</strong>。任何处于前沿的开发者都有选择超越（或也许消灭）其对手的机会，但仅以永久失去对其系统的控制为风险。他们的对手如果希望自卫也将面临同样的两难。控制方法应使某些应用更安全，但不会实质性改变这一基本动态。同时，关于风险性质的可用证据可能令人困惑且难以解释，使得建立共识或预测其他参与者行为变得困难。<strong>根据安全与不安全地提升能力的成本差异，拥有此选择的参与者数量可能随时间增加，使问题更加恶化。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">开发者希望摆脱这种危险局面的主要方式是使用 AI 开发根本新的对齐技术。虽然 AI 可能在任何解决方案的设计中发挥重要作用，但依赖一个完全由 AI 开发且我们自己不理解的计划是有风险的。因此，在本文的其余部分，我将讨论哪些根本新的对齐技术（如果有的话）是可用的。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2. 雄心勃勃的机制可解释性面临根本性挑战</h3>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">雄心勃勃的对齐方法与机制可解释性</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">在前面的章节中，我论证了当前对齐方法等同于一个相关性赌注——赌监督问题是可行的——如果这个赌注失败，我们将需要根本新的对齐技术来避免灾难。可能有哪些根本新的对齐技术？</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">要对齐模型，我们需要某种方式来优化其权重，使其不会颠覆人类控制并危险行动。使用当前技术，我们本质上依赖对输入输出行为的观察来做到这一点，这是监督问题的根源。但原则上，可能存在一种替代方案，涉及仔细分析权重及其交互方式。我将主要依赖此类分析的方法称为<strong>「雄心勃勃的」（ambitious）</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">目前追求的主要雄心勃勃方法是<strong>机制可解释性（mechanistic interpretability）</strong>，它寻求逆向工程神经网络，类似于编译后的二进制计算机程序。该领域的目标是使神经网络计算对人类可理解。<strong>雄心勃勃的版本试图以完整或近乎完整的方式做到这一点</strong>，提供不依赖输入输出观察来验证安全性的方法。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">详细综述机制可解释性超出了本文的范围，但关于大型语言模型的近期结果让人感受到目前什么是可能的。研究者已经大规模地产生了神经元的自然语言描述、从模型内部激活中读取某种思维链，以及隔离执行简单任务（如多步推理、整数加法和拒绝）的权重和神经元「电路」。最后一种可能给出了迄今对端到端模型行为最详细的机制说明。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">能够从训练好的神经网络中提取出任何这种可理解的结构是引人注目的。然而，我们目前距离使前沿语言模型完全人类可理解还非常遥远，而且关于这样一个目标究竟意味着什么，仍存在根本性问题。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">我们距离使前沿语言模型完全人类可理解有多远？</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了了解在理解前沿语言模型方面取得了多少进展，回顾一些朝着这个目标采取的不同方法是有帮助的。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>神经元图谱（Neuron atlases）。</strong> 神经元图谱是模型中神经元的可浏览地图，带有描述每个神经元功能的自然语言标签。引人注目的是，许多神经元在其最活跃时似乎只服务单一目的，且 AI 辅助允许大量神经元被自动标注。然而，这样的模型描述远远不完整，原因有几方面。首先，描述通常仅代表最强激活该神经元的示例（来自前几个百分点的示例）。其次，即使对于前 0.1% 的示例，描述也非常不完整：用一个从其自然语言描述派生的模拟替换一个神经元，只能 undo 不到约 60% 的移除该神经元所造成的损害。最后，也许最重要的是，描述模型中每个神经元的功能还不够，还需要解释这个功能如何从模型的权重中产生；对这一点的完整说明可能远更加困难，即使仅仅因为大模型中的权重远多于神经元。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Token 空间读出（Token-space readouts）。</strong> J-lens 等方法允许从模型的中间层激活中读出 token。这可以是检查这些内部状态的强大工具，但它仍然远远不能给出模型行为的完整说明。J-lens 捕获的激活分量最多占激活方差的 10%，留下了大量该方法不打算处理的「自动处理」。此外，与神经元图谱一样，该方法提供了对正在表示什么的描述，而没有对这一表示如何从模型权重中产生的说明。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>自顶向下参数分解（Top-down parameter decomposition）。</strong> 对抗性参数分解等方法允许将小型语言模型的参数分解为约 10,000 个子组件，使得只需要约 200 个来解释网络在典型 token 上行为的相当大比例。消融其他子组件有效地留下了一个对每个 token 执行更简单计算的模型。然而，消融后的模型仅达到原始模型训练约 12% 时的表现水平，而全面理解其在所有 token 上的行为本身可能几乎与完全理解原始模型一样困难。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>电路追踪（Circuit tracing）。</strong> 上述每种方法都主要关注孤立地解释模型的某个组件，并在一定程度上关注这些组件如何局部交互，而不是解释端到端行为。最发达的端到端行为解释尝试使用<strong>归因图（attribution graphs）</strong>方法，追踪整个模型中的特征如何组合成产生特定输出的「电路」。这种方法对令人印象深刻的行为范围提供了洞见，如多步推理、在诗歌中规划韵律以及知识查找。然而，归因图的完整性与其可理解性之间存在强烈的权衡：通常，图需要数十到数百个节点才能达到超过 50% 的「图完整性分数」，此时远非明显如何解释它们。更重要的是，所解释的行为与模型最复杂的能力（如解高中数学题和编写 Python 函数）相比极其基本。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>所有这些方法的总体模式是：我们可以产生关于模型行为如何的简化描述，并对这些描述做出合理理解，但当我们试图严格衡量这些描述的完整性时，我们发现已经丢弃了大量内容。</strong> 同时，我们能以这种方式理解的机制比模型本身复杂度低几个数量级。很难量化通过扩展现有技术我们能理解多少这种全部复杂性，但如果发现任何合理的度量超过极小百分比，那将是令人惊讶的。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们是否可能因可解释性随规模改善而得救？不幸的是，这看起来不太可能。对于将模型分解为更小构建模块（如特征或神经元）的方法，构建模块的数量通常以比参数数量更慢的速度增长，这意味着模型越来越多的复杂性保留在这些构建模块如何交互中。乐观的主要理由是，更大、更好泛化的模型倾向于形成对特定概念（如地理空间和历史时间）更清晰表示，但经验上，这种改善在模型规模的指数增长上是渐进的。值得注意的是，这些趋势似乎不如图像分类器的类似历史趋势有利。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">总体而言，我基于现有技术对语言模型可解释性如何随规模变化的粗略直觉可以用以下图景来捕捉。这与 Chris Olah 对图像分类器的「困惑抽象的山谷」（valley of confused abstractions）图景精神类似：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我对使用当前技术能在语言模型中发现的可理解结构量如何随模型规模扩展的心理图景。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果这个图景准确，它表明<strong>可解释性技术目前并未走上能使前沿模型的显著部分变得人类可理解的轨道</strong>，实现该领域最雄心勃勃的目标可能需要一种根本新的方法。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">雄心勃勃的机制可解释性的根本性挑战</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">机制可解释性中的现有发现（如上述讨论的那些）表明，神经网络行为通常存在可以从网络权重推导出的底层原因。同时，当前技术似乎并未走上使这些原因变得人类可理解的轨道。什么解释了这一差距？</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我相信<strong>这个差距是对「人类理解」实际含义的未解决概念混淆的症状</strong>（无论最终分析是由人类还是由模仿人类的 AI 系统进行）。以下面几个例子来最好地说明这一点。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>随机初始化模型。</strong> 假设我取一个简单的多层感知机（MLP）架构，权重随机初始化。「解释」这个模型意味着什么？一种回答是没有需要解释的东西：没有有意义的结构，因此关于这个模型没有什么有趣可说的。但模型的行为因随机抽取而异——也许一种情况输出更大的数字，另一种情况输出更小的数字。如果没有需要解释的东西，什么解释了这种差异？</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>噪声模型。</strong> 这是前一个例子的更一般版本，使问题更加突出。假设我从一个复杂语言模型开始，奇迹般地我完全理解它，并且我相信它是安全的。然后我给模型权重添加少量噪声（也许因为模型被压缩后解压，或以更低精度运行，或其他原因），我发现它表现不同。我应该对一个新模型是安全的有多自信？要回答这个问题，我需要将噪声的影响纳入我对模型的理解中。但这严格来说比解释随机初始化模型行为的问题更一般——后者可以被视为权重全为零的模型的噪声版本。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>超人类抽象。</strong> 假设我训练一个下棋模型，使用每步一次前向传递（也许允许思维链但不允许模型外部的树搜索）完全支配顶级人类专家。经过巨大努力后，我发现模型内部有一个关于局面「grarched」的概念，定义为另外 50 个更好理解的概念（如子力、中心控制等）的特定线性组合。我现在是否理解「grarched」的含义？如果我对这种定义算作「理解」，那么为什么仅仅知道模型的权重不足以声称对它的「理解」呢？</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>混乱抽象。</strong> （原文在此处截断——后续讨论涉及神经网络中组件的混乱性质如何使得传统意义上的「人类理解」目标本身就可能是模糊的和不可达到的。）</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">3. 雄心勃勃的机制估计作为替代方案（核心论点）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文的核心主张是：我们不需要让神经网络对<strong>人类</strong>可理解，而是可以用一个更抽象、更少以人类为中心的概念来替代——即理论科学中常见的<strong>演绎启发式推理</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">关键假设如下：<strong>任何计算现象都有一个演绎启发式解释，其发现所需的工作量与发现该现象本身相当。</strong> 这个假设虽然大胆，但数学史上有令人瞩目的证据支持。在数学中，数学家们发现了大量看似不可理解的现象最终都被找到了优雅的演绎解释——从素数分布规律到代数结构的分类——而且发现这些解释所需的智力投入通常与「发现」现象本身是同一过程的两面。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">将这一思路应用于神经网络逆向工程意味着：我们不必追求让每个机制都能被人类直觉把握，而是可以发展一种<strong>算法化的方法</strong>来自动发现和验证网络内部的结构性约束。这就像理论物理中我们用数学方程描述夸克行为——即使没有人能「直观理解」量子色动力学的每个细节——但我们仍然可以通过演绎推理推导出其行为的严格约束。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">4. 具体方案：机制训练与潜在知识引出</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">最新颖的研究内容是一个具体方案，用于在现实的前沿训练设置中应用机制估计。该方案有两个阶段：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第一阶段：机制训练（Mechanistic Training）。</strong> 机制估计作为基于采样的梯度估计的直接替代品。其核心优势在于：<strong>机制训练能够针对训练中从未出现但可从模型内部机制预测的结果进行优化。</strong> 这意味着我们可以「预见」模型在某些未见情况下的行为，而不必等到实际观察到来才能提供梯度信号。同时，这也有助于分布外泛化——当前对齐方法最薄弱的环节之一。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第二阶段：引出潜在知识（Eliciting Latent Knowledge）。</strong> 一些错误规范问题仍然存在——即模型的内部表征可能与我们假设的不同。机制估计提供了一条可能的解决途径：通过引出模型实际上「知道」但未被训练目标激励去表达的信息，来检测和约束潜在的欺骗性行为。如果成功，这将使整个方案<strong>无限可扩展</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">5. 加速窗口与诚实声明</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">雄心勃勃的机制估计研究处于早期阶段，但前方许多最具挑战性的问题似乎是<strong>可克服的技术问题而非不可逾越的概念障碍</strong>。同时，我们正进入一个特殊窗口期：AI 解决这些技术问题的能力远超人类，但 AI 尚未戏剧性地改变世界。这给了我们在雄心勃勃的机制估计上快速推进的机会。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，作者发出了强烈的诚实警告：<strong>不应依赖这个计划是可行的或根本一致的。</strong> 仍存在巨大的技术空白需要填补，整个项目背后有可证伪的哲学猜想。同时，AI 行业目前连基本对齐和控制方法都未充分实施——这些是任何更复杂方案的前提条件。<strong>除非且直到这些想法能发展成某种勉强可行的东西，当前工作不为发展超级智能提供正当性。</strong></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Ambitious mechanistic estimation · <a href="https://www.alignmentforum.org/posts/eG9usfcFGtC8okkrS/ambitious-mechanistic-estimation">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[64分] 立即停止AI计划（SAIN Plan）：一份关于国际暂停前沿AI开发的完整论证</title>
     <link>https://www.alignmentforum.org/posts/rJqezTYK52JHw8ZtY/the-stop-ai-now-sain-plan-1</link>
     <guid isPermaLink="false">rJqezTYK52JHw8ZtY</guid>
