@@ -7,6 +7,129 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/huggingface-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[64分] PB 级流式拷贝：从 Amazon S3 到 Hugging Face Buckets</title>
+    <link>https://huggingface.co/blog/hf-s3ream</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/hf-s3ream</guid>
+    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">64 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>10</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇高质量的基础设施工程博客，实测数据扎实（PB 级、千万文件、自适应并发策略），但属于数据迁移工具范畴而非 AI 核心研究，对 Agent/RL 方向直接价值有限。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>自适应并发的工程细节值得借鉴：</strong> planner 每两分钟采样所有 copier 吞吐，仅在增速为正时扩容、饱和后回退到最优并发数（约 42 个 copier / 43 GiB/s），本质是一种简单的闭环控制而非复杂调度</li><li style="margin:6px 0;line-height:1.65;">Xet 去重分块上传 + --skip-existing 实现幂等断点续传：失败重启或增量同步时不重复上传已有 chunk，将 PB 级迁移的边际成本压到接近零，这是与传统 rclone/mount-s3 方案的核心差异</li><li style="margin:6px 0;line-height:1.65;"><strong>对 AI Agent 工程师的启发：</strong> 该工具展示了「用云端 Job 编排替代本地机器运维」的模式——数据不过笔记本、断线不断任务、浏览器与 CLI 双入口共享状态，这种设计思路可直接迁移到需要长时间后台运行的 Agent 工作流中</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天我们介绍 <strong>hf-s3ream</strong>，一款将数据从 AWS S3 存储桶复制到 Hugging Face Storage Bucket 的工具。你可以从终端或网页启动复制。复制本身运行在 HF Jobs 上，按分钟计费。多个 Job 分担工作量，因此数据以极快速度在云间流转，完全不经过你的笔记本或本地网络。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">hf-s3ream 专为大型数据集打造：数十 TB、数十万个文件。它是开源的，也是官方推荐给合作伙伴用于从 S3 迁移大规模数据的工具。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">从终端使用，只需将其安装为 hf CLI 的扩展并启动复制：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code># 如果你还没有 hf CLI（版本 2.4 或更高）：
+curl -LsSf https://hf.co/cli/install.sh | bash
+
+# 添加 hf-s3ream 扩展
+hf extensions install glutamatt/hf-s3ream
+
+# 开始复制
+hf s3ream s3://my-bucket/my/prefix/ hf://buckets/my-org/my-bucket</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">你也可以从浏览器启动：hf-s3ream Space 是该工具在 Hugging Face 上的 Web 界面，无需安装任何东西。实时图表展示复制进度和费用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果你关闭终端或浏览器标签页，<strong>复制会继续运行</strong>。之后想重新跟踪，可在任何终端运行 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf s3ream attach</code>，或用相同地址再次打开 Space。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">启动前，两种方式都会展示一个包含预估时间和成本计划。<strong>大量复制 Job 并行运行</strong>，完成后工具会校验目标端。这些 Job 使用 Xet（Hub 的存储系统）写入，仅上传存储中尚不存在的 chunk。因此当部分复制失败重启、或你再次运行时，已存储的数据不会被重复上传。在最大规模测试中，hf-s3ream 在不到 6 小时内复制了超过 <strong>1,000 TiB</strong>、横跨 <strong>1,170 万个文件</strong>，每 TiB 的 Jobs 费用不到 $1。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">何时使用 hf-s3ream</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">假设你的数据在 S3 中，你想把它放到 Hugging Face Bucket。目前有三种常见方式：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>通过 mount-s3 挂载 S3 存储桶并运行 hf sync。</strong> 这是通常的起点。不需要本地磁盘，且由于数据经过 Xet 客户端，只有新 chunk 会被上传。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>使用 rclone 配合 Hub 的 S3 兼容网关。</strong> 同样不需要本地磁盘，但会发送每一个字节。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>在 Job 中运行脚本。</strong> 如果你不想管理机器，这对中等大小的文件夹可行。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">使用 mount 或 rclone 时，数据要经过一台由你运行的机器。对于几百 GB 这没问题，但对于数十 TB 就变得困难：你必须选择机器、保持其运行数小时甚至数天并监控它，一旦出错就要重新开始复制。<strong>这台机器的网卡也限制了速度</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于非常大的 S3 文件夹，hf-s3ream <strong>移除了中间机器</strong>。每个 copier 是一个独立的 Job，拥有从 S3 到 Bucket 的专属路径，因此更多 copier 同时复制更多数据。这会一直工作直到另一个极限出现：单个超大文件、极多小文件数量、或存储本身的上限。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">与 hf sync 一样，hf-s3ream 使用 Xet 写入。Xet 将文件切分为 chunk，仅发送存储中尚不存在的 chunk。如果使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--skip-existing</code> 运行第二次复制，它会跳过 Bucket 中已存在且大小相同的文件。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果 hf sync 或 rclone 对你来说已经够用，就继续用它们。它们更简单，<strong>hf-s3ream 适用于中间机器成为瓶颈的场景</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">启动同一复制的两种方式</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">你可以从终端（CLI）或浏览器（Space）使用 hf-s3ream。两者启动相同的 Job、执行相同的计划和最终的校验：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| | CLI（终端） | Space（浏览器） |<br/>|---|---|---|<br/>| 安装 | 安装 hf CLI 和一个扩展 | 无需安装 |<br/>| AWS 凭证 | 你的环境或 AWS CLI profile（支持 SSO） | 在 Space 中输入的密钥 |<br/>| 跟踪复制 | 终端实时进度；稍后从任何终端 attach 重新跟踪 | 所有 Job 的实时图表及每个的成本；再次打开同一地址即可跟踪 |<br/>| 适用场景 | 脚本和 AI Agent；从任何地方查看状态和停止 | 无需设置；实时观看复制 |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">两者都遵循相同的三个步骤：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>1. 计划（Plan）。</strong> 一个小型测试 Job——&quot;dry-run&quot;——从 Hugging Face 端列出源数据，同时验证 Job 确实能读取它。它会发现存储桶的 AWS 区域、统计文件数和字节数，并提出一个方案：copier 的机器类型、工作如何切分、可同时运行的 copier 数量、时间限制以及预估时间和成本。对于极大的存储桶，它只列出两分钟的内容并据此制定计划，因此显示的时间和成本是最低估计。如果目标 Bucket 不存在，工具会将其创建为私有 Bucket。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>2. 复制（Copy）。</strong> 确认后，一个单独的&quot;planner&quot; Job 启动并管理整个复制过程。运行期间，你可以看到已复制的字节和文件数、copier 数量和当前成本。你可以关闭终端或浏览器标签页：复制继续运行。你也可以随时从 CLI、Space 或 Jobs 页面停止它。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>3. 校验（Check）。</strong> 所有 copier 完成后，planner 列出目标端并与计划比较：先比较每部分的文件数和字节数，然后对差异部分比较名称和大小。<strong>它不比较文件内容</strong>，因为没有校验和。你会得到结果，包括已复制的文件、字节和成本。如果文件缺失，planner 日志会列出最多十个文件名及重新复制每个不完整部分的命令。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">你的 Hugging Face 账户需要有正的信用余额。预付费信用额有效，PRO、Team 或 Enterprise 计划的月度信用额也有效。<strong>公开源完全不需要 AWS 密钥</strong>，例如 AWS Open Data 注册表中的存储桶。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">hf-s3ream CLI</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf s3ream</code> 是 hf 命令行的扩展，使用你的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf auth login</code> token。它从你的环境或 AWS CLI profile（包括 SSO）获取 AWS 凭证，对于公开 Bucket，添加 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--no-sign-request</code>：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>hf extensions install glutamatt/hf-s3ream
+hf s3ream s3://my-bucket/my/prefix/ hf://buckets/my-org/my-bucket/some/path</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">每个文件保留其在源文件夹下的路径：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">my/prefix/a/b.bin</code> 变为 Bucket 中的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">some/path/a/b.bin</code>。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--dry-run</code> 在计划阶段后停止。不复制也不创建任何东西。</li><li style="margin:5px 0;line-height:1.7;">复制期间，按 <strong>d</strong> 离开但让它继续运行。之后从同一或另一台机器，<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf s3ream attach &lt;run&gt;</code> 重新跟踪直到结束。<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">status</code> 显示进度，<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">stop</code> 停止——包括从浏览器启动的复制。</li><li style="margin:5px 0;line-height:1.7;"><strong>面向脚本和 AI Agent：</strong> <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--json</code> 每行打印一个 JSON 事件。<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--yes</code> 无需确认直接启动。<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--detach</code> 在复制启动后立即返回。<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--max-cost</code> 如果成本超出预算则拒绝启动。</li><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--namespace my-org</code> 在组织中运行 Job 并向其计费。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">所有选项和退出码见 CLI README。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">图示为一次公开 NOAA 数据复制的指标（30.2 TiB，756,592 个文件，17 分钟）。名称为示例。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">hf-s3ream Space</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Space 是一个静态页面，没有自己的服务器：你的浏览器直接与 Hugging Face API 通信。使用 Hugging Face 登录，输入源和目标地址，然后输入能读取源的 AWS 密钥。对于公开源，打开&quot;Public bucket&quot;开关，Space 不发送任何密钥。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Analyze</strong> 展示计划。如果 Bucket 已存在，Space 还会显示它是公开还是私有的，因此在复制私有数据前请确认。</li><li style="margin:5px 0;line-height:1.7;"><strong>Run copy</strong> 启动 planner，Space 在一个实时图表上绘制整个复制过程，并显示从你的账单中读取的每个 Job 的成本。</li><li style="margin:5px 0;line-height:1.7;">最后，Space 展示校验结果，以及总览：copier Job 数、计费分钟数、成本和每 TiB 成本。</li><li style="margin:5px 0;line-height:1.7;"><strong>Stop copy</strong> 在标签页打开时停止复制。浏览器地址命名了该复制：再次打开它（即使关闭标签后），Space 会从头重新展示。你也可以用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf s3ream attach</code> 或在 Jobs 页面跟踪。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">Space 的演示模式重放了一次 32.9 TiB 公开 NOAA 数据的复制。其费用并非真实数据。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">要从任何地方停止复制，在你的 Jobs 页面取消 planner Job：planner 随后取消其 copiers，copier 也会在 planner 结束后自行取消。<strong>已复制的文件留在 Bucket 中</strong>。之后要完成复制，使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--skip-existing</code> 重新运行（Space 中的 Skip existing），这样已有且大小相同的文件会被跳过。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>在复制期间增长的源不会导致失败。</strong> Planner 在开始时列出一次源，此后到达的文件不会被复制。它们不算作失败，复制结束时报告会显示数量。要复制它们，使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--skip-existing</code> 重新运行。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">PB 级实战：从 S3 迁移一个 Petabyte</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">2026 年 12 月 10 日，我用默认设置将我们自己的一个 S3 Bucket（包含过去训练运行的模型检查点）复制到了一个 Hugging Face Bucket。该存储从未见过这些数据，因此每个字节都被上传。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>1,170 万个文件，1,017 TiB</strong>，平均每文件约 90 MiB</li><li style="margin:5px 0;line-height:1.7;">从 planner 启动到结束共 <strong>5 小时 40 分钟</strong></li><li style="margin:5px 0;line-height:1.7;">16 → 64 copiers：平均约 <strong>50 GiB/s</strong>，峰值达 <strong>70 GiB/s</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>无失败 range</strong>：当一个 copier 失去机器时，planner 自动重启它</li><li style="margin:5px 0;line-height:1.7;">已校验：Bucket 拥有与源相同的文件和字节</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">在此之前，我在四个公开卫星图像文件夹（NOAA 的 GOES 卫星，8 到 33 TiB，文件 40-50 MiB）上测试了该工具。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">对你的 Bucket 的预期</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">两次存储从未见过的 NOAA 数据复制（GOES-18，2023 和 2024 年），每个字节都被上传和校验。速度在 copier 数量增长时测量：<strong>最多约 40 个 copier 时，每个新 copier 增加约 1.1 GiB/s；超过约 45 个 copier 后，速度稳定在约 43 GiB/s</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">两个极限决定复制时间：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>字节数。</strong> 在这些复制中，每个 copier 发送约 1.1 GiB/s。复制从 16 个 copier 开始，每分钟增加 4 个直到吞吐继续增长，最多同时 64 个。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>文件数。</strong> 目标端每个 Bucket 每秒注册约 1,000 个文件，这是图表中的平坦部分：43 GiB/s 的约 42 MiB 文件约为每秒 1,000 个文件。<strong>对于小文件，这就是瓶颈</strong>，即使增加 copier 也无济于事：例如 1,000 万个文件大约需要三小时。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 PB 级复制中，约 90 MiB 的文件使速率保持在每秒 1,000 个文件以下，因此速度随 copier 增长直到最大值 64 个：每个约 1.1 GiB/s。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>复制时间约为这两个时间中较长的那个</strong>，dry-run 会为你的 Bucket 进行此计算并给出预估成本。实际运行可能有差异，因为速度也取决于共享存储当时的繁忙程度。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">工作原理</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">一个 planner Job 列出一次源并将其切分为大小相似的部分（称为&quot;ranges&quot;）。它为每个 range 启动一个 copier Job 并监控它们：如果 copier 失败，planner 重启它；最后校验结果。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Planner 从不接触数据：</strong> 每个 copier 从 S3 读取自己的 range 并写入 Bucket。数据留在内存中，不向磁盘写文件。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">同时运行多少 copiers</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果 copier 太少，复制会很慢。但每个额外 copier 都要花钱，超过某个点后只会给共享存储增加负担。因此 planner 在复制过程中动态决定 copier 数量：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">每个 copier 尽最大速度发送。仅当存储回复&quot;慢下来&quot;（429 和 5xx 错误）时才减速。</li><li style="margin:5px 0;line-height:1.7;"><strong>Planner 仅在 copier 有帮助时添加它们。</strong> 每两分钟测量所有 copier，仅在使复制更快时增加更多。</li><li style="margin:5px 0;line-height:1.7;"><strong>Planner 跟踪存储状态。</strong> 当更多 copier 不能加速时，planner 回退到测得的最佳 copier 数量。当存储响应变慢时，使用更少 copier。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">NOAA 数据复制示例：839,981 个文件，32.8 TiB。Copier 数从 16 增长到 56，但速度在约 42 个 copier 时稳定在 40-44 GiB/s。更多 copier 不能加速，因此 planner 回退到 42 个——测得的最佳数量。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">你的密钥和 Token</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">你的 AWS 密钥从你的机器（终端）或浏览器（Space）发送到 Hugging Face API，API 将其作为加密 Job secrets 保存。Space 没有自己的服务器，所以你的密钥不会去其他地方。<strong>Planner 将密钥以加密 secrets 形式传递给每个 copier</strong>，因此你必须信任这些 Job 中运行的代码。CLI、Space 和容器镜像都是开源的，每次复制运行的是固定版本的镜像（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf s3ream --version</code> 显示版本）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">尽管如此，请给复制最小的密钥：<strong>只读密钥，仅针对源文件夹</strong>（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">s3:ListBucket</code> 和 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">s3:GetObject</code>），即将过期但在复制结束前有效。公开源不需要密钥。以下是最小 IAM 策略：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>{
+  &quot;Version&quot;: &quot;2012-10-17&quot;,
+  &quot;Statement&quot;: [
+    {
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: &quot;s3:ListBucket&quot;,
+      &quot;Resource&quot;: &quot;arn:aws:s3:::my-bucket&quot;,
+      &quot;Condition&quot;: { &quot;StringLike&quot;: { &quot;s3:prefix&quot;: [&quot;my/prefix/*&quot;] } }
+    },
+    {
+      &quot;Effect&quot;: &quot;Allow&quot;,
+      &quot;Action&quot;: &quot;s3:GetObject&quot;,
+      &quot;Resource&quot;: &quot;arn:aws:s3:::my-bucket/my/prefix/*&quot;
+    }
+  ]
+}</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">使用此策略时，源路径末尾要加 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">/</code>：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">s3://my-bucket/my/prefix/</code>。没有它，列表请求会要求策略不允许的前缀，复制会以 AccessDenied 停止。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Job 还需要 Hugging Face token：你的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf auth login</code> token 或 Space 登录的 token。两者都能做超出复制所需的事情——启动 Job、创建和写入仓库及 Bucket。Space 的 token 还能读取你的账单，它在 Job secrets 中保留直到过期（登录后 60 小时）。Planner 需要启动 Job 和写入，copier 获得相同 token 但只需写入。<strong>如果你想要更少权限的 token</strong>，以单程序方式运行复制：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf s3ream --local</code> 在你的机器上，或在单个 Job 中运行容器。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">限制与何时使用其他方案</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>小复制。</strong> 对于几百 GB，hf sync 配合 mount 或 rclone 更简单。</li><li style="margin:5px 0;line-height:1.7;"><strong>复制内容。</strong> 仅复制文件夹中的文件名和字节：S3 版本、元数据、标签和原始日期不复制。工具添加和替换文件，但<strong>从不删除目标中的文件</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>某些文件名。</strong> Bucket 不接受所有 S3 名称。含空部分的名称（如 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">a//b</code>）会被跳过并计入 planner 日志。其他被 Bucket 拒绝的名称会导致其 range 失败。</li><li style="margin:5px 0;line-height:1.7;"><strong>仅接受私有网络（VPC）的 Bucket。</strong> HF Jobs 在你的 AWS 网络外运行，即使有有效密钥也会得到 403 错误。此时使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf s3ream --local</code>（或容器）从私有网络内的机器运行。</li><li style="margin:5px 0;line-height:1.7;"><strong>复制期间变化的源。</strong> Planner 在开始时列出一次源。新文件被单独计数，但计划不跟踪其他变化。因此该工具适合迁移、归档和只增长的源，<strong>不适合文件被覆写的 Bucket</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>超长复制。</strong> Planner Job 最多有 48 小时时限，Space 登录持续 60 小时，因此在 Space 中请在点击 Run copy 前刚登录。停止的 planner 不会从断点继续：使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--skip-existing</code> 重新运行。</li><li style="margin:5px 0;line-height:1.7;"><strong>Requester Pays 和 KMS。</strong> Requester Pays Bucket 不可用。KMS 加密的文件还需要 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">kms:Decrypt</code> 权限。</li><li style="margin:5px 0;line-height:1.7;"><strong>目前仅支持 S3。</strong> Google Cloud Storage 有类似 S3 的 API，初步测试中工具已从公开 Bucket 复制文件（以单程序方式运行）。Planner 尚不支持：如需要请在 GitHub issue 中提出。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">费用构成</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>HF Jobs</strong>，按分钟计费到你的 Hugging Face 账户，按公布价格。计划显示启动前估计，复制期间 CLI 和 Space 从你的账单显示已产生的成本。</li><li style="margin:5px 0;line-height:1.7;"><strong>AWS 数据传输和请求费</strong>，计费到源 Bucket 所有者。<strong>离开 AWS 的数据可能是迁移的最大成本</strong>，开始前请用 AWS 定价核实。大量小文件的请求也要花钱。</li><li style="margin:5px 0;line-height:1.7;"><strong>Hugging Face 上的 Bucket 存储</strong>，按存储价格计费。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">使用案例：Common Crawl</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Common Crawl 提供网络副本（称为 crawl），其主副本在 S3 中。自 2026 年 4 月起，部分 crawl 也在公开的 Hugging Face Bucket <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">commoncrawl/commoncrawl</code> 中。<strong>Common Crawl 使用 hf-s3ream 将其最新 crawl 复制到那里</strong>：每月一次，约 50 万个文件。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Common Crawl 的 Malte Ostendorff <strong>不使用 planner</strong>：他将容器作为单个程序在一个 HF Job 中运行数小时。他选择这种方式因为简单、速度对每月一次的 crawl 足够，且不想给 Job 一个能启动其他 Job 的 token。他还为 hf-s3ream 添加了 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--skip-existing</code> 选项，使停止的复制能重新开始并跳过 Bucket 中已有的内容。<strong>Planner 适用于时间紧迫的场景；不急时，一个容器就够了。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">构建过程中我学到的东西</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>1. Bucket 差异巨大。</strong> 一个 Bucket 有数百万个几 KB 的文件，另一个只有几个 200 GiB 的文件。对于小文件，每个文件的固定成本占据大部分时间，而超大文件受限于单个 copier 的速度。因此两个字节数相同的 range 可能耗时差异极大，planner 会查看每个 range 中小文件的占比来为每个 copier 分配各自设置。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>2. 读取和上传必须同时进行。</strong> Copier 在上传当前部分时读取文件的下一部分，因此单个大文件不会慢。Reader 独立运行，如果它崩溃，看起来可能像正常的文件结束。因此 <strong>copier 仅在获得精确的预期字节数后才完成一个文件</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>3. 内存是共享的，所以要公平分配。</strong> Copier 启动时读取其内存限制，从中创建一个内存池，给每个大文件公平的份额。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>4. 每个文件必须被注册。</strong> 对于单个 Bucket，存储每秒注册约一千个文件，因此大量小文件时更多 copier 不会更快完成。Copier 在上传时注册小批量的文件，计划同时考虑文件数和字节数。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>5. Job 速度有波动。</strong> 在较小类型的 Job 上，速度从一个到下一个变化很大，因此对于大复制，计划建议使用更大的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">cpu-performance</code> 类型。它还给每个 copier 分配几分钟的工作量，因为每个新 copier 要等待机器并为其启动的每一分钟付费。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">试一试</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>首次测试，无需 AWS 密钥：</strong> 选择 AWS Open Data 注册表中的公开 Bucket，仅运行 dry-run（在最小机器上运行一个短 Job）。</li><li style="margin:5px 0;line-height:1.7;"><strong>从浏览器：</strong> 打开 Space，开启 Public bucket，点击 Analyze（如果目标 Bucket 不存在，Analyze 会将其创建为私有 Bucket）。</li><li style="margin:5px 0;line-height:1.7;"><strong>从终端：</strong></li></ul>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>hf extensions install glutamatt/hf-s3ream
+hf s3ream s3://&lt;public-bucket&gt;/&lt;prefix&gt;/ hf://buckets/&lt;namespace&gt;/&lt;bucket&gt; \
+--no-sign-request --dry-run</code></pre>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">然后用自己的 Bucket 复制一个小文件夹，加上 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--max-cost</code>，再处理整个 Bucket。</li><li style="margin:5px 0;line-height:1.7;">代码和文档采用 Apache-2.0 许可：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">github.com/glutamatt/hf-s3ream</code>。从用户指南开始。</li><li style="margin:5px 0;line-height:1.7;">Bug、问题、想法：GitHub issues。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">感谢 Daniel van Strien、Lucain Pouget 和 Malte Ostendorff。他们每人添加了各自需要的功能：公开源、目标路径和 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--skip-existing</code>。也感谢 Xet 团队的 Rajat Arya 在存储端的工作和对测试的反馈，这些塑造了 fleet 规则。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Petabyte-scale streaming copy from Amazon S3 to Hugging Face Buckets · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/hf-s3ream">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[65分] Nemotron 模型背后的开放数据全景解读</title>
     <link>https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models</link>
     <guid isPermaLink="true">https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models</guid>
@@ -915,82 +1038,6 @@ ssh.hf.jobs ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTkAAAVAXZD9Pc3wUos1
 <blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 16：基础模型 vs LoRA Avg v2（0.50·S300 + 0.35·S200 + 0.15·S100）在 k = 4 下于 cwe-bench（约 100 个任务）和 Patch-Eval（230 个 CVE）上的 avg@4 解决率（95% bootstrap 置信区间）、平均输出 token 和每次 rollout 的平均工具调用。</blockquote>
 <p style="margin:0 0 13px 0;line-height:1.75;">在每任务四次尝试中，<strong>混合 adapter 将 Patch-Eval 从 41.1% 提升至 48.0%</strong>（+6.9 个百分点，将空补丁失败几乎减半，从 204 降至 109），并将 cwe-bench 从 <strong>7.6% 提升至 10.3%</strong>（+2.6 个百分点）。它还使用了<strong>少 8-11% 的输出 token</strong>，配合精确的工具调用日志记录……</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Harness Adapters for All, Now! · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/harness-adapters-for-all">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[78分] Ash：面向边缘部署的领先 Physical AI 模型，体积缩小60%却全面超越原始 π0.5</title>
-    <link>https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model</guid>
-    <pubDate>Fri, 04 Dec 2026 15:30:06 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">78 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Multiverse Computing 将张量网络压缩首次应用于机器人 VLA 模型，Ash-Droid/Ash-Libero 在参数量缩减近60%的同时在 MolmoSpaces、RoboLab、LIBERO-PRO 三大公开基准上全面超越原始 π0.5，且能在 Jetson Orin Nano Super 8GB 上运行（原版直接 OOM），工程实证扎实、数据完整，但所有评测均在仿真环境中完成，真实机器人验证尚缺。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>压缩即增强：</strong>「分析→压缩→蒸馏修复→针对性微调」四步流程让 Ash 在缩小60%后反而超越教师模型，说明 VLA 模型存在大量冗余参数，且压缩后的轻量模型反而是更高效的微调底座</li><li style="margin:6px 0;line-height:1.65;"><strong>边缘部署的硬门槛被突破：</strong>原版 π0.5 在 Jetson Orin Nano Super 8GB 上全精度直接 OOM，Ash 仅需约2.9GB内存即可实现每秒4次决策、每次约5焦耳能耗，这为消费级/嵌入式机器人打开了工程可行性</li><li style="margin:6px 0;line-height:1.65;"><strong>评测方法论值得借鉴但存在局限：</strong>作者坚持用同一 harness 自跑原始模型对比、报告95%置信区间、由第二团队复现关键结果，但所有基准均为仿真环境，真实物理机器人的成功率验证仍是下一步</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Multiverse Computing 团队发布了 <strong>Ash</strong>——一款基于 CompactifAI 技术对 Physical Intelligence 开源机器人模型 π0.5 进行压缩的紧凑视觉-语言-动作模型（VLA）。Ash 提供两个版本：<strong>Ash-Droid</strong>（通用型）和 <strong>Ash-Libero</strong>（专用型），均比原始模型缩小约60%，但在公开基准上得分更高、推理时间减少40%-50%、内存占用减半，最关键的是——<strong>原版 π0.5 在标准边缘计算设备上直接内存溢出，而 Ash 可以运行</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心数据一览</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 指标 | π0.5（原始） | Ash-Droid | Ash-Libero |<br/>|------|-------------|-----------|------------|<br/>| <strong>参数量</strong> | 3.62B | 1.51B（减少58.3%） | 1.46B（减少59.7%） |<br/>| <strong>权重文件</strong> | 7.47 GB | 3.02 GB | 2.92 GB |<br/>| <strong>MolmoSpaces</strong> | 20.5% | 30.8% | — |<br/>| <strong>RoboLab</strong> | 30.6% | 41.8% | — |<br/>| <strong>LIBERO-PRO</strong> | 53.7% | — | 58.1% |<br/>| <strong>延迟（H200）</strong> | 30.2/26.1 ms | 17.1 ms | 15.6 ms |<br/>| <strong>延迟（RTX 5080）</strong> | 53.6/50.7 ms | 25.7 ms | 24.2 ms |<br/>| <strong>延迟（Jetson Orin Nano Super 8GB）</strong> | 无法运行* | 230 ms | 221 ms |<br/>| <strong>峰值内存（H200）</strong> | 7.3 GB | 3.6 GB | 3.7 GB |</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">\* 在 JetPack 6.2.1 上使用标准 PyTorch 和 TensorRT，全精度下原版 π0.5 直接 OOM。</blockquote>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">机器人必须随身携带自己的模型</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">语言模型可以住在数据中心里，但<strong>机器人模型通常不行</strong>。它必须在机器人内部的计算机上每秒响应数次，与摄像头和电机并肩工作。最好的开源机器人模型都是在大 GPU 上构建的——Physical Intelligence 发布的 π0.5 拥有 <strong>36亿参数</strong>，要装进嵌入式硬件是极大的挑战，每个参数都意味着控制回路中的内存和时间开销。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">缩小模型是最直接的答案。团队由此提出了三个核心问题：</p>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>模型能否缩小一半以上仍保持行为能力？</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>变小之后能否通过训练变得更好？</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>更小的模型在真实硬件上能带来什么收益？</strong></li></ol>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>术语说明</strong>：VLA（视觉-语言-动作模型）接收摄像头图像和文字指令，输出机器人运动。任务成功率是机器人完成任务的尝试占比。决策是模型的一次运行，产生一小段运动序列。图表中的前沿线是每个模型尺寸下的最佳得分。</blockquote>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">方法论：四步压缩流程</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">团队使用 <strong>CompactifAI</strong>——Multiverse Computing 紧凑语言模型背后的技术——首次公开应用于机器人模型。整个流程分四步：</p>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>分析（Analyse）</strong>：对原始模型进行张量网络分析，确定网络中哪些部分承载行为能力，以及各部分可压缩的程度。</li><li style="margin:5px 0;line-height:1.7;"><strong>压缩（Compress）</strong>：使用 CompactifAI 按组件选择合适的技术组合进行压缩。</li><li style="margin:5px 0;line-height:1.7;"><strong>修复/蒸馏（Heal）</strong>：以全尺寸模型为教师，对压缩模型进行重训练，直到复现教师的行为。</li><li style="margin:5px 0;line-height:1.7;"><strong>微调（Fine-tune）</strong>：<strong>这是 Ash 超越简单缩小副本的关键</strong>。紧凑模型训练成本低，因此可以针对原始模型暴露出的弱点选择数据进行微调。</li></ol>
-<p style="margin:0 0 13px 0;line-height:1.75;">团队从 Physical Intelligence 发布的两个 π0.5 版本分别执行上述流程。<strong>DROID 版</strong>是通用型，在多个实验室、场景和物体的真实机器人数据上训练；<strong>LIBERO 版</strong>是专用型，在一个仿真桌面上针对40个任务进行了微调。Ash-Droid 和 Ash-Libero 继承了这些角色定位。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Ash-Droid：在 MolmoSpaces 上超越更大竞品的通用型模型</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>MolmoSpaces</strong> 是 Allen Institute for AI 发布的公开基准，将机械臂放入仿真房屋中，使用模型未曾见过的物体和摄像头视角，要求完成抓取、放置、开关等操作。排行榜区分了在 MolmoSpaces 数据上训练过的模型和未训练的模型。<strong>Ash-Droid 从未见过 MolmoSpaces 数据</strong>，因此在第二组中与原始 π0.5（pi05_droid_jointpos）竞争。团队压缩了该检查点，然后在 DROID 真实机器人数据和两个测试基准之外的开放仿真数据上对紧凑模型进行了微调。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>MolmoSpaces 9项任务均值：Ash-Droid 30.8%（15亿参数），原始 π0.5 DROID 20.5%（36亿参数）。领先原始模型10个百分点，仅为原始模型的42%体积（95%置信区间 +9.1 至 +11.4），且在全部九项任务上均领先。</strong></blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">相比原始模型的大部分增益来自训练数据而非压缩本身。作为参考，PI 的全尺寸 π0.5 DROID 在 PolaRiS 仿真数据上进一步训练后（pi05_droid_jointpos_polaris，团队将其用作 Ash-Droid 的教师模型）在我们的测试框架中得分29.9%。<strong>Ash-Droid 以42%的体积与之持平</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在未使用 MolmoSpaces 数据训练的模型中，<strong>没有任何低于40亿参数的模型得分更高</strong>。Ash-Droid 还领先三个约50亿参数的模型——体积是它的三倍以上。在每项任务上 Ash-Droid 均领先，其中在标准场景下的抓取任务上表现最为突出，成功率超过原始模型的<strong>两倍</strong>。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">RoboLab 基准测试</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">团队还在 <strong>RoboLab</strong>（NVIDIA Isaac Sim 的公开基准，涵盖120个桌面操作任务、300多个物体，每任务10个回合共1200个回合）上测试了 Ash-Droid，覆盖视觉、空间和多步技能，且未在 RoboLab 数据上训练。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>RoboLab 120项任务：Ash-Droid 41.8%（15亿参数），原始 π0.5 DROID 30.6%（36亿参数）。领先11.2个百分点，仅为42%体积（95%置信区间 +7.6 至 +15.1），在简单任务（43.6% vs 33.6%）、中等任务（43.1% vs 30.8%）和复杂任务（32.4% vs 18.9%）上均领先。</strong></blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">在公开 RoboLab 排行榜上，原始 π0.5 列于28.0%（25.5-30.6%）。Ash-Droid 的41.8%（39.0-44.7%）若以同样方式测量，将在21个条目中排名<strong>第八</strong>。在 VLA 模型中，仅 BiMind v0.5（80亿参数，49.2%）得分更高；<strong>Ash-Droid 以四分之一的体积超越了所有其他 VLA</strong>，包括 HiDream-O1-Embodied（60亿参数，39.9%）和 BiMind v0.1（70亿参数，33.3%），同时也领先 NVIDIA Cosmos3-Nano-Policy（160亿参数，36.8%）和 DreamZero（140亿参数，25.7%）等更大的世界模型策略。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Ash-Libero：场景变化时专用型模型表现更稳</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>LIBERO-PRO</strong> 在标准 LIBERO 任务基础上逐一改变一个变量：物体、位置、指令、要求或环境。其设计目的是检验模型对训练场景的记忆程度。<strong>大多数模型（包括 π0.5）在物体被简单移动时会大幅掉分</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">团队使用官方代码和相同设置，各自运行了原始模型和 Ash-Libero 各 <strong>10,000 个回合</strong>。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>LIBERO-PRO 20个子套件均值：Ash-Libero 58.1%（14.6亿参数），原始模型 53.7%（36亿参数）。领先4.4个百分点，仅为40%体积。差异超出评估噪声范围：95%置信区间为 +3.4 至 +5.4 个百分点。</strong></blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>仅压缩和蒸馏修复阶段就已追平原始模型</strong>（53.9% vs 53.7%），而在紧凑模型上针对任务变体进行微调后提升至58.1%。改进主要集中在 LIBERO-PRO 引入的两类变化上：<strong>物体移动时成功率从26.9%升至39.0%，环境变化时从56.5%升至66.9%</strong>。其余三类变化上两个模型持平。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">一半时间、一半内存，而且能跑在边缘设备上</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">第三个问题——也是推动这项工作的核心动机：<strong>更小的模型在真实硬件上到底能带来什么？</strong> 团队在三类机器上测量了两个 Ash 模型和两个原始模型：数据中心 GPU（H200）、桌面 GPU（RTX 5080）以及 <strong>NVIDIA Jetson Orin Nano Super</strong>——一款8GB的小型计算机，通常安装在机器人内部。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">Jetson Orin Nano Super 上的关键突破</h4>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>在标准 PyTorch 和 TensorRT 下，原始 π0.5 完全无法装入。两个 Ash 模型均可运行。</strong> 全精度下原版 π0.5 在 PyTorch 和 TensorRT 中均内存溢出。Ash-Droid 每次决策耗时230ms，Ash-Libero 221ms（TensorRT），内存占用约 <strong>2.9GB</strong>。整板功耗约21W，<strong>每次决策能耗约5焦耳</strong>。</blockquote>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">完整硬件延迟与内存数据</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">所有数据均为 batch size 1 的单次决策：复制两张 224×224 摄像头图像和64-token指令，运行10步去噪，返回动作块（DROID 15步，LIBERO 10步）。所有模型以 bfloat16 运行，无量化，分别测试了 eager PyTorch 和 TensorRT + CUDA graphs，报告中位数。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 硬件 | 模型 | PyTorch (eager bf16) | TensorRT (CUDA graph) | 峰值内存 |<br/>|------|------|---------------------|----------------------|---------|<br/>| <strong>H200</strong> | π0.5 DROID | 188.3 ms | 30.2 ms | 7.3 GB |<br/>| <strong>H200</strong> | Ash-Droid | 114.9 ms（↓39%） | 17.1 ms（↓43%） | 3.6 GB |<br/>| <strong>H200</strong> | π0.5 LIBERO | 181.7 ms | 26.1 ms | 7.3 GB |<br/>| <strong>H200</strong> | Ash-Libero | 113.4 ms（↓38%） | 15.6 ms（↓40%） | 3.7 GB |<br/>| <strong>RTX 5080</strong> | π0.5 DROID | 128.5 ms | 53.6 ms | 7.0 GB |<br/>| <strong>RTX 5080</strong> | Ash-Droid | 77.4 ms（↓40%） | 25.7 ms（↓52%） | 3.3 GB |<br/>| <strong>RTX 5080</strong> | π0.5 LIBERO | 128.9 ms | 50.7 ms | 7.0 GB |<br/>| <strong>RTX 5080</strong> | Ash-Libero | 74.8 ms（↓42%） | 24.2 ms（↓52%） | 3.4 GB |<br/>| <strong>Jetson Orin Nano Super 8GB</strong> | π0.5 任一版本 | 无法运行* | 无法运行* | — |<br/>| <strong>Jetson Orin Nano Super 8GB</strong> | Ash-Droid | 848 ms | 230 ms | ~2.9 GB |<br/>| <strong>Jetson Orin Nano Super 8GB</strong> | Ash-Libero | 810 ms | 221 ms | ~2.9 GB |</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">\* 在 JetPack 6.2.1 上，原版 π0.5 全精度下耗尽管板8GB内存。PyTorch 团队报告了相同结果，并在此后使用自定义管线（JetPack 7.2.1、TensorRT 11、ExecuTorch）将模型拆分为共享 GPU 内存的独立构建程序运行了 π0.5，报告约450ms和5.4GB用于50步动作块。但其软件和设置与我们不同，数据不可直接对比。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>在两者均可运行的硬件上，Ash 在数据中心 GPU 上节省约40%时间，在桌面 GPU TensorRT 下节省约一半时间，峰值内存均减半。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在边缘板上，两个 Ash 模型均以 TensorRT 无量化实现<strong>每秒约4次决策</strong>。在无加速器的 Raspberry Pi 5 上，原版 fp32 无法装入；使用相同的 <strong>INT8 + SmoothQuant 量化</strong>后，Ash-Droid 每次决策7.1秒 vs 原始16.9秒，<strong>快2.4倍</strong>，内存3.8GB vs 5.3GB。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">在 RTX 5080 TensorRT 下的同样206ms内：Ash-Droid 完成8次决策，原始模型仅完成3.8次。</blockquote>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">测量方法论</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>统一测试框架</strong>：所有与 π0.5 的对比均使用团队自行运行的对应原始检查点（pi05_libero 或 pi05_droid_jointpos），代码和设置完全一致。</li><li style="margin:5px 0;line-height:1.7;"><strong>公开基准，官方代码</strong>：LIBERO-PRO 包含20个子套件各500回合；MolmoSpaces 默认排行榜视图有九项任务各约1000回合；RoboLab 在 NVIDIA Isaac Sim 中有120个操作任务各10回合。</li><li style="margin:5px 0;line-height:1.7;"><strong>同类对比</strong>：在 MolmoSpaces 上，Ash-Droid 仅与未使用 MolmoSpaces 数据训练的模型对比（排行榜本身的分组方式）。两个 Ash 模型均在压缩后进行了微调，数据列于模型卡中。<strong>Ash-Droid 和原始模型均未在 MolmoSpaces 或 RoboLab 数据上训练</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>置信区间与独立复现</strong>：差异报告95%置信区间。LIBERO-PRO 结果由 Multiverse 内部第二团队使用独立评估设置复现：<strong>58.3% vs 54.0%</strong>。</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结果的适用范围与局限</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>仿真基准</strong>：所有任务成功率结果均来自公开仿真基准。<strong>在物理机器人上进行受控成功率对比是下一步工作</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>自跑数据</strong>：Ash 和原始模型由团队使用官方代码运行。其他模型的得分取自公开排行榜。</li><li style="margin:5px 0;line-height:1.7;"><strong>标准部署配置</strong>：GPU 和 Jetson 速度与内存测量均未使用量化。仅 Raspberry Pi 结果使用了 INT8 + SmoothQuant 量化，且两个模型采用相同方式。</li><li style="margin:5px 0;line-height:1.7;"><strong>检查点选择</strong>：最终后训练检查点和训练设置通过基准评估而非独立保留基准选择。</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">如何使用？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Ash 是你的紧凑机器人大脑：<strong>开箱即用适配 DROID 或 LIBERO 环境，也可以针对你自己的硬件进行微调</strong>（团队在其 SO-101 上进行了测试），在边缘 GPU 甚至 Raspberry Pi 上本地运行！</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">模型获取</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">两个模型均已发布在 Hugging Face：<strong>Ash-Droid</strong> 和 <strong>Ash-Libero</strong>。对于年收入低于2000万美元的组织，<strong>免费用于任何用途（含商业用途）</strong>。超过该限额的组织可免费用于非商业用途，商业许可可另行获取。完整条款见各仓库的 LICENSE 文件。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">参考文献</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Physical Intelligence et al., π0.5: a Vision-Language-Action Model with Open-World Generalization, arXiv:2504.16054, and the openpi repository.</li><li style="margin:5px 0;line-height:1.7;">LIBERO-PRO, arXiv:2510.03827, and the LIBERO-PRO leaderboard at vlaleaderboard.com.</li><li style="margin:5px 0;line-height:1.7;">MolmoSpaces, Allen Institute for AI, arXiv:2602.11337, and its leaderboard.</li><li style="margin:5px 0;line-height:1.7;">RoboLab, NVIDIA, arXiv:2604.09860, and its leaderboard.</li><li style="margin:5px 0;line-height:1.7;">LIBERO (arXiv:2306.03310) and DROID (arXiv:2403.12945).</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Ash: a leading Physical AI model built for the edge · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/MultiverseComputingCAI/ash-a-compact-robot-model">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
