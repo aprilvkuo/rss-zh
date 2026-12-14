@@ -7,6 +7,142 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/huggingface-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[74分] 程序化推理：将请求编译为自验证程序的训练与推理范式</title>
+    <link>https://huggingface.co/blog/ibm-research/programmatic-inference</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/ibm-research/programmatic-inference</guid>
+    <pubDate>Mon, 14 Dec 2026 21:49:44 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">74 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>IBM Research 提出 ProgInf——用轻量 LoRA 训练模型将用户请求编译为带 Python 校验和自修复逻辑的完整程序，在 7 个指令遵循基准上平均提分 4.7-5.3 点，方法完整、数据扎实、工程可复用性强；不足在于提升幅度属渐进式优化而非范式跃迁，且 Granite 专属演示限制了泛化判断。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> 请求编译 + 局部修复的双层架构：ProgInf 的关键创新不在单一组件，而在于训练一个「程序生成器」将自然语言请求自动编译为包含 Python 确定性校验、模型语义判断和带反馈重试的完整程序。Mellea 框架提供 Requirement 抽象和 RepairTemplateStrategy，使失败调用可被定向修复而不丢弃已完成步骤——这种局部修复相比 Best-of-N 节省约 60-70% 额外 token。</li><li style="margin:6px 0;line-height:1.65;"><strong>训练策略：</strong> SFT + GRPO 两阶段与数据筛选：34K/24K 指令-程序对由 GPT-OSS-120B 生成并经执行验证过滤，再用 GRPO 做组内成对比较训练，奖励信号涵盖执行通过、输出质量和程序质量三维度。未训练的基座模型零样本写程序失败率高达 68-74%，说明「会调用工具」和「会写出可靠工具代码」之间存在巨大鸿沟。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程落地启发与局限：</strong> ProgInf 在约束叠加型任务（多条件计数、格式、长度限制）上增益最大，恰好是企业场景的核心痛点；但 TreB LLM-judge 指标出现小幅回退（-0.3/-2.4），暴露了程序化校验对开放语义质量把控的盲区。仅用 Granite 验证、沙箱执行开销、以及生成器本身可能遗漏隐含需求等问题仍需后续工作解决。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">问题：模型答对了内容，却漏掉了可检查的要求</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">语言模型可以把一个请求的实质内容回答正确，但仍然遗漏某个<strong>可检查的形式要求</strong>。例如，一段文字超出了字数限制、列表项顺序出错、或表格中的总计与各项数值不匹配。检测并纠正这些错误的工作通常落在上层应用或 Agent 框架上——它们必须检查返回的答案，并决定如何重试或修改。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 IBM Research，我们构建了<strong>程序化推理（Programmatic Inference, ProgInf）</strong>来解决这一问题。它包含两个部分：<strong>程序生成器（Program Generator）</strong>负责编写针对特定请求的 Python 程序，<strong>执行器（Executor）</strong>负责回答程序中的模型调用。我们以 Granite 4.1 进行演示：生成器通过轻量级 LoRA adapter 训练，而执行器使用不带 adapter、未经额外训练的 Granite 基座模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">生成器使用 <strong>Mellea</strong> ——一个开源 Python 库——编写程序，该库支持模型调用、检查和修复。这些程序将 Python 计算和控制流与用于语言和推理的模型调用相结合。生成器学会识别请求中明确或隐含的要求，并将其表达为 Python 检查或模型判断。<strong>当某项检查失败时，程序可以携带反馈重试关联的调用</strong>，直到达到固定的尝试预算上限。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">ProgInf 是一种可应用于不同模型的训练与推理配方。我们以 Granite 4.1 的两个尺寸（3B 和 8B）进行演示。在七个指令遵循基准上，ProgInf 使平均分在 3B 上提升 4.7 分、在 8B 上提升 5.3 分。<strong>更值得注意的是，配备 ProgInf 的 3B 模型达到了直接推理的 8B 模型的指令遵循水平</strong>（平均分：42.1 vs. 41.0）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">ProgInf 为开发者带来的三大收益</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>推理时检查要求</strong>：生成器从请求中推导出检查项并将其纳入程序，因此输出可以在端点返回答案之前被校验。</li><li style="margin:5px 0;line-height:1.7;"><strong>检查失败时的局部修复</strong>：反馈引导受影响模型调用的重试，同时保留程序本身及其他调用已完成的工作。</li><li style="margin:5px 0;line-height:1.7;"><strong>可审查的答案</strong>：答案附带程序和一份执行轨迹（trace），展示检查了什么、哪些调用被重试、以及哪些检查仍未满足。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">ProgInf 建立在先前的工作之上。推理方法如 PAL 和 Program of Thoughts 使用模型生成的代码来计算答案；框架如 DSPy、LMQL 和 SGLang 让开发者围绕模型调用构建程序结构。其他方法包括 TICK、神经符号验证和 VeriMAP，它们生成检查清单、验证器或计划来检查和修改答案。<strong>ProgInf 的独特之处在于：训练一个模型将模型调用、生成的检查和本地修复整合到针对每个请求的完整程序中。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">ProgInf 如何工作</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在端点侧，一个由 vLLM 托管的 Granite 基座模型同时承担两个角色：<strong>程序生成请求使用 ProgInf LoRA</strong>，而程序中的模型调用则使用不带 adapter 的基座模型。服务在资源受限的沙箱中运行生成的 Python 代码，并提供 Mellea 会话和辅助工具。<strong>程序指定调用、检查和修复策略；服务返回答案、代码和执行轨迹。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">一个完整的实例</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">来自 FollowBench 的这个任务要求生成一个包含多个约束的简短事实表格：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">以表格形式列出并解释月亮白天可见的三个原因，列名为&quot;Reason&quot;和&quot;Explanation&quot;。每条解释不超过 20 个词。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">8B 程序生成器结合了两种验证方式。<strong>Python 验证器</strong>检查列标题、三行数据、每行两列以及每条解释的 20 词限制。<strong>第二个要求使用模型判断</strong>来评估解释是否真正涉及月亮白天可见的原因。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">程序将两个要求附加到同一个模型调用上。以下是生成的要求列表，其中 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">validate_table</code> 包含 Python 检查：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>table_reqs = [
+    Requirement(
+        &quot;The table must have columns &#x27;Reason&#x27; and &#x27;Explanation&#x27; and exactly three rows, each explanation no more than 20 words.&quot;,
+        validation_fn=simple_validate(validate_table)
+    ),
+    Requirement(
+        &quot;Each explanation must actually explain why the moon can be visible during the day.&quot;
+    ),
+]</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">m.instruct()</code> 将提示发送到执行器，并应用要求和修复策略。以下是完整的生成程序：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code># The user asks for a single deliverable: a table that lists three reasons why the moon 
+# can be visible during the day, with each reason in a &quot;Reason&quot; column and a brief 
+# explanation in an &quot;Explanation&quot; column. The table must have exactly two columns named 
+# &quot;Reason&quot; and &quot;Explanation&quot;, contain three rows (one for each reason), and each 
+# explanation must be no longer than twenty words. Because the content of the reasons 
+# and explanations is not supplied in the instruction, they must be generated by the LLM 
+# at runtime. The only constraints that can be checked deterministically are the column 
+# headings, the row count, and the word-count limit for each explanation; these are 
+# enforced with `Requirement` objects that use `simple_validate`. The semantic requirement 
+# that the explanations actually explain why the moon can be seen during the day is 
+# expressed as a description-only `Requirement`, letting the LLM judge it. A single 
+# `m.instruct` call is sufficient because the whole table is produced in one piece, and 
+# the `RepairTemplateStrategy` will automatically retry if any of the hard constraints fail. 
+# The final table string is assigned to `result`.
+
+import re
+
+def validate_table(out):
+    lines = [l for l in out.strip().splitlines() if l.strip()]
+    if len(lines) &lt; 3:
+        return (False, &quot;Not enough lines for header, separator, and rows&quot;)
+    header = lines[0]
+    if not re.search(r&#x27;\bReason\b&#x27;, header, re.IGNORECASE) or \
+       not re.search(r&#x27;\bExplanation\b&#x27;, header, re.IGNORECASE):
+        return (False, &quot;Header must contain &#x27;Reason&#x27; and &#x27;Explanation&#x27;&quot;)
+    # separator line should contain at least two dashes
+    if not re.search(r&#x27;^\s*\|?\s*[-\s|:]+\s*\|?\s*[-\s|:]+\s*\|?\s*$&#x27;, lines[1]):
+        return (False, &quot;Missing or malformed separator line&quot;)
+    # rows
+    rows = [l for l in lines[2:] if l.strip()]
+    if len(rows) != 3:
+        return (False, f&quot;Expected 3 rows, found {len(rows)}&quot;)
+    for i, row in enumerate(rows, 1):
+        parts = [p.strip() for p in row.strip().strip(&#x27;|&#x27;).split(&#x27;|&#x27;)]
+        if len(parts) != 2:
+            return (False, f&quot;Row {i} does not have exactly 2 columns&quot;)
+        explanation = parts[1]
+        wc = len(explanation.split())
+        if wc &gt; 20:
+            return (False, f&quot;Explanation in row {i} has {wc} words, exceeds 20&quot;)
+    return (True, &quot;&quot;)
+
+table_reqs = [
+    Requirement(
+        &quot;The table must have columns &#x27;Reason&#x27; and &#x27;Explanation&#x27; and exactly three rows, each explanation no more than 20 words.&quot;,
+        validation_fn=simple_validate(validate_table)
+    ),
+    Requirement(
+        &quot;Each explanation must actually explain why the moon can be visible during the day.&quot;
+    ),
+]
+
+table = m.instruct(
+    &#x27;List and explain, in a table format with columns &quot;Reason&quot; and &quot;Explanation&quot;, &#x27;
+    &#x27;three reasons why the moon can be visible during the day. Each explanation should &#x27;
+    &#x27;not exceed 20 words in length.&#x27;,
+    requirements=table_reqs,
+    strategy=RepairTemplateStrategy(loop_budget=3, requirements=table_reqs),
+    return_sampling_results=False
+).value
+
+result = table</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">在记录的运行中，<strong>第一次尝试仅返回了表头</strong>。两项要求均失败：Python 验证器发现表格不完整，模型判断器未发现任何解释。Mellea 携带反馈重试调用，第二次尝试返回了一个完整表格并通过了所有检查：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 尝试 | Python 验证器 | 模型判断 |<br/>|------|-------------|---------|<br/>| 1 | <strong>失败</strong>：&quot;Not enough lines for header, separator, and rows.&quot; | <strong>失败</strong>：输出包含表头但没有关于月亮白天可见性的解释。 |<br/>| 2 | <strong>通过</strong>：三行数据、两列、所需标题，解释均在 20 词以内。 | <strong>通过</strong>：解释涉及了月亮白天可见的原因。 |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">最终返回的答案：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| Reason | Explanation |<br/>|--------|-------------|<br/>| The Moon&#x27;s Orbit | The Moon orbits Earth, placing it in the sky at various times, including daytime. |<br/>| Brightness Relative to Sunlight | The Moon reflects sunlight; when positioned away from the Sun&#x27;s glare, it becomes visible. |<br/>| Earth&#x27;s Rotation and Perspective | Earth&#x27;s rotation and the Moon&#x27;s position relative to the Sun allow for daytime visibility. |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Mellea 在重试调用时保持程序和检查不变。</strong>生成的程序允许最多三次尝试；本次运行在第二次后停止，此时两项要求均已通过。本例使用一个模型调用点，因此重试会重新生成整个表格。<strong>包含多个调用的程序可以保留其他步骤已完成的工作</strong>——这是局部修复的关键优势。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">执行轨迹展示了哪些生成的检查被执行以及是否通过。但它<strong>无法揭示程序遗漏或错误解读的需求</strong>。如果尝试预算耗尽，返回的答案仍可能未通过某项检查。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">与直接推理的对比结果</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们将每个 Granite 4.1 模型的直接回答（单次普通模型调用，无程序、检查或修复）与同一模型加 ProgInf 在十个基准上进行对比：七个指令遵循基准和三个能力探测（FinanceReasoning、用于字符串操作的 CUTE、以及用于表格问答的 TreB）。<strong>评估使用各基准的原生指标独立于程序自身的检查进行。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 基准 | 3B 直接 | 3B ProgInf | 3B Δ | 8B 直接 | 8B ProgInf | 8B Δ |<br/>|------|---------|-----------|------|---------|-----------|------|<br/>| <strong>指令遵循</strong> | | | | | | |<br/>| IFEval | 81.5 | 85.2 | +3.7 | 83.5 | 88.8 | +5.3 |<br/>| IFBench | 31.7 | 41.4 | <strong>+9.7</strong> | 29.7 | 39.7 | <strong>+10.0</strong> |<br/>| FollowBench | 40.6 | 48.2 | +7.6 | 50.0 | 54.9 | +4.9 |<br/>| AgentIF | 18.3 | 21.1 | +2.8 | 20.7 | 23.7 | +3.0 |<br/>| PLAIDEval | 5.0 | 6.2 | +1.2 | 7.0 | 8.2 | +1.2 |<br/>| ManyIFEval | 47.0 | 54.9 | +7.9 | 55.6 | 63.0 | +7.4 |<br/>| WildIFEval | 37.5 | 37.8 | +0.3 | 40.9 | 46.4 | +5.5 |<br/>| <strong>能力探测</strong> | | | | | | |<br/>| FinanceReasoning | 56.9 | 60.6 | +3.7 | 73.8 | 75.0 | +1.2 |<br/>| CUTE | 62.5 | 69.6 | +7.1 | 61.9 | 75.5 | <strong>+13.6</strong> |<br/>| TreB（精确匹配） | 13.4 | 18.5 | +5.1 | 0.1 | 19.0 | <strong>+18.9</strong> |<br/>| TreB（LLM 判断） | 47.3 | 47.0 | -0.3 | 60.8 | 58.4 | -2.4 |<br/>| <strong>指令遵循平均（7项）</strong> | 37.4 | 42.1 | <strong>+4.7</strong> | 41.0 | 46.3 | <strong>+5.3</strong> |<br/>| <strong>全部十项平均</strong> | 42.8 | 47.2 | +4.4 | 48.4 | 53.4 | +5.0 |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 TreB 上，ProgInf 在 LLM 判断指标下略逊（-0.3 和 -2.4），但在精确匹配下领先（+5.1 和 +18.9）。<strong>在全部十个基准上，配备 ProgInf 的 3B 模型得分 47.2，与直接推理的 8B 模型（48.4）仅差 1.2 分。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">增益最大的场景</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>ProgInf 在叠加了程序可检查要求的请求上帮助最大：计数和长度、格式、关键词、多重约束同时出现、以及通过示例展示的隐式规则。</strong>计数和长度要求在 3B 上提升 12.1 分，8B 上提升 10.9 分。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 ManyIFEval 的 8B 测试中，ProgInf 在包含五到六条指令的请求上提升 11.5 分，七到八条指令上提升 10.8 分，九到十条指令上增益缩小至 2.2 分。<strong>这些结果表明其收益不仅限于单一约束，而是扩展到需要同时满足多个要求的请求。</strong>在 8B 上，FollowBench 含两个约束的（Level 2）提升 11.4 分；FinanceReasoning 的 238 道难题提升 10.3 分，而简单和中等难度题目则持平。这正是许多企业请求的典型特征：<strong>固定格式、长度限制、以及同时存在多条小规则。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">局部修复的贡献</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了隔离局部修复的收益，我们保持生成的程序不变。在执行器温度为 0 的条件下：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>不含修复的程序</strong>在指令遵循上提升 2.0 分（3B）和 1.9 分（8B）</li><li style="margin:5px 0;line-height:1.7;"><strong>修复额外增加</strong> 2.3 分和 1.7 分</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">局部修复的收益与 Best-of-N 和拒绝采样相当，但<strong>额外生成的 token 更少</strong>：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 方法 | IF (7) | All 10 | 额外 token/任务 |<br/>|------|--------|--------|----------------|<br/>| <strong>局部修复（本文采用）</strong> | +2.3 / +1.7 | +1.6 / +1.6 | ~188 / ~175 |<br/>| 拒绝采样 | +2.1 / +2.2 | +1.4 / +1.8 | ~319 / ~322 |<br/>| Best-of-N | +2.7 / +2.1 | +1.9 / +1.6 | ~495 / ~631 |<br/>| 重跑整个程序 | +0.9 / +0.6 | +0.6 / +0.6 | ≈121 / ≈114 |<br/>| 重新生成程序 | +0.8 / +0.5 | +0.4 / +1.1 | ≈460 / ≈380 |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>局部修复在效果相近的情况下，token 开销仅为 Best-of-N 的约 30-37%。</strong>重跑或重新生成整个程序的效果更差。token 计数包含基于模型的验证，衡量的是相对于无修复执行的额外生成 token。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">训练程序生成器</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们训练程序生成器编写回答请求的 Mellea 程序。除了程序格式外，它学会做出五个决策：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Python 还是模型</strong>：哪些操作用 Python 计算和控制流表达，哪些委托给模型调用</li><li style="margin:5px 0;line-height:1.7;"><strong>检查哪些要求</strong>：如何识别请求中的约束并将其表达为检查项</li><li style="margin:5px 0;line-height:1.7;"><strong>如何检查</strong>：何时使用 Python 验证器，何时使用模型判断</li><li style="margin:5px 0;line-height:1.7;"><strong>是否分解</strong>：何时使用带检查的单一调用，何时使用多个链式步骤</li><li style="margin:5px 0;line-height:1.7;"><strong>如何修复</strong>：如何附加利用失败反馈的关联调用重试策略</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们采用两阶段训练，均基于冻结的 Granite 基座。<strong>第一阶段为监督微调（SFT）</strong>，使用约 34,000（3B）和 24,000（8B）条指令-程序对。这些对由 GPT-OSS-120B 生成，仅保留程序执行成功且通过质量检查的样本。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第二阶段使用 Group Relative Policy Optimization（GRPO）</strong>训练生成器，对每条指令采样并执行多个程序。奖励信号以成对方式比较程序，综合考量执行结果、输出质量和程序质量三个维度。<strong>通过的程序优于失败的；当通过状态相同时，只有在至少改善一项信号且不恶化其他信号时才算胜出。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>训练使程序变得可用。</strong>未经训练的模型经常写出无法运行的程序（零样本下 3B 失败率 74%、8B 为 68%），得分远低于直接回答。零样本未训练程序的分数更低：3B 仅 7.2 分，8B 仅 5.2 分。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们还测试了<strong>仅答案微调</strong>的替代方案：在相同的训练指令上提示基座模型编写程序（但不进行程序训练），并要求其批评和修改自己的答案。<strong>这些替代方案未能复现 ProgInf 在指令遵循上的增益。</strong>一个将请求拆分为任务、检查合并答案并修复失败任务的 Agent，在 3B 上表现低于直接推理，在 8B 上大致持平。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">立即体验</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队已上线托管技术演示。可以试用上述月亮表格请求，查看生成的程序、检查和重试轨迹。每次运行可能生成不同的程序，因此其检查结果和输出会有所不同。<strong>团队计划很快发布 ProgInf adapter、端点运行工具包以及与 Agent 框架的集成。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">基于已发布的 IBM 开源资产构建</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Granite 4.1 模型</strong>：huggingface.co/ibm-granite</li><li style="margin:5px 0;line-height:1.7;"><strong>Mellea（程序运行库）</strong>：github.com/generative-computing/mellea</li><li style="margin:5px 0;line-height:1.7;"><strong>ProgInf 预印本</strong>：arxiv.org/pdf/2612.08326</li><li style="margin:5px 0;line-height:1.7;"><strong>PLAIDEval 预印本</strong>：arxiv.org/pdf/2612.06258</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Programmatic Inference: Compiling Requests into Self-Verifying Programs · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/ibm-research/programmatic-inference">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[75分] 蜂群、独奏、消息板与知识仓库：什么时候让蜂群交流才有用？</title>
     <link>https://huggingface.co/blog/training-swarms-part-2</link>
     <guid isPermaLink="true">https://huggingface.co/blog/training-swarms-part-2</guid>
@@ -736,74 +872,6 @@ log(decision)</code></pre>
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>与工具链的连接</strong>。端到端保护工具调用和 MCP 服务器，将 Codex 等 Claude 之外的工具指向同一网关。</li></ul>
 <p style="margin:0 0 13px 0;line-height:1.75;">专门化专有模型可以服务对大公司至关重要的需求，例如将最有价值的数据保持在自身控制之下。在 24 小时内，在单台桌面机器上，这个概念验证并行运行了三个专门模型，并让其中两个持续学习。在专业基础设施上（如 NVIDIA B200 或 B300 系统），同样的方法有空间容纳更大模型、更多数据和更多用户。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：What You Can Build in 24 Hours with Small Language Models on a Lenovo ThinkStation PGX (NVIDIA GB10) · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/Dharma-AI/lenovo-nvidia-hackathon-thinkstation-pgx">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[67分] 会醒来的 Agent：CUGA 如何监听、行动并汇报</title>
-    <link>https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up</guid>
-    <pubDate>Wed, 09 Dec 2026 17:04:49 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">67 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>11</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>IBM CUGA 团队的工程实践文，核心亮点是事件驱动（CRON/PUSH/POLL）+ 多渠道的 Agent 运行时架构设计，实操性强但技术深度偏浅、缺少量化评测数据，更像一篇高质量产品教程而非深度研究。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>事件驱动的 Agent 唤醒范式：</strong> 三种触发机制值得关注</li><li style="margin:6px 0;line-height:1.65;">双层解耦架构的工程设计价值</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发与局限：</strong> 从 Demo 到生产的差距被轻描淡写</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">让一个 CUGA Agent 跑起来很容易，现在你希望它能<strong>定期自主醒来、无需提示词就工作、并把结果发到你团队使用的聊天应用里</strong>。让我们来展示怎么做！</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">周五，09:00。cuga-agent 仓库里有三个 Pull Request 仍在等待审查。从昨天起，贡献者提交了六个 PR 和八个 Issue。<strong>CUGA 的维护者在打开 GitHub 之前就已经知道了这些信息</strong>——每日报告已经在他们的 Discord 里，每个新 Issue 在不到 30 分钟内就出现在信息流中。没有人主动询问。一个 Agent 醒来、读取仓库、告诉团队，然后重新入睡。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">大多数 AI Agent 都等在聊天窗口里，只有人打字时才回答。它们是好的倾听者，但从不主动开口。然而我们交给 Agent 的大部分工作并不是一个问题。这就是本文的主题：<strong>从信号而非提示词启动的 Agent，在你团队已经在用的聊天应用中给出答案</strong>。在本文中，聊天应用是 Discord。同一个 Agent 也适用于 Slack、WhatsApp、Telegram 和 CUGA 网页聊天。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们的示例是 <strong>GitHub Watcher</strong>：一个监控 CUGA GitHub 仓库并在 Discord 中向团队汇报的 CUGA Agent。下表展示了它带来的变化：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 任务 | 没有 Agent | 有 GitHub Watcher |<br/>|------|-----------|-------------------|<br/>| 早间状态 | 有人打开 GitHub 扫描 | 每日报告在 09:00 发到 #cuga-news |<br/>| 待审 Review | 偶然发现 | 按编号列出：#1170、#1104、#1026 |<br/>| 新 Star 和 PR | 有人看时才发现 | 约一分钟内（webhook）或半小时后（轮询）发到 #cuga-watch |<br/>| 仓库相关问题 | 手动搜索 Issue、代码和 CI 日志 | 在 #ask-cuga 中问 @cuga-agent-bot |<br/>| 答案去向 | 多一个标签页 | 就在提问的线程里 |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这项工作始于 <strong>OpenClaw</strong> 在 2026 年初走红之后。OpenClaw 表明很多人想要一个始终在线、在 Telegram 上主动对话的个人 Agent。我们追问：同样的思路如何服务于企业团队——共享自动化、只读访问、管理员可查看每次运行。<strong>CUGA 的 Events 和 Channels 是我们的第一个答案</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">CUGA 简介</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>CUGA（Configurable Generalist Agent）</strong>是 IBM 的开源 Agent 框架。它能制定计划、运行工具和代码、并检查每一步。CUGA 在 <strong>AppWorld 和 WebArena 上均排名第一</strong>。工具（OpenAPI、MCP、LangChain）、策略、子 Agent 和模型配置均已内置。你只需编写 Agent 本身：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">pip install cuga</code>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">两个新组件赋予 CUGA 耳朵和声音：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Events</strong>：Agent 可按计划启动（CRON）、在其他系统发生变化时启动（PUSH：42 个内置触发器或任意 webhook）、或在 CUGA 检查工具时启动（POLL）。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Channels</strong>：一个 Agent 在每个聊天应用中回答，且在同一线程中回复。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">GitHub Watcher 的一天</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Watcher 监控 CUGA 仓库，并向包含三个频道的 Discord 服务器发送报告。<strong>它只读取 GitHub，不评论、不加标签、不合并</strong>。把它想象成一个替你阅读每条通知的队友。四种事件可以唤醒它：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">⏰ <strong>09:00，时钟唤醒它（CRON）</strong>。Agent 在 #cuga-news 中发布每日报告。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">🔔 <strong>GitHub 唤醒 CUGA（PUSH）</strong>。有人 Star 了 cuga-apps。GitHub 发送 webhook，约一分钟后 Agent 发出一行信息。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">🔁 <strong>每 30 分钟，一次检查唤醒 CUGA（POLL）</strong>。大多数检查没有发现变化，Agent 不发布任何内容。工作在进行中，只有相关信息才会被发出。在这个例子中，一个 Issue 被打开、一个被关闭。<strong>一次 1.5 秒的检查在没有使用 LLM 的情况下发现了这两个变化</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">💬 <strong>一个人唤醒它（chat）</strong>。在 #ask-cuga 中，一位维护者向 Bot 询问仓库信息。Bot 立即回复「On it」，答案稍后在同一线程中出现。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Bot 还能回答的其他问题：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">&quot;为审阅者总结 PR #1112：它改了什么，我应该检查什么？&quot;</li><li style="margin:5px 0;line-height:1.7;">&quot;cuga-agent 今天的 CI 失败了吗？为什么？&quot;</li><li style="margin:5px 0;line-height:1.7;">&quot;cuga-agent 中哪些开放 Issue 适合作为 first issues？&quot;</li><li style="margin:5px 0;line-height:1.7;">&quot;比较 cuga-agent 最近两个 release。&quot;</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">内部机制</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">一个会醒来的 Agent 使用与其他 Agent 相同的循环。当它等待时，不产生任何模型调用。<strong>一次触发启动一次短暂运行：无变化的检查不到 2 秒，信息流发布约 1 分钟，复杂问题需要几分钟</strong>。不同之处在于循环周围的系统。这个系统启动 Agent、维护其记忆、限制其行为并发送结果。CUGA 将这些功能放在模型之外，分为两层。每层都是独立服务。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>事件服务（Events Service）是运行时层</strong>。它不调用模型。它接收每个事件、验证其真实性、找到应运行的自动化流程。它还运行计划和检查、记住已发布的内容、并将 GitHub Token 等密钥与 Agent 隔离。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这一层是<strong>可组合的</strong>。Events 和 Channels 位于 CUGA 核心之外，因此你可以将它们放在任何 Agent 前面——无论是否用 CUGA 构建。可以两者都用，也可以只用一个：用 Events 按计划或 webhook 启动 Agent，用 Channels 将其接入 Slack、Discord、Telegram 或 WhatsApp。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>CUGA 核心是 Agent 层</strong>。一个 Supervisor 读取每条消息的开头，将运行分配给一个子 Agent。子 Agent 编写简短的 Python 代码来调用工具。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 子 Agent | 唤醒方式 | 职责 | 工具 |<br/>|---------|---------|------|------|<br/>| assistant | Chat | 回答人的问题 | 官方 GitHub MCP Server（只读，25 个工具） |<br/>| feed_writer | PUSH | 将一个 webhook 事件变成一行文字 | 无：事件本身已足够 |<br/>| news_editor | CRON | 撰写每日报告 | repo_pulse.daily_activity：用代码计算统计量 |<br/>| （无） | POLL | 决定是否发布 | 预检查直接调用 repo_pulse.activity 和 repo_pulse.stars |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>运行时层决定一次运行是否启动以及结果发往何处。Agent 决定说什么。</strong>你可以修改一层而不动另一层。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">完整的 Agent 由三个 YAML 文件（agents、tools、automations）和一个小工具组成。所有子 Agent 使用 <strong>watsonx.ai 上的 gpt-oss-120b</strong>。这个较小的开源模型之所以表现良好，是因为框架负责计数和决策。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从 Demo 到企业级</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Demo 使用单个用户的只读 GitHub Token。Agent 只能看到该用户能看到的内容，Token 过期后即停止工作。<strong>在企业环境中，Agent 使用属于组织而非个人的身份</strong>。架构和 Agent 保持不变。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 领域 | 本 Demo | 企业环境 |<br/>|------|--------|---------|<br/>| GitHub 访问 | 单用户只读 Token | 组织级 GitHub App，只读，一小时 Token |<br/>| 密钥管理 | IBM Cloud Code Engine secrets，仅工具进程可见 | 你的密钥管理器，使用方式相同 |<br/>| 谁可以提问 | 一个 Discord 服务器 | Slack 或 Teams，在你的 SSO 之后 |<br/>| 自动化 | 管理员在 YAML 中声明 | 相同，由团队拥有并在 git 中审查 |<br/>| 模型 | watsonx.ai 上的 gpt-oss-120b | 你的组织批准的模型 |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在两种配置中，<strong>管理员从 YAML 启动自动化</strong>。管理员在 CUGA Studio 中监控每次运行（已发布、无变化或失败）。要将每日报告从 Discord 切换到 Slack，只需更改一行 YAML。<strong>用户无法从聊天中启动团队自动化</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">构建你自己的</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">事件服务在 CUGA 旁边运行。CUGA README 说明了如何设置：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Events 部署指南</strong>：在本地或服务器上启动 CUGA 和事件服务。</li><li style="margin:5px 0;line-height:1.7;"><strong>连接器和频道设置</strong>：Discord、Slack、Telegram、WhatsApp 和 GitHub webhook 的密钥配置。</li><li style="margin:5px 0;line-height:1.7;"><strong>示例名册</strong>：可复制修改的现成 Agent 团队。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文中的 GitHub Watcher 有自己的运行手册，位于 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">cuga-apps: build/github_demo/README.md</code>。其中列出了 Agent、工具、自动化和测试。如果你不了解 CUGA，可以从 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">cuga-harness-kit</code> 开始。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更多创意</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">相同的模式（触发器 + 工具 + 频道）可以完成不同的工作：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>合同接收</strong>：Box 文件夹中的新文件 → 当事方、日期和风险条款 → Slack 的 #legal。</li><li style="margin:5px 0;line-height:1.7;"><strong>PR 风险审查</strong>：触及 auth 或 billing 的 PR → 摘要和代码 Owner → #eng-review。</li><li style="margin:5px 0;line-height:1.7;"><strong>升级分流</strong>：标记为 &quot;escalation&quot; 的 Gmail 消息 → 账户、其开放工单和回复草稿 → 发给 Owner。</li><li style="margin:5px 0;line-height:1.7;"><strong>依赖监控</strong>：对安全公告工具的 POLL → 仅在新 CVE 影响你的仓库时才发帖。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">试试看。选一个你团队每天手动完成的任务，为它创建一个 Watcher。上面「构建你自己的」中的指南展示了如何开始。当它运行起来后，在 cuga-agent 中告诉我们——我们想看到你构建了什么。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">迈向完全主动式 Agent</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">越来越多的 Agent 正在变得主动。<strong>它们在人们睡觉时工作，早上结果就在你的手机上、在你已经使用的应用中。你不是去找 Agent，Agent 来找你。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Events 和 Channels 是 CUGA 在这个方向上的第一步。今天，每个自动化是一个触发器和一次 Agent 轮次。真正的工作往往更长：&quot;当新 PR 到达时，检查它、打标签、审查有风险的那些并汇报结果。&quot;这类工作跨越多个触发器。<strong>Agent 不能重复执行动作，必须记住它在哪里停了</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这就是我们接下来要构建的。你用自然语言描述工作，CUGA 将其转化为步骤计划——主要是代码，辅以少量模型调用和人工审批——并在你批准后才运行。事件服务保持状态，确保没有步骤会运行两次。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">工作尚未完成。有些回答很慢，有些工具调用会失败。我们希望改进它，也需要你的帮助。<strong>用它来处理你自己的任务，告诉我们你希望 Agent 为你监控什么，或在 cuga-agent 中提 Issue 或 Pull Request</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">致谢</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">感谢 Vinod Muthusamy、Roy Abitbol、Hamid Adebayo、Punluek Oum、Gaodan Fang、Erez Bilgory、Asaf Adi 和 Merve Unuvar。他们帮助我们塑造了这个想法，与我们讨论设计并在工作期间给予反馈。我们也感谢 CUGA 团队所有成员的审查、测试和支持。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">了解更多</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>代码</strong>：cuga-agent（框架、事件和频道）和 cuga-apps（工具、示例应用、本 Demo）</li><li style="margin:5px 0;line-height:1.7;"><strong>文档</strong>：cuga.dev</li><li style="margin:5px 0;line-height:1.7;"><strong>安装</strong>：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">pip install cuga</code></li><li style="margin:5px 0;line-height:1.7;"><strong>Hugging Face 上</strong>：CUGA on Hugging Face: Democratizing Configurable AI Agents · Same Model, Different Harness: CUGA, Hermes, and Deep Agents · Build real agentic apps using CUGA</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">让你的 Agent 在工作中入睡。它们会在重要时刻醒来。🦉</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Agents That Wake Up: How CUGA Listens, Acts and Reports Back · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/ibm-research/cuga-agents-that-wake-up">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
     <title>[76分] 你的 Agent 记忆能找到答案吗？介绍 recall-eval 基准</title>
