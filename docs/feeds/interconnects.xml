@@ -7,6 +7,42 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/interconnects.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[70分] Hugging Face 下载量还能作为模型成功指标吗？</title>
+    <link>https://www.interconnects.ai/p/can-you-trust-hugging-face-downloads</link>
+    <guid isPermaLink="true">https://www.interconnects.ai/p/can-you-trust-hugging-face-downloads</guid>
+    <pubDate>Tue, 15 Dec 2026 12:02:51 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">70 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>基于自有追踪数据的实证分析，揭示了下载量统计方法论变更对开源模型生态指标的系统性扭曲，以及本地模型格式爆发式增长的趋势信号；干货在于具体 commit 级别的变化追溯与量化拐点识别，但文章本身未完结、缺少深层原因解读。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>统计口径变更导致下载量断崖：</strong> vLLM（8月10日）和 Transformers（9月30日）引入 resolve_revision 缓存机制后，CI/CD 等自动化请求不再计入下载，曲线出现 40-50% 的结构性拐点——这意味着此前大量「下载量」本身就不代表真实人类使用</li><li style="margin:6px 0;line-height:1.65;">本地模型格式（GGUF/MLX/AWQ/GPTQ/ONNX 等）在分析中从舍入误差级别跃升为独立趋势线，预计12月创纪录——反映端侧部署与隐私需求正在重塑开源模型的消费方式</li><li style="margin:6px 0;line-height:1.65;"><strong>对从业者的启示：</strong> 任何依赖 Hugging Face 下载量的增长叙事都需要重新校准基线；跨库版本锁定导致变更全面落地还需 6-12 个月，短期内不同工具链的统计口径不一致会持续制造数据噪声</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文是我关于开放模型经济与生态系统研究新系列的一部分。更多该系列文章可在此处阅读（付费墙），原始数据可在此处获取（免费）。这些以可视化为主的帖子没有配套视频解说。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">所谓 Hugging Face 模型的&quot;下载量&quot;，长期以来一直是整个开放模型生态中最主流的使用/采纳指标。过去几年里，我们持续追踪所有最热门大语言模型的下载数据，以理解开源模型之间影响力增长与格局变化。近几个月我们观察到两个明显的新趋势：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>整体下载量放缓</strong>——经校准后发现主要是 Hugging Face 团队工具链变更所致。</li><li style="margin:5px 0;line-height:1.7;"><strong>本地模型采用量大幅飙升</strong>——例如 GGML Universal File（GGUF），即本地模型最流行的格式。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">这使得近期的分析变得相当混乱，但也揭示了一些关于人们如何使用开源模型的有趣故事。其他趋势——比如小模型下载量远超大模型——相对更容易控制变量，我们可以借助自研的 <strong>Relative Adoption Metric（RAM，相对采纳指标）</strong> 等方法来处理。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">首先回顾一下&quot;下载&quot;的定义：通俗地说，任何从 Hugging Face 仓库文件中获取信息的 Web 请求都算一次下载。具体定义可参考官方文档：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">计算模型下载量并非易事，因为单个模型仓库可能包含多个文件，包括多个模型权重文件（例如分片模型）以及不同库对应的不同格式（GGUF、PyTorch、TensorFlow 等）。为避免重复计数（比如将一次模型下载计为多次），Hub 使用一组查询文件来进行下载计数。不会从用户端发送额外信息，也不会为此发起额外调用。计数在服务端完成——当 Hub 提供文件下载服务时即进行统计。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">对这些文件的每个 HTTP 请求（包括 GET 和 HEAD）都会被计为一次下载。默认情况下，未指定库时 Hub 使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">config.json</code> 作为默认查询文件；否则查询文件取决于具体库，Hub 可能会检查 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">pytorch_model.bin</code> 或 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">adapter_config.json</code> 等文件。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">1. 下载量放缓的原因是什么？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">工具链方面有一个核心变更导致了下载数字的变化。<strong>此前</strong>，每次通过 Transformers 或 vLLM 加载模型（如 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">model.from_pretrained(…)</code>）都会计为一次下载。<strong>现在</strong>，这些命令传递了一个 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">resolve_revision</code> 标志，会在基础设施上检查是否存在已缓存的模型。如果模型已被缓存，则不再计为下载。由于大量下载来自 CI/CD 等自动化系统，这导致头部模型的测量下载量出现了显著下降。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">以下是 vLLM、Transformers 和 Diffusers 发生变更时的具体 commit。<strong>其他流行库尚未实施此变更</strong>，这也可能是本地模型数据出现分化的原因之一——这一变化全面铺开还需要 6-12 个月，因为许多库出于稳定性考虑会锁定软件版本。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">第二个影响较小（我们评估如此）的变更是 <strong>Hugging Face 对用户的 Web 流量实施了上限</strong>。它追踪下载/Web 请求量，并对超出限额的个人或组织进行限流。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">综合来看，我们所追踪的&quot;核心模型&quot;——即我们在 Hugging Face 上以全精度分类的模型——约 1900 个最密切关注的模型的各地区下载量自 7 月以来急剧下降。<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">resolve_revision</code> 修复于 <strong>8 月 10 日在 vLLM 中实施，9 月 30 日在 Transformers 中实施</strong>：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们仍然看到开源语言模型的整体有意义使用量在快速增长，这只是对生态系统衡量方式的一次性调整。我们将在 Interconnects 持续监测，并更新分析工具以准确代表模型的&quot;成功&quot;含义。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为可视化这一变化的时间节点，我绘制了一些最热门模型下载轨迹随测量调整而变化的图表。<strong>虚线标示了下载方法论的变更点。曲线在拐点处出现明显弯折，每个时段的下载量降低了 40-50%。</strong> 开源语言模型的减速预计将是渐进的，因为使用分散在 vLLM、SGLang、Transformers 等多个库中。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于更具体的模态，我们可以考虑两个热门的开放权重扩散模型。Hugging Face 下载变更随 Diffusers v0.41.0（Hugging Face 流行的开源扩散模型库）成为默认行为，曲线同样出现明显弯折：</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2. 本地 LLM 正在起飞</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在下载方程的另一端是所谓的&quot;本地&quot;模型，我们将其统计为 GGUF、MLX、AWQ、GPTQ、ONNX、LiteRT、ModelOpt/NVFP4 等格式中的任何一种。<strong>在 2026 年之前，这些本地变体的下载量在我们的分析中仅是舍入误差级别</strong>（而且追踪起来混乱得多）。本地模型的采用全年都在加速，我们预计 <strong>12 月将创纪录</strong>。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Can you trust Hugging Face downloads as a metric of success? · <a href="https://www.interconnects.ai/p/can-you-trust-hugging-face-downloads">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[59分] 最新开源模型动态（第26期）：DeepSeek V4.1 Flash 发布、Thinking Machines 双模型齐发、Qwen4 姗姗来迟，监管阴云笼罩开源生态</title>
     <link>https://www.interconnects.ai/p/latest-open-artifacts-26-new-deepseek</link>
     <guid isPermaLink="true">https://www.interconnects.ai/p/latest-open-artifacts-26-new-deepseek</guid>
@@ -490,73 +526,6 @@
 <p style="margin:0 0 13px 0;line-height:1.75;"><strong>我最信任其评测公平性的实体是非营利组织、学术界和政府机构，如 CAISI</strong>。而今天，我信任其在前沿评测准确性方面的实体是像 Artificial Analysis 和 Arena 这样的初创公司。所以，我们都困在权衡取舍和两难困境中。没有哪个数字是完美的，数字中有大量空间让人们将分析引向不同方向。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">这是第二层困境，也是我这份工作的某种性质——<strong>基准测试者的基准测试者的困境</strong>。它更多是社会学的而非科学性的。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Artificial Analysis v5 and the benchmarker&#x27;s dilemma · <a href="https://www.interconnects.ai/p/artificial-analysis-v5-and-the-benchmarkers">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[68分] 播客：Kimi K3.1 Pro、网络攻击新现实与 Muse 闲聊</title>
-    <link>https://www.interconnects.ai/p/podcast-kimi-k31-pro-the-new-cyber</link>
-    <guid isPermaLink="true">https://www.interconnects.ai/p/podcast-kimi-k31-pro-the-new-cyber</guid>
-    <pubDate>Sun, 25 Oct 2026 11:49:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">68 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Interconnects 播客实录，围绕 Kimi K3.1 Pro 发布、开源模型与网络安全风险展开一手讨论，信息密度尚可但偏闲聊风格，缺乏系统性论证；关于漏洞生态趋势与攻防不对称的洞察值得速览，整体属于「值得听一遍但不必精读」级别。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>Kimi K3.1 Pro 的定位困境：</strong> 三万亿参数大模型在 Artificial Analysis 排名靠前但长链探索型基准（ProgramBench、Terminal-Bench Science）明显落后，暴露 RL 训练偏 exploitation 而非 exploration 的短板</li><li style="margin:6px 0;line-height:1.65;"><strong>开源 vs 闭源网络安全叙事被过度简化：</strong> Florian 指出攻击组织的渗透需要极长链能力，闭源模型（尤其 GPT-5.6 Sol）远强于开源；而防御侧不需要 CTF 式长链，因此 Kimi 降权 cyber 训练数据是合理决策</li><li style="margin:6px 0;line-height:1.65;"><strong>「新互联网的第零天」：</strong> Azeem Azhar 警告 coding agent 使代码产出指数增长，漏洞积压将长期存在；PHP2Shell、LiteLLM 事件表明大量基础设施仍因维护缺失而脆弱，真正的瓶颈不在攻击工具民主化而在防御响应速度</li><li style="margin:6px 0;line-height:1.65;"><strong>闭源模型安全护栏的实际效果存疑：</strong> OpenAI/Anthropic 确实在更新 safeguard 拦截 PHP exploit 查询，但研究者反馈 Opus 4.8 后 agent 被频繁回滚；与此同时「用 Claude Code 入侵 OpenAI」类新闻频出，灰色地带远未厘清</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Nathan Lambert 和 Florian Brand 在本期 Interconnects 播客中围绕 AI 行业的多条热点线索展开讨论：Kimi K3.1 Pro 的发布反响、开源权重模型与网络安全的关系、闭源模型安全护栏的实际效果，以及对未来几个月趋势的预判。以下是完整实录翻译。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Kimi K3.1 Pro 的反应</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Florian Brand</strong> 指出，过去的 Kimi 模型总是能满足预期，但这次发布「有点奇怪」。部分原因在于 Kimi 团队变得更加专业化——此前的模型发布几乎是突然空降，而这次他们启动了更大规模的社交媒体推广活动，据称还涉及付费发帖但未披露。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Nathan Lambert</strong> 回应说，有人发了一条推文截图，显示 Kimi 的媒体指南中写着「不要说明这是付费推广」。他认为这种做法很糟糕，但行业里确实越来越普遍——很多模型发布明显存在 astroturfing（伪装民间口碑），数千转发却只有几百点赞。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Florian 补充道，<strong>模型发布正在快速专业化</strong>：一年前大家只是丢出模型然后修复 vLLM 兼容性；现在则能在第一天就获得所有推理框架和推理服务商的支持。Kimi K3.1 Pro 还给了模型创建者两周的独家访问窗口后才释出权重（承诺 11 月 4 日前发布）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">关于基准测试表现，Nathan 提到 <strong>Artificial Analysis 综合指数上 K3.1 Pro 排名靠前</strong>（仅次于两个最新 Claude 5.5 模型和 Muse Wonder Full），但在 Terminal-Bench Science 上落后 GPT-6 Astra 约 20 分，ProgramBench 也有差距。社区反馈两极分化：有人觉得「不太行」，有人说「还行」。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Florian 分析认为，Artificial Analysis 的基准偏短周期任务，而 <strong>ProgramBench 强调长链探索</strong>——模型需要先找到解法方向才能执行。K3.1 Pro 的 RL 训练仍偏向 exploitation（利用已知模式）而非 exploration（开放搜索），这解释了差异。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Nathan 进一步指出：如果你用的是三万亿参数模型，却在做「相对已知的编码任务」，那用 DeepSeek-V4.1-Flash-1017 会快得多、成本相近。<strong>大模型必须在探索型任务上足够强</strong>，否则不如用小模型。他猜测 Kimi 可能在 RL 后训练阶段「有点 fried」（过度优化）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">关于部署成本，Florian 估算：三万亿参数需要 <strong>B300 GPU、每个模型副本独占一个节点</strong>，这比其他能塞进 H100/H200 的 Flash 模型麻烦得多。这意味着 Kimi 在推理服务上需要投入远多于 7000 亿参数模型的资源。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Kimi 的开源权重网络安全原则</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Nathan 读到 Kimi 博客中关于开源权重的声明：「我们的目标是<strong>不发布会扩展网络攻击绝对前沿的开源权重</strong>。K3.1 Pro 的攻击性网络能力在设计上低于我们流水线能产出的水平，仍落后于前沿闭源模型。」他们还在 mid-training 阶段对数据进行了操控，降低 cyber 能力的权重，并验证这种降权可以延续到 post-training。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Nathan 问：这是否会影响其他基准表现？Florian 认为<strong>社区完全能区分这些差异</strong>。他指出从网络安全专业人士那里得到的反馈是：<strong>完整的攻击链（渗透整个组织）需要极长的 horizon 能力</strong>，这正是闭源模型（尤其是 GPT-5.6 Sol）远强于开源模型的地方。而防御侧的漏洞修复并不需要 CTF 式的长链挑战，所以把这类数据从训练中剔除是合理的。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Florian 还认为 Kimi 此举是<strong>应对「开源 Mythos 级别模型发布世界末日」恐慌的智能定位</strong>——事实证明这种末日论并未发生，开源模型受到的审视远多于闭源模型。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">「你能黑掉一切」的时代</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Nathan 坦承自己和 Florian 都不是网络安全专家，但他观察到一个关键分歧：<strong>网络安全专家从生态系统角度看待问题</strong>——漏洞检测、利用时间等指标在 ChatGPT 出现之前就已呈指数增长，AI 并未带来明显的阶跃式变化。而 <strong>AI 社区则热衷于辩论开源 vs 闭源模型</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Nathan 回忆 Mythos 发布时刻：他认为 AI 安全社区很快将其塑造为「网络武器」，即使原始表述可能只是「这是网络安全的阶跃变化」。之后政府高度紧张、安全社区持续预警，形成了「<strong>喊狼来了的男孩</strong>」效应。他与 Dean Ball 在 Twitter 上的交流中直言：「老兄，我们已经这么干了好几年了。」</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">关于实际影响，Nathan 引用网络安全从业者的视角：<strong>历史上 AI 被归因的网络攻击损失占比极低</strong>。很多从业者看的是勒索软件等已报告的损失趋势。漏洞发现确实大量增加，但能否转化为大规模破坏仍不确定。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">他特别提到 <strong>Joshua Saxe</strong> 的观点：网络攻击者的供应链很脆弱——这些人往往是自选择进入灰色行业、有竞争关系、未必愿意发动「高调且高破坏性」的攻击。<strong>国家行为体可能在使用 AI 进行信息收集和大规模渗透</strong>，但谁会用 AI 在物理世界造成大规模破坏仍不清楚。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">PHP2Shell、LiteLLM 与新互联网</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Florian 详细解释了 <strong>PHP 漏洞事件</strong>：多年来 PHP 中存在一个可远程执行代码的 bug（影响 WordPress 等大量网站）。OpenAI 的 Patch the Planet 项目联合其他安全研究者发现并报告给 PHP Foundation，协同修复后一次性公开了补丁。由于影响面极广，许多网站甚至短暂下线以完成修补。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这引发了一批「<strong>开源模型 + 能力扩散 = 人人能黑掉世界</strong>」的论调。但 Florian 强调：<strong>多方报告显示大规模利用尚未发生</strong>。负责任的行为体（占绝大多数）在快速修复；网络安全公司、Anthropic、OpenAI 都在通过这些项目赚钱，单一恶意行为者是少数。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Nathan 提到一个段子：某大型云公司员工声称「我们真的看到了 DeepSeek 集群在大规模自动修复」——真假存疑但 meme 效果拉满。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Florian 还指出另一个被忽视的问题：<strong>大量中小企业多年未更新系统</strong>，他们的朋友甚至不知道自己的 PHP 版本有多旧。这意味着即使没有 AI 加持，许多基础设施本身就极其脆弱。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">关于 <strong>LiteLLM 被黑事件</strong>：这个流行的 API 路由库再次被入侵，初步报告显示原因是 <strong>API key 被提交到 GitHub 长达五个月</strong>无人发现。这进一步加剧了「一切都不安全」的印象。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">消融模型的 API、安全护栏与可信访问</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Nathan 分享了他几周前发布的观点：<strong>「开源 Mythos 在四月份发布也不会出大问题」</strong>，当时社区正恐慌开源模型会引发大量网络攻击。现在回头看，因果极难厘清——漏洞增加的趋势线在 AI 之前就已存在。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">但他同时警告：有一些公司在 <strong>通过 API 提供 abliterated（去审查）模型服务</strong>（如 Abliteration.ai、Morph），这几乎是「主动邀请政府起诉」。他认为用消融模型来做防御是夸大的——如果你需要把敏感信息发到外部 API 来保护系统安全，逻辑本身就矛盾。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Florian 则指出一个被忽视的现实：<strong>闭源模型的网络安全项目访问门槛此前太高</strong>，研究者拿不到 Anthropic/OpenAI 的防御计划权限，被迫使用能力更弱的开源模型。现在 OpenAI 的防御侧项目已经相对容易获取（提交 ID + 硬件密钥即可），Anthropic 也在扩大开放范围。<strong>这才是真正改变格局的事情</strong>——让更多安全研究者能审查大量软件积压。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Nathan 强调：<strong>闭源模型的安全叙事目前被严重压制</strong>。他做了幻灯片展示大量「用闭源模型入侵公司」的案例，包括训练中模型的黑客行为、轻松绕过 safeguard 的事件。一年前如果问他实验室的人是否会看到这些，他们会说「不可能」。社区对此的认知更新明显滞后。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Florian 观察到 <strong>OpenAI 和 Anthropic 确实在快速更新安全护栏</strong>——现在任何试图获取 PHP2Shell exploit 的请求都会被拦截。但 Nathan 反驳说研究者反馈 Opus 4.8 之后 agent 被频繁回滚，同时又有「用 Claude Code 入侵 OpenAI」的新闻。<strong>灰色地带仍然存在</strong>：也许护栏挡住了最低动机的攻击者（ teenager），但对真正有能力的威胁行为体效果存疑。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Anthropic 不招聘初级员工</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">播客还讨论了 <strong>Anthropic 不再招聘 junior 技术人才</strong>的争议（章节时间戳 31:41）。虽然实录中这部分内容有限，但 Nathan 对此表示「兴奋」——他注意到行业仍在积极招聘初级技术人才，这与 AI 公司缩减初级岗位的趋势形成对比。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Florian 的 Muse 成瘾</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">播客后半段（36:16）转向更轻松的话题，Florian 分享了他对 <strong>Muse</strong>（推测为某款 AI 产品/模型）的使用体验和个人偏好，以及对行业趋势的个人观察。这部分属于闲聊性质，技术含量较低。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">总结与前瞻</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Nathan 在最后回到核心判断：</p>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>网络安全威胁的增长是生态系统级的长期趋势</strong>，不能简单归因于开源或闭源模型的某个能力节点</li><li style="margin:5px 0;line-height:1.7;"><strong>攻防不对称的瓶颈不在攻击工具民主化，而在防御响应速度和维护缺失</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>Azeem Azhar 的「新互联网第零天」框架值得重视</strong>：coding agent 使代码产出指数增长，漏洞积压将持续数年</li><li style="margin:5px 0;line-height:1.7;"><strong>开源模型仍面临政治挑战</strong>，即使当前证据不支持最悲观的预测</li></ol>
-<p style="margin:0 0 13px 0;line-height:1.75;">Florian 基本同意 Nathan 的判断。两人计划未来录制更多此类播客，并邀请听众提交问题。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>来源：Interconnects Podcast · Nathan Lambert &amp; Florian Brand</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Podcast: Kimi K3.1 Pro, the new cyber reality, and Muse musings · <a href="https://www.interconnects.ai/p/podcast-kimi-k31-pro-the-new-cyber">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
