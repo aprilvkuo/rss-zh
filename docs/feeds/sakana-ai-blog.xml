@@ -7,6 +7,76 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/sakana-ai-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[75分] Sakana Code 与 Fugu Max v2：为 Agent 共进化闭环而生的开源编排系统</title>
+    <link>/sakana-code-release/</link>
+    <guid isPermaLink="false">/sakana-code-release</guid>
+    <pubDate>Mon, 14 Dec 2026 15:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">75 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇兼具产品发布与 RSI 框架叙事的高质量博文：模型层评测数据扎实、跨 8 个 benchmark 的 Pareto 分析有参考价值，但本质仍是厂商自宣，benchmark 对比存在自利偏差（自家跑分 vs. 第三方引用），「共进化闭环」目前更多是愿景声明而非已验证的实验。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>模型层性价比突破：</strong> Fugu Max v2 以极低定价撬动前沿性能——编排式多模型调度 + 多阶段训练 + 低精度大规模 pipeline，在 DeepSWE 上 85.0%（$0.56/任务）远超 Gemini 4 Carbon 的 79.6%（$6.15），成本仅为其 1/11；Terminal-Bench-Science 以 GPT-6.2 Astra 十分之一的成本逼近其分数。定价 $1.0/$4.5/$0.1 per M token 极具侵略性，直接拉低 Agent 使用门槛。</li><li style="margin:6px 0;line-height:1.65;"><strong>Harness-Model 共进化实验：</strong> 控制变量设计清晰——固定模型比 harness、固定 harness 比模型，Sakana Code + Fugu Max v2 在 xhigh 下平均解决率 75.4%（$0.57/任务），同模型下 Sakana Code 比 Codex 高约 1-2 个百分点，证明定制 harness 有增量价值；但增量幅度有限，「共进化红利」的实证还不够强。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程架构亮点与局限：</strong> Apache 2.0 开源 + WebAssembly 中间件 + 系统提示模板可替换，对需要深度定制 Agent 管线的团队极具吸引力；然而 SWE-PolyBench Verified 因网络隔离不一致被排除、benchmark 对比混用自家跑分与第三方数据，评测严谨性存在瑕疵。MASS 自监督多 Agent 工作流优化是真正有意思的方向，但文中未给出 MASS 的量化结果，停留在概念层面。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天，Sakana AI 发布了高性能可扩展开源编码智能体 <strong>Sakana Code</strong>，以及下一代编排模型 <strong>Fugu Max v2</strong>。两者合力推进了成本效率与 Agent 性能的 Pareto 前沿。出于透明性和深度定制化的考量，Sakana Code 的核心引擎和 CLI 以 <strong>Apache 2.0</strong> 许可证在 GitHub 上开源。即日起，开发者可通过 macOS 桌面应用或 macOS/Linux CLI 使用 Sakana Code（默认配置 Fugu Max v2），Fugu Max v2 的 API 定价为 <strong>每百万输入/输出/缓存 token 分别 $1.0/$4.5/$0.1</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Sakana Code：https://sakana.ai/code/<br/>Sakana Fugu：https://sakana.ai/fugu/</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">模型与 Harness 的共进化</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">自 Fugu 模型系列发布以来，开发者越来越多地将我们的模型集成到 Codex、Claude Code 等现有编码智能体中。我们希望 Fugu 模型在用户工作的任何环境中都能保持强大。然而，<strong>释放模型全部潜力取决于其周围的 harness（执行框架）</strong>——即管理上下文、调用工具和多步轨迹展开的控制层。将这一层开源，使其透明且可扩展，为共进化奠定基础，并为<strong>递归自我改进（RSI）闭环</strong>铺路。在这个循环中，harness 的执行信号持续改进模型，而模型反过来精炼和扩展 harness 本身。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于 Fugu 这样的编排模型而言，这种动态更加强大。<strong>在多模型系统中，性能提升不仅限于微调单一工作模型：还意味着优化任务调度方式、演进多 Agent 工作流，以及动态集成或发现新出现的专业化工作模型</strong>——正如我们近期在 MASS（Multi-Agent Self-Supervision）中展示的那样。将编排模型与开放可扩展的 harness 配对，就把整个技术栈变成了一个共进化系统。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Sakana Code：为可扩展性与 Fugu 而生</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了实现这一目标，我们构建了 Sakana Code——这是我们在公司内部用于编码、文档起草和研究的智能体，也是今天向公众发布的确切工具。只需用自然语言描述任务，智能体就会分析代码和参考文件，提供清晰的变更预览。经你许可后，它会即时执行命令，并用简明语言解释每一步操作和结果。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Sakana Code 的能力远不止源代码。<strong>你可以输入文档、数据集或电子表格，它会将其转化为包含引用来源、深度分析和清晰图表的综合报告</strong>，直接保存到你指定的文件夹。你还可以从 Google Drive 中选择单个文件，仅提供任务所需的上下文，而无需授予整个驱动器的访问权限。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Sakana Code 的差异化特性</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>围绕 Fugu 和 Sakana AI 模型定制设计。</strong> Sakana Code 从系统指令、工具呈现方式到输出处理，都经过定制调优以适配 Sakana AI 模型的工作方式，包括 Fugu 如何编排其子智能体。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>开源且可扩展。</strong> Sakana Code 的核心引擎和 CLI 以 Apache 2.0 许可证在 GitHub 上发布。<strong>控制循环、工具集、中间件和用户界面均可作为插件替换。</strong> 发送给模型的系统提示词以模板形式实现在捆绑的中间件中，你可以从设置界面阅读并重写它。你甚至可以用 <strong>WebAssembly</strong> 编写自己的中间件，直接在 harness 内运行。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Fugu Max v2：推进成本-性能前沿</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">驱动 Sakana Code 的是 <strong>Fugu Max v2</strong>，这是基于 Fugu Max 系列模型的_MAJOR 升级版本，专为真实场景使用而设计。自 2026 年 6 月和 9 月发布第一代 Sakana Fugu 模型以来，我们在效率和性能方面取得了显著进步。<strong>在我们评估的编码和 Agent 基准测试中，Fugu Max v2 更强、更快、更便宜：它汇集了一套多样化的开放、封闭和定制模型，通过端到端训练将每项工作调度到最适合的模型以实现最高效率。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Fugu Max 的改进点</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>多阶段训练。</strong> 训练从纯性能最大化开始，逐步奖励更复杂、成本效率更高的编排策略。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>重建训练管线。</strong> 新管线支持在更大规模上进行稳定的低精度训练。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>真实场景训练数据。</strong> 模型基于跨多种 Agent 框架的真实使用数据进行了更多数据和任务的训练。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>自适应响应中途重路由。</strong> 当出现服务中断或终端故障时，请求会在响应中途被重新路由，<strong>消除对任何单一提供商的依赖</strong>。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评测结果</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了评估本次发布的两个组成部分，我们从两个维度对 Fugu Max v2 和 Sakana Code 进行了基准测试：（1）Fugu Max v2 与其他前沿模型在性能和成本方面的对比；（2）Sakana Code 与其他领先编码智能体的对比。在所有评测中，我们以<strong>每任务性能-成本</strong>为度量标准，因此越靠左上方的位置越优。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">推进成本-性能 Pareto 前沿</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">当独立于 harness 进行评测时，Fugu Max v2 以极低成本匹配或超越最强模型。<strong>在基于 Artificial Analysis 和 OpenRouterBench 的 harness 无关协议评估的八项核心基准中</strong>，我们的模型在软件开发、终端使用、Agent 执行、多模态等领域持续重新定义 Pareto 前沿。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>软件工程方面：</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 Terminal-Bench 4.0、SWE-Atlas-QnA 和 DeepSWE 上，Fugu Max v2 的得分高于 GPT-6.2 Astra、Gemini 4 Neon 和 Claude Fable 5.2，<strong>且在部分场景中成本低了整整一个数量级</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>编码之外的能力：</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Fugu Max v2 在 MMMU-Pro（视觉）上排名第一，在 AutomationBench、Tau3-Banking 以及我们内部真实世界 Agent 能力基准 SWE-Fish 2.0 上均以微弱差距排名第二。在 Terminal-Bench-Science 0.1 上，Fugu Max v2 与 Gemini 4 Neon 和 Claude Fable 5.2 仅差几分，<strong>但每任务成本仅为其十分之一到三十分之一</strong>，保持在成本-性能前沿上；只有 GPT-6.2 Astra 明确更高。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>基准测试详细数据：</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 基准 | Fugu Max v2 得分（%, effort） | Fugu Max v2 每任务成本（USD） | 对比最优模型（得分，每任务成本） | 数据来源 |<br/>|---|---|---|---|---|<br/>| Terminal-Bench 4.0 | 72.2 (xhigh) / 67.7 (high) | $1.53 / $0.82 | Kimi K3.1 Pro 68.8 (max), $3.90 | OpenRouter |<br/>| DeepSWE | 85.0 (high) | $0.56 | Gemini 4 Carbon 79.6 (high), $6.15 | OpenRouter |<br/>| SWE-Atlas-QnA | 76.9 (xhigh) / 76.1 (high) | $0.89 / $0.46 | Gemini 4 Neon 71.8 (high), $1.57 | OpenRouter |<br/>| MMMU-Pro (Vision) | 89.0 (high) | $0.03 | Claude Opus 5.5 81.8 (high), $0.026; Kimi K3.1 Pro 81.8 (high), $0.016 | OpenRouter |<br/>| SWE-Fish 2.0 | 80.2 (xhigh) / 76.7 (high) | $0.29 / $0.16 | Gemini 4 Neon 83.6 (xhigh), $1.81 | OpenRouter |<br/>| AutomationBench | 55.3 (xhigh) / 53.2 (high) | $0.29 / $0.14 | Gemini 4 Neon 56.3 (xhigh), $1.69 | Zapier |<br/>| Tau3-Banking | 52.9 (high) | $0.27 | Kimi K3.1 Pro 54.6 (high), $0.66 | OpenRouter |<br/>| Terminal-Bench-Science 0.1 | 69.0 (high) | $1.48 | GPT-6.2 Astra 78.6 (xhigh), $6.27 | Artificial Analysis |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注意事项：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Fugu Max v2 得分来自 Sakana AI 的实测，每个任务取三次运行平均值。每任务成本按记录的实际 token 用量计算（输入 $1.00/M、输出 $4.50/M、缓存输入 $0.10/M）。图表仅展示各基准中处于 Pareto 前沿的 effort 级别。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">其他模型的得分和成本取自已发表的第三方评测（OpenRouter benchmark、Artificial Analysis、Zapier AutomationBench 排行榜），各自使用其源设置。对比模型包括 Gemini 4 Neon、Gemini 4 Carbon、GPT-6.2 Sol、GPT-6 Luna、GPT-6.2 Astra、Claude Opus 5.5、Claude Fable 5.2、Kimi K3.1 Pro、DeepSeek v4.1。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">所有基准测试均按照 Artificial Analysis 和 OpenRouterBench 的设置运行（Agent 类基准使用 mini-swe-agent，其他使用各来源的相同配置）。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Sakana Code 与其他编码智能体的对比</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了隔离 harness 本身的影响，我们在多个基准上同时评估了 Sakana Code、Codex 和 Pi。三个关键结论：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Sakana Code + Fugu Max v2 略胜竞争对手。</strong> 它在两种 effort 设置下都处于成本-性能前沿：xhigh 下达到所测 harness 中最高平均解决率（<strong>75.4%，每任务 $0.57</strong>），high 下以最低成本（$0.33）与最高得分差距不超过 0.1 个百分点。Pi 在 xhigh 下共享前沿位置。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Harness 本身也很强。</strong> 将模型固定为 GPT-6.2 Sol 时，Sakana Code 仍 achieves 比 Codex 更高的解决率。<strong>这证明 Sakana Code 本身就是高性能 harness</strong>，配合其可扩展性，无论底层模型是什么，都能为用户提供强大的日常生产力基础。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>共进化有回报。</strong> 将模型固定为 Fugu Max v2 时，Sakana Code 在 xhigh effort 下取得所测 harness 中最高得分，在 high effort 下以更低每任务成本与最高得分差距不超过 0.1 个百分点。<strong>这是模型和 harness 共同设计与共同进化能释放通用 harness 所遗漏的增益的证据。</strong></li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Harness 对比详细数据：</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| Harness + 模型（effort） | Terminal-Bench 4.0 | DeepSWE | Terminal-Bench 2.1 | SWE-Bench Pro | SWE-Atlas-QnA | SWE-PolyBench Verified（参考） | 五项平均（%） | 每任务成本（USD） |<br/>|---|---|---|---|---|---|---|---|---|<br/>| Sakana Code + Fugu Max v2 (xhigh) | 65.6 | 80.5 | 90.6 | 58.1 | 82.3 | 59.5 | <strong>75.4</strong> | $0.57 |<br/>| Sakana Code + Fugu Max v2 (high) | 57.7 | 84.1 | 85.8 | 57.8 | 75.0 | 57.5 | <strong>72.1</strong> | $0.33 |<br/>| Codex + Fugu Max v2 (xhigh) | 61.4 | 83.5 | 88.4 | 57.2 | 71.8 | 60.2 | 72.5 | $0.59 |<br/>| Codex + Fugu Max v2 (high) | 59.3 | 81.7 | 82.4 | 57.9 | 79.8 | 59.0 | 72.2 | $0.38 |<br/>| Pi + Fugu Max v2 (xhigh) | 65.6 | 82.0 | 86.1 | 53.7 | 79.8 | 62.0 | 73.4 | $0.55 |<br/>| Pi + Fugu Max v2 (high) | 62.4 | 79.1 | 79.0 | 52.7 | 69.4 | 58.1 | 68.5 | $0.33 |<br/>| Sakana Code + GPT-6.2 Sol (xhigh) | 57.0 | 70.8 | 82.8 | 56.0 | 62.1 | 61.3 | 65.7 | $0.65 |<br/>| Sakana Code + GPT-6.2 Sol (high) | 58.2 | 73.2 | 81.0 | 56.5 | 63.7 | 57.9 | 66.5 | 未测 |<br/>| Codex + GPT-6.2 Sol (xhigh) | 59.3 | 69.9 | 79.8 | 56.0 | 58.9 | 62.0 | 64.8 | $0.61 |<br/>| Codex + GPT-6.2 Sol (high) | 55.0 | 74.3 | 82.4 | 55.9 | 61.3 | 58.6 | 65.8 | $0.43 |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注意事项：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">同一模型在各 harness 内对相同任务集运行：Terminal-Bench 4.0、DeepSWE、Terminal-Bench 2.1 和 SWE-Bench Pro 每任务三次试验，SWE-Atlas-QnA 每任务一次（共 1,120 个任务；每个 harness + effort 组合 3,112 次试验）。平均值为五项基准的非加权均值。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>SWE-PolyBench Verified 被排除在汇总之外</strong>，因为试验条件不一致：部分运行未隔离 Agent 网络，导致某些 Agent 下载了任务的参考修复补丁。Pi + Fugu Max v2 和 Sakana Code + GPT-6.2 Sol 的运行则进行了网络隔离。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">每任务成本为所有试验总支出除以试验次数，按各模型公开定价计算（Atlas judge 调用除外）。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Terminal-Bench 4.0 得分与模型级表格不同，因为模型级运行使用 mini-swe-agent 框架，而 harness 对比中基准在各自 harness 内执行。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Sakana Code 和 Sakana Fugu 的未来</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天 Sakana Code 和 Fugu Max v2 的发布<strong>只是闭环的第一圈</strong>。现在 harness 和编排模型并存，我们可以真正地对它们进行共进化。由于 Sakana Code 是开源的，我们希望与社区一起共同演进 Sakana Fugu 和 Sakana Code。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们衷心感谢日常使用 Sakana Fugu 并帮助这次发布得以实现的用户和 beta 测试者。如果你对 Sakana Code 有反馈或需求，请通过应用内联系表单发送给我们。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">目前，Sakana Code 桌面应用支持 macOS，CLI 兼容 macOS 和 Linux。<strong>Windows 支持就绪后会第一时间通知。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">要开始使用 Sakana Code，请登录你的 Sakana AI 账户或在 Sakana API 平台注册（Fugu Max v2 已配置为默认模型）。为帮助你探索，我们限时提供 <strong>$10 免费额度至 2027 年 1 月 31 日</strong>（用完即止，详见额度补充条款）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">macOS 下载：https://dl.code.sakana.ai/v1/darwin-aarch64/0.2.1/Sakana%20Code.app.tar.gz</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">CLI 安装命令：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">curl -fsSL https://dl.code.sakana.ai/cli/install.sh | sh</code></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Sakana Code and Fugu Max v2: Closing the Loop for Evolving Agents · <a href="/sakana-code-release/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[33分] Sakana AI 与日立制作所缔结战略联盟：聚焦网络安全与主权 AI</title>
     <link>/hitachi-sakanaai/</link>
     <guid isPermaLink="false">/hitachi-sakanaai</guid>
@@ -457,39 +527,6 @@ Step 257: 请 Gemini 2.5 Flash 验证配偶税额扣除的计算</code></pre>
 <p style="margin:0 0 13px 0;line-height:1.75;">本次评测结果为开发日本金融领域强力开源模型指明了若干方向：<strong>模型间性能差异的关键因素在于金融知识不足</strong>，这意味着不仅需扩大模型规模，更需思考如何通过训练数据或后训练让模型获取日本特有的法令、会计准则和金融实务知识。同时，工具使用缩小了模型间差距的事实也表明，<strong>检索和运用法令制度等外部知识的 Agent 设计是另一条有力路径</strong>。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">Sakana AI 表示将继续利用 JFinBench 开发中的洞察，推进面向日本金融领域的 AI 研发。团队也希望本次提出的构建流水线能成为各领域基准建设效率化的契机。数据集、代码和排行榜网站均已公开，欢迎使用。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：JFinBench: 最新の金融資格試験を用いた日本語金融ベンチマークの公開 · <a href="/jfinbench/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[40分] Sakana AI 聘请美国退役海军上将 Michael Rogers 与 CIA 前站长 Tom Moran 担任高级顾问</title>
-    <link>/michael-tom/</link>
-    <guid isPermaLink="false">/michael-tom</guid>
-    <pubDate>Tue, 10 Nov 2026 15:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">40 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>9</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一篇企业人事公告，核心信息量为零技术内容；但 Sakana AI 从纯 AI 研究向国防与网络安全方向扩张的战略信号值得关注，尤其在日本防务政策收紧的大背景下。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>人事布局信号：</strong> Sakana AI 正从学术研究型公司转型为兼具国防安全能力的 AI 企业——聘请 NSA 前局长级别顾问绝非普通公关行为</li><li style="margin:6px 0;line-height:1.65;"><strong>日本国防科技生态位：</strong> 在全球 AI 军事化趋势下，日本正在构建自己的「AI+国防」人才与机构网络，Sakana AI 试图占据这一独特生态位</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发有限但方向可追踪：</strong> 文章无技术细节、无产品路线、无量化数据，但其招聘方向（网络安全工程师、应用研究工程师）暗示了未来可能落地的产品线</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">人工智能正在成为决定国家安全格局的关键技术。为帮助日本应对这一变化，Sakana AI 今日宣布，美国海军退役上将 <strong>Michael Rogers</strong>——前美国国家安全局（NSA）局长兼美国网络司令部司令，以及美国中央情报局（CIA）前高级官员 <strong>Tom Moran</strong>，共同出任公司高级顾问。两位顾问将围绕两个核心方向为公司提供咨询：<strong>强化国防能力</strong>与<strong>强化网络安全</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Michael Rogers 海军上将（退役）</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Michael Rogers 在美国海军服役 <strong>37 年</strong>，长期战斗在军事行动、情报与网络安全的最前线。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">他专业方向为密码学，曾担任多个高级情报职务，包括美国印太司令部（INDOPACOM）情报主任（J2），此后出任美国舰队网络司令部／第十舰队指挥官等要职。<strong>2014 年至 2018 年，他同时担任 NSA 局长与美国网络司令部司令</strong>——一手执掌美国最大的情报机构，一手指挥负责保卫美军网络并执行全球网络作战的联合司令部，是网络领域罕见的兼具情报与作战指挥经验的专家。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">2018 年以四星上将军衔退役后，他自 2019 年起担任 Brunswick Group 高级顾问，就网络安全、地缘政治和危机管理提供咨询。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;AI 正在从根本上改变网络空间攻防两端对国家安全的基本假设。纵观我的职业生涯，我目睹了太多因机构未能跟上技术发展而产生的风险。Sakana AI 将世界级的研究能力与源自日本的独特方法论结合在一起。我期待将自己的经验贡献于网络安全与国防的强化工作。&quot;<br/>— Michael Rogers 海军上将（退役）</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Tom Moran——CIA 前站长</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Tom Moran 在 CIA 工作了近 <strong>30 年</strong>，长期在全球各地的一线执行情报行动。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">他先后 <strong>6 次担任站长（Chief of Station）</strong>，覆盖东亚、西欧、中东和非洲地区，并在华盛顿特区总部担任高级领导职务。作为 CIA 最高行政层——<strong>高级情报体系（Senior Intelligence Service）</strong> 的成员，他在 2023 年获得了 <strong>卓越职业情报勋章（Distinguished Career Intelligence Medal）</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">自 2024 年起，他还在加州大学伯克利分校高盛公共政策学院安全与治理研究所担任「情报项目」（Intelligence Project）主任，将自身的安全领域知识传递给下一代。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;情报工作中最关键的，是在有限时间内从海量信息中做出正确判断。AI 有潜力极大地增强这种能力。与此同时，可靠性和负责任的使用不可或缺。Sakana AI 正在用杰出的人才和创造性的思维来支持日本的国防与情报事业，我很荣幸能以顾问身份加入这一努力。&quot;<br/>— Tom Moran，CIA 前站长</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">关于 Sakana AI</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">自创立以来，Sakana AI 持续从日本国内外吸引顶尖人才前往东京工作。继今年 9 月 <strong>Jürgen Schmidhuber 博士</strong>加盟之后，此次又迎来了两位在国防与情报领域具有国际经验的顾问。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">根据公司的国防事业基本方针，Sakana AI 正在扩大其通过技术支撑日本国防与情报的前线团队。目前招聘的岗位包括：<strong>软件工程师、应用研究工程师、网络安全工程师、项目经理和技术编辑</strong>等多个方向。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：マイケル・ロジャース米退役海軍大将、トム・モラン元CIA支局長がSakana AIのシニアアドバイザーに就任 · <a href="/michael-tom/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
