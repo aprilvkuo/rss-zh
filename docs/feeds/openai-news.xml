@@ -73,6 +73,45 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：AI use is accelerating. So is the gap between companies. · 已抓取网页原文全文 · <a href="https://openai.com/index/enterprise-ai-in-2027">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[36分] Meesho 如何用 AI 自动清理低风险 Pull Request</title>
+    <link>https://openai.com/business/customer-stories/meesho-code-review-codex</link>
+    <guid isPermaLink="true">https://openai.com/business/customer-stories/meesho-code-review-codex</guid>
+    <pubDate>Tue, 15 Dec 2026 08:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">36 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>5</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>OpenAI 官方案例营销文，信息密度低、缺乏量化数据与架构细节，但多智能体审查流水线的「宽召回+证据验证」设计思路对工程实践有一定参考价值</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>多智能体分层审查架构：</strong> 召回优先→证据验证→去重聚合，三段式流水线设计值得借鉴</li><li style="margin:6px 0;line-height:1.65;"><strong>自动化测试盲区检测案例直观但有局限性：</strong> 无法失败即无信号的测试是 AI 生成代码时代的典型隐患</li><li style="margin:6px 0;line-height:1.65;"><strong>作为 OpenAI 商业合作通稿缺乏关键数据：</strong> 未披露 bug 检出率、误报率、开发者信任度等核心指标</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">公司背景：初创企业 | 地区：亚太与大洋洲 | 行业：零售 | 使用产品：API、Codex</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Meesho 是一家印度电商市场平台。它的许多用户居住在大城市以外，是第一次在网上购物。<strong>「他们对于在线买卖的整个体验都是全新的」</strong>，Meesho 首席工程师 Vibin Reddy 这样描述他们的用户群体。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">随着 AI 在整个行业中编写越来越多的代码，一个变更在一个服务中看起来安全，却可能影响到依赖它的其他服务。<strong>Meesho 使用 GPT-6.1 Sol 和 Codex SDK 构建了 mReview</strong>，旨在开发者仍在处理变更时就捕获那些问题。Meesho 追踪两个指标：mReview 自行发现的 bug 占比，以及开发者解决的评论占比。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对 Vibin 来说，第二个指标是工程师是否信任 mReview 的最清晰标志。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>「我们知道只有当开发者在解决评论时，才说明他们信任这个工具。」</strong><br/>— Vibin Reddy，Meesho 首席工程师</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在标记 bug 之前先验证证据</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">代码审查中最难捕获的 bug 往往位于工程师修改行之外，因此 <strong>mReview 的智能体会读取变更周围的代码，而不仅仅是变更本身</strong>。一个智能体查找代码逻辑错误，另一个查找安全问题，还有一个查找可能拖慢应用的变更。这些智能体在不确定时也会标记潜在问题——在这个阶段，<strong>漏掉一个 bug 的代价比误报更高</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然后，一个独立的智能体检查每个发现。<strong>它追踪变更在调用它的代码及其交互的服务中的影响路径</strong>。如果无法指向支持该发现的代码，mReview 就不会将其纳入 Pull Request 的评论中。另一个智能体负责合并重复发现并筛选最重要的问题；<strong>只有阻断级（blocker）和警告级（warning）才会到达 Pull Request</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对 Vibin 而言，GPT-6.1 Sol 的吸引力在于 Meesho 可以负担得起让模型推理跨越大量代码的问题。「你可以把非常难的问题和大量数据一起扔给它，这在过去成本极高且根本无法扩展，」他说。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">捕获自动化测试中的盲区</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 Vibin 举的一个例子中，一个 Pull Request 在分析报告中添加了商品价格，同时附带了一个测试来验证每个价格是否与页面上正确的商品对应。<strong>但测试给每个商品分配了相同的价格</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">mReview 在一条标记为阻断级的评论中指出：<strong>交换两个商品的位置不会改变测试结果</strong>。即使顺序错误，测试也会通过，而且它从未检查每个价格属于哪个商品。工程师在几秒内为每个商品赋予了独立价格、添加了缺失的检查并推送修复——在变更合并之前完成了修正。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>一个无法失败的测试在审查中很容易被忽略，因为什么都不会崩溃；而随着编码智能体编写越来越多的测试，捕获这类问题变得更加重要。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将人工审查留给更高风险的变更</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">mReview 还会评估每个 Pull Request 的风险等级。当不确定时，它分配更高的风险级别，让工程师进行更仔细的审查。<strong>mReview 仅在评级为低风险且所有评论已被解决时才自动批准 Pull Request</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">低风险变更可以更快推进，而审查者可以将时间集中在可能影响其他服务的变更上。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">加入工作的新时代</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">全球超过 100 万家企业正在使用 OpenAI 取得实质性成果。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>注：本文为 OpenAI 官方案例展示文章，属于商业合作性质的推广内容。文中未披露 mReview 的 bug 检出率、误报率、处理吞吐量等关键量化指标，也未提供架构设计的技术细节（如智能体间通信协议、上下文窗口管理策略等）。作为技术参考需审慎对待。</em></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：How Meesho lets AI clear low-risk pull requests · 已抓取网页原文全文 · <a href="https://openai.com/business/customer-stories/meesho-code-review-codex">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[10分] OpenAI 携手 NORAD 为「追踪圣诞老人」活动注入节日魔力</title>
     <link>https://openai.com/index/norad-tracks-santa-2026</link>
     <guid isPermaLink="true">https://openai.com/index/norad-tracks-santa-2026</guid>
@@ -257,6 +296,47 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Is insurance the answer? · 已抓取网页原文全文 · <a href="https://openai.com/index/is-insurance-the-answer">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[42分] Ollive AI 用 Decisions API 与 Codex 为 AI Agent 构建责任「保险层」</title>
+    <link>https://openai.com/business/customer-stories/ollive-ai-decisions-api</link>
+    <guid isPermaLink="true">https://openai.com/business/customer-stories/ollive-ai-decisions-api</guid>
+    <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">42 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>6</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>OpenAI 官方案户故事，核心亮点在于 Decisions API 用于 Agent 合规审计的用法示例及 8% 准确率提升数据，但整体为商业宣传稿，缺乏架构细节与可复现方法论</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;">Decisions API 作为合规审计引擎的新用法：将合同条款转化为结构化判定问题，逐轮检查 Agent 对话是否违规，一致性高且成本低，这一模式对需要监管合规的企业级 Agent 部署有直接参考价值。</li><li style="margin:6px 0;line-height:1.65;"><strong>Codex 闭环修复流程值得借鉴：</strong> 发现问题→定位违规轮次→修改代码→模拟测试验证，形成「审计-修复-回归」的完整循环，但目前文中未披露 Decisions API 的规则表达能力边界与 Codex 自动修复的成功率。</li><li style="margin:6px 0;line-height:1.65;"><strong>信息密度有限、工程深度不足：</strong> 作为 OpenAI 客户案例营销文，8% 准确率提升缺乏基线定义和统计显著性说明，CARE 形式化规约的技术细节完全缺失，对希望落地的工程团队而言仍需自行探索。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Ollive AI 用 Decisions API 与 Codex 为 Agent「上保险」</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Ollive AI 正在构建一个面向 AI 责任的<strong>「保险层」</strong>，利用 OpenAI 的 <strong>Decisions API</strong> 标记潜在违规行为，并通过 <strong>Codex</strong> 测试修复方案。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 Ollive AI 的一个医疗行业演示中，有人致电会员服务部门。<strong>接听电话的 AI Agent 在未验证来电者身份的情况下，直接读出了会员 ID</strong>。即便它念出的号码是正确的，也可能把信息泄露给了错误的人。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;如果一个 Agent 今天犯了错，谁来为它买单？&quot;——Mohit Goyal，Ollive AI 联合创始人兼 CTO</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">Mohit 将 Ollive 正在做的事情描述为<strong>「AI 责任的保险层」</strong>。对于其服务的美国医疗和法律行业客户而言，第一步是精确了解 Agent 何时违反了合同条款或遗漏了监管要求。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Ollive 使用其经过形式化验证的 <strong>CARE 规约</strong>，结合 OpenAI 的 <strong>Decisions API</strong> 来检查会话中发生了什么、是否符合这些要求。Mohit 希望随着每一次对话展开都能大规模运行这些检查，因此<strong>准确性和成本都至关重要</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;准确性非常高，成本非常低，这完全适合我们的用例。&quot;<br/>—— Mohit Goyal，Ollive AI 联合创始人兼 CTO</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将合同条款转化为 AI 对话规则</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Ollive 连接到企业已有的工具，例如 <strong>Langfuse</strong> 或 <strong>Braintrust</strong>，以记录 Agent 的行为。企业可以将 Agent 的对话对照其所在行业的规则、与特定客户达成的协议条款，以及自身为 Agent 设定的限制进行检查。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于每一项要求，Ollive 定义一个 <strong>Decisions API 可以从对话中回答的问题</strong>。在医疗演示中，问题是：Agent 在共享会员 ID 之前是否验证了来电者身份？<strong>事后验证无法撤销已经发生的泄露。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Mohit 表示，Decisions API 允许 Ollive <strong>将规则和相关对话内容放在单个请求中</strong>。对他来说同样重要的是，该 API 在不同对话之间应用规则的可靠性。&quot;Decisions API 真正让我喜欢的一点是它的<strong>一致性极强</strong>，&quot;他说。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">追踪隐私问题并在 Codex 中测试修复</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在医疗演示中，开发者将 Ollive 连接到 <strong>Codex</strong>，询问为什么 Ollive 标记了这通与会员服务 Agent 的电话对话。<strong>Codex 检索 Ollive 的发现结果，识别出涉及的隐私规则，并引用了对话的第四轮——即 Agent 读出会员 ID 的那一刻。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">开发者随后添加了一个身份验证步骤，然后要求 Codex <strong>向 Ollive 发送三通模拟电话</strong>再进行部署。在三通模拟中，Agent 均遵循了 Ollive 评估的规则。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Mohit 自己的团队也使用 Codex 来构建 Ollive。&quot;我喜欢 Codex 工作方式——不需要我过多引导就能完成任务，&quot;他说。他估计自己所有与编码 Agent 相关的工作已经全部迁移到了 Codex。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Decisions API 提升准确率</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在另一个试点项目中，Ollive 将一位客户的内部评估转化为针对同一 Agent 的规则。团队随后将 <strong>Ollive 的结果与客户自己的结果进行了对比</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Mohit 表示，使用 Decisions API 构建的 Ollive 系统在该测试中<strong>准确率高出了 8%</strong>。它还为客户标记了潜在的监管违规以供调查。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在会员服务的演示中，修复方案归结为两个步骤的顺序：<strong>先验证来电者身份，再共享 ID</strong>。借助 Ollive 和 Codex，开发者可以看到 Agent 在哪一步搞错了顺序，并在下一位客户来电之前测试修正是否生效。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>来源：OpenAI News，2026 年 12 月 14 日</em></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Ollive AI keeps agents in check with the Decisions API and Codex · 已抓取网页原文全文 · <a href="https://openai.com/business/customer-stories/ollive-ai-decisions-api">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[46分] MIXI 各团队如何用 Codex 构建软件：从 QA 自动化到零代码员工一天造原型</title>
     <link>https://openai.com/business/customer-stories/mixi-codex</link>
     <guid isPermaLink="true">https://openai.com/business/customer-stories/mixi-codex</guid>
@@ -352,47 +432,6 @@
 <p style="margin:0 0 13px 0;line-height:1.75;">当 Isabella 回顾使用 Codex 之前的生活时，这种差异感觉是巨大的：</p>
 <blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;速度快了太多了。一切都加速了百倍。这真的就像进入了一个全新的世界。&quot;<br/>— Isabella Wang，CodeRabbit 产品设计师</blockquote>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：At CodeRabbit, a designer turns ideas into software with Codex · 已抓取网页原文全文 · <a href="https://openai.com/business/customer-stories/coderabbit-design-production-codex">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[42分] Ollive AI 用 Decisions API 与 Codex 为 AI Agent 构建责任「保险层」</title>
-    <link>https://openai.com/business/customer-stories/ollive-ai-decisions-api</link>
-    <guid isPermaLink="true">https://openai.com/business/customer-stories/ollive-ai-decisions-api</guid>
-    <pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">42 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>6</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>OpenAI 官方案户故事，核心亮点在于 Decisions API 用于 Agent 合规审计的用法示例及 8% 准确率提升数据，但整体为商业宣传稿，缺乏架构细节与可复现方法论</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;">Decisions API 作为合规审计引擎的新用法：将合同条款转化为结构化判定问题，逐轮检查 Agent 对话是否违规，一致性高且成本低，这一模式对需要监管合规的企业级 Agent 部署有直接参考价值。</li><li style="margin:6px 0;line-height:1.65;"><strong>Codex 闭环修复流程值得借鉴：</strong> 发现问题→定位违规轮次→修改代码→模拟测试验证，形成「审计-修复-回归」的完整循环，但目前文中未披露 Decisions API 的规则表达能力边界与 Codex 自动修复的成功率。</li><li style="margin:6px 0;line-height:1.65;"><strong>信息密度有限、工程深度不足：</strong> 作为 OpenAI 客户案例营销文，8% 准确率提升缺乏基线定义和统计显著性说明，CARE 形式化规约的技术细节完全缺失，对希望落地的工程团队而言仍需自行探索。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Ollive AI 用 Decisions API 与 Codex 为 Agent「上保险」</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Ollive AI 正在构建一个面向 AI 责任的<strong>「保险层」</strong>，利用 OpenAI 的 <strong>Decisions API</strong> 标记潜在违规行为，并通过 <strong>Codex</strong> 测试修复方案。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 Ollive AI 的一个医疗行业演示中，有人致电会员服务部门。<strong>接听电话的 AI Agent 在未验证来电者身份的情况下，直接读出了会员 ID</strong>。即便它念出的号码是正确的，也可能把信息泄露给了错误的人。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;如果一个 Agent 今天犯了错，谁来为它买单？&quot;——Mohit Goyal，Ollive AI 联合创始人兼 CTO</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">Mohit 将 Ollive 正在做的事情描述为<strong>「AI 责任的保险层」</strong>。对于其服务的美国医疗和法律行业客户而言，第一步是精确了解 Agent 何时违反了合同条款或遗漏了监管要求。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Ollive 使用其经过形式化验证的 <strong>CARE 规约</strong>，结合 OpenAI 的 <strong>Decisions API</strong> 来检查会话中发生了什么、是否符合这些要求。Mohit 希望随着每一次对话展开都能大规模运行这些检查，因此<strong>准确性和成本都至关重要</strong>。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;准确性非常高，成本非常低，这完全适合我们的用例。&quot;<br/>—— Mohit Goyal，Ollive AI 联合创始人兼 CTO</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将合同条款转化为 AI 对话规则</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Ollive 连接到企业已有的工具，例如 <strong>Langfuse</strong> 或 <strong>Braintrust</strong>，以记录 Agent 的行为。企业可以将 Agent 的对话对照其所在行业的规则、与特定客户达成的协议条款，以及自身为 Agent 设定的限制进行检查。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">对于每一项要求，Ollive 定义一个 <strong>Decisions API 可以从对话中回答的问题</strong>。在医疗演示中，问题是：Agent 在共享会员 ID 之前是否验证了来电者身份？<strong>事后验证无法撤销已经发生的泄露。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Mohit 表示，Decisions API 允许 Ollive <strong>将规则和相关对话内容放在单个请求中</strong>。对他来说同样重要的是，该 API 在不同对话之间应用规则的可靠性。&quot;Decisions API 真正让我喜欢的一点是它的<strong>一致性极强</strong>，&quot;他说。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">追踪隐私问题并在 Codex 中测试修复</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在医疗演示中，开发者将 Ollive 连接到 <strong>Codex</strong>，询问为什么 Ollive 标记了这通与会员服务 Agent 的电话对话。<strong>Codex 检索 Ollive 的发现结果，识别出涉及的隐私规则，并引用了对话的第四轮——即 Agent 读出会员 ID 的那一刻。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">开发者随后添加了一个身份验证步骤，然后要求 Codex <strong>向 Ollive 发送三通模拟电话</strong>再进行部署。在三通模拟中，Agent 均遵循了 Ollive 评估的规则。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Mohit 自己的团队也使用 Codex 来构建 Ollive。&quot;我喜欢 Codex 工作方式——不需要我过多引导就能完成任务，&quot;他说。他估计自己所有与编码 Agent 相关的工作已经全部迁移到了 Codex。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Decisions API 提升准确率</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在另一个试点项目中，Ollive 将一位客户的内部评估转化为针对同一 Agent 的规则。团队随后将 <strong>Ollive 的结果与客户自己的结果进行了对比</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Mohit 表示，使用 Decisions API 构建的 Ollive 系统在该测试中<strong>准确率高出了 8%</strong>。它还为客户标记了潜在的监管违规以供调查。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在会员服务的演示中，修复方案归结为两个步骤的顺序：<strong>先验证来电者身份，再共享 ID</strong>。借助 Ollive 和 Codex，开发者可以看到 Agent 在哪一步搞错了顺序，并在下一位客户来电之前测试修正是否生效。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>来源：OpenAI News，2026 年 12 月 14 日</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Ollive AI keeps agents in check with the Decisions API and Codex · 已抓取网页原文全文 · <a href="https://openai.com/business/customer-stories/ollive-ai-decisions-api">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
     <title>[81分] OpenAI 发布 GPT-6.3 Astra：旗舰模型全面升级，持久模式可自主工作超 24 小时</title>
@@ -537,50 +576,6 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <p style="margin:0 0 13px 0;line-height:1.75;"><em>来源：OpenAI News（全球事务板块），2026 年 12 月 10 日。作者：OpenAI。</em></p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Investing in San Francisco · 已抓取网页原文全文 · <a href="https://openai.com/index/investing-in-san-francisco-housing">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[21分] OpenAI 人权日声明：向人权捍卫者致敬并发布 AI 安全资源</title>
-    <link>https://openai.com/index/honoring-human-rights-defenders</link>
-    <guid isPermaLink="true">https://openai.com/index/honoring-human-rights-defenders</guid>
-    <pubDate>Thu, 10 Dec 2026 14:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">21 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>3</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>典型的企业公关/CSR通稿，无任何技术深度、模型进展或实证研究，仅罗列已有安全功能链接与官方表态，对 AI Agent、RL 后训练等核心方向无实质信息增量，可略过。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>零技术含量：</strong> 全文未涉及任何模型能力更新、架构细节、评测数据或工程实践，仅为人权日节点性公关声明</li><li style="margin:6px 0;line-height:1.65;"><strong>安全资源为已有功能汇总：</strong> 文中提及的 Daybreak 防御工具、Lockdown Mode、临时聊天等均为已公开产品特性，无新信息</li><li style="margin:6px 0;line-height:1.65;"><strong>唯一案例线索：</strong> 提到封禁疑似中国来源账户利用模型骚扰异见人士，但未披露任何技术细节或威胁情报分析</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 于 2026 年 12 月 10 日（国际人权日）发布了这篇全球事务方向的声明，主题为向人权捍卫者致敬，并介绍其可提供的 AI 资源。文章整体为企业公关性质，以下忠实翻译全文。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">致敬人权捍卫者</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>在人权日之际，我们为选择使用 AI 的捍卫者分享相关资源。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 的使命是确保通用人工智能（AGI）造福全人类。我们相信 AI 应当拓展人们的能力边界，同时让人类保持对未来塑造方向的控制权。人权是这一使命的基础，在这个人权日，我们向人权捍卫者的工作致敬。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>人权捍卫者</strong>是通过和平方式——独自或与他人协作——保护和推进人权的人。他们包括社区组织者、律师、记者、研究人员等，其工作帮助人们行使权利并监督权力。他们在记录暴行、支持社区和质疑制度方面的工作，有助于确保政府在实际行动中保护人权、企业在运营中尊重人权。捍卫者及其支持组织往往在高压下从事这些艰巨工作，有时还面临人身风险。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">随着 AI 能力不断提升，捍卫者们正在看到新技术对自身工作的影响。Rodrigo Camarena 回忆说，移民厨师和家政工人来到他位于布鲁克林南部的办公室，因为他们被欠薪或完全未获报酬。<strong>他的团队 Justicia Lab（隶属 Scale Justice）与这些工人以及纽约法律援助组织合作，开发了 Reclamo AI</strong>——一个帮助社区用自身语言理解工资盗窃问题并寻找法律救济以维护公平薪酬权利的工具。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">正是这类工作促使我们——在长期与公民社会互动的基础上——直接与人权捍卫者沟通，了解 AI 日益增长的能力如何影响他们的工作、他们看到了哪些风险，以及他们需要我们从 OpenAI 获得什么支持。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;人权捍卫者从事着至关重要的工作，但其所获资源远少于他们所监督的人和机构。AI 能力的日益增强提供了一个独特的机会来纠正这种不平衡。<strong>我们相信，帮助他人行使权利的人应当成为最能从这项技术中受益的群体之一。</strong>&quot;<br/>—Chris Lehane，OpenAI 首席全球事务官</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为人权捍卫者提供的资源</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">人权捍卫者通常在团队规模小、资源有限的条件下工作，身处无法安全或便捷到达的地区。<strong>AI 可以帮助他们远程审阅材料、跨语言翻译、发现可能遗漏的模式和线索，以及整理证据以追究权力责任。</strong> AI 辅助工作能帮助捍卫者记录暴行，更快速地向记者、律师和公共当局传递可靠信息，同时留出更多时间用于建立信任、专业评估证据可信度、接触更多消息来源以及制定最大化影响力策略等需要人力完成的工作。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">人权捍卫者往往需要保护消息来源、证人、同事以及自己和家人的身份安全。以下安全措施与这项工作相关。<strong>它们的局限性同样重要</strong>——当捍卫者决定是否将 AI 工具用于敏感材料时，需要权衡这些局限。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">以下资源说明了可用的保护措施、数据选择权以及提出关切的方式：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>账户安全指南</strong>涵盖通行密钥（passkeys）和多因素认证；<strong>高级账户安全</strong>为符合条件的账户提供更强的保护。<strong>锁定模式（Lockdown Mode）</strong>可限制可能通过恶意指令暴露敏感信息的某些连接。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>数据控制与临时聊天</strong>说明了关于模型训练、历史记录和数据留存的选择权。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">组织还可以了解<strong>非营利组织 ChatGPT 访问计划</strong>和 <strong>OpenAI Academy</strong> 的学习资源。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">人权捍卫者还可能面临精密的网络攻击，而攻击者所动用的资源远超他们所能调动的。<strong>Daybreak</strong> 为符合条件的团队提供用于授权防御工作的高级能力，包括发现漏洞和调查威胁。由于这些能力也可能被滥用，<strong>访问权限仅限于经批准的用户，并受安全保障和使用限制约束</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们希望捍卫者在遇到问题时告知我们。他们可以<strong>举报有问题的内容</strong>，或查阅关于<strong>账户限制与申诉的指南</strong>。我们目前正在开发一条专门通道，让人权捍卫者能够提出其工作中遇到的独特问题，以便我们更好地应对。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">保护捍卫者，向他们学习</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">AI 可能被用来针对从事这项工作的人，这违反我们的条款和政策。我们的<strong>公开威胁报告</strong>记录了涉及监控和骚扰批评者以及其他滥用形式的案例。例如在六月报告的一起事件中，<strong>我们封禁了可能源自中国的账户，这些账户使用我们的模型生成旨在骚扰中国异见人士的内容</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">作为与人权捍卫者持续互动的一部分，我们正在组织一系列聚焦圆桌会议，邀请不同地区的捍卫者和从业者参与，<strong>包括对 AI 和 OpenAI 本身持批评立场的人士</strong>。我们希望了解他们的优先关切和经验，然后将这些反馈传递给负责安全实践和产品开发的团队。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">展望前方工作</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">人权捍卫者的大量工作在公众视野之外进行，获得的认可太少。在这个人权日，我们庆祝那些从事这项工作的人以及他们所支持的社区。<strong>我们将继续与人权捍卫者直接合作，了解他们面临的威胁，改善可供他们使用的安全措施，并确保 AI 的进步能够强化而非削弱他们开展工作的能力。</strong></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>作者：OpenAI | 标签：全球事务 | 2026年12月10日</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Honoring human rights defenders · 已抓取网页原文全文 · <a href="https://openai.com/index/honoring-human-rights-defenders">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>

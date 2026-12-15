@@ -7,6 +7,79 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/huggingface-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[70分] NVIDIA Kumo-Labs TLP：表格基础模型与 LLM 的融合，让大模型原生理解结构化数据</title>
+    <link>https://huggingface.co/blog/nvidia/nvidia-kumo-labs-tabular-language-prediction-model</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/nvidia/nvidia-kumo-labs-tabular-language-prediction-model</guid>
+    <pubDate>Tue, 15 Dec 2026 18:00:53 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">70 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>NVIDIA 提出将表格基础模型（TFM）作为新模态接入 LLM 的架构，思路清晰、实验扎实、代码开源可复现，但当前仅支持分类任务且依赖合成数据训练，距真正通用还有距离。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>架构核心：</strong> 把 TFM 当「视觉编码器」用——LLaVA 式投影器将表格语义压缩为少量 token，彻底绕开上下文窗口瓶颈</li><li style="margin:6px 0;line-height:1.65;"><strong>WorldSCM 合成对齐语料：</strong> 用世界知识感知的结构因果模型生成训练数据，让描述文本真正携带表外信息，迫使模型学会融合两种证据源</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发与局限：</strong> 低样本场景下 TLP 比纯 TFM 节省 32-126 倍标注行、推理快 15 倍；但目前仅限分类（≤10 类），回归与生成任务尚未覆盖</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">亮点概述（TL;DR）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>NVIDIA Kumo-Labs Tabular Language Prediction（TLP）</strong> 是一个多模态大语言模型，它使用 NVIDIA KumoTabular——一个表格基础模型（TFM）编码器——来对表格数据进行预测。该模型接受一张表格以及描述其列、内容和预测任务的文本，将这些描述与 LLM 预训练阶段学到的知识相结合以指导预测。在我们的评估中，提供相关描述<strong>减少了实现准确预测所需的示例行数</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Kumo-Labs TLP 仅在合成数据上预训练，通过开源库以 <strong>OpenMDW-1.1 许可证</strong>发布，可用于商业用途。作为 NVIDIA Kumo Structured 模型集合的一部分，该研究模型已在 Hugging Face 上公开发布，模型代码可在 GitHub 获取。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">模型代码：https://github.com/NVIDIA/structured-data-models</li><li style="margin:5px 0;line-height:1.7;">模型权重：https://huggingface.co/nvidia/Kumo-Labs-Tabular-Language-Predictor</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么表格数据能为 LLM 解锁新能力</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">世界上大量的运营数据存储于表格中：<strong>支付记录、理赔单、订单和病历</strong>。从这些数据中进行预测往往依赖于表格之外的知识。例如，一位欺诈分析师在查看来自新商户的四笔已标注支付时，还知道每个字段记录的是什么、哪些模式暗示欺诈，以及银行上周更改了哪条规则。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">尽管表格运营数据丰富，<strong>LLM 在对大型表格进行推理方面仍然力不从心</strong>。为了摄入表格数据，行必须被&quot;文本化&quot;——即转换为文本格式。这个过程可能模糊结构并迅速消耗上下文窗口。调用分析库的 Agent 方法可能有效，但无法很好地扩展到批量预测。然而，在少量示例下，LLM 已被证明是强大的上下文学习者和预测器。文本输入允许领域专家直接在提示中表达他们的知识——此前数据科学家需要针对每个用例将这些知识转化为模型假设或特征。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">与此同时，<strong>TFM（表格基础模型）已经改变了表格数据科学的格局</strong>，正如 LLM 改变了自然语言处理一样。当 TFM 在开箱即用的情况下匹配或超越特定任务模型的性能时，它们可以减少从零开始训练和特征工程的需求。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">一个自然的问题随之而来：<strong>我们能否将 TFM 的优势与 LLM 的优势结合起来？</strong> Kumo-Labs TLP 正是对这一问题的回答。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Kumo-Labs TLP 如何工作</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">受视觉-语言模型（VLM，如 LLaVA）的启发，<strong>Kumo-Labs TLP 将表格视为 LLM 的一种新输入模态</strong>。TFM 读取已标注的行以及查询行。我们发布的模型使用 <strong>NVIDIA KumoTabular 作为 TFM，NVIDIA Nemotron 3 Nano 作为 LLM</strong>。一个小型的训练投影器（projector）随后将 TFM 对查询行的表示映射到 LLM 的 token 嵌入空间中，形成少量 token。<strong>无论 TFM 读取多少行，这些 token 在 LLM 上下文中占据的比例始终相同</strong>。这使得 Kumo-Labs TLP 能够从远超序列化能力的表格中学习：我们计时测试中的 <strong>71,000 行表格</strong>如果以文本形式表示将超过 <strong>2100 万 token</strong>，约为 Nemotron 3 Nano 的 262K token 上下文窗口的 <strong>80 倍</strong>，是撰写时前沿 LLM 上下文窗口的 <strong>20 倍</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">提示的其余部分是普通文本：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">表格描述；</li><li style="margin:5px 0;line-height:1.7;">每列的名称和注释；</li><li style="margin:5px 0;line-height:1.7;">查询行的值；</li><li style="margin:5px 0;line-height:1.7;">类别列表，每个类别映射到一个答案字母。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">LLM 用单个字母回答，其对这些字母的概率分布成为 TLP 的类别概率。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在训练期间，<strong>TFM 和 LLM 都使用低秩适配器（LoRA）进行微调</strong>，而投影器则完全训练。Kumo-Labs TLP 还学习跨表格共享的<strong>软提示 token</strong>：表格描述后四个、每列之后四个。训练语料将表格与描述、研究发现和标注规则配对，以教会模型如何权衡来自行的证据与提供的文本——包括文本何时应该覆盖数据中的模式。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Kumo-Labs TLP 的训练方式</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了获得最佳结果，LLM 和 Kumo-Labs TFM 需要被训练为协同工作。LLM 通常没有在需要对表格数据进行统计分析的数据上训练过，而 TFM 在去除语义的数据上训练。为了对齐两者，我们创建了一个<strong>合成对齐语料</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">与 Kumo Tabular 的训练数据一样，数据从<strong>结构因果模型（SCM）</strong>中采样。为了添加语义知识，模式（schema）由 LLM 编写，确保引入的相关性反映世界知识。这与随机生成的 SCM（RandomSCM）不同——由于模式具有世界知识感知能力，我们创造了自定义类型的结构因果模型：<strong>WorldSCM</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，相关上下文并不仅仅体现在列名和类别名称中。<strong>大多数相关知识以用户指令、任务描述和上下文文档的形式出现</strong>。利用 LLM，我们为每个生成的训练表格创建丰富的描述。我们通过多种方式实现描述的相关性：让 LLM 访问 SCM、访问更大的数据样本，或在训练和测试数据之间人为引入标注偏移。在所有这些情况下，<strong>描述文本包含仅凭表格无法获得的信息</strong>，从而训练 Kumo-Labs TLP 模型结合两种信息源。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们在超过 <strong>100 万个生成示例</strong>上训练模型 <strong>10,000 步</strong>，训练数据将随代码一起发布。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">性能评估</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们将 Kumo-Labs TLP 与其组件 TFM 和 LLM 在 <strong>31 个数据集</strong>上进行对比评估，这些数据集来自流行的表格基准测试 <strong>TabArena、BeyondArena 和 STRABLE</strong>，设计用于最多 8 个类别的分类，支持最多 <strong>8192 行上下文</strong>。对于每个表格，我们以 Agent 方式创建提示，提供基于基准测试已发表来源的文本描述。提示经过工程优化，以最小化在未参与实验的留出验证集上的预测误差。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>二分类结果：</strong> 在低上下文行数下——即少量已标注行时——Kumo-Labs TLP 在 AUROC（越高越好）上优于 TFM 和 LLM 两者，展示了文本知识&quot;替代&quot;缺失标注样本的能力。具体而言，<strong>TFM 需要 64-256 行上下文才能达到 TLP 仅用 2 行的性能</strong>。总体而言，在低上下文规模下，TLP 相比 TFM 的 AUROC 提升高达 <strong>22%</strong>，相比 LLM 提升 <strong>12%</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在高上下文规模下，LLM 因上下文耗尽而性能严重下降，远低于 TFM——这正是<strong>表格基础模型大放异彩之处</strong>。Kumo-Labs TLP 保持领先或与组件 TFM 持平，随着行数增加差距缩小。我们推测在高上下文规模下，这些基准数据集中的统计模式已经包含了我们工程化提示所涵盖的所有信息。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>多分类结果：</strong> 在多分类数据集上，我们测量负对数似然（越低越好）。这里呈现类似的故事，不同之处在于 <strong>LLM 性能在每个上下文规模下都低于 TFM</strong>；尽管如此，Kumo-Labs TLP 相比两者都保持显著优势，随上下文增加与 TFM 的差距缩小。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>推理运行时对比：</strong> TFM 的运行时是严格下界，因为它是 Kumo-Labs TLP 架构的一个子集。在少量行数时，LLM 的前向传播主导推理运行时成本；但由于 Kumo-Labs TLP 的提示长度不随行数增加，它大致保持恒定，直到在更高上下文规模下接近 TFM 的推理运行时。在 LLM 仍可运行的最大上下文规模下，<strong>Kumo-Labs TLP 展示了 15 倍更快的推理速度</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">局限性</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Kumo-Labs TLP <strong>仅针对分类任务训练</strong>，最多支持 <strong>10 个目标类别</strong>。</li><li style="margin:5px 0;line-height:1.7;">为了让模型在预测任务上表现良好，<strong>必须提供表格和列的文本描述</strong>。</li><li style="margin:5px 0;line-height:1.7;">在训练和主要结果中，Kumo-Labs TLP 在表格上下文行中看到每个类别至少 1 个示例；论文中展示了一个关于未见类别预测的案例研究，表明该架构在未来研究中具有潜力。</li><li style="margin:5px 0;line-height:1.7;">与表格相伴的文本受到底层 LLM 相同的上下文限制——对于 Nemotron 3 Nano，即 <strong>262K token</strong>。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">快速开始</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Kumo-Labs TLP 通过 NVIDIA 最近发布的 GPU 原生库 <strong>structured-data-models</strong> 运行。该库在首次使用时从 Hub 下载权重，并提供预处理、提示构建、模型推理以及基准测试代码和论文中测量的描述。以下代码展示了模型在经典鸢尾花数据集上的运行：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import sdm # structured-data-models
+
+table = sdm.TableTensor.from_pandas(
+    df=df, # iris dataset with species in a &#x27;target&#x27; column.
+    stypes=sdm.infer_stypes(df, overrides={&quot;target&quot;: &quot;categorical&quot;}),
+    device=device,
+)
+model = sdm.models.kumo.KumoLabsTLP(device=device)
+
+probs = model(
+    x_context=table[:15].drop_columns(&quot;target&quot;),
+    y_context=table[:15, &quot;target&quot;],
+    x_query=table[15:47].drop_columns(&quot;target&quot;),
+    description=&quot;Flower measurements of iris plants&quot;,
+    column_descriptions={
+        &quot;sepal length (cm)&quot;: &quot;Length of the sepal in centimeters&quot;,
+        &quot;sepal width (cm)&quot;: &quot;Width of the sepal in centimeters&quot;,
+        &quot;petal length (cm)&quot;: &quot;Length of the petal in centimeters&quot;,
+        &quot;petal width (cm)&quot;: &quot;Width of the petal in centimeters&quot;,
+        &quot;target&quot;: &quot;Iris species&quot;,
+    }
+)</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">致谢</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这项工作是与斯坦福 InfoLab 的 <strong>Vignesh Kothapalli</strong> 和 <strong>Rishabh Ranjan</strong> 合作完成的。感谢他们的贡献。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：NVIDIA Kumo-Labs Tabular Language Prediction Model Brings Tabular In-Context Learning to LLMs · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/nvidia/nvidia-kumo-labs-tabular-language-prediction-model">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[70分] Ash：8 GB Jetson 驱动真实机械臂，纯仿真数据习得操作技能</title>
     <link>https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm</link>
     <guid isPermaLink="true">https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm</guid>
@@ -131,6 +204,222 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <p style="margin:0 0 13px 0;line-height:1.75;"><em>本文基于 IBM Research 团队发表于 NeurIPS 2026 的研究工作，作者包括 Matthew Peroni、Vadim Sheinin、Daby Sow 和 Nicholas Fuller。</em></p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Building Robust and Domain-Adapted Tabular Foundation Models · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/ibm-research/rad-tfm">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[65分] Diffusers.js 发布：在浏览器本地运行扩散模型生成图像、视频与音乐</title>
+    <link>https://huggingface.co/blog/diffusersjs</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/diffusersjs</guid>
+    <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">65 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>10</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Hugging Face 生态向浏览器端的自然延伸，工程质量高、API 设计成熟，但与 AI Agent/RL/RSI 核心方向关联较弱，更多是推理部署侧的基础设施补齐</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>浏览器端扩散模型推理进入实用阶段：</strong> 257个WebGPU优化内核+多格式直加载（safetensors/GGUF/NF4/MLX），Diffusers.js在M4 Max上与PyTorch MPS后端性能持平甚至略优，证明浏览器端大模型生成已具备生产可行性</li><li style="margin:6px 0;line-height:1.65;"><strong>API 设计哲学高度成熟：</strong> 从Python Diffusers到JavaScript几乎1:1映射（from_pretrained、LoRA加载、调度器替换、CPU offload），大幅降低开发者迁移成本，且种子可复现性保证与PyTorch一致</li><li style="margin:6px 0;line-height:1.65;">实践启发——量化+少步LoRA是浏览器端的关键组合拳：DMD2 LoRA将Ideogram 4.6从12步压至2步、CausVid将Wan视频生成压至4步，使得数秒内完成生成成为可能，这套「蒸馏LoRA+WebGPU内核」的模式值得其他端侧部署参考</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天我们发布 <strong>Diffusers.js</strong>——一个 JavaScript 库，让你在浏览器中本地运行最先进（SOTA）的扩散模型。你可以用它生成、编辑和放大图像，制作短视频，甚至创作歌曲——全部在你的 GPU 上通过自定义 WebGPU 内核完成。<strong>没有服务器，没有 API 密钥</strong>，你的提示词和生成结果不会离开你的设备。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">快速概览</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>八大模型家族本地运行</strong>：图像方面有 Qwen-Image 2.1、FLUX.3 Klein、Ideogram 4.6、DreamLite、Bonsai Image 和 Kandinsky ImageSR 2.0；视频方面有 Wan 2.1；音乐方面有 ACE-Step 1.5。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>JavaScript 中的 Diffusers API</strong>：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">from_pretrained</code>、LoRA、调度器（scheduler）、CPU offload，以及与 PyTorch 匹配的带种子生成器。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>无需格式转换步骤</strong>：模型直接从 Hugging Face Hub 加载，使用作者发布的原始格式（safetensors、GGUF、MLX，甚至 bitsandbytes NF4）。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>快速</strong>：运行在 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">@huggingface/kernels</code> 上——我们优化的 WebGPU 内核。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>开源</strong>：代码位于 huggingface/diffusers.js。如果你在用编码 Agent 构建项目？可以把它的 AGENTS.md 指向仓库，该文件也随 npm 包一起发布。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从 Transformers.js 到 Diffusers.js</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们在 2023 年 2 月发布了 <strong>Transformers.js</strong>，将 🤗 Transformers 带入 Web 端。仅在 2026 年 10 月，它在 npm 上的下载量就超过了 <strong>2450 万次</strong>。Diffusers 一直位列下一个目标，但当时技术条件尚不成熟：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">扩散模型体积庞大；</li><li style="margin:5px 0;line-height:1.7;">每个模型在运行前都需要转换为另一种格式；</li><li style="margin:5px 0;line-height:1.7;">浏览器可用的 GPU 代码远不够快，无法胜任单张图像的生成工作。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">现在情况已经改变。我们最近发布了 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">@huggingface/kernels</code>：<strong>Hub 上经过真实设备测试和基准验证的优化 WebGPU 内核</strong>。随着今天的发布，内核数量达到 <strong>257 个</strong>，Diffusers.js 构建在其之上。每个模型都直接用 JavaScript 实现，因此 Diffusers.js 读取与 Python 相同的 checkpoint 文件，并通过这些内核在你的 GPU 上运行。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">快速开始</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">从 npm 安装预览版：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>npm install @huggingface/diffusers@preview</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">或者在没有打包器的页面中，通过 CDN（如 jsDelivr）导入：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>&lt;script type=&quot;module&quot;&gt;
+import { DiffusionPipeline, Generator } from &quot;https://cdn.jsdelivr.net/npm/@huggingface/diffusers@0.0.1-preview.1&quot;;
+&lt;/script&gt;</code></pre>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Diffusers.js 目前处于预览阶段，API 可能会在版本间发生变化。建议锁定你构建所依赖的确切版本（例如使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--save-exact</code>）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">Diffusers.js 需要支持 <strong>WebGPU</strong> 的浏览器。目前推荐使用 Chrome 或 Edge（或其他基于 Chromium 的浏览器），但大多数主流浏览器应该都已支持 WebGPU。首次运行会下载模型权重（通常为数 GB），并缓存供后续访问使用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为获得最佳性能，建议启用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">chrome://flags/#enable-unsafe-webgpu</code>。它会开启实验性 WebGPU 特性（如 <strong>subgroup matrices</strong>），我们最快的内核会用到这些特性。没有它一切照常工作，只是速度较慢。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果你用过 Python 中的 🤗 Diffusers，你已经知道怎么用它了：用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">from_pretrained</code> 加载 checkpoint，然后调用 pipeline。以下示例使用 Bonsai Image 生成图像并显示在页面上：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import { DiffusionPipeline, Generator } from &quot;@huggingface/diffusers&quot;;
+
+const model_id = &quot;prism-ml/bonsai-image-ternary-4B-mlx-2bit&quot;;
+
+// 在下载任何东西之前，先检查当前浏览器和GPU是否能运行该模型。
+const { ok, reason } = await DiffusionPipeline.checkAvailability(model_id);
+if (!ok) throw new Error(reason);
+
+const pipe = await DiffusionPipeline.from_pretrained(model_id);
+const { images } = await pipe({
+  prompt: &quot;An icy Bonsai tree, in a rainy forest with snowy mountains in the background, photo realistic&quot;,
+  height: 1024,
+  width: 1024,
+  num_inference_steps: 4,
+  generator: new Generator().manual_seed(0),
+});
+
+// 显示结果，或用 `await images[0].save(&quot;icy-bonsai.png&quot;)` 下载。
+document.querySelector(&quot;img&quot;).src = URL.createObjectURL(await images[0].toBlob());</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">几个需要注意的点：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>每个 pipeline 一次只能运行一个生成任务</strong>，所以在启动下一个之前需要 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">await</code> 当前调用。</li><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">await pipe.dispose()</code> 在你完成后释放 GPU 内存。</li><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">DiffusionPipeline</code> 会自动为 checkpoint 选择合适的 pipeline 类。直接导入该类（如 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">Flux2KleinPipeline</code>）可以让打包器排除其他不需要的部分。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从 Python 迁移过来</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">调用方式几乎相同，只需遵循几条规则：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">关键字参数变成一个 options 对象；</li><li style="margin:5px 0;line-height:1.7;">所有加载或运行操作都需要 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">await</code>；</li><li style="margin:5px 0;line-height:1.7;">名称保持 Python 的拼写方式。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">| Diffusers (Python) | Diffusers.js |<br/>|---|---|<br/>| <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">pipe = WanPipeline.from_pretrained(model_id, torch_dtype=torch.bfloat16)</code> | <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">const pipe = await WanPipeline.from_pretrained(model_id, { dtype: &quot;bfloat16&quot; })</code> |<br/>| <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">frames = pipe(prompt=prompt, num_frames=33).frames[0]</code> | <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">const { frames } = await pipe({ prompt, num_frames: 33 })</code> |<br/>| <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">generator=torch.Generator().manual_seed(0)</code> | <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">generator: new Generator().manual_seed(0)</code> |<br/>| <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">pipe.load_lora_weights(repo_id, weight_name=name)</code> | <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">await pipe.load_lora_weights(repo_id, { weight_name: name })</code> |<br/>| <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">pipe.scheduler = Scheduler.from_config(pipe.scheduler.config, shift=1)</code> | <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">pipe.scheduler = Scheduler.from_config(pipe.scheduler.config, { shift: 1 })</code> |<br/>| <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">pipe.enable_model_cpu_offload()</code> | <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">pipe.enable_model_cpu_offload()</code> |<br/>| <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">export_to_video(frames, &quot;video.mp4&quot;, fps=16)</code> | <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">await export_to_video(frames[0], &quot;video.mp4&quot;, 16)</code> |</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">你能构建什么</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">第一个版本包含一组我们精心挑选和测试过的模型：<strong>在 checkpoint 被列出之前，我们会将浏览器中的带种子运行与 Python Diffusers pipeline 进行对比</strong>。每个模型都链接到 Diffusers.js 默认加载的 Hub 仓库。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 模型 | 任务 | 默认仓库 | 格式 | 下载量 | 许可证 |<br/>|---|---|---|---|---|---|<br/>| Qwen-Image 2.1 | 文生图、图像编辑 | unsloth/Qwen-Image-2.1-Turbo-GGUF | GGUF | 9.3 GB | Qwen research |<br/>| FLUX.3 Klein | 文生图 | unsloth/flux-3-image-klein-GGUF | GGUF | 13.1 GB | FLUX Kommunity License |<br/>| Ideogram 4.6 | 文生图 | ideogram-ai/Ideogram-4.6-dev-nf4 | bitsandbytes NF4 | 9.7 GB | 非商业（gated） |<br/>| DreamLite | 文生图 | carlofkl/DreamLite-mobile | safetensors | 3.6 GB | CC BY-NC 4.0 |<br/>| Bonsai Image | 文生图 | prism-ml/bonsai-image-ternary-4B-mlx-2bit | MLX 2-bit | 3.9 GB | Apache 2.0 |<br/>| Kandinsky ImageSR 2.0 | 放大（2×、4×） | kandinskylab/Kandinsky-ImageSR-2.0-GGUF | GGUF | 4.4 GB | MIT |<br/>| Wan 2.1 1.3B | 文生视频 | Wan-AI/Wan2.1-T2V-1.3B-Diffusers | safetensors + GGUF | 6.7 GB | Apache 2.0 |<br/>| ACE-Step 1.5 XL Turbo | 文生音乐 | ACE-Music/acestep-v15-xl-turbo-diffusers | safetensors | 10.8 GB | MIT |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">库导出的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">SUPPORTED_MODELS</code> 列出了每个受支持的仓库，包括这些模型的其他版本（如 Qwen-Image 2.1 base 和 Bonsai Image 1-bit）、它们的 LoRA，以及一个用于快速 Qwen-Image 预览的微型 autoencoder。下面每个示例都使用了种子，因此会生成与展示相同的图像、视频或歌曲。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Qwen-Image 2.1</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Qwen-Image 2.1 可以从提示词生成图像，也可以编辑或合并你提供的图片——在提示词中用「Picture 1」「Picture 2」等来引用它们。<strong>Turbo 是其 8 步版本</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">以下示例展示了该模型生成的教育化学海报（使用了 Qwen-Image 2.1 Turbo 模型卡中的 prompt）。代码片段如下：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import { Generator, QwenImage21Pipeline } from &quot;@huggingface/diffusers&quot;;
+
+// 对于 base 模型，使用 &quot;unsloth/Qwen-Image-2.1-GGUF&quot;（参见下面的 LoRA 示例）。
+// 通过 { gguf_file: &quot;qwen-image-2.1-turbo-Q3_K_M.gguf&quot; } 选择更小或更大的量化。
+const pipe = await QwenImage21Pipeline.from_pretrained(&quot;unsloth/Qwen-Image-2.1-Turbo-GGUF&quot;);
+
+// 模型卡中的海报 prompt（极长，此处省略完整内容）
+const { images } = await pipe({
+  prompt,
+  height: 2528,
+  width: 1696,
+  generator: new Generator().manual_seed(0),
+});</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">FLUX.3 Klein</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">FLUX.3 Klein 来自 Black Forest Labs，是一个蒸馏的文生图模型。它通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ModularPipeline</code> 加载——与 Diffusers 中的方式相同。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">示例提示词：&quot;A quiet street in Kyoto in autumn, red maple leaves, wooden houses, soft evening light, film photo&quot;</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import { Generator, ModularPipeline } from &quot;@huggingface/diffusers&quot;;
+
+const pipe = await ModularPipeline.from_pretrained(&quot;unsloth/flux-3-image-klein-GGUF&quot;);
+await pipe.load_components();
+
+const [image] = await pipe({
+  prompt: &quot;A quiet street in Kyoto in autumn, red maple leaves, wooden houses, soft evening light, film photo&quot;,
+  generator: new Generator().manual_seed(0),
+  output: &quot;images&quot;,
+});</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Ideogram 4.6</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Ideogram 4.6 是本次发布中最大的模型</strong>。它运行在 Ideogram 发布的 4-bit NF4 checkpoint 上。默认生成 2048×2048；1024×1024 快得多，而 <strong>DMD2 LoRA 将其从 12 步降至 2 步</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">该模型是 gated 的，因此你需要在 Hub 上登录并接受其许可协议，然后传入 Hugging Face access token。如果你在构建 demo，请在页面加载后请求 token（例如通过密码字段），<strong>切勿硬编码或打包到 bundle 中</strong>。</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import { Generator, Ideogram46Pipeline } from &quot;@huggingface/diffusers&quot;;
+
+const pipe = await Ideogram46Pipeline.from_pretrained(&quot;ideogram-ai/Ideogram-4.6-dev-nf4&quot;, {
+  token: tokenInput.value, // 用户自己的 token，在运行时输入
+});
+const { images } = await pipe({
+  prompt: &quot;A neon sign that reads &#x27;Open Late&#x27; in the window of a rainy diner at night&quot;,
+  height: 1024,
+  width: 1024,
+  generator: new Generator().manual_seed(0),
+});</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">要使用 2 步生成，加载 DMD2 LoRA（非商业许可）并传入 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">num_inference_steps: 2</code>：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>await pipe.load_lora_weights(&quot;linoyts/Ideogram-4.6-dev-DMD2-2steps&quot;);</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">DreamLite</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">DreamLite 是一个轻量级文生图模型。它只需 <strong>4 步</strong>即可生成 1024×1024 图像。</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import { DreamLiteMobilePipeline, Generator } from &quot;@huggingface/diffusers&quot;;
+
+const pipe = await DreamLiteMobilePipeline.from_pretrained(&quot;carlofkl/DreamLite-mobile&quot;);
+const { images } = await pipe({
+  prompt: &quot;A lighthouse on a cliff at dusk, oil painting&quot;,
+  generator: new Generator().manual_seed(0),
+});</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Kandinsky ImageSR 2.0</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Kandinsky ImageSR 2.0 可以单步将图片放大 <strong>2× 或 4×</strong>，或在原始尺寸下进行清理。<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">creativity</code> 参数（0 到 8）控制它可添加多少新细节。</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import { ModularPipeline } from &quot;@huggingface/diffusers&quot;;
+
+const pipe = await ModularPipeline.from_pretrained(&quot;kandinskylab/Kandinsky-ImageSR-2.0-GGUF&quot;);
+await pipe.load_components({ dtype: &quot;bfloat16&quot; }); // 与 Diffusers 一致；在 WebGPU 上以 float16 运行
+
+const [upscaled] = await pipe({ image: picture, upscale_factor: 4, creativity: 4 });</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Wan 2.1</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Wan 2.1 将提示词转化为最长 5 秒的视频</strong>，帧率为 16 fps。CausVid LoRA 将其降至 4 步，使浏览器生成变得可行。注意该 LoRA 仅限非商业使用。没有它的话，需使用约 30 步并设置 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">guidance_scale: 5</code>。</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import { Generator, WanPipeline, export_to_video } from &quot;@huggingface/diffusers&quot;;
+
+const pipe = await WanPipeline.from_pretrained(&quot;Wan-AI/Wan2.1-T2V-1.3B-Diffusers&quot;);
+await pipe.load_lora_weights(&quot;Kijai/WanVideo_comfy&quot;); // CausVid
+
+const { frames } = await pipe({
+  prompt: &quot;A red fox trots from left to right across fresh snow in a quiet birch forest...&quot;,
+  height: 480,
+  width: 832,
+  num_frames: 81, // 5秒；更小的尺寸或更少的帧数更快
+  num_inference_steps: 4,
+  guidance_scale: 1,
+  generator: new Generator().manual_seed(0),
+});
+
+const video = await export_to_video(frames[0], undefined, 16); // MP4 Blob
+document.querySelector(&quot;video&quot;).src = URL.createObjectURL(video);</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">ACE-Step 1.5</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>ACE-Step 1.5 XL Turbo 根据描述和歌词创作歌曲</strong>，输出 48 kHz 立体声音频。<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">[Verse]</code>、<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">[Chorus]</code> 等段落标签组织歌词结构，<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">vocal_language</code> 设置演唱语言。</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import { AceStepPipeline, Generator } from &quot;@huggingface/diffusers&quot;;
+
+const pipe = await AceStepPipeline.from_pretrained(&quot;ACE-Music/acestep-v15-xl-turbo-diffusers&quot;);
+const { audios } = await pipe({
+  prompt: &quot;Intimate indie folk ballad, fingerpicked acoustic guitar, warm male vocals, gentle waltz feel&quot;,
+  lyrics: &quot;[Verse]\nThe kettle hums a quiet tune\nYour coat still hangs beside the door\n\n[Chorus]\nSo leave the porch light on for me&quot;,
+  audio_duration: 60,
+  bpm: 76,
+  keyscale: &quot;D major&quot;,
+  generator: new Generator().manual_seed(0),
+});
+
+document.querySelector(&quot;audio&quot;).src = URL.createObjectURL(audios[0].toBlob()); // WAV</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">性能基准测试</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们在配备 <strong>Apple M4 Max</strong> 的 MacBook Pro 上，对每个模型计时了一个去噪步骤——分别在 Diffusers.js 和 Python Diffusers（PyTorch 2.14，MPS 后端）中运行在同一 GPU 上。乘以步数即可估算去噪总时长。<strong>高于 1× 的加速比意味着 Diffusers.js 更快</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 模型 | 单步内容 | Diffusers.js¹ | PyTorch² | 加速比 |<br/>|---|---|---|---|---|<br/>| Qwen-Image 2.1 Turbo | 1024×1024 图像 | 5.77 s | 6.56 s | <strong>1.14×</strong> |<br/>| FLUX.3 Klein | 1024×1024 图像 | 3.56 s | 4.20 s | <strong>1.18×</strong> |<br/>| DreamLite | 1024×1024 图像 | 276 ms | 280 ms | 1.01× |<br/>| Kandinsky ImageSR 2.0 | 1024×1024 tile | 3.77 s | 3.83 s | 1.02× |<br/>| Wan 2.1 + CausVid LoRA | 33帧 480×832 | 6.63 s | 6.63 s | 1.00× |<br/>| ACE-Step 1.5 XL Turbo | 60秒歌曲 | 593 ms | 599 ms | 1.01× |<br/>| Bonsai Image | 1024×1024 图像 | 2.76 s | n/a³ | n/a |<br/>| Ideogram 4.6 | 1024×1024 图像 | 9.09 s | n/a³ | n/a |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">¹ 启用了 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">enable-unsafe-webgpu</code> 的实验性 WebGPU 特性，允许最快内核使用 subgroup matrices。Diffusers.js 运行在 Dawn（Chrome 的 WebGPU 实现）上。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">² 两端运行相同权重：GGUF 文件（Qwen-Image 和 FLUX.3 为 4-bit，Kandinsky 为 8-bit）、DreamLite 和 ACE-Step 的 bfloat16 checkpoint、Wan 的 float16 checkpoint。<strong>除 Wan 外，PyTorch 以 bfloat16 计算，Diffusers.js 以 float32 计算</strong>，因为 WebGPU 目前不支持 bfloat16。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">³ 没有使用相同权重的 PyTorch 运行：Python Diffusers 无法加载 Bonsai Image 的 2-bit MLX 权重，Ideogram 4.6 的 NF4 权重只能在 Ideogram 自己的代码中运行（CUDA 或 ROCm）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于每次运行，我们跳过第一步并取剩余步骤的中位数时间。这排除了模型加载、shader 编译、prompt 编码和解码的时间。对于 Qwen-Image、Kandinsky 和 Wan，我们以两种顺序分别运行两个后端，并对每个后端取两次中位数的平均值。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>细微差异可能落在运行间变化范围内</strong>。在 Wan 上，Diffusers.js 每步耗时 6.61s 和 6.65s，PyTorch 为 6.72s 和 6.55s——每个后端在两次对比中各快一次。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">功能特性</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Diffusers.js 支持 Diffusers 中对浏览器应用最重要的部分。API 参考文档记录了每个选项。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>LoRA 适配器</strong>：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">load_lora_weights</code> 从 Hub 加载适配器，<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">set_adapters</code> 设置其强度。<strong>少步 LoRA 让大模型在浏览器中变得实用</strong>。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>CPU offload</strong>：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">enable_model_cpu_offload()</code> 每次只在 GPU 上保留一个组件（text encoder、denoiser 或 decoder），适用于内存较小的设备。<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">_exclude_from_cpu_offload</code> 可保持指定组件始终在 GPU 上。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>可复现种子</strong>：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">new Generator().manual_seed(42)</code> 产生与 PyTorch CPU generator 相同的初始噪声，<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">new Generator(&quot;mps&quot;)</code> 匹配 Apple 的 MPS 后端。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>实时预览</strong>：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">callback_on_step_end</code> 在每步后给你 latents，<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">pipe.decode_latents</code> 将它们转为图像——使用微型 autoencoder <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">madebyollin/taeqi2_1</code> 代价极低。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>进度与取消</strong>：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">progress_callback</code> 报告下载、加载和每个去噪步骤；传入 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">AbortSignal</code> 作为 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">signal</code> 可在步骤间停止调用。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>模块化 pipeline</strong>：每个模型也可以通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ModularPipeline</code> 加载——Diffusers 更新的、可组合的 API。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>更多功能</strong>：可通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">from_config</code> 替换的调度器，以及 Wan 的 first-block cache（跳过变化极小的步骤中的工作）。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">示例：Qwen-Image 配合 DMD2 LoRA 两步生成</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这将 Qwen-Image 2.1 base 模型变成一个<strong>两步生成器和编辑器</strong>，使用 LoRA 训练时的调度器。这里它把 Qwen-Image 2.1 Turbo 模型卡中的一张草图变成照片：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import { FlowMatchEulerDiscreteScheduler, Generator, QwenImage21Pipeline } from &quot;@huggingface/diffusers&quot;;
+
+const pipe = await QwenImage21Pipeline.from_pretrained(&quot;unsloth/Qwen-Image-2.1-GGUF&quot;);
+await pipe.load_lora_weights(&quot;linoyts/Qwen-Image-2.1-DMD2-2steps&quot;, {
+  weight_name: &quot;pytorch_lora_weights_v1_5.safetensors&quot;,
+  adapter_name: &quot;dmd2&quot;,
+});
+pipe.scheduler = FlowMatchEulerDiscreteScheduler.from_config(pipe.scheduler.config, {
+  use_dynamic_shifting: false,
+  shift: 1,
+  shift_terminal: null,
+});
+
+// 图片可以是任何 ImageData，或 pipeline 返回的图像。
+const response = await fetch(&quot;https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo/resolve/main/assets/turbo-boat-input.png&quot;);
+const bitmap = await createImageBitmap(await response.blob());
+const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext(&quot;2d&quot;);
+context.drawImage(bitmap, 0, 0);
+const sketch = context.getImageData(0, 0, bitmap.width, bitmap.height);
+
+const { images } = await pipe({
+  prompt: &quot;Create a photorealistic photograph of the motor yacht from the input sketch...&quot;,
+  image: sketch,
+  generator: new Generator().manual_seed(0),
+});</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">总结与意义</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Diffusers.js 的发布标志着几个重要趋势：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第一，浏览器端 AI 推理已进入「多模态生成」时代</strong>。从 Transformers.js 只做文本模型推理，到现在覆盖图像、视频、音乐三大生成模态，Web 端 AI 应用的边界被大幅拓宽。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第二，性能已不是瓶颈</strong>。在 M4 Max 上，Diffusers.js 不仅不逊于 PyTorch MPS 后端，在 Qwen-Image 和 FLUX.3 上甚至实现了 14%-18% 的加速。这意味着对于大多数生成任务（尤其是配合少步 LoRA），浏览器端的体验已经接近甚至超越原生 Python 环境。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第三，隐私与去中心化是真实卖点</strong>。无需服务器、无 API key、数据不离开设备——这对于注重隐私的用户和企业场景有明确吸引力。当然，数 GB 的模型下载量和消费级 GPU 的算力限制仍然是实际部署的约束。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">从工程角度看，Hugging Face 选择<strong>不做格式转换、直接复用 Python checkpoint + WebGPU 原生内核</strong>的路线非常聪明：既避免了维护多套模型权重的成本，又确保了与社区生态（Hub 上数十万个模型）的完全兼容。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Introducing Diffusers.js: local image, video and music generation in your browser · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/diffusersjs">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
     <title>[56分] Phonon 再缩小：开源三款 12MB 到 22MB 的文本转语音模型</title>
@@ -410,66 +699,6 @@ hf s3ream s3://&lt;public-bucket&gt;/&lt;prefix&gt;/ hf://buckets/&lt;namespace&
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">然后用自己的 Bucket 复制一个小文件夹，加上 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--max-cost</code>，再处理整个 Bucket。</li><li style="margin:5px 0;line-height:1.7;">代码和文档采用 Apache-2.0 许可：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">github.com/glutamatt/hf-s3ream</code>。从用户指南开始。</li><li style="margin:5px 0;line-height:1.7;">Bug、问题、想法：GitHub issues。</li></ul>
 <p style="margin:0 0 13px 0;line-height:1.75;">感谢 Daniel van Strien、Lucain Pouget 和 Malte Ostendorff。他们每人添加了各自需要的功能：公开源、目标路径和 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--skip-existing</code>。也感谢 Xet 团队的 Rajat Arya 在存储端的工作和对测试的反馈，这些塑造了 fleet 规则。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Petabyte-scale streaming copy from Amazon S3 to Hugging Face Buckets · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/hf-s3ream">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[65分] Nemotron 模型背后的开放数据全景解读</title>
-    <link>https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models</guid>
-    <pubDate>Thu, 10 Dec 2026 19:15:09 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">65 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>11</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>NVIDIA 官方披露 Nemotron 系列训练数据的构成与发布策略，提供了具体的数据集规模、合成数据生成管线与 RL 环境细节，但整体偏企业宣传口径，技术深度有限，评论区对「开放」的质疑颇具价值。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>合成数据生成是核心杠杆：</strong> Nemotron 使用 DeepSeek、Qwen、Mistral 等开源教师模型大规模生成训练样本，经结构检查→自动验证→定向过滤三层管线清洗后发布，这套管线本身具有工程参考价值</li><li style="margin:6px 0;line-height:1.65;"><strong>RL 后训练数据的发布粒度值得关注：</strong> 仅 3 Ultra 就公开了约 33.8 万条 prompt 的七个 RL blend，覆盖指令遵循、工具调用、软件工程与数学，为社区复现 RL 训练提供了实际材料</li><li style="margin:6px 0;line-height:1.65;"><strong>「开放」的边界与争议：</strong> 评论区指出合成数据继承了教师模型的不透明来源，且未提及版权审查，说明当前行业对「开放训练数据」的定义仍缺乏共识</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">探索 Nemotron 3 与 3.5 系列模型背后的已发布训练数据、构建方式以及在 Hugging Face 上的获取路径。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">TL;DR</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Nemotron 是业界最开放的模型家族之一</strong>，Nemotron 3 Nano、3 Super、3 Ultra 和 3.5 Super VL 在 Artificial Analysis 开放度指数上均获得 <strong>83/100</strong> 分。</li><li style="margin:5px 0;line-height:1.7;">在 Mozilla 2026 年 9 月对 16 个知名开源模型发布的审查中，Nemotron 被识别为<strong>唯一提供任何训练数据的模型家族</strong>。</li><li style="margin:5px 0;line-height:1.7;">NVIDIA 在合成数据生成方面的投入使其能够<strong>大规模创建并发布高质量训练数据</strong>。</li><li style="margin:5px 0;line-height:1.7;">可在 Hugging Face 上探索 Nemotron 3 和 3.5 背后的预训练与后训练数据集，每张 NVIDIA 数据集卡片均标明其协助训练的模型。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">可构建的开放数据</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Nemotron 建立在开源社区多年贡献的基础之上——从 Common Crawl 等网络语料到开源代码，再到帮助生成合成训练数据的模型。NVIDIA 对这些数据进行<strong>策展、丰富和验证</strong>，并将其中许多数据集与模型及训练配方一同发布，使他人能够在其工作基础上继续构建。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">独立评估反映了 NVIDIA 对开放性的承诺。Nemotron 3 Nano、3 Super、3 Ultra 和 3.5 Super VL 在 <strong>Artificial Analysis 开放度指数</strong>上均获得 83/100 分，该指数评估模型可用性、训练数据访问权限以及模型构建过程的透明度。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>训练数据是尤为关键的差异化因素。</strong> 在 Mozilla 2026 年 9 月发布的《开源 AI 现状》报告中，Mozilla 审查了 16 个值得关注的开源模型发布，将 Nemotron 识别为唯一提供部分训练数据的模型家族。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">所发布的数据集代表用于训练 Nemotron 模型数据的<strong>一个子集</strong>。对于图像数据，NVIDIA 发布标注信息并指向源图像的指针。随着该系列从 Nemotron 3 Nano、3 Super、3 Ultra 扩展到 Nemotron 3.5 模型，已发布数据的可导航性得到了提升。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">NVIDIA 计划在五年内投资 <strong>260 亿美元</strong>，其中大部分将支持开放模型开发。随着 Nemotron 家族的成长，NVIDIA 旨在向社区提供更多底层训练数据。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">在本文涵盖的七个 Nemotron 3 和 3.5 模型中，训练所使用的 <strong>72 个 Hugging Face 数据集已公开发布</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">各训练阶段发布的内容</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">预训练（Pretraining）</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">预训练教会模型语言、代码和世界知识。<strong>Nemotron 3 Nano 和 3 Super 在约 25 万亿 token 上训练，3 Ultra 则在约 20 万亿 token 上训练。</strong> 已发布的语料库包括：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Nemotron-CC</strong>：从 Common Crawl 中过滤的英文网络文本，占 3 Ultra 混合数据中 <strong>9.1 万亿 token</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>Nemotron-Pretraining-Code</strong>：精选 GitHub 代码加合成代码。</li><li style="margin:5px 0;line-height:1.7;"><strong>Nemotron-CC-Math</strong>：数学语料。</li><li style="margin:5px 0;line-height:1.7;">以及面向 STEM 推理、科学编码和法律的专用数据集。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">其中部分数据为合成数据，例如经过改写或翻译的网页内容，以及数学解答和法律文本等领域材料。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">后训练（Post-training）</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">后训练在模型基础知识之上发展特定能力和行为。NVIDIA 使用的两种主要技术是<strong>监督微调（SFT）</strong>和<strong>强化学习（RL）</strong>。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">监督微调（SFT）</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">SFT 使用示例对话和解决方案，教会预训练模型遵循指令、逐步推理和使用工具。NVIDIA 已发布涵盖以下领域的 SFT 数据集：聊天与指令遵循、数学、科学、代码与软件工程、Agent 工具使用、安全以及多语言应用，汇总在 Hugging Face 的 <strong>Nemotron-Post-Training</strong> 合集中。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这些数据的<strong>大部分为合成数据</strong>——从精选来源获取 prompt，由强大的开源教师模型撰写答案，再经过过滤和验证。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">强化学习（RL）</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 RL 中，模型在可自动验证的任务上练习——例如代码的单元测试、数学的已知答案以及工具调用的 schema 检查——并从评分中学习。由于模型在 RL 过程中生成响应或采取行动，因此发布的数据是 <strong>prompt 集合与环境配置</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">对于 Nemotron 3 Nano、3 Super、3 Ultra 和 3.5 Lightning，NVIDIA 发布了每个模型的 <strong>RL 训练混合方案</strong>，基于 <strong>NeMo Gym</strong> 构建。仅 3 Ultra 的七个公开混合方案就包含约 <strong>338,000 条 prompt</strong>，其中约四分之一用于指令遵循训练，其余大部分覆盖工具使用、软件工程、数学和编码。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">合成数据的使用方式</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">NVIDIA 大规模生成高质量合成数据的能力是其能够分享如此多训练数据的原因之一。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>合成数据生成使 NVIDIA 能够创建针对性的训练样本</strong>——例如逐步数学解答或多轮工具使用示例——而无需完全依赖手动收集和标注的数据。它也为组织提供了在不暴露敏感或专有源记录的情况下共享有用训练数据的机会。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">NVIDIA 使用一系列开源模型生成合成训练数据，包括 <strong>DeepSeek、GLM、gpt-oss、Kimi、Mistral、phi-4、Qwen</strong> 以及 NVIDIA 自己的 Nemotron 模型。<strong>没有 Nemotron 模型从这些生成模型的权重出发构建。</strong> Nemotron 3.5 Bolt E4B 基于 Google 的 Gemma 模型。生成模型在数据集卡片、模型卡片和技术报告中均有记录。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">三层质量检查管线</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在生成的样本用于训练之前，需经过三类检查：</p>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>结构检查</strong>：丢弃格式错误的样本，过滤器移除重复推理内容。</li><li style="margin:5px 0;line-height:1.7;"><strong>自动验证</strong>：包括编译器、数值检查和语言识别，捕获错误或损坏的输出。</li><li style="margin:5px 0;line-height:1.7;"><strong>定向过滤</strong>：标记并移除与特定政治实体一致或 promoting 民族主义叙事的输出。NVIDIA 表示在审查已发布数据的过程中持续改进这些过滤器。</li></ol>
-<p style="margin:0 0 13px 0;line-height:1.75;">这些检查同样运行于聊天数据。数据集卡片标明了生成每个聊天数据集的模型，任何人都可以检查数据并反馈发现。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">开放数据集的教育价值</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">开放的开源数据集也是教育资源。通过分享训练数据并记录创建方式，NVIDIA 为开发者提供了可学习、实验和构建的实际示例。NVIDIA 希望这能帮助更多组织开发自己的合成数据能力，并为不断增长的开放训练数据公共池做出贡献。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">开始使用 Nemotron 构建</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在 Hugging Face 上探索开放的 Nemotron 模型、预训练和后训练数据集以及训练配方。每张 NVIDIA 数据集卡片均标明其协助训练的 Nemotron 模型，以及创建信息和许可证。</li><li style="margin:5px 0;line-height:1.7;">使用 <strong>NVIDIA NeMo Data Designer</strong> 生成自己的合成训练数据，使用 <strong>NeMo Gym</strong> 构建强化学习环境。</li><li style="margin:5px 0;line-height:1.7;">访问 Nemotron 开发者页面获取技术资源，并在 NVIDIA Developer Forum 和 Discord 上与开发者社区交流。</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评论区值得关注的质疑</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">一位 Hugging Face 社区用户（BarraHome）提出了尖锐的批评，值得转述：</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;指出教师模型的名字并不能解决溯源问题，只是把它推后了一步。gpt-oss、phi-4、Mistral、Qwen、DeepSeek、Kimi 以及 NVIDIA 自己早期的 Nemotron 模型，它们的数据从未被完全披露，因此这些「开放」合成数据继承了不透明的起源。它是他人数据的衍生输出，而非干净或原始数据。&quot;</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">该评论还指出文章<strong>未提及版权清理或法律审查</strong>，且按文中自述仅为训练所用数据的子集。考虑到 NVIDIA 已面临 Nazemian v. NVIDIA 关于 NeMo 中 Books3 的诉讼，「查看数据集卡片」并不构成溯源保证。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这一质疑揭示了当前行业对「开放训练数据」概念的核心张力：<strong>合成数据的「透明度」究竟应该追溯到哪一层？</strong> 发布最终产物与发布完整可验证的数据谱系之间存在巨大鸿沟。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：The Open Data Behind Nemotron Models · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
     <title>[57分] 用 Google Cloud TPU 训练下一代 Olmo：72.6B MoE 模型与混合注意力架构的工程实践</title>
@@ -808,128 +1037,6 @@ tts.save(&quot;annyeong.wav&quot;, &quot;안녕하세요, 저는 포논이에요
   url = {https://huggingface.co/blog/evaleval-eu-ai-office}
 }</code></pre>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Open, Standardized Reporting for the EU AI Office’s Harmful Manipulation Evaluations · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/evaleval-eu-ai-office">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[62分] 在联想 ThinkStation PGX（NVIDIA GB10）上用小型语言模型 24 小时能构建什么</title>
-    <link>https://huggingface.co/blog/Dharma-AI/lenovo-nvidia-hackathon-thinkstation-pgx</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/Dharma-AI/lenovo-nvidia-hackathon-thinkstation-pgx</guid>
-    <pubDate>Wed, 09 Dec 2026 19:14:53 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">62 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>11</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>9</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>来自真实黑客松的一手工程报告，量化数据扎实（合成测试 98.5% vs 真实流量 68.0% 的诚实差距、持续学习一夜拉升至 87.6%），但整体属于企业合规场景的方案展示，非范式级突破。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>合成-真实分布漂移是核心教训：</strong> 决策模型合成测试 98.5% 准确率，真实流量骤降至 68.0%，持续学习一夜恢复至 87.6%，揭示生产部署不能依赖合成数据</li><li style="margin:6px 0;line-height:1.65;"><strong>小模型做关键决策的工程可行性：</strong> 600M 决策模型 + 2B 匿名化器 + 专用 OCR 在单台 128GB 桌面机上同时服务四模型并训练两个影子学习器，证明专业化小模型可承担安全边界的基础角色</li><li style="margin:6px 0;line-height:1.65;"><strong>GPU 调度与持续学习的实时抢占架构：</strong> Nemotron 作为空闲教师模型，用户请求到达时教师被抢占释放槽位，前缀缓存使恢复代价极低，实现了推理与训练的时分复用</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Dharma 是联想和 NVIDIA 为其黑客松挑选的初创公司之一。在那里，他们在一台 ThinkStation PGX 上训练了两个模型、量化了两个、同时服务了四个，并让其中两个整夜持续学习。以下是架构设计、训练运行、持续学习循环、实测数据，以及仍然存在的不不足之处。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">11 月 28 日和 29 日，Dharma 的五名成员在联想工厂度过了一个周末，参加由联想和 NVIDIA 举办的黑客松。任务要求是在 ThinkStation PGX 上构建一些东西——<strong>联想基于 NVIDIA GB10 Grace Blackwell 芯片的桌面工作站，配备 128 GB 统一内存</strong>——并将硬件推到极限。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">他们两天都在解决一个受监管行业企业反复提出的问题：<strong>让员工使用他们已经依赖的 AI 助手，同时不让敏感公司信息随每条提示泄露出去。</strong> 对于一家大公司而言，这些信息就是其竞争优势——专有研究、技术诀窍、产品设计、定价模型和客户合同。这些花费数年建立起来，是公司区别于市场对手的核心。一旦这些数据到达第三方 API，公司就不再控制存储位置、谁能读取、或是否最终进入他人的训练数据。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在这两天里，在那块 GB10 上，他们训练了两个模型、量化了两个、同时为推理服务了四个模型，并建立了两个持续学习循环，整夜更新了训练模型四次。以下是设计方案、在机器上测量的数据，以及那些数据尚未达到理想状态的环节。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">助手已经存在于公司内部</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">生成式 AI 已经成为日常工作的一部分，包括那些明令禁止它的公司。Gartner 在 2025 年 3 月至 5 月对 302 位网络安全负责人进行的调查中，<strong>69% 的组织怀疑或有证据表明员工在使用公司禁止的公共 GenAI 工具</strong>。Gartner 还预测，到 2030 年，超过 40% 的企业将面临由这种未授权使用引起的安全或合规事件。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">禁止工具并没有阻止使用。没有边界的情况下，敏感信息已经在流失——没有任何控制和记录。大多数公司还需要解决的是：当人们使用外部 AI 时，什么信息跨越了边界，由谁来判定。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么 PII 过滤器不够用</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">通常的做法是在提示发出之前过滤掉个人数据。他们针对准备的演示文档测试了这个思路，发现它在三个地方失效。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>知识产权没有 CPF（个人标识符）</strong>。产品配方、源代码、路线图或研发数据不携带任何个人标识符。他们的一份演示文档——一份包含 1.95 亿雷亚尔收购上限、12.4% 价格调整和 140 个职位削减的董事会会议纪要——<strong>包含零个人数据实体</strong>。完美的 PII 过滤器会原封不动地放行。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>机密信息不是个人数据</strong>。数据库密码、API 密钥、AWS 密钥和 JWT 令牌需要不同的规则。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>有时任务依赖于数据本身</strong>。验证 CPF 是否有效需要真实的 CPF。占位符如 [CPF_1] 没有校验位。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">关于什么信息可以离开的决策不能仅依赖个人数据。它必须考虑<strong>内容是什么以及任务需要什么</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">策略：三级主权体系</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">每个来自公司内任何人的请求，都在 PGX 上被逐页分类为三个保密级别之一。级别取决于使内容敏感的原因。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">前两个级别的分界线在于使内容敏感的因素。一张 PIX（巴西即时支付系统）收据敏感是因为携带的姓名、CPF 和账号，去掉这些后任务仍然有意义。一份投标书敏感是因为其中的数字，而<strong>那些数字本身就是任务</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">系统采用<strong>失败即关闭</strong>设计。如果匿名化器或占位符保管库宕机，什么都不会离开。如果本地模型宕机，用户收到错误提示，绝不会静默回退到云端。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">单台机器上的完整流程</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">一切都在公司内部的一台 ThinkStation PGX 上运行。外部模型在其外部，只能看到占位符。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">请求从 Claude 到达——员工已经在工作的前端界面——附带指令和附件：PDF、照片、Word、CSV 或 Excel。</li><li style="margin:5px 0;line-height:1.7;"><strong>DharmaOCR V2</strong> 在 PGX 上读取 PDF 和图片附件。</li><li style="margin:5px 0;line-height:1.7;"><strong>第一次决策调用分类敏感度</strong>：不敏感、可匿名化或不可匿名化。不可匿名化直接进入本地模型。如果请求的任何一页不可匿名化，<strong>整个请求留在本地</strong>。</li><li style="margin:5px 0;line-height:1.7;">可匿名化内容经过匿名化器，将敏感值替换为占位符。不敏感内容跳过此步骤。</li><li style="margin:5px 0;line-height:1.7;"><strong>第二次决策调用评估复杂度</strong>：简单、中等或复杂。在自动模式下，简单留在 PGX 上的 Nemotron，中等发往 Claude Sonnet，复杂发往 Claude Opus。</li><li style="margin:5px 0;line-height:1.7;">答案返回后，PGX 将占位符替换为来自<strong>从不离开机器的保管库</strong>中的真实值。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">每个决策都被记录，用于审计和下一轮训练。第二次决策也是一个<strong>成本决策</strong>：简单工作永远不花 API 调用的钱，中等工作为 Sonnet 付费，只有复杂工作才为 Opus 付费。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">网关内部</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">网关是 PGX 上的一个 FastAPI 服务，使用 Anthropic Messages 格式通信。助手的客户端指向它就像指向模型端点一样，因此对员工来说完全无感。路由规则可以用几行代码表示：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>pages = ocr(attachments)  # DharmaOCR V2, local
-levels = [decisor.sensitivity(p) for p in pages]  # N, A or X, per page
-
-if X in levels:
-    route = LOCAL  # one page is enough: the whole request stays
-else:
-    if A in levels:
-        text = anonymize(text)  # values -&gt; placeholders, map -&gt; vault
-    c = decisor.complexity(instruction, text)  # A, B or C, on anonymized text
-    route = {A: LOCAL, B: SONNET, C: OPUS}[c]  # Auto mode
-
-answer = deanonymize(call(route, text))  # vault lookup on PGX
-log(decision)</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">四个实现细节值得关注：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>敏感度逐页判定，路由按请求决定。</strong> N 为不敏感，A 为可匿名化，X 为不可匿名化。复杂度仅对可能离开的请求评估，运行在匿名化文本上。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>保管库是 PGX 上持久化的 Redis 实例。</strong> 它保存占位符与真实值之间的映射。恢复答案中的值只需 1-2 毫秒。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>对话是增量的。</strong> 客户端随每条消息重新发送完整历史。网关不重复 OCR，只匿名化新增部分。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>其他客户端也可以使用。</strong> 网关已经包含 OpenAI 格式的转换桩，这是接入 Codex 等工具的路径。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">三个小型模型，各司其职</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">整个边界由三个专门化模型支撑，每个为一个步骤构建，旁边还有一个更大的本地模型负责生成答案。其中两个在黑客松期间在 PGX 上训练。第三个——他们的 OCR——来自已有研究成果的下一个版本。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">DharmaOCR V2：为葡萄牙语定制的词表</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在已发布的巴西文档基准测试中，<strong>DharmaOCR 得分 0.925，而 Claude Opus 4.6（他们测试的最佳通用模型）得分 0.833</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">通用模型将词表分散在数十种语言上。通过 VocabX，他们为巴西文档的葡萄牙语重建了分词器，分两步：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>删除葡萄牙语从不使用的部分。</strong> 语料库有 2.97 亿字符，一半法律文本一半通用巴西葡萄牙语。删除从未出现的书写系统后，原始 Qwen 词表从 248,320 缩减到 145,863 个 token。从剩余部分中保留语料库上最有用的 72,000 个子词，每个保留其原始嵌入向量。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>合并葡萄牙语中重复出现的部分。</strong> 他们在五个层级（词、短语、从句、n-gram 和结构）中挖掘出 10,827 个宏，每个分配一个单独 token。法律引文 &quot;nos termos do art. 42, parágrafo único, da Lei nº 8.078/1990&quot; 从 28 个 token 缩减到 17 个。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>最终词表为 83,831 个 token，仅为原始词表的三分之一。</strong> DharmaOCR V2 的训练分三个阶段：只更新新嵌入向量的预热、SFT、以及掩码 DPO 阶段（用于对抗文本退化的偏好训练）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">更小的输出词表缩小了嵌入层和输出层，宏缩短了解码器需要生成的序列，因此模型每步做更少的工作，每页需要更少的步骤。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">NVFP4 量化：硬件驱动的选择</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">PGX 基于 NVIDIA GB10 Grace Blackwell 超级芯片构建。其 Blackwell GPU 拥有<strong>第五代 Tensor Core，可在硬件中运行 NVFP4</strong>——从块缩放到 4-bit 矩阵运算。相比 FP8，NVFP4 将模型内存减少约 1.8 倍，NVIDIA 报告在 DeepSeek-R1 上精度损失不超过 1%。GB10 在此格式下达到峰值算力，<strong>最高 1 petaFLOP 稀疏 FP4</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在每台机器所有进程共享同一 128 GB 内存的环境中，这种节省决定了能同时容纳多少模型。因此，他们在黑客松期间将 DharmaOCR V2 量化为 NVFP4。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">匿名化器：2B 参数，19 个标签</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">匿名化器是 <strong>Qwen3.5-2B 配合 rank-16 LoRA</strong>，训练为仅返回每个敏感值及其标签。占位符由代码构建而非模型，因此模型无需在长文档中计数或保持一致性。19 个标签遵循 LGPD（巴西数据保护法）和 ANPD（国家数据保护局）指南：人名、CPF、银行账户、PIX 密钥、地址、健康数据、机密等。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">他们在活动期间在 PGX 上训练：<strong>7,695 个文档，2 个 epoch，68 分钟，GB10 上内存峰值 10.95 GB。</strong> 训练数据结合公开数据集和自有生成器的文档。合成数据示例：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>输入: &quot;Pague a Marina Tavares, CPF 946.580.982-96&quot;
-模型: [{&quot;valor&quot;: &quot;Marina Tavares&quot;, &quot;tipo&quot;: &quot;PESSOA&quot;}, ...]
-输出: &quot;Pague a [PESSOA_hash], CPF [CPF_hash]&quot;</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">他们在 11 月 28 日在 PGX 自己的 vLLM 上评估了完整流水线（模型 + 输出验证 + 正则表达式），使用五个固定样本集。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">最后一列是评判安全边界应依据的指标。<strong>实体级召回率 96.2%</strong> 听起来接近完成，但机密集有长文档，每篇包含 10-20 个实体，<strong>漏掉一个就足以泄露整篇文档。在该集上 15% 的文档存在泄漏。</strong> 凭证是这个模型最难的案例，也是黑客松后留待解决的问题。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">模型在 1,313 个文档上返回有效 JSON 的比例为 100%。他们也将其量化为 NVFP4：缩小到 2.8 GB，召回率损失约一个百分点。由于有 128 GB 可用内存，他们以未量化形式服务，因为<strong>在这里漏掉一个实体比节省的内存更重要</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">决策模型：输出概率而非文本</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">决策模型是 <strong>d1-600M 的微调</strong>。它不生成文本。它读取指令和内容，为每个选项返回概率，零输出 token——这就是为什么一次决策只需约 60 毫秒。每个请求进行两类本地调用：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>敏感度</strong>，逐页，基于指令和页面内容：不敏感、可匿名化或不可匿名化。</li><li style="margin:5px 0;line-height:1.7;"><strong>复杂度</strong>，逐请求，基于指令和匿名化文本：简单、中等或复杂。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">在活动期间，他们生成了包含 3,000 个带指令文档的合成数据集，分两个模块对应两次调用。训练使用 2,403 个文档，3 个 epoch、726 步，学习率在主干上为 2e-5，分类头上为 1e-4，<strong>在 PGX 上 51.4 分钟完成</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">留出测试集包含 298 个合成文档、481 页和 137 个请求。<strong>页面级敏感度达到 98.5% 准确率和 98.3% 宏 F1</strong>，复杂率达到 98.5% 准确率，0.7% 的请求被低估。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">敏感内容的精确率为 100%，模型没有误报。所有 7 个错误都在另一个方向——<strong>允许某些内容离开</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这才是安全边界中真正重要的错误。在 93 个不可匿名化页面中，5 个未被识别：2 个会作为占位符离开，3 个以明文离开。这也是来自同一生成器的合成数据上的测试。在使用演示文档的端到端轮次中，<strong>模型将机密内容作为可匿名化放行了</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">实验室 98.5%，现场 68.0%，次日早晨 87.6%</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">决策模型在合成测试上得分 98.5%，在真实流量上得分 68.0%。<strong>一夜的持续学习将其提升至 87.6%，无需人工标注，无需停止服务。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">下降是预期之中的。决策模型从一个对服务上下文一无所知的合成通用数据集出发，而真实请求看起来不同。数据集是在黑客松期间构建的：<strong>前沿模型从简短提示生成，几乎没有上下文，没有人工审核。</strong> 在黑客松之外，他们会使用更健壮的合成数据生成方法来使数据集更接近真实流量，并人工审核选定案例以保持一致性。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">即使使用了这些技术，生产中的模型仍然会遇到偏离合成数据、甚至偏离过去真实数据的分布漂移。这就是他们<strong>从第一天起就在边界内嵌入持续学习</strong>的原因，而不是留到后续阶段。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">他们建立了两个循环，一个对应活动上训练的每个模型（匿名化器和决策模型）。当需求低时，Nemotron 成为匿名化器和决策模型的教师，使用随时间通过 PGX 的请求。每个循环有四个部分：一个裁判、一个影子学习器、一个触发器和一个门控。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">裁判：仅在空闲时工作的教师</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Nemotron 审查匿名化器和决策模型的日志调用。对匿名化器，它对每个提取项给出判定（正确、多余、或值正确但标签错误）并列出遗漏项，通过多次遍历达成共识。对决策模型，它选择它认为正确的选项。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">裁判与真实用户共享 vLLM 服务器，因此<strong>必须可抢占</strong>。Nemotron 以四个请求槽位运行，裁判一次使用一个请求槽位。一个 worker 轮询服务器的 /metrics 端点。当用户请求出现在本地路由时，worker 关闭裁判连接，vLLM 中止生成并释放槽位，worker 保留部分输出。之后从断点恢复，<strong>前缀缓存使恢复代价极低</strong>。用户永远不会排在裁判后面等待。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">影子学习器：每次调用一步</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">每个生产模型（冠军）旁边都有一个影子——一个初始为副本的 LoRA 适配器。评估是预序贯的：每个新的被裁判的调用先评估影子，然后才成为训练样本。影子每次调用接受一个梯度步，配合早期样本回放。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>匿名化器</strong>：SFT 基于裁判的修正，加上具有可验证奖励的 GRPO。</li><li style="margin:5px 0;line-height:1.7;"><strong>决策模型</strong>：SFT 基于裁判选择的选项。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">两个学习器轮流使用 GPU，决策模型的学习器仅在没有用户使用本地模型时训练。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">触发器与门控：影子何时成为冠军</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">当影子的增益相对冠军的移动平均值具有高于零的置信区间时，影子成为候选者。然后在<strong>审计过的黄金集</strong>上测试——匿名化器 150 个文档，决策模型 45 个条目——使用配对 bootstrap 检验。<strong>只有改进在统计上显著时才提升。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">提升通过内存中替换适配器完成——匿名化器通过 vLLM 的原地适配器加载，决策模型通过管理端点。<strong>无需重启，无需权重合并。</strong> 如果影子变差，则重置为冠军的副本。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Nemotron 的判定可能是错的，这就是提升依赖于审计黄金集的原因。裁判只产生训练信号，不直接决定是否替换。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">一块 GB10，七个 AI 进程</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">PGX 是使这个设计能放在桌面上的关键。<strong>128 GB 的 CPU-GPU 共享内存同时容纳了 OCR、匿名化器、决策模型、30B 本地模型和两个学习循环。</strong> Nemotron 3.5 30B-A3B 以 NVFP4 格式完整运行仅需约 24 GB，同一台机器在服务用户的同时训练模型——使用的是数据中心同款的 CUDA 和 vLLM 技术栈。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">他们测量了端到端测试运行期间的机器状态，共 1,728 个请求，持续学习开启。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">服务布局全部在 ARM 上的 Docker 中运行。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">三个 vLLM 服务器共预留 45% 的内存，为影子学习器在服务请求的同时留出训练空间。他们<strong>不公布此次运行的 OCR 或 Nemotron 延迟数据</strong>：GPU 与持续学习共享时两者延迟都会急剧上升，现有数据反映的是这种竞争状态。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">小型专门化模型，基础角色</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">他们构建的是一个示例，展示小型专门化模型在大公司内部能做什么。<strong>决定什么可以离开和保护敏感数据是基础角色，它们在这里运行在 600M 和 2B 参数的模型上</strong>，在一台能放在桌面上的机器上。他们带着已有的训练、量化和服务流水线抵达 Indaiatuba，这才是两天能完成的原因。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">从工作负载角度看，这个周末是一个<strong>调度问题</strong>。一块 GPU 同时承载四个推理模型、两个影子学习器和一个裁判，整夜竞争相同的内存和算力。用户不等待是因为实时请求优先，训练和裁判填补空隙。当用户到达时，裁判让出槽位稍后恢复。<strong>这是一块桌面 GPU。在服务器 GPU 上，更多内存更多卡，同样的设计能以另一个规模运行。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这正是他们在《GPU 管理：为什么闲置 GPU 是新的停飞飞机》和《同一集群，利用率提升 33 个百分点》中讨论的问题。实时推理不能等待；训练、裁判和批处理可以，它们属于低谷时段。在 PGX 上他们为七个进程手动接好了这个规则。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这个论证的另一半也显现出来：<strong>专门化释放容量，编排消耗容量。</strong> 做决策的模型很小——决策模型 600M 参数，匿名化器 2B——OCR 以 4-bit 运行。这在同样的 128 GB 中为 30B 通用模型、两个学习器和一个裁判留出了空间。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">下一步</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">上述薄弱环节决定了工作优先级。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>决策模型</strong>。用真实数据重训，加入更多不携带个人标识符的机密内容案例，测试稍大的模型。600M 参数的 d1 遗漏了一些敏感度和复杂性的细微差别。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>匿名化器</strong>。降低上述报告的文档泄漏率，从最弱的评估集——机密和凭证——开始。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>OCR</strong>。将已在生产中使用、在内部半 H100 切片测试中将延迟降低 48% 的多 token 预测加入流程。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>决策流程</strong>。使不可匿名化阈值更保守，只要模型存疑就让请求留在 PGX。让流程更精简：敏感度逐页判定，一旦有一页不可匿名化，剩余页可以跳过直接移到下一步。复杂度可以在匿名化之前评估：简单任务直接去本地模型，无需匿名化。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>与工具链的连接</strong>。端到端保护工具调用和 MCP 服务器，将 Codex 等 Claude 之外的工具指向同一网关。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">专门化专有模型可以服务对大公司至关重要的需求，例如将最有价值的数据保持在自身控制之下。在 24 小时内，在单台桌面机器上，这个概念验证并行运行了三个专门模型，并让其中两个持续学习。在专业基础设施上（如 NVIDIA B200 或 B300 系统），同样的方法有空间容纳更大模型、更多数据和更多用户。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：What You Can Build in 24 Hours with Small Language Models on a Lenovo ThinkStation PGX (NVIDIA GB10) · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/Dharma-AI/lenovo-nvidia-hackathon-thinkstation-pgx">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
