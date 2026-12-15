@@ -7,140 +7,198 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/huggingface-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
-    <title>[74分] 程序化推理：将请求编译为自验证程序的训练与推理范式</title>
-    <link>https://huggingface.co/blog/ibm-research/programmatic-inference</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/ibm-research/programmatic-inference</guid>
-    <pubDate>Mon, 14 Dec 2026 21:49:44 GMT</pubDate>
+    <title>[70分] Ash：8 GB Jetson 驱动真实机械臂，纯仿真数据习得操作技能</title>
+    <link>https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm</guid>
+    <pubDate>Tue, 15 Dec 2026 15:47:52 GMT</pubDate>
     <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">74 / 100</span>
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">70 / 100</span>
 <strong style="font-size:1.0em;">值得速览</strong>
 <span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>IBM Research 提出 ProgInf——用轻量 LoRA 训练模型将用户请求编译为带 Python 校验和自修复逻辑的完整程序，在 7 个指令遵循基准上平均提分 4.7-5.3 点，方法完整、数据扎实、工程可复用性强；不足在于提升幅度属渐进式优化而非范式跃迁，且 Granite 专属演示限制了泛化判断。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> 请求编译 + 局部修复的双层架构：ProgInf 的关键创新不在单一组件，而在于训练一个「程序生成器」将自然语言请求自动编译为包含 Python 确定性校验、模型语义判断和带反馈重试的完整程序。Mellea 框架提供 Requirement 抽象和 RepairTemplateStrategy，使失败调用可被定向修复而不丢弃已完成步骤——这种局部修复相比 Best-of-N 节省约 60-70% 额外 token。</li><li style="margin:6px 0;line-height:1.65;"><strong>训练策略：</strong> SFT + GRPO 两阶段与数据筛选：34K/24K 指令-程序对由 GPT-OSS-120B 生成并经执行验证过滤，再用 GRPO 做组内成对比较训练，奖励信号涵盖执行通过、输出质量和程序质量三维度。未训练的基座模型零样本写程序失败率高达 68-74%，说明「会调用工具」和「会写出可靠工具代码」之间存在巨大鸿沟。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程落地启发与局限：</strong> ProgInf 在约束叠加型任务（多条件计数、格式、长度限制）上增益最大，恰好是企业场景的核心痛点；但 TreB LLM-judge 指标出现小幅回退（-0.3/-2.4），暴露了程序化校验对开放语义质量把控的盲区。仅用 Granite 验证、沙箱执行开销、以及生成器本身可能遗漏隐含需求等问题仍需后续工作解决。</li></ul></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Multiverse Computing 的 Ash-Droid 用 1.51B 参数在 8 GB Jetson 上实时驱动真实 SO-101 机械臂，且训练数据完全来自仿真管线（MuJoCo + 脚本专家 + Cosmos 渲染），零真机遥操作演示——工程闭环完整、延迟与功耗数据实在，但仅展示两项简单任务、成功率尚未公布，离范式级突破尚有一步。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>纯仿真到真机迁移的完整管线：</strong> MuJoCo 数字孪生 + 脚本专家 + Cosmos 视频模型重渲染，总计数百条 episode 即完成 SO-101 适配，成本远低于人工遥操作采集</li><li style="margin:6px 0;line-height:1.65;"><strong>边缘部署硬数据：</strong> Ash-Droid 1.51B 参数，TensorRT 下 230 ms/决策、整机功耗约 21 W（~5 J/决策），相比 π0.5 的 3.62B 参数量减少 58%，真正塞进机械臂自带计算板</li><li style="margin:6px 0;line-height:1.65;"><strong>仿真到真机的关键技巧：</strong> 相机标定对齐真实画面、脚本专家包含失败恢复 episode、Cosmos 重渲染混合风格化与随机化——这些细节构成可复用的 sim-to-real 工程模板</li></ul></div>
 </div>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">问题：模型答对了内容，却漏掉了可检查的要求</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">语言模型可以把一个请求的实质内容回答正确，但仍然遗漏某个<strong>可检查的形式要求</strong>。例如，一段文字超出了字数限制、列表项顺序出错、或表格中的总计与各项数值不匹配。检测并纠正这些错误的工作通常落在上层应用或 Agent 框架上——它们必须检查返回的答案，并决定如何重试或修改。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 IBM Research，我们构建了<strong>程序化推理（Programmatic Inference, ProgInf）</strong>来解决这一问题。它包含两个部分：<strong>程序生成器（Program Generator）</strong>负责编写针对特定请求的 Python 程序，<strong>执行器（Executor）</strong>负责回答程序中的模型调用。我们以 Granite 4.1 进行演示：生成器通过轻量级 LoRA adapter 训练，而执行器使用不带 adapter、未经额外训练的 Granite 基座模型。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">生成器使用 <strong>Mellea</strong> ——一个开源 Python 库——编写程序，该库支持模型调用、检查和修复。这些程序将 Python 计算和控制流与用于语言和推理的模型调用相结合。生成器学会识别请求中明确或隐含的要求，并将其表达为 Python 检查或模型判断。<strong>当某项检查失败时，程序可以携带反馈重试关联的调用</strong>，直到达到固定的尝试预算上限。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">ProgInf 是一种可应用于不同模型的训练与推理配方。我们以 Granite 4.1 的两个尺寸（3B 和 8B）进行演示。在七个指令遵循基准上，ProgInf 使平均分在 3B 上提升 4.7 分、在 8B 上提升 5.3 分。<strong>更值得注意的是，配备 ProgInf 的 3B 模型达到了直接推理的 8B 模型的指令遵循水平</strong>（平均分：42.1 vs. 41.0）。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">ProgInf 为开发者带来的三大收益</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>推理时检查要求</strong>：生成器从请求中推导出检查项并将其纳入程序，因此输出可以在端点返回答案之前被校验。</li><li style="margin:5px 0;line-height:1.7;"><strong>检查失败时的局部修复</strong>：反馈引导受影响模型调用的重试，同时保留程序本身及其他调用已完成的工作。</li><li style="margin:5px 0;line-height:1.7;"><strong>可审查的答案</strong>：答案附带程序和一份执行轨迹（trace），展示检查了什么、哪些调用被重试、以及哪些检查仍未满足。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">ProgInf 建立在先前的工作之上。推理方法如 PAL 和 Program of Thoughts 使用模型生成的代码来计算答案；框架如 DSPy、LMQL 和 SGLang 让开发者围绕模型调用构建程序结构。其他方法包括 TICK、神经符号验证和 VeriMAP，它们生成检查清单、验证器或计划来检查和修改答案。<strong>ProgInf 的独特之处在于：训练一个模型将模型调用、生成的检查和本地修复整合到针对每个请求的完整程序中。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">ProgInf 如何工作</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在端点侧，一个由 vLLM 托管的 Granite 基座模型同时承担两个角色：<strong>程序生成请求使用 ProgInf LoRA</strong>，而程序中的模型调用则使用不带 adapter 的基座模型。服务在资源受限的沙箱中运行生成的 Python 代码，并提供 Mellea 会话和辅助工具。<strong>程序指定调用、检查和修复策略；服务返回答案、代码和执行轨迹。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">一个完整的实例</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">来自 FollowBench 的这个任务要求生成一个包含多个约束的简短事实表格：</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">以表格形式列出并解释月亮白天可见的三个原因，列名为&quot;Reason&quot;和&quot;Explanation&quot;。每条解释不超过 20 个词。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">8B 程序生成器结合了两种验证方式。<strong>Python 验证器</strong>检查列标题、三行数据、每行两列以及每条解释的 20 词限制。<strong>第二个要求使用模型判断</strong>来评估解释是否真正涉及月亮白天可见的原因。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">程序将两个要求附加到同一个模型调用上。以下是生成的要求列表，其中 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">validate_table</code> 包含 Python 检查：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>table_reqs = [
-    Requirement(
-        &quot;The table must have columns &#x27;Reason&#x27; and &#x27;Explanation&#x27; and exactly three rows, each explanation no more than 20 words.&quot;,
-        validation_fn=simple_validate(validate_table)
-    ),
-    Requirement(
-        &quot;Each explanation must actually explain why the moon can be visible during the day.&quot;
-    ),
-]</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">m.instruct()</code> 将提示发送到执行器，并应用要求和修复策略。以下是完整的生成程序：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code># The user asks for a single deliverable: a table that lists three reasons why the moon 
-# can be visible during the day, with each reason in a &quot;Reason&quot; column and a brief 
-# explanation in an &quot;Explanation&quot; column. The table must have exactly two columns named 
-# &quot;Reason&quot; and &quot;Explanation&quot;, contain three rows (one for each reason), and each 
-# explanation must be no longer than twenty words. Because the content of the reasons 
-# and explanations is not supplied in the instruction, they must be generated by the LLM 
-# at runtime. The only constraints that can be checked deterministically are the column 
-# headings, the row count, and the word-count limit for each explanation; these are 
-# enforced with `Requirement` objects that use `simple_validate`. The semantic requirement 
-# that the explanations actually explain why the moon can be seen during the day is 
-# expressed as a description-only `Requirement`, letting the LLM judge it. A single 
-# `m.instruct` call is sufficient because the whole table is produced in one piece, and 
-# the `RepairTemplateStrategy` will automatically retry if any of the hard constraints fail. 
-# The final table string is assigned to `result`.
-
-import re
-
-def validate_table(out):
-    lines = [l for l in out.strip().splitlines() if l.strip()]
-    if len(lines) &lt; 3:
-        return (False, &quot;Not enough lines for header, separator, and rows&quot;)
-    header = lines[0]
-    if not re.search(r&#x27;\bReason\b&#x27;, header, re.IGNORECASE) or \
-       not re.search(r&#x27;\bExplanation\b&#x27;, header, re.IGNORECASE):
-        return (False, &quot;Header must contain &#x27;Reason&#x27; and &#x27;Explanation&#x27;&quot;)
-    # separator line should contain at least two dashes
-    if not re.search(r&#x27;^\s*\|?\s*[-\s|:]+\s*\|?\s*[-\s|:]+\s*\|?\s*$&#x27;, lines[1]):
-        return (False, &quot;Missing or malformed separator line&quot;)
-    # rows
-    rows = [l for l in lines[2:] if l.strip()]
-    if len(rows) != 3:
-        return (False, f&quot;Expected 3 rows, found {len(rows)}&quot;)
-    for i, row in enumerate(rows, 1):
-        parts = [p.strip() for p in row.strip().strip(&#x27;|&#x27;).split(&#x27;|&#x27;)]
-        if len(parts) != 2:
-            return (False, f&quot;Row {i} does not have exactly 2 columns&quot;)
-        explanation = parts[1]
-        wc = len(explanation.split())
-        if wc &gt; 20:
-            return (False, f&quot;Explanation in row {i} has {wc} words, exceeds 20&quot;)
-    return (True, &quot;&quot;)
-
-table_reqs = [
-    Requirement(
-        &quot;The table must have columns &#x27;Reason&#x27; and &#x27;Explanation&#x27; and exactly three rows, each explanation no more than 20 words.&quot;,
-        validation_fn=simple_validate(validate_table)
-    ),
-    Requirement(
-        &quot;Each explanation must actually explain why the moon can be visible during the day.&quot;
-    ),
-]
-
-table = m.instruct(
-    &#x27;List and explain, in a table format with columns &quot;Reason&quot; and &quot;Explanation&quot;, &#x27;
-    &#x27;three reasons why the moon can be visible during the day. Each explanation should &#x27;
-    &#x27;not exceed 20 words in length.&#x27;,
-    requirements=table_reqs,
-    strategy=RepairTemplateStrategy(loop_budget=3, requirements=table_reqs),
-    return_sampling_results=False
-).value
-
-result = table</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">在记录的运行中，<strong>第一次尝试仅返回了表头</strong>。两项要求均失败：Python 验证器发现表格不完整，模型判断器未发现任何解释。Mellea 携带反馈重试调用，第二次尝试返回了一个完整表格并通过了所有检查：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 尝试 | Python 验证器 | 模型判断 |<br/>|------|-------------|---------|<br/>| 1 | <strong>失败</strong>：&quot;Not enough lines for header, separator, and rows.&quot; | <strong>失败</strong>：输出包含表头但没有关于月亮白天可见性的解释。 |<br/>| 2 | <strong>通过</strong>：三行数据、两列、所需标题，解释均在 20 词以内。 | <strong>通过</strong>：解释涉及了月亮白天可见的原因。 |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">最终返回的答案：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| Reason | Explanation |<br/>|--------|-------------|<br/>| The Moon&#x27;s Orbit | The Moon orbits Earth, placing it in the sky at various times, including daytime. |<br/>| Brightness Relative to Sunlight | The Moon reflects sunlight; when positioned away from the Sun&#x27;s glare, it becomes visible. |<br/>| Earth&#x27;s Rotation and Perspective | Earth&#x27;s rotation and the Moon&#x27;s position relative to the Sun allow for daytime visibility. |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Mellea 在重试调用时保持程序和检查不变。</strong>生成的程序允许最多三次尝试；本次运行在第二次后停止，此时两项要求均已通过。本例使用一个模型调用点，因此重试会重新生成整个表格。<strong>包含多个调用的程序可以保留其他步骤已完成的工作</strong>——这是局部修复的关键优势。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">执行轨迹展示了哪些生成的检查被执行以及是否通过。但它<strong>无法揭示程序遗漏或错误解读的需求</strong>。如果尝试预算耗尽，返回的答案仍可能未通过某项检查。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">与直接推理的对比结果</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们将每个 Granite 4.1 模型的直接回答（单次普通模型调用，无程序、检查或修复）与同一模型加 ProgInf 在十个基准上进行对比：七个指令遵循基准和三个能力探测（FinanceReasoning、用于字符串操作的 CUTE、以及用于表格问答的 TreB）。<strong>评估使用各基准的原生指标独立于程序自身的检查进行。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 基准 | 3B 直接 | 3B ProgInf | 3B Δ | 8B 直接 | 8B ProgInf | 8B Δ |<br/>|------|---------|-----------|------|---------|-----------|------|<br/>| <strong>指令遵循</strong> | | | | | | |<br/>| IFEval | 81.5 | 85.2 | +3.7 | 83.5 | 88.8 | +5.3 |<br/>| IFBench | 31.7 | 41.4 | <strong>+9.7</strong> | 29.7 | 39.7 | <strong>+10.0</strong> |<br/>| FollowBench | 40.6 | 48.2 | +7.6 | 50.0 | 54.9 | +4.9 |<br/>| AgentIF | 18.3 | 21.1 | +2.8 | 20.7 | 23.7 | +3.0 |<br/>| PLAIDEval | 5.0 | 6.2 | +1.2 | 7.0 | 8.2 | +1.2 |<br/>| ManyIFEval | 47.0 | 54.9 | +7.9 | 55.6 | 63.0 | +7.4 |<br/>| WildIFEval | 37.5 | 37.8 | +0.3 | 40.9 | 46.4 | +5.5 |<br/>| <strong>能力探测</strong> | | | | | | |<br/>| FinanceReasoning | 56.9 | 60.6 | +3.7 | 73.8 | 75.0 | +1.2 |<br/>| CUTE | 62.5 | 69.6 | +7.1 | 61.9 | 75.5 | <strong>+13.6</strong> |<br/>| TreB（精确匹配） | 13.4 | 18.5 | +5.1 | 0.1 | 19.0 | <strong>+18.9</strong> |<br/>| TreB（LLM 判断） | 47.3 | 47.0 | -0.3 | 60.8 | 58.4 | -2.4 |<br/>| <strong>指令遵循平均（7项）</strong> | 37.4 | 42.1 | <strong>+4.7</strong> | 41.0 | 46.3 | <strong>+5.3</strong> |<br/>| <strong>全部十项平均</strong> | 42.8 | 47.2 | +4.4 | 48.4 | 53.4 | +5.0 |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 TreB 上，ProgInf 在 LLM 判断指标下略逊（-0.3 和 -2.4），但在精确匹配下领先（+5.1 和 +18.9）。<strong>在全部十个基准上，配备 ProgInf 的 3B 模型得分 47.2，与直接推理的 8B 模型（48.4）仅差 1.2 分。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">增益最大的场景</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>ProgInf 在叠加了程序可检查要求的请求上帮助最大：计数和长度、格式、关键词、多重约束同时出现、以及通过示例展示的隐式规则。</strong>计数和长度要求在 3B 上提升 12.1 分，8B 上提升 10.9 分。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 ManyIFEval 的 8B 测试中，ProgInf 在包含五到六条指令的请求上提升 11.5 分，七到八条指令上提升 10.8 分，九到十条指令上增益缩小至 2.2 分。<strong>这些结果表明其收益不仅限于单一约束，而是扩展到需要同时满足多个要求的请求。</strong>在 8B 上，FollowBench 含两个约束的（Level 2）提升 11.4 分；FinanceReasoning 的 238 道难题提升 10.3 分，而简单和中等难度题目则持平。这正是许多企业请求的典型特征：<strong>固定格式、长度限制、以及同时存在多条小规则。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">局部修复的贡献</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为了隔离局部修复的收益，我们保持生成的程序不变。在执行器温度为 0 的条件下：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>不含修复的程序</strong>在指令遵循上提升 2.0 分（3B）和 1.9 分（8B）</li><li style="margin:5px 0;line-height:1.7;"><strong>修复额外增加</strong> 2.3 分和 1.7 分</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">局部修复的收益与 Best-of-N 和拒绝采样相当，但<strong>额外生成的 token 更少</strong>：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 方法 | IF (7) | All 10 | 额外 token/任务 |<br/>|------|--------|--------|----------------|<br/>| <strong>局部修复（本文采用）</strong> | +2.3 / +1.7 | +1.6 / +1.6 | ~188 / ~175 |<br/>| 拒绝采样 | +2.1 / +2.2 | +1.4 / +1.8 | ~319 / ~322 |<br/>| Best-of-N | +2.7 / +2.1 | +1.9 / +1.6 | ~495 / ~631 |<br/>| 重跑整个程序 | +0.9 / +0.6 | +0.6 / +0.6 | ≈121 / ≈114 |<br/>| 重新生成程序 | +0.8 / +0.5 | +0.4 / +1.1 | ≈460 / ≈380 |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>局部修复在效果相近的情况下，token 开销仅为 Best-of-N 的约 30-37%。</strong>重跑或重新生成整个程序的效果更差。token 计数包含基于模型的验证，衡量的是相对于无修复执行的额外生成 token。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">训练程序生成器</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们训练程序生成器编写回答请求的 Mellea 程序。除了程序格式外，它学会做出五个决策：</p>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Python 还是模型</strong>：哪些操作用 Python 计算和控制流表达，哪些委托给模型调用</li><li style="margin:5px 0;line-height:1.7;"><strong>检查哪些要求</strong>：如何识别请求中的约束并将其表达为检查项</li><li style="margin:5px 0;line-height:1.7;"><strong>如何检查</strong>：何时使用 Python 验证器，何时使用模型判断</li><li style="margin:5px 0;line-height:1.7;"><strong>是否分解</strong>：何时使用带检查的单一调用，何时使用多个链式步骤</li><li style="margin:5px 0;line-height:1.7;"><strong>如何修复</strong>：如何附加利用失败反馈的关联调用重试策略</li></ol>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们采用两阶段训练，均基于冻结的 Granite 基座。<strong>第一阶段为监督微调（SFT）</strong>，使用约 34,000（3B）和 24,000（8B）条指令-程序对。这些对由 GPT-OSS-120B 生成，仅保留程序执行成功且通过质量检查的样本。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第二阶段使用 Group Relative Policy Optimization（GRPO）</strong>训练生成器，对每条指令采样并执行多个程序。奖励信号以成对方式比较程序，综合考量执行结果、输出质量和程序质量三个维度。<strong>通过的程序优于失败的；当通过状态相同时，只有在至少改善一项信号且不恶化其他信号时才算胜出。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>训练使程序变得可用。</strong>未经训练的模型经常写出无法运行的程序（零样本下 3B 失败率 74%、8B 为 68%），得分远低于直接回答。零样本未训练程序的分数更低：3B 仅 7.2 分，8B 仅 5.2 分。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们还测试了<strong>仅答案微调</strong>的替代方案：在相同的训练指令上提示基座模型编写程序（但不进行程序训练），并要求其批评和修改自己的答案。<strong>这些替代方案未能复现 ProgInf 在指令遵循上的增益。</strong>一个将请求拆分为任务、检查合并答案并修复失败任务的 Agent，在 3B 上表现低于直接推理，在 8B 上大致持平。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">立即体验</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">团队已上线托管技术演示。可以试用上述月亮表格请求，查看生成的程序、检查和重试轨迹。每次运行可能生成不同的程序，因此其检查结果和输出会有所不同。<strong>团队计划很快发布 ProgInf adapter、端点运行工具包以及与 Agent 框架的集成。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">基于已发布的 IBM 开源资产构建</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Granite 4.1 模型</strong>：huggingface.co/ibm-granite</li><li style="margin:5px 0;line-height:1.7;"><strong>Mellea（程序运行库）</strong>：github.com/generative-computing/mellea</li><li style="margin:5px 0;line-height:1.7;"><strong>ProgInf 预印本</strong>：arxiv.org/pdf/2612.08326</li><li style="margin:5px 0;line-height:1.7;"><strong>PLAIDEval 预印本</strong>：arxiv.org/pdf/2612.06258</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Programmatic Inference: Compiling Requests into Self-Verifying Programs · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/ibm-research/programmatic-inference">查看英文原文 ↗</a></p>]]></description>
+<p style="margin:0 0 13px 0;line-height:1.75;">Ash 驱动真实机械臂，仅靠 8 GB Jetson 运行仿真中习得的技能</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在我们的第一篇文章中，我们说过 Ash 是为边缘而构建的。现在它来了——在一块 Jetson Orin Nano Super（8 GB）上驱动一条真实的 SO-101 机械臂，执行的任务全部在仿真环境中学习获得。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们为 SO-101 微调了 <strong>Ash-Droid</strong>——一款低成本的开源机械臂。它能拿起一支笔放进马克杯里，也能把一根能量棒递给一个人。<strong>我们完全没有进行遥操作</strong>：这两项任务来自定制的 MuJoCo 仿真、一个脚本化专家程序和一个视频模型，从未在真实机械臂上录制过任何演示数据。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">观看效果</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">两次真实运行，每次均由模型端到端控制。每段视频左侧显示前置摄像头画面（一台俯视桌面的 Logitech C920 网络摄像头），右侧为腕部摄像头。这两张图像加一条文本指令就是模型获得的全部输入。<strong>模型部署在板载 Jetson Orin Nano Super 上</strong>，该设备同时处理摄像头和电机信号——无云端、无 GPU 服务器、无人操控。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;拿起那支笔放进杯子里。&quot;</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;把能量棒递给用户。&quot; 机械臂拿起能量棒，找到一只张开的手，将能量棒放入掌心，然后缩回休息位。目标是一只移动的人类手，因此机械臂需要停下来，在正确时机打开夹爪，并让开位置。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Jetson 为何重要</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">原始的 π0.5 拥有 <strong>36.2 亿参数</strong>，无法装入 Jetson Orin Nano Super（8 GB）的内存——无论使用原生 PyTorch 还是 TensorRT。<strong>Ash-Droid 仅有 15.1 亿参数，减少 58%</strong>，可以在该设备上运行。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">正如我们在第一篇文章中报告的，Ash-Droid 在该开发板上的 <strong>TensorRT 推理延迟为每次决策 230 ms</strong>。一次决策即模型的一次前向推理，输出一段简短的机械臂运动序列。整块板卡在执行时的功耗约为 <strong>21 W</strong>，大致相当于每次决策消耗 5 焦耳。这就是一个塞进机械臂自带计算机、无需连接任何外部设备的机器人大脑。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">任务是如何学习的</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Ash-Droid 原本在 Franka 机械臂上学习技能。SO-101 是一个完全不同的身体：更小，夹爪只有一个活动颚片。因此 Ash 需要适配新的身体和新的桌面，而仿真提供了所需的任务数据。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>数字孪生。</strong> 我们在 MuJoCo（开源物理引擎）上构建了定制仿真环境，复现了机械臂、桌垫、物体和前置摄像头。我们将仿真相机与真实帧进行标定，使两个视角匹配。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>脚本化专家。</strong> 在仿真器中，一个知道每个物体精确位置的程序执行每项任务。它还处理混乱部分：抓取失败后重新放置笔、重试未成功的捏取、无事可做时等待。<strong>这些恢复 episode 让模型学会出错时该怎么办。</strong></li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>逼真重渲染。</strong> 原始仿真器图像看起来就像仿真器图像。我们使用 <strong>NVIDIA Cosmos</strong> 将 episode 重渲染为逼真的视频：约 60% 被风格化为匹配我们真实桌面的外观，40% 在光照、纹理和背景上进行了随机化。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>微调。</strong> 我们用 Ash-Droid 的常规训练目标加上对抖动运动的惩罚进行微调。最终检查点每个任务看了 160 条仿真 episode 加 240 条 Cosmos 渲染 episode，<strong>总共数百条</strong>。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">起点是：在仿真阶段之前，模型经历了一次通用的 SO-101 微调，其中包含了社区公开的 SO-100/101 数据集。这赋予了它机械臂的基本几何知识。<strong>所有与笔和能量棒相关的特定任务知识均来自仿真。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">速度对比（一张表）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">机器人策略以循环方式运行：拍照、决策、运动、重复。更快的模型意味着机械臂等待更少、基于更新鲜的画面行动。我们在同一块 NVIDIA RTX 5080（消费级游戏 GPU）上，将 Ash-Droid（使用视频中完全相同的检查点）与以相同方式微调的原始 π0.5 进行了对比。两者均以 PyTorch bf16 运行，通过驱动机械臂的同一套服务器代码，输入完全相同，交替进行三轮各 340 次计时决策。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| | NVIDIA RTX 5080, 16 GB | 原始 π0.5 | Ash-Droid |<br/>|---|---|---|---|<br/>| <strong>每次决策时间（中位数）</strong> | | 131 ms | <strong>78 ms</strong>（快 1.7×） |<br/>| <strong>每次决策时间（99 百分位）</strong> | | 135 ms | <strong>80 ms</strong>（快 1.7×） |<br/>| <strong>GPU 内存</strong> | | 7.6 GB | <strong>3.3 GB</strong>（小 2.3×） |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这个差距在每轮运行中都很稳定：三轮中位数 Ash-Droid 为 77.3–78.0 ms，原始模型为 130.8–131.4 ms。使用 TensorRT 时，我们在第一篇文章中对 DROID 版本的两个模型测得了更大的差距：<strong>53.6 ms 对 25.7 ms，快 2.1×</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">接下来是什么</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">机器人领域最昂贵的部分是人工采集数据。如果一个物理引擎、一个脚本化专家和一个视频模型就能为新机械臂和新任务提供训练数据，而模型又足够小能装在机械臂上，那么更多团队就能在自己的硬件上部署有能力的机器人策略。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文展示了在一条机械臂和一张桌面上完成的两项任务。Jetson 延迟和功耗数据来自我们第一篇文章中的基准测试。<strong>接下来我们将测量真实机械臂上的多次试验成功率</strong>，并在更平滑的运动和更鲁棒的抓取方面继续工作。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">模型获取方式</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">两个基础模型均已发布在 Hugging Face：<strong>Ash-Droid</strong> 和 <strong>Ash-Libero</strong>。SO-101 微调检查点尚未公开。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">了解更多？请联系 business@multiversecomputing.com。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">参考文献</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Physical Intelligence et al., π0.5: a Vision-Language-Action Model with Open-World Generalization, arXiv:2504.16054, and the openpi repository.</li><li style="margin:5px 0;line-height:1.7;">SO-ARM100 / SO-101, open-source robot arm.</li><li style="margin:5px 0;line-height:1.7;">NVIDIA Cosmos-Transfer, for photorealistic re-rendering of simulated video.</li><li style="margin:5px 0;line-height:1.7;">MuJoCo physics simulator.</li><li style="margin:5px 0;line-height:1.7;">我们的第一篇文章：Ash: a leading Physical AI model built for the edge.</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Ash drives a real robot arm from an 8 GB Jetson, with skills learned in simulation · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/MultiverseComputingCAI/ash-on-a-real-robot-arm">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[75分] RAD-TFM：通过对抗性合成数据生成构建鲁棒且领域适配的表格基础模型</title>
+    <link>https://huggingface.co/blog/ibm-research/rad-tfm</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/ibm-research/rad-tfm</guid>
+    <pubDate>Tue, 15 Dec 2026 15:13:08 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">75 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>NeurIPS 2026 工作，将分布鲁棒优化（DRO）与最优传输引入 TFM 预训练分布设计，实验扎实、从合成到真实数据验证完整；Kumo 缺失值诊断部分尤其精彩，但整体聚焦表格预测而非 Agent/RSI 核心议题。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>对抗性分布搜索：</strong> 把预训练分布本身当作优化变量，通过「最优性差距」定位模型短板并用 DRO 约束领域相关性</li><li style="margin:6px 0;line-height:1.65;"><strong>数据效率惊人：</strong> 不到原始预训练数据量 0.1% 的额外合成样本即可带来最高 10.8pp 的归一化 AUC 提升</li><li style="margin:6px 0;line-height:1.65;"><strong>Kumo 缺失值盲点发现：</strong> 前沿 TFM 在「值依赖型缺失」上表现异常脆弱，仅用 15000 条针对性合成数据即从 12% 胜率逆转至 92%，揭示了合成预训练作为归纳偏置诊断工具的独特价值</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">表格基础模型正在变革预测性机器学习，有潜力用单一的通用基础模型取代数百个独立训练的模型。在医疗、金融和工程等领域，TFM 既能提供更强的预测性能，又能大幅降低模型开发与管理开销。<strong>但即便是最强的基础模型也有弱点和盲区</strong>——IBM Research 团队在 NeurIPS 2026 发表的工作中提出了 RAD-TFM 框架，通过智能调整合成数据训练分布来系统性地发现并修复这些盲区。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">核心成果包括：使用不到原始预训练数据量 <strong>0.1%</strong> 的合成数据，在归一化 AUC 上超越领先预测模型高达 <strong>10.8 个百分点</strong>；针对 NVIDIA 前沿表格基础模型 Kumo，将特定困难任务上的胜率从 <strong>12% 逆转至 92%</strong>，且不损害通用性能。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">表格基础模型的崛起</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">过去几年，表格分类与回归研究经历了范式转变。这个长期由线性模型、决策树、梯度提升和任务特定特征工程主导的领域，正日益转向基于 Transformer 的基础模型——它们能通过<strong>上下文学习（In-Context Learning, ICL）</strong>在从未见过的表格数据集上进行预测。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，TFM 的故事与其他领域的基础模型有一个重要分歧：语言模型可以在从互联网收集的海量文本上预训练，而 2022 年 TabPFN 展示的突破依赖于<strong>大规模合成表格数据集的生成</strong>。这种方法开启了一种在其他领域难以实现的、对基础模型训练的高度控制能力。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在传统的监督式机器学习中，每个新的预测任务都需要拟合一个模型。ICL 提供了不同的路径：<strong>单个预训练模型同时接收带标签的训练样本（上下文）和未标注的测试样本，直接预测未知目标而无需更新权重</strong>。现代 TFM 通常能在没有任务特定训练或大量超参数优化的情况下，匹配甚至超越强传统方法。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 1：传统监督学习需要任务特定拟合（左）；ICL 使用单个预训练模型（右）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>核心问题：</strong>如何训练一个模型来推断如此多样的预测问题中特征与目标之间的关系？</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">TFM 如何学习？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">TFM 在可能数百万个不同的学习任务上预训练，而非在单一数据集的观测上。每个任务被分为上下文样本和查询样本，模型学习从带标签的上下文预测被保留的查询目标。TabPFN V2 和 TabICL 等架构使用不同机制实现这一过程，但共享一个核心理念：<strong>训练模型从示例中学习，而非解决某个特定预测问题</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">最成功的学习任务生成方法之一是使用<strong>结构因果模型（SCM）</strong>。考虑一个随机初始化的多层感知机，每个神经元代表一个变量。选择部分变量作为观测特征，另一些作为预测目标。重复采样输入并通过网络传播即可生成合成数据集的行。通过改变生成器的配置，可以控制特征-目标关系的复杂度、噪声量、特征类型以及缺失值的存在等特性。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 2：从 SCM 配置到合成数据集再到上下文学习目标。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">传统上，这些配置的分布是在训练前设计并固定不变的。但即使精心构建且高度多样的训练分布，也可能无法充分代表模型在实践中将遇到的学习任务。<strong>一个为通用预测训练的 TFM 可能在医疗领域遇到的挑战与在基因组学或金融服务中截然不同。</strong>此外，接触相似训练任务的两个模型可能发展出不同的强项和弱点。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>关键问题：</strong>能否将合成训练分布适配到模型的能力和我们关心的真实世界任务特征上？</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">RAD-TFM：重新思考预训练分布</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">RAD-TFM（Robust and Domain-Adapted Tabular Foundation Models）引入了一个将合成训练数据的分布视为优化问题的框架。核心思路是引入一个<strong>对抗者</strong>，搜索基础模型有最大改进空间的学习任务，同时将搜索约束为与真实世界数据集相关。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">寻找有改进空间的学习任务</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">识别挑战性数据集的一个自然方法是搜索最大化 TFM 预测损失的合成生成器。但考虑目标与输入特征完全无关的数据集——TFM 表现差，其他任何预测模型也一样，额外训练益处甚微。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">真正需要的是<strong>相对于底层预测问题可学习程度而言特别困难的数据集</strong>。作者将此差异称为<strong>最优性差距（optimality gap）</strong>：TFM 相对于贝叶斯最优预测器的超额损失。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">由于最优损失通常难以计算，团队通过在同一合成数据集上比较 TFM 与一组强基线学习算法来估计下界。<strong>如果另一个模型能做出明显更好的预测，就发现了可证明的改进机会。</strong>基线可以是传统方法如 XGBoost，也可以是具有不同归纳偏置的其他基础模型。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 3：经验最优性差距区分了困难任务与真正的改进机会。</blockquote>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">平衡鲁棒性与领域相关性</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">仅在最困难的生成器配置上训练并不一定可取——可能过度专业化或产生与实际应用无关的学习任务。因此，对抗训练问题使用<strong>分布鲁棒优化（DRO）</strong>来表述：对抗者可以将合成生成器的分布移向具有更大最优性差距的配置，但必须保持接近代表我们关心的数据集类型的参考分布。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这个参考分布本身可以学习获得。给定真实世界数据集语料库，使用<strong>元特征</strong>编码每个数据集的模式、几何结构和可学习性到共享表示空间中。然后使用<strong>贝叶斯优化和最优传输</strong>构建合成生成器的混合体，使数据集嵌入集体类似于真实数据集的嵌入。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">两个概念以直观的方式结合：如果 $p_i$ 是 SCM 配置的参考概率，$\widehat{\delta}_i$ 是其估计的最优性差距，则最优对抗采样分布由这两个量共同决定。参数 $\eta$ 控制对抗重加权的强度。<strong>领域对齐确定参考分布，最优性差距将训练引向模型最有改进空间的相关学习任务。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">从预训练 TFM 出发，RAD-TFM 交替进行：搜索具有大最优性差距的配置，以及在从生成的对抗分布采样的新鲜合成数据集上训练。随着模型改进，分布随之演化。<strong>无需修改底层 TFM 架构或推理过程。</strong></p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 4：RAD-TFM 概览——领域对齐（上）、对抗参数搜索（左下）和鲁棒持续训练（右）。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">提升鲁棒性与领域特定性能</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队最初在 TabPFN V2 和 TabICL V2 两个架构不同的基础模型上评估 RAD-TFM。结果突出了自适应构建合成训练分布的几个优势：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>数据高效的持续训练：</strong>在六个通用和领域特定基准上，RAD-TFM 改善 TabPFN V2，在平均归一化 ROC-AUC 上获得高达 <strong>10.8 个百分点</strong>的提升（超越最强竞争基线），仅使用不到 <strong>100,000 个额外合成训练数据集——少于原始预训练数据的 0.1%</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>弥合差距而非简单提升均值：</strong>在包含 70 个数据集的 TabPertNet 基准上，RAD-TFM 使 TabPFN V2 在 <strong>18 个数据集</strong>上超越至少一个此前更强的传统学习算法，而常规微调仅能做到 1 个。归一化 AUC 的跨数据集变异也降低了。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>适配不同领域：</strong>为工程、基因组学和医疗学习的合成生成器分布性质差异显著。在六个基准中，结合领域对齐和鲁棒训练在<strong>五个上产生最高平均原始 AUC</strong>，优于任一组件单独使用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>跨模型架构泛化：</strong>将相同流程应用于 TabICL V2，在 177 个数据集上将平均归一化 AUC 从 <strong>0.837 提升至 0.868</strong>（对比计算匹配的常规微调为 0.850）。值得注意的是，在 TabPFN V2 上，直接在真实参考数据集上进行较长微调可能损害性能，而在鲁棒、领域对齐的合成数据上训练则保持增益。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 5：NeurIPS 精选发现——TabPertNet 上的跃升和 TabICL V2 的归一化 AUC。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将 RAD-TFM 扩展到前沿模型：Kumo 的缺失值问题</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 NeurIPS 论文发表后的实验中，团队研究了一个不同的问题：<strong>对抗性合成数据生成能否揭示即使前沿模型也存在的特定弱点并帮助纠正？</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">使用 NVIDIA 的 <strong>Kumo Tabular（Kumo-large）</strong>作为适配模型，<strong>TabPFN-3.5</strong> 作为鲁棒性搜索中的参考模型。搜索识别出若干 Kumo 表现出更高 log-loss 的配置，其中两个涉及缺失数据。通过控制实验——每次仅改变合成数据的一个属性同时固定数据种子——团队隔离出一个特别有趣的现象：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>当某个值缺失的概率强烈依赖于该值本身时，Kumo 表现挣扎。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">想象一个实验室检测，其结果仅在高于检测限时才报告。缺失值不仅仅是信息的缺失；它告诉我们关于底层测量的某些信息。实验中，<strong>Kumo 的相对弱点随着此类值依赖型缺失率的增加而增大</strong>。移除对底层值的依赖即消除观察到的差距——即使表格中 80% 的数据缺失时也是如此。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 6：跨 138 个合成配置的受控缺失诊断。正 log-loss 差异表示 Kumo 表现不如 TabPFN-3.5。</blockquote>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">能否在不损害其他性能的情况下修复弱点？</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">在对抗搜索的指导下，每次仅用 <strong>15,000 个合成数据集</strong>持续训练 Kumo——一半从缺失相关配置采样，一半从广泛先验采样。然后在训练中未遇到的新鲜配置上评估：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在值依赖型缺失机制下，预训练 Kumo 仅在 <strong>12%</strong> 的配置上 log-loss 优于 TabPFN-3.5</li><li style="margin:5px 0;line-height:1.7;">适配后，在 <strong>92%</strong> 的配置上超越参考模型</li><li style="margin:5px 0;line-height:1.7;">平均 log-loss 差距从 <strong>+0.022 变为 −0.016</strong>，逆转了相对排名</li><li style="margin:5px 0;line-height:1.7;">其他合成机制的性能保持或改善</li><li style="margin:5px 0;line-height:1.7;">在包含 206 个真实数据集的标准基准上<strong>没有整体退化</strong></li></ul>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 7：Kumo 适配前后在新鲜合成配置上的表现。负 log-loss 差异有利于 Kumo。</blockquote>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">改进能否迁移到真实数据？</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队取 40 个完整的真实世界数据集，以递增比率注入相同的值依赖型缺失机制。<strong>在最严重的设置下（77% 的单元格缺失），Kumo 在 log-loss 上击败 TabPFN-3.5 的数据集比例翻倍——从 30% 到 60%</strong>。适配使 AUC 提升 <strong>1.7 个百分点</strong>。相比之下，以 60% 比率注入随机缺失几乎不产生任何聚合变化。<strong>这表明干预解决的是对缺失信息结构的敏感性，而非仅仅是对更少观测值的暴露。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">最后，在 16 个具有自然缺失值的数据集上评估。平均 AUC 增益适度，但某些特定任务受益显著：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>PhysioNet 2019 早期脓毒症预测</strong>（从患者 ICU 前 24 小时摘要预测脓毒症发作，约 35% 单元格缺失）：在临床数据中，决定是否进行某项检查本身就携带关于患者病情的信息，使缺失具有潜在预测性。适配模型在两次独立训练的所有三个评估集上均超越 TabPFN-3.5——<strong>且从未在该临床数据集上进行过适配训练</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>KDDCup09 客户流失预测</strong>：AUC 从 <strong>0.703 提升至 0.720</strong>。</li></ul>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 8：真实数据验证——注入缺失（左）和 PhysioNet 2019 早期脓毒症预测（右）。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">迈向鲁棒且专业化的表格基础模型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些实验突出了合成预训练的额外优势：<strong>它提供了研究基础模型归纳偏置的受控环境</strong>。我们可以识别弱点、隔离导致弱点的特征生成属性，并构建解决它的新训练任务。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">该方法确实存在局限。<strong>其成功取决于合成生成器家族的表达力。</strong>例如，论文中的外汇实验表明，重新加权非时序生成器无法弥补时间结构缺失；将家族扩展到包含时序机制可改善对齐并产生一些性能增益。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">随着 TFM 被更广泛采用，团队看到了一个机会：<strong>将通用基础模型适配到特定领域和应用特征，同时保留其跨新任务预测的能力。</strong>与其构建更多独立预测器，不如通过重新思考训练数据来开发更强、更可靠的基础模型。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从研究到真实世界应用</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">识别和解决模型弱点、同时将基础模型适配到特定领域特征的能力对行业具有重大意义：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>医疗领域</strong>：已展示针对性合成训练如何改善具有不完整观测和复杂变量关系的困难临床数据集上的预测</li><li style="margin:5px 0;line-height:1.7;"><strong>金融服务</strong>：已在真实客户用例上验证方法，展示了改善企业数据预测性能的潜力</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于依赖预测性机器学习跨众多业务应用的组织，RAD-TFM 提供了为每个任务开发、调优和维护单独模型的昂贵流程的替代方案。<strong>通过将通用基础模型适配到组织数据和预测问题的特征，我们可以迈向统一的预测 AI 解决方案——将基础模型的灵活性与专业应用所需的性能和可靠性相结合。</strong></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>本文基于 IBM Research 团队发表于 NeurIPS 2026 的研究工作，作者包括 Matthew Peroni、Vadim Sheinin、Daby Sow 和 Nicholas Fuller。</em></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Building Robust and Domain-Adapted Tabular Foundation Models · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/ibm-research/rad-tfm">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[56分] Phonon 再缩小：开源三款 12MB 到 22MB 的文本转语音模型</title>
+    <link>https://huggingface.co/blog/phonon-small</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/phonon-small</guid>
+    <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">56 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>9</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>典型的厂商开源发布公告，信息量充实（含完整评测数据、多设备性能基准、架构说明），但本质是产品迭代通稿而非范式突破；对嵌入式 TTS 工程实践有直接参考价值。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>极致小型化路线：</strong> 从 31M 参数压缩到 4.5M，同时 WER 反而降低——蒸馏+更小编码器是关键路径</li><li style="margin:6px 0;line-height:1.65;"><strong>端侧实时推理已达实用水平：</strong> 树莓派 5 单核 CPU 即可 8-10x 实时速度，iPhone ANE 达 77-86x，TTFA 低至 1-6ms</li><li style="margin:6px 0;line-height:1.65;">开放权重但限非商用（CC BY-NC 4.0），商业化需走 Gradium 定制路线——开源策略偏向生态获客而非真正开放</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">10 月 20 日，Gradium 发布了 <strong>Phonon</strong>——一款无需服务器、无需网络的开源文本转语音模型。许多用户反馈称 31M 参数对于微控制器、可穿戴设备、玩具、汽车、浏览器和旧款手机而言仍然过大。<strong>今天，Gradium 开源了三款更小的英文模型，下载体积低至 11.5 MB，比之前缩小了超过 5 倍。</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Phonon 4.5M</strong>：内置 9 个语音，声音嵌入在权重中。</li><li style="margin:5px 0;line-height:1.7;"><strong>Phonon 6.8M</strong>：支持任意自定义克隆和生成语音。</li><li style="margin:5px 0;line-height:1.7;"><strong>Phonon 13M</strong>：同样支持任意自定义克隆和生成语音。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">你可以在 <strong>Gradium Studio</strong> 中通过文本描述设计自定义语音，或从短录音中克隆一个声音，然后下载用于 Phonon。<strong>据 Gradium 所知，没有其他同等规模的模型能以如此高的灵活性选择自定义语音。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更小，且更好</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在困难句子测试集（数字、日期、货币、人名）上，<strong>Phonon 13M 的错误率低于 10 月发布的 Phonon 31M</strong>（词错误率 1.83% vs 2.08%），听感也更自然：在盲听测试中，<strong>听众在 152 次正面对比中有 89 次更偏好 13M 模型</strong>（Elo 1563 vs 1512）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更小的编解码器</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">每个模型通过其主网络生成语音，然后由一个<strong>编解码器解码器（codec decoder）</strong>将输出转化为音频。模型名称仅计算主网络参数。<strong>编解码器也同步缩小了：从 10 月版本的 10.3M 参数缩减到如今的 2.7M，几乎缩小 4 倍</strong>，三款模型均使用该规模的解码器（Phonon 6.8M 和 13M 共享同一个）。这是下载体积如此小的重要原因之一：完整的 Phonon 4.5M 含编解码器共 7.2M 参数。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">所有模型均为开放权重，已发布于 Hugging Face Hub。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">模型一览</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 模型 | 语言 | 语音选项 | 模型大小（MB，含编解码器） |<br/>|------|------|----------|---------------------------|<br/>| Phonon 4.5M 9 voices | 英语 | 9 个内置语音 | 11.5 (q8), 21.9 (全精度) |<br/>| Phonon 6.8M | 英语 | 内置语音，或在 Gradium Studio 中设计/克隆的任意语音 | 14.6 (q8), 26.2 (全精度) |<br/>| Phonon 13M | 英语 | 同 Phonon 6.8M | 22.1 (q8), 39.3 (全精度) |</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">小型模型对比评测</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">自然度</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>方法</strong>：2026 年 12 月盲测成对聆听测试，每个模型与其他所有模型对比——三款新模型、Phonon 31M（已发布）、Kokoro（82M）和 Magpie（357M）。总计 <strong>2,851 票</strong>，每对 60-160 票，20 个英文句子；Phonon 模型使用 9 种语音，Kokoro 和 Magpie 使用按性别匹配的自有语音。Elo 评分采用 Bradley-Terry 拟合，1500 为平均值。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">准确度</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>LLM 评判的词错误率（WER），越低越好。</strong> 困难句子包含数字、日期、货币、缩写和人名，已在 Hugging Face 发布为 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">gradium/tts-hard-sentences-202610</code>。Seed-TTS 使用英文测试集。每个模型以默认语音朗读。测量时间：2026 年 12 月。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">音频样本</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">文中提供了多组对比样本，包括：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Phonon 4.5M vs Kokoro：&quot;Could you tell me where the nearest pharmacy is, please?&quot;（语音 Russell）</li><li style="margin:5px 0;line-height:1.7;">Phonon 6.8M vs Kokoro：&quot;You&#x27;re right to be annoyed, that&#x27;s the third window we&#x27;ve missed. No vague estimate this time.&quot;（语音 Toby）</li><li style="margin:5px 0;line-height:1.7;">Phonon 13M vs Kokoro：&quot;I&#x27;m sorry, the claim was denied. Let me take a look at it myself before you do anything.&quot;（语音 Reuben）</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Phonon 4.5M 的 9 个内置语音</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">每个语音展示其在盲听测试中最清晰的一次胜出：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 语音 | 文本 |<br/>|------|------|<br/>| Harper | &quot;Watch out, the floor is still wet!&quot; |<br/>| Brooklyn | &quot;I got the job! I start on Monday, and I can&#x27;t stop smiling.&quot; |<br/>| Tilly | &quot;Are you sure you want to cancel your subscription before the end of the month?&quot; |<br/>| Marlowe | &quot;Take a breath, I&#x27;m right here. I&#x27;ll approve it myself so you can pick it up today.&quot; |<br/>| Freya | &quot;She waited by the window all evening, but he never came home.&quot; |<br/>| Sterling | &quot;I kept his letters for years, but I never found the courage to read them again.&quot; |<br/>| Reuben | &quot;Hello, I&#x27;m your virtual agent. How can I help you today?&quot; |<br/>| Russell | &quot;You&#x27;re right to be annoyed, that&#x27;s the third window we&#x27;ve missed. No vague estimate this time.&quot; |<br/>| Toby | &quot;Yes, the refund went out this morning. It should show up in about three days.&quot; |</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">多设备性能表现</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>RTF（实时因子）</strong>表示模型生成音频比实际快多少倍：越高越好，175x 意味着 1 秒计算可产生 175 秒语音。<strong>TTFA（首音频延迟）</strong>是从开始到第一个声音可播放的时间。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">每个单元格格式：速度 × 实时 / TTFA。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 设备 | Phonon 4.5M | Phonon 6.8M | Phonon 13M |<br/>|------|-------------|-------------|------------|<br/>| Mac M5 Pro, CPU 1核 + KleidiAI | 93.5x / 1 ms | 88.5x / 1 ms | 82.0x / 2 ms |<br/>| Mac M5 Pro, WebGPU | 288x / 2 ms | 267x / 2 ms | 238x / 2 ms |<br/>| iPhone 16 Pro, Core ML (ANE) | 86.2x / 4 ms | 81.5x / 4 ms | 77.3x / 6 ms |<br/>| L4, CUDA | 127x / 4 ms | 120x / 4 ms | 114x / 4 ms |<br/>| VENTUNO Q, NPU | 35.6x / 6 ms | 34.8x / 6 ms | 30.5x / 7 ms |<br/>| Pi 5, CPU 1核 | 9.6x / 12 ms | 9.2x / 16 ms | 8.5x / 24 ms |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>小不等于低质量。</strong> 在 Hugging Face Open TTS Leaderboard 上，新模型仍排名前十，尤其是在语音克隆方面——同时它们为体积进行了优化：仅为周围模型大小的一小部分。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">小型模型的技术原理</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Phonon 建立在 Kyutai 早期关于 <strong>Continuous Audio Language Models</strong> 的研究之上，该研究催生了 Pocket TTS 的开发，并在消费级 CPU 上展示了实时高质量语音合成能力，包括进一步压缩微型化的最新进展 [Orsini, 2026]。三款新模型延续了这一路线：在 Gradium，我们将这项研究扩展为<strong>面向真实应用的精确、可控的端侧语音合成</strong>，体积小到足以运行在微控制器和浏览器中。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">与更大的 Phonon 模型一样，小型模型使用<strong>因果 Transformer 骨干网络</strong>，通过 SentencePiece 分词器读取原始文本，为每个 80ms 帧生成潜在向量，并通过 <strong>flow-matching head</strong> 和更小编码器变体的 Mimi 解码器将其转化为音频。<strong>两个关键改动使其如此小巧：更少更窄的骨干层（从更大的 Phonon 教师模型蒸馏而来），以及 2.7M 参数的新编解码器解码器（替代之前的 10.3M）。</strong> 在 Phonon 4.5M 9 voices 中，9 个语音直接嵌入权重。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">如何开始使用</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">下载模型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">三款模型均以 <strong>CC BY-NC 4.0</strong> 许可证发布于 Hugging Face：可用于研究和非商业用途。每个模型包含 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">config.json</code>、<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">model.safetensors</code>、<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">model.q8.gguf</code> 和 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">tokenizer.json</code>；Phonon 6.8M 和 13M 还包含其内置语音（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">default-voice.safetensors</code>）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 模型 | 仓库 |<br/>|------|------|<br/>| Phonon 4.5M 9 voices | gradium/phonon-4.5m-en-9voices |<br/>| Phonon 6.8M | gradium/phonon-6.8m-en |<br/>| Phonon 13M | gradium/phonon-13m-en |</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">生成语音</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">你只需要 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">uv</code>。一行命令即可下载模型并输出 WAV：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>uvx ptts --lang en --model hf://gradium/phonon-13m-en &quot;This is Phonon, Gradium&#x27;s on-device text-to-speech model.&quot; -o out.wav</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">打开 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">out.wav</code> 即可收听结果，或在 macOS 上运行 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">afplay out.wav</code>。对于其他模型，使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf://gradium/phonon-6.8m-en</code> 或 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf://gradium/phonon-4.5m-en-9voices</code>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Python、浏览器、Swift、Android 或 C 集成，请参阅 README：github.com/gradium-ai/xn-ptts。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">使用编程 Agent？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">将以下提示粘贴到你的 Agent 中：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>Set up Phonon from https://github.com/gradium-ai/xn-ptbs (latest release).
+Use gradium/phonon-4.5m-en-9voices (9 built-in voices), gradium/phonon-6.8m-en or gradium/phonon-13m-en (custom voices).
+First run:
+uvx ptts --lang en --model hf://gradium/phonon-13m-en &quot;This is Phonon, Gradium&#x27;s on-device text-to-speech model.&quot; -o out.wav
+Verify the audio file and tell me how to play it.
+Then follow the README to integrate Phonon into my stack and report the model size, real-time factor and time to first audio on my device.</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为你构建定制版本</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">想要为你的产品调优的版本？开放权重是一个起点。Gradium 也与企业构建小型模型用于各自产品：内置你的语音、通过描述设计或经说话者同意克隆的语音；在你的文本和词汇上调优质量；你发布的产品所用语言；以及匹配你硬件的大小和速度——从微控制器到汽车座舱计算机。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这是他们与 <strong>FORVIA</strong>（Phonon 在汽车领域的指定合作伙伴）的合作方式。共同微调 Phonon 并为汽车用例构建定制模型，从座舱助手、导航提示到品牌签名语音。<strong>语音完全在车内运行</strong>，因此在隧道、地下停车场或无信号的乡村道路上都能正常工作，车内对话始终留在车内。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Phonon gets smaller: open-sourcing three Text-to-Speech models from 12 MB to 22 MB · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/phonon-small">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
     <title>[75分] 蜂群、独奏、消息板与知识仓库：什么时候让蜂群交流才有用？</title>
@@ -872,218 +930,6 @@ log(decision)</code></pre>
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>与工具链的连接</strong>。端到端保护工具调用和 MCP 服务器，将 Codex 等 Claude 之外的工具指向同一网关。</li></ul>
 <p style="margin:0 0 13px 0;line-height:1.75;">专门化专有模型可以服务对大公司至关重要的需求，例如将最有价值的数据保持在自身控制之下。在 24 小时内，在单台桌面机器上，这个概念验证并行运行了三个专门模型，并让其中两个持续学习。在专业基础设施上（如 NVIDIA B200 或 B300 系统），同样的方法有空间容纳更大模型、更多数据和更多用户。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：What You Can Build in 24 Hours with Small Language Models on a Lenovo ThinkStation PGX (NVIDIA GB10) · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/Dharma-AI/lenovo-nvidia-hackathon-thinkstation-pgx">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[76分] 你的 Agent 记忆能找到答案吗？介绍 recall-eval 基准</title>
-    <link>https://huggingface.co/blog/recall-eval</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/recall-eval</guid>
-    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">76 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>针对编码 Agent 记忆评测的空白，构建了一个包含 676 题、三语六集的真实会话基准，附带零依赖评分器和基线工具，工程实用性极强；但本质是一个领域特定的评测数据集发布，并非范式级突破。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>填补编码 Agent 记忆评测空白：</strong> 现有 LongMemEval 基于聊天历史设计，无法覆盖编码 Agent 以工具调用为主的会话特征，recall-eval 用真实 Parquet 会话轨迹 + 消息级标注解决了这一问题</li><li style="margin:6px 0;line-height:1.65;"><strong>精巧的问题设计防止答案泄露：</strong> 每个问题与目标消息之间不允许共享连续四词（中文六字），迫使记忆系统依赖语义理解而非关键词匹配——这直接暴露了 BM25 在编码 Agent 场景下 19%-33% 的召回盲区</li><li style="margin:6px 0;line-height:1.65;"><strong>消融实验揭示关键工程洞察：</strong> Exchange Framing（会话上下文帧）对编码 Agent 场景 found@8 提升显著但对纯聊天几乎无效；分块类型等权池分配可防止 tool_result 淹没对话内容</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">编码 Agent 都是「金鱼记忆」，而记忆工具让它们在不同会话之间保持一致性。为了改进我们自己开发的 <strong>funes</strong>，我们需要一个基准测试。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>LongMemEval 并不合适</strong>：它基于聊天历史构建，而编码 Agent 的会话大部分是工具调用和工具结果。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">因此我们构建了 <strong>huggingface/recall-eval</strong>——一个用于衡量记忆工具在真实编码 Agent 会话记录中查找答案能力的评测数据集。该数据集包含标准的 Parquet 格式会话轨迹、消息级真值标注（ground truth）、零依赖评分器以及一个基线记忆工具，任何人都可以评估自己的方案。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">三语六集的编码 Agent 与聊天记录</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">recall-eval 数据集在<strong>英语、中文和葡萄牙语</strong>中横跨六个集合，共包含 <strong>676 个问题</strong>：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 集合 | 问题数 | 会话数 | 消息数 | 会话内容 |<br/>|------|--------|--------|--------|----------|<br/>| funes-memory | 240（英文） | 139 | 38,703 | 构建 funes：94 个 Claude Code、38 个 Codex 和 7 个 pi 会话 |<br/>| thomasmustier-pi-sessions | 100（英文） | 715 | 161,068 | 一位开发者在 16 个项目中使用 pi |<br/>| swe-chat（中文） | 100（中文） | 635 | 104,646 | 527 个 SWE-chat 会话（Claude Code、OpenCode、Cursor、Codex）和 108 个 pi-web 会话 |<br/>| swe-chat（葡萄牙语） | 36（葡萄牙语） | 153 | 39,414 | SWE-chat 会话（Claude Code、Gemini CLI） |<br/>| sharegpt（英文） | 100（英文） | 2,000 | 6,738 | 与模型的编程聊天，无工具调用 |<br/>| sharegpt（中文） | 100（中文） | 2,000 | 6,738 | 同样的 2,000 个编程聊天和 100 个问题，中文版 |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">四个集合来自 Hub 上发布的<strong>真实编码 Agent 会话记录</strong>：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">huggingface/funes-memory</li><li style="margin:5px 0;line-height:1.7;">16 个 thomasmustier/*-sessions 数据集</li><li style="margin:5px 0;line-height:1.7;">SALT-NLP/SWE-chat（Baumann et al., 2026）</li><li style="margin:5px 0;line-height:1.7;">woxQAQ/pi-web</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">两个 sharegpt 集合来自 shareAI/ShareGPT-Chinese-English-90k。由于它们<strong>不包含工具调用</strong>且同一批聊天以两种语言配对，因此作为干净的聊天对照组发挥作用。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">funes-memory、sharegpt 和 swe-chat 的轨迹直接以 Parquet 文件形式随仓库发布，遵循 Hub 的会话轨迹 schema（messages、tools、trace、harness、sent_at 和 metadata）。pi-web 和 thomasmustier 的会话则直接从 Hub 为其源仓库生成的 Parquet 转换中读取，通过每个集合的 sessions*.jsonl 文件中的修订版本锁定。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">不会泄露答案的问题设计</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">每个问题询问的是过去工作中的<strong>一件事</strong>。在编码 Agent 集合中，其类型（kind）为以下之一：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>decision</strong>：用户陈述的一个选择</li><li style="margin:5px 0;line-height:1.7;"><strong>investigation</strong>：用户要求 Agent 检查的某件事</li><li style="margin:5px 0;line-height:1.7;"><strong>verdict</strong>：测试、构建或基准的结果</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">以下是 thomasmustier-pi-sessions/questions.jsonl 中的第一个条目：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>{
-  &quot;id&quot;: &quot;t001&quot;,
-  &quot;kind&quot;: &quot;investigation&quot;,
-  &quot;question&quot;: &quot;Once reasoning traces became clickable, what did the defensiveness and verbosity review of pine-of-glass PR #108 call its biggest remaining problem?&quot;,
-  &quot;gold&quot;: [
-    {&quot;session_id&quot;: &quot;01a07c52-130c-769d-bafe-dae209dd616d&quot;, &quot;message&quot;: 341}
-  ],
-  &quot;quote&quot;: &quot;Reviewed revision `801c841`. There are still useful cuts; the biggest remaining issue is test realism, not comments. No changes made. ### Findings 1. **The streaming test updates an already-completed call.** `tests/contract/pi-traceline-click.test.ts:118–122` creates `b` with a final result, then su&quot;
-}</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">gold 指向消息 341，该消息包含答案但<strong>从未提及</strong> pine-of-glass、PR #108、clickable、defensiveness 或 verbosity。这些信息位于会话更早的位置，在该消息之前 16 条工具调用和工具结果消息处。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">每个问题都遵循措辞规则，确保不会逐字匹配其答案：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">以人们<strong>数周后提问的方式</strong>措辞，并指明主题</li><li style="margin:5px 0;line-height:1.7;"><strong>不携带任何答案内容</strong></li><li style="margin:5px 0;line-height:1.7;">与包含答案的消息之间<strong>不共享连续四个词（中文六个字）</strong></li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">答案通常会在后续被重复——出现在摘要、commit message 或后续会话中。gold 也会列出这些重述，找到其中任何一个都算命中。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">如何在 recall-eval 上评测你的记忆工具</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在一个集合上评估记忆工具需要四个步骤：</p>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">导入集合 sessions*.jsonl 文件中列出的<strong>精确会话记录</strong>。</li><li style="margin:5px 0;line-height:1.7;">逐字提问每个问题一次，使用该集合的语言。</li><li style="margin:5px 0;line-height:1.7;">将每个返回的命中映射到它实际展示的消息，为每个问题写一行 JSON，包含完整的回复字符长度：</li></ol>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>{&quot;id&quot;: &quot;t001&quot;, &quot;hits&quot;: [[{&quot;session_id&quot;: &quot;…&quot;, &quot;message&quot;: 41}], [{&quot;session_id&quot;: &quot;…&quot;, &quot;message&quot;: 7}, {&quot;session_id&quot;: &quot;…&quot;, &quot;message&quot;: 8}]], &quot;chars&quot;: 9120}</code></pre>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">用 score.py 对文件评分，该脚本<strong>仅使用 Python 标准库</strong>：</li></ol>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>python3 score.py thomasmustier-pi-sessions/questions.jsonl hits.jsonl</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">例如，对该集合评分已发布的 funes 1.14.0 的命中结果如下：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>thomasmustier-pi-sessions/questions.jsonl: 100 questions, scored on their first 8 hits. 0 got no hits.
-
-hit@1 hit@5 found@8 MRR questions
-all   38    79    87    0.543 100
-decision 12  17    19    0.646 21
-investigation 22 57 63    0.496 73
-verdict  4   5     5    0.750 6
-
-reply size: median 15,656 chars</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">当<strong>前 8 个命中中</strong>有一个展示了 gold 中列出的消息时，答案算作被找到（found@8）。评分器还报告 hit@1、hit@5 和 MRR，以及中位回复大小。<strong>没有回复大小作为参照，工具可以通过将整个会话记录倾倒进 Agent 上下文来简单膨胀 found@8</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">用一键基线验证 recall-eval</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为验证数据集和 score.py，recall-eval 在 baseline.py 中提供了一个简单的记忆工具。它返回的每个命中都是单条消息，其得分为你提供了比较基准：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>BM25</strong>：使用 SQLite 全文索引的关键字搜索，保留前 8 条消息</li><li style="margin:5px 0;line-height:1.7;"><strong>Reranked</strong>：BM25 的前 30 条消息，由 <strong>BAAI/bge-reranker-v2-m3</strong> cross-encoder 重排序，保留前 8</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">一条命令在全部六个集合上运行两者并评分：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>uv run baseline.py</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">sharegpt 聊天和编码 Agent 会话记录<strong>立即分化</strong>：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在 sharegpt 上，BM25 的前 30 条几乎为每个问题都包含答案，重排序将其带入前 8。</li><li style="margin:5px 0;line-height:1.7;">在编码 Agent 会话记录上，<strong>BM25 的前 30 条对 19% 到 33% 的问题遗漏了答案</strong>，因此重排序器根本看不到它。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">替换其他 cross-encoder（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">uv run baseline.py --rerankers</code>）可以改善排序，但无法恢复这些遗漏。在数据集卡中的五个开源重排序器中：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Qwen3-Reranker-0.6B</strong> 和 <strong>bge-reranker-v2-m3</strong> 在六个集合上平均排名最佳</li><li style="margin:5px 0;line-height:1.7;"><strong>gte-reranker-modernbert-base</strong> 在 funes-memory 上排名最佳</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">五个开源 cross-encoder 对 BM25 前 30 条消息重排序在 funes-memory 上的表现。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在 recall-eval 上评分 funes</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">funes 是我们为编码 Agent 构建的开源记忆工具：它将会话记录本地索引到 Lance 数据集中，为你的 Agent 提供一个召回工具，返回<strong>带有精确来源的逐字段落</strong>。尽管 funes 在本地运行的是同一个紧凑的 gte-reranker-modernbert-base 重排序器（而非更大的多语言版本），但<strong>混合搜索和 Exchange Framing 将 found@8 推得远超单条消息的上限</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>公平警告</strong>：funes 在此数据集上进行了调优，因此这里是它的主场。所有运行和脚本都在 dacorvo/funes-recall-eval 中公开。以下是 funes 1.14.0 在六个集合上的表现：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">funes 1.14.0 在默认设置下（从 30 个候选中重排序 8 个命中）与单条消息基线的对比。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">为了查看每个组件的贡献，我们还在关闭重排序器或池份额的情况下对 funes 1.14.0 进行了评分，对照同一混合索引在每个集合上的表现，并统计了仅 Exchange Framing 才展示的答案：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Exchange Framing、cross-encoder 重排序和分块类型等权池分配各自在 funes 1.14.0 上的增量贡献。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>混合语义与关键字搜索</strong>。funes 不是对整条消息运行 BM25，而是<strong>对每个 block 进行分块</strong>，将语义搜索（bge-small-en-v1.5，或设置 --multilingual 时使用 multilingual-e5-small）与 BM25 融合以填充其 30 候选池。这能引入用不同词汇表达相同概念的段落：即使关闭重排序器，funes（带 Exchange Framing）在四个编码 Agent 集合上已经达到 <strong>71% 到 86% 的 found@8</strong>。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Exchange Framing（会话上下文帧）</strong>。搜索可能匹配到引出决策的讨论或检查过程，而包含答案的消息是一条简短的用户回复（&quot;go with the second option&quot;）或结束摘要。<strong>附加开启该 exchange 的 prompt、助手的结束消息以及下一个 prompt</strong>，在编码 Agent 集合上大幅提升 found@8（但在 sharegpt 上几乎无效），同时将中位回复大小控制在合理范围。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>本地 cross-encoder 重排序</strong>。一旦混合搜索填满了 30 候选池，用 gte-reranker-modernbert-base 在本地重排序能<strong>在每个集合上提升 found@8，并在六个集合中的五个上提高 hit@1</strong>。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>分块类型等权池分配</strong>。当所有 block 在单一池中竞争时，tool_result 分块会在重排序器运行前挤掉对话内容。<strong>对每种 block 类型（text、thinking、tool_use 和 tool_result）分别运行一次混合搜索并给予等权池份额</strong>，在 funes-memory 和 thomasmustier-pi-sessions 上提升 found@8，在 swe-chat 上变化可忽略不计，在纯文本 sharegpt 上为零变化。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在你的记忆工具上试用 recall-eval，或试用 funes</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果你正在为编码 Agent 构建记忆工具，克隆 huggingface/recall-eval，将你的工具指向其会话列表，然后对命中结果运行 score.py。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果你想让你自己的编码 Agent <strong>跨会话和跨机器</strong>回忆过去的工作，funes 是一个单一本地二进制文件，无需账户或 API key，并可选择同步到你拥有的私有 Hugging Face 数据集。截至 v1.14.0，它原生支持 Windows（ alongside macOS 和 Linux），Google Antigravity（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">funes add agy</code>）加入了 Claude Code、Codex、pi 和 Hermes 的支持列表。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">macOS 和 Linux 安装：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>curl -fsSL https://huggingface.co/buckets/huggingface/funes/resolve/install.sh | sh</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">Windows（PowerShell）安装：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>irm &quot;https://huggingface.co/buckets/huggingface/funes/resolve/install.ps1&quot; | iex</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">然后接入你的 Agent：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>funes add claude</code></pre>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Can Your Agent&#x27;s Memory Find the Answer? Introducing recall-eval · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/recall-eval">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[69分] Hugging Face Hub 全面部署后量子 SSH：密钥轮换与迁移指南</title>
-    <link>https://huggingface.co/blog/ssh-post-quantum</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/ssh-post-quantum</guid>
-    <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">69 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇高质量的后量子密码学工程落地实操文档，操作指引极为详尽可直接复用；但与 AI Agent、RL 后训练等核心方向关联度低，本质是安全基建升级通告而非 AI 研究突破。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>后量子 SSH 从「远期防御」变为「近期必做」：</strong>Anthropic 与 OpenAI 披露现有密码学弱点，将迁移提前至 2027 上半年，行业节奏明显加速</li><li style="margin:6px 0;line-height:1.65;"><strong>混合密钥交换 + 双签名验证的工程设计范式：</strong>mlkem768x25519-sha256 保证只要任一算法安全连接即安全，ssh-mldsa44-ed25519 要求两部分均通过验证才生效——这是「永不弱于现状」的保守设计思路</li><li style="margin:6px 0;line-height:1.65;"><strong>CI/CD 流水线密钥轮换的平滑过渡策略：</strong>在 known_hosts 中同时保留新旧两组指纹、利用 SSH 匹配任一行即通过的机制实现零停机切换，这一工程技巧适用于任何需要轮换服务端密钥的场景</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">2026 年 12 月 9 日（周三）UTC 09:00，Hugging Face 将同时轮换 <strong>hf.co</strong>（Git over SSH）、<strong>ssh.hf.space</strong>（Spaces）和 <strong>ssh.hf.jobs</strong>（Jobs）的 SSH 主机密钥。每一组新密钥均包含一个<strong>后量子主机密钥</strong>。用户还可以选择在自己的账户上使用后量子 SSH 密钥。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">谁受影响</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果你通过 SSH 连接 Hub——无论是在本机还是 CI 环境中：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Git 方式</strong>：在你的仓库中运行 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">git remote -v</code>。如果远程地址以 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">git@hf.co:</code> 开头，请继续阅读；如果以 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">https://huggingface.co/</code> 开头，则不受影响。</li><li style="margin:5px 0;line-height:1.7;"><strong>连接 Space 或 Job</strong>：使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh</code>、<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf spaces ssh</code> 或 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf jobs ssh</code>。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Token 和 HTTPS 访问不受影响。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">变更内容</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">2026 年 12 月 9 日 UTC 09:00：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">hf.co、ssh.hf.space 和 ssh.hf.jobs 的<strong>主机密钥将发生更换</strong>；</li><li style="margin:5px 0;line-height:1.7;">三个端点将<strong>拒绝使用 SHA-1 签名的 RSA 签名</strong>（即 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh-rsa</code>）。</li></ul>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>注意：</strong>任何大小的 RSA 密钥仍然可以正常工作——自 OpenSSH 7.2（2016 年）以来的所有客户端都使用 SHA-2（rsa-sha2-256 或 rsa-sha2-512）对它们签名。只有非常老旧的客户端、或始终使用 SHA-1 签名的库才会受影响。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">在所有三个端点上：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">服务器提供混合后量子密钥交换算法 <strong>mlkem768x25519-sha256</strong>。该功能自 2026 年 12 月 3 日起已上线。</li><li style="margin:5px 0;line-height:1.7;">自 2026 年 12 月 7 日起，你可以在 SSH 密钥设置中添加 <strong>ssh-mldsa44-ed25519</strong> 类型的密钥。</li><li style="margin:5px 0;line-height:1.7;"><strong>DSA（ssh-dss）密钥不再被接受。</strong></li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">你的 Ed25519、ECDSA 和 RSA 密钥将继续正常工作。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">你需要做什么</h3>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">在本机上</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">轮换完成后，你下一次通过 SSH 执行 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">git pull</code> 或 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">git push</code>，或下一次 SSH 连接 Space/Job 时，将会看到如下警告：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">请先安装官方新密钥，然后以严格模式连接：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code># 从 ~/.ssh/known_hosts 中移除旧条目
-ssh-keygen -R hf.co
-ssh-keygen -R ssh.hf.space
-ssh-keygen -R ssh.hf.jobs
-
-# 添加新条目（从下方「known_hosts lines」部分复制）
-cat &gt;&gt; ~/.ssh/known_hosts &lt;&lt;&#x27;EOF&#x27;
-&lt;paste the lines here&gt;
-EOF
-
-# 连接：SSH 会拒绝任何不在 known_hosts 中的密钥
-ssh -o StrictHostKeyChecking=yes -T git@hf.co</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果你使用的是其他 known_hosts 文件，请为 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh-keygen -R</code> 添加 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">-f &lt;file&gt;</code> 参数。如果你通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">~/.ssh/config</code> 中的别名连接、或使用自定义端口，请使用 known_hosts 文件中对应的名称。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果你更倾向于在 SSH 提示时手动接受密钥，请<strong>将密钥类型和完整 SHA256 指纹与下方列表进行比对</strong>。如果有任何不匹配，请立即停止操作并联系 security@huggingface.co。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">在 CI 和自动化环境中</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果你在 CI、Docker 镜像或部署脚本中固定了我们的主机密钥：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>轮换前</strong>，将新的 known_hosts 行添加在旧行的旁边。SSH 只要匹配到任一行就会接受该密钥，因此你的任务可以在切换期间继续运行。</li><li style="margin:5px 0;line-height:1.7;"><strong>轮换后</strong>，移除旧行。注意 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh-keygen -R &lt;host&gt;</code> 会删除该主机的所有行（包括新加的）：你需要手动编辑文件，或者先执行 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">-R</code> 再重新添加新行。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">在切换的几分钟内，连接仍然可能到达使用旧密钥的服务器。<strong>文件中同时保留两组密钥即可确保两种情况都能工作。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">请在 CI 中<strong>保持 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">StrictHostKeyChecking=yes</code></strong>，并确保固定的密钥在你 Git 进程读取的 known_hosts 文件中。<strong>不要使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh-keyscan</code> 来填充该文件：其输出未经认证。</strong></p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我们的服务器不支持 OpenSSH 的 UpdateHostKeys 扩展，因此客户端不会自动获取新密钥。</blockquote>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">如果你仍在使用 DSA 密钥</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">请替换为 Ed25519 密钥（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh-keygen -t ed25519</code>）并添加到你的账户。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">新主机密钥指纹</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">自 2026 年 12 月 9 日 UTC 09:00 起，我们的服务器将呈现以下密钥。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>hf.co：</strong></p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>ED25519 SHA256:dbt2eFXulrxTk9MqjCF0R7u389eHU31jtukZ0H0S9XA
-ECDSA SHA256:OLPPfgCLE0YHfCAibysvBRBrrHuY41Rn5ioaaYxpu2Q
-RSA SHA256:Lr8HviRpbPoK+9BBl617fr3g8ZwBAEqgyFvVM3IxzkM
-MLDSA44-ED25519 SHA256:aFj2Bc9LTzUCvve365QR4mhIuEwJ+hN0SFirsgvPPAw</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>ssh.hf.space：</strong></p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>ED25519 SHA256:smPx/JsoCaURTEX2lTcqkQhj53UUhglLtd5x7vBsdMI
-MLDSA44-ED25519 SHA256:ayeTzFcpS8uCRxx5+udanLxMf7Hv3WgH1MdJeKdgfAc</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>ssh.hf.jobs：</strong></p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>ED25519 SHA256:63p4RKJiW4Xb3ztGI2SwdcErn8TeZWHcsMikmQwPq1k
-MLDSA44-ED25519 SHA256:2XcMcCpwufVp38Xh8J9IuH6RO1vc7gCjF4orqpvyTLc</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">在此之前，它们呈现的是当前密钥：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>hf.co ED25519 SHA256:dVjzGIdV7d6cwKIeZiCoRMa2gMvSKfGZAvHf4gMiMao
-hf.co ECDSA SHA256:aBG5R7IomF4BSsx/h6tNAUVLhEkkaNGB8Sluyh/Q/qY
-hf.co RSA SHA256:uqjYymysBGCXXiMVebB8L8RIuWbPSKGBxQQNhcT5a3Q
-hf.co MLDSA44-ED25519 SHA256:IL0b936CC6dYQ6cNwcdrLtIz0p0keo2oo/1MsZDKswk
-ssh.hf.space ED25519 SHA256:hDOLEkms3mtv/Nkk1Nanj2qb1aHuOJWWE1nv1DfIZ5I
-ssh.hf.space MLDSA44-ED25519 SHA256:aadkIxUh1Y8ZgfAswl9fM9eQGM6ghDEiggnXedFbjmA
-ssh.hf.jobs ED25519 SHA256:+b69EmerC8mh2apqi2A5fJMuyoIDhfIMUFiRpigZSyg
-ssh.hf.jobs MLDSA44-ED25519 SHA256:u1huMl/45OkgT7OX6TjdhcWgKT387k47hl7KyXc7MNA</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">检查你 known_hosts 文件中条目的指纹：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>ssh-keygen -l -F hf.co</code></pre>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">known_hosts 行</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">以下是完整的新 known_hosts 条目（包含 ED25519、ECDSA、RSA 和后量子 MLDSA44-ED25519 类型）：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>hf.co ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGNYgm/8BnQtYUvEuKYVv0k7zbhdJO7P+EdZMOlMqVVb
-hf.co ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBIOTmDkOLWHOIH2nB1qUxbTJPl2doeJggbpF5XKz3G+5XYXC+5iMKAnJDPTaqNZnVq7ErjssZPhl16Xbv4B/QMw=
-hf.co ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDPuuzMyquz4wVXYbgJeWfiwM/wxksF0fjvcm1iFPBZLMuHXkOFScEz7OYdXxWYu8k3Pe33xJdxLlm6u4ZrqGB5VoW3M8o97fsnTpEiRKpRIafvA7vDRgi4xy/67pUcFJKopm3MgNOLKbIzEW8F+swls/AhK4PYlVhvSRa7F/ZaqioVfgcWdV4+roMP86ldG6TNx8t2Z3KbeQfCIc8Nn1x7o3nLsa0wppNTTcdRQ9dBBufOWyQ1VqoZTu1iRD5FZBy/G0+HmTqBJbAKsTwJagCloBdP4glf8lnRdQBWTK30HD1O2V52WCtSqlBiA6xtlc7somP7ytnYapyh6z7wvM5QBC/7PMnnv5Bm4ENKXjPNOKitSjhj1v4I121Kd2jt2KFgHx/Tm80TJKZrut6VUlFhEJlFdj1cv89Tqr8zAgEnpPI9Q7I8S+q+uvG6sD6yxZ1RJW0wrngE0/xVYys7VtYhqwLUwdsO458OvIkNTjmyF7zQ4RXSWw6vN/aXGiGVNX8=
-hf.co ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTkAAAVA2xOEEJMkk3/0wcFK3gTd3iooLR0i7zDam1mFGOnf+s9/SN92OJHEpaEdYG5htXhZrI6A9eogJKDjd/7VmASuSPhZaDSdr+doXHn3/26STRgzn71AFtRfWNhZdlhfFuH+8ZXgpjG4WJro2NHmDZGIXG03IFT+NPVLUJcEiCsgp+wBOf2IifSMZ9LhtSAdYHhIfb3vGfUcjh8fvJrB1I3rojW/N+yYKitwd3rvn5EpkzXK2ANPb4QO99kBRnwR6+W9WGEYWxyhyorGq3BIs4OO1q1fR0hhOaSPlDaluI+wADhBZiHx15R2Pc52Tkvwa5ViXn4Q2hZJmdr6l42JRNE3YC3Ww7rGzyjfBzMddBNNha0KvOIb9lnN3KLDwJWDMAklP8BA8yU9o97VuLJusCm6KknGx9LgHvD0C6yUCMb+IfJLbvvVnLn1ZE96M01gfk85x1FRlc/C97wWK/yx/cKxBaehvKVz93o02nlG5/IXd3FY8xcOtX6eJm/OQEA0VidJZ29eVOdEWuLqcS8oo083PdRCh9QfPwat68qLaA+lVxKu2ycr5GzLXaHgvN+/WUVhwhbXQlSHHl2oAEJcX/FCsGmeyr0Cj8XoNK1wu64mFFPPsbUQXJ3Ave1EJUu/PXXHdosOF/XVVgeIzgxnERYP6CNt/BAfc94+aDPRb6CnpWghUfndmR3gxPiYgeVfVGTlYctyhd1dRRaEMMEEx6O+LxjERat8k2VbU+Msm6W5jvwBVUbXkqiygXMMiEb0myzKxi+8so+Dfg7RYIJPksT6BCtA7ySUPU27ujs2UYNnJxNHaHFwBfgn2C+mmZNGRjVm58hxbZdx/zYiwCq+a6fxx2Emx+nTyC8BPZlcn2GAj9mYfrECdXykqSxVp1hgp4vP49shLCi5kuFmI69TmamTIZaBfl54+7qAzy+udl3y+f7X+rYv8IWjX/HE3V4rnsvDH/gf5oYW6Tu/g8Qspv6OIGvAyh2NM6LZaY7bEyBC6TUu0PqUCC9mrB6qry6ukIMKW4S4Tf5FJQiAmnhb82h22q4mgW7pKL2q2jscWFcQQeE4ZMnde1LOLmqrjvSmvfJovmXL9DLe1717ORZIE1E6Wf5Jf6XdUPscDGIKi/CCW5CoAU2AMRmxsqrF4YJK4Rr9N2UYBqloD03alH0JosfkfvQY4teHxEoboCftW56bf0wkjRdEEePHa0qxKRukzkoLX/z6qTPXkMf+fuNspbMezrY4hFJpw/j0YBmBIkTqnWeAfhA/vVxNbgzBTHTcVOodNCEzMfRjqyS0oDeUImVpHhxIrHNV46mWIJEKN98ptL+t2ayXysvyFXJTAUckaPdNbdwuCwpozeWSIJvXYrpxRQY492gqfye6bhClH8DxJHAOHSekYSzWoYMPbKIwUUV1pqQMxNnDK/YrlToA4rfJyaWDmYh7S6eNj/WOFHXnE1r4brITkEvbmu4lMvnH0mu2KFMFn0w+FsHfeSJLe8OBp+er/cYBK2ypO/Qx4oi6tyYmP1e+htFmnKCg/k4hZZDl7CYyUacIkgNkIvj99PzMvQo0ZssicQu+qE/yCuGeP2y/6FkbUkCBh6uQs3Q2JMosZyFbpqMrrkjnxRRQRS1k3oJ2L7RcKfHscpMhp9ySeGuavGE5PpCjbboeWwKFmxsQzRhXBM1RM5LDvHUhqFLFR+9eb1zgmZAifWRnHisq72SQRMGacMmurq+kDxb519EdYpLNSg/3eMw9xwzkMxb40QTCSoehhuJ3QoJSTsnuv3efLQC6CNDxNUGXMQnaKCBH
-ssh.hf.space ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGwmvPbK2/kpwJIkTklkPRVbyNVLYQ9xaWkzft8Ev2/F
-ssh.hf.space ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTkAAAVAFYfm8ne/BEMWOVWONvAFyXhkz0YQwVAHQLhssjY7719+uonuofO2bnnsED6O/F/45c0b5UmLcRpKL/5Vh6aLnfXlZz3hdkRnSrEqqzqn/RP/GK+r5FC3DHuK8Yln2bmYpfmLL1TjtrF1kkvO+Zr3opNUMO+tjvPbkuZVQDlJVrYTZb5I7Ctg5RzEMK69et8BJmf/p5Fo5IPJohoqmzjVpq1EtnR9X9fR2ZzdODphNS255Ioat1sSdLiTOw0SVzAbIEPduHCJhmHCgBBdU9Oh9I6qIOUFOJuRf7h4CLCRor3kK+a+NzsD1XpZ3m71G7Mtjh8XmDVGiUnQNTHNkZ25D0WiUk5i8ca/Hgo36VUcSMyXy/9bcumeQjmuyX8/1fgwOCqrd0SYOc3JBPDDvUSWScQA/Bh+tb0NJ6isPQf/MBJyIK6JBfGr64lIhlRFoYQ0qpZ+n1IuYaMkCOY7u1CaUmr/6BR38n9aQiENSWoS9B5JTuHHAQ7tDFN8+n3d1N+MwS8OaHbbSuSTEi19f6ktpea+DNj3gvmSIpMMyFfx+VPxOBJrxZKtwQamUV+6HaV5s0uoUPkcI4jJ/Qwhf5XfHIRNFtsVs5XJnHeKE/VSHjA1sLorvbKB0gaK0bduccagRgsEGbMuwOF+AP4wmaZMpb8dqOlBlVYGYgYlr/RzQitJfa2BQmLKiO8A/1djsrq+p09/sVHJzICw0pTPekzPvo2L4Lu54UlhjZ02nXUIeFZfzQ3GdcTD0GgrLcTMztYWuEju1/hX5xrYuUMIjiJnYe2Zwf8Nnr0OhvzdrS5pfpJ8rnEutG1/DwrLc46cb8dgNXVfi7K9sTP0+Z7mO6L6gcFSeMF66Ume/9WAie2zM54m+k1L/vRzo1jJ+8DwreBrAoS8bELZkZM3fznVQ5u9jTLvdtK3eROmlCG2Z0SffyubEoPxzqG7xq+0zoYq4Wg6f5EC7qKPn9fqnY7THZc5Ch4lpjdZAkzWV20yMdWXnkHY5zCDR2rDJLndV3TkM3xM/yofg1MnBjLM+owjR5AcxpuTtoZERTQVQVKpK9bw3cE1z9E/VKJcOQqRahCuJZ3qqMP9UepFpHnOmfBqLi2/YMKQ0mxZADR0bvP6KtbV01/XSDEDlM+cXmfH3/Mco5OoyB7LVFmAdEtPmOFdRK9O2au1BS4canSqUXySHMCX16DI76BDt4J8hMXgWIvd98zEjGdnhzKVDc1H67VYgUeLI8rzJh87uUnv3gyGEDhcEoBjRf4Ps+G44M5EMusEAlA6v3c5a9gLNzcfaugWBB/g6WRwD/TV9xst8As5mOWn+/mcgflNARTVN+Q+439apdy3wuzWvcQPiv1jtWfYKOTAcNgVkYdP0Q/nsmS+ANHMCsXUFZaD48aYMjx8neiq+X2TiDoUMuy40PBbdHvhBX3dhjwPiaUcGboT33c+/LUrYZTNILPF06aXUdqNP5jBNnWx6ozNO/KWriUQHrlUAjsj1pfcIJUbIr/ZbYctewxx4e0+BEnv2rvO66IZ0b+eI+51BT3VDiOwuBioUl601Aq+dFaMxmhDesZ9XOZDT0BgXMSHlcJ9nCrBgOXXTlDsf1Nrf+kLUHiov5IvZI8MjIk51xZZwwDs+aA5Cl54WfVNMC1aUZnA8zcI76OFFMfuS1F6r/G+DtpYW33Zi8gf6DXHPPt+yiD9cRJqUgYJ5deeNXEaY1k4frujfB2rOPHmvHnx8YcgiHfGpb5C7mg5ENNoj9LZrfcq4c1IU3OnHoAxZCHCsqy6cTysmy2JY5apx/pU
-ssh.hf.jobs ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDEjB+RXNBeumnwUxWByi8U+MpVKC0CoYPkDhO8HxDZB
-ssh.hf.jobs ssh-mldsa44-ed25519 AAAAE3NzaC1tbGRzYTQ0LWVkMjU1MTkAAAVAXZD9Pc3wUos1HIi6v2gKXtnd1Sq24r4qt67YEin0qn8A9lpVJRVOfPBoibmBUcXHYSl0iRF/qS8Xmh/t/knWl5Wwx5Giq+NiskLbLU6+1oHcuUfGWKb70Bwvb8SbDoWRVjswrQ8n4sjdmlIBJwYY8gkgjqxP0VCjkl41+4fBhLDTgv9126/G8Vu9Tsna1xe5cq79td9vnFOGA+sdWkg3WoCC2qhROaxxp928Bf/WQ0YErEVtoTXnUlcdqiUqRQw6vCySH88UYGsMwdLxW9Ll4BbC3W/U72gxoMaEsW+AzB6zXGDKaRZY2m0IetYt0QhqA5VdqNImCGGbrY2j5g6HIm6M0hg9BQwVVdYyKCf8Y41K+vo9piW4rySO1bc0rzGTYkLOxG661cx+oT1ppSpxe8uSFWjXP9E6A9ZAgy5Gu0F7EQ3WIkIxXANUlVo5nkLDo5gLYvkFQr+OSbH9CFRfL2CUnQDX55FkqknHS39mTAKhtsJDHKqLPDKfX1Q48u+e8ftbOUlcWuHJrOzAG4c0QETkRuRLt/u7K6MQiGVPiIGG7nM5ljLOCf5tQ7C+owNlrn6D5jFIza89eC13u6PO4uQqCC0qdZVqr/N5lcIOw3XtaMyNCLzlpwtqQ6svv3WSojnqU+6vQhfgtUTYyKEdu9zTNDcnQpLpM2Z7K97hbr2QeibLQnokkgpQovM+FEdNgxfHSiAhbQpc5Ns2Omc0EgrXACNlnVt6HiDEAphjvo2Edx5FY5DP2Ng47MPIO1R+PTsfEP3+fIe8MxlGI28GlAU11OZpmgaGwdN53rwDF9IXmCORykFanU3RfLoffsWFu+Tt2f6daHbjsLbQddbS1Z0Y7Wl1Xhh9l4X985K3ceyba7KskDA4+aZG0I4TBszoQN8Kzq6RROPu1My9KY8VKQSXm1gs6OJ70eALm4+mwzhnvYLK8pxcJ7FTZrQNJ8jqB2sSIBJibJ/380yVY5dCft501HuTIc1/7gtXKylRyVCl6AWODfkIkA4xvQ07Sv16oF/wCu69N+iIfJOTQGQ7EWKRAKWbbQpcYpFm5Exa+Etf6z8DKfrzS95YfqkZzxV2mQIAVBF1EnRi7KlsAoISpWinqaadegaA5ZGDaUoCHGLUkVsBaIQrZu0tGGTO4oOqO1TDn0BDxSWTyKTYsMnpPLfBxL3V8OPkHoTo+EPdsaJOq6mVspZ8eaFjGVMULGz2CC8LR1ofRvd8Rkazb4WMgeemX477yQ/od+b8IjhkbfafOLqocoaJGQJg40c8G3lhO0uLwTa/vOZnR76uBoMKKjo/urladKiQljYzvjJ6Xynbl4IPbzXbB/j9X3n7n3tMjTpRPmPxftJqY76uQVtQ9kDgYuNF7NEkylOq/X9JKrUc4C/m8RgqzSIdeGVenbObHG6cCID/liOs9rTeaGlWc3iTE467/Qj+2A0jyByg8lUhpuvt0Li51o5MiV45mA/uwYQt6X4U6sDxdyLHrpsTgxDYMY9Ef05oieXlkFFcaFMJsRlDAA16BLMCfjA/vg9uw2zfYDYgOffLoo7ekssL6wCLZAPkjCjyLnTApsiQ8pErgCI2Sqi/IwV0Vsz0ZFgROHIrrhTPfk9cD2fBb/iT5EfA8yQ9sTY5GvJsUMuW3zK81apEnHcRjmZgvSCLtfX2wTbYudjkR1zjFCCqm2Cbd674/lV5FuvKzjSeSLtLIr/UF1f5n9WpkgO5fVZKdIl9gZGl/ZBXGDCQsU6mWuwinsyEp62uOGrXblICfC3yXrjOBQztZ4IUtLyp1ZC7jmWd</code></pre>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>注意：</strong>hf.co 行中的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh-rsa</code> 是公钥的类型，而非 SHA-1 签名算法。低于 OpenSSH 10.6 版本的客户端会忽略 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh-mldsa44-ed25519</code> 行。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么要做后量子 SSH，为什么是现在</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">直到最近，后量子密码学（也被称为「后 AI 密码学」）的理由还是面向未来的：一台足够大的量子计算机有一天可能会破解 SSH 所依赖的椭圆曲线算法，今天录制的流量到那时就可能被解密（即<strong>「先存储、后解密」</strong>攻击）。大多数估计认为这样的计算机要到 2030 年代才会出现。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>但时间表已不再是唯一驱动力。</strong> 2026 年 12 月 5 日，Anthropic 和 OpenAI 宣布他们的研究人员发现当前互联网使用的某些密码学存在弱点，并指出 NIST 的后量子标准「依赖不同的数学原理，不共享相同的弱点」。两家公司都在将各自的迁移计划提前至 <strong>2027 年上半年</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">对于 SSH，这意味着两件事：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>密钥交换保护你的流量。</strong> <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">mlkem768x25519-sha256</code> 将 ML-KEM-768（NIST FIPS 203）与 X25519 结合。只要其中任一算法保持安全，连接就保持安全——因此它<strong>永远不会弱于你今天在使用的方案</strong>。这是 OpenSSH 10.0 起的默认算法，OpenSSH 10.1 及更高版本在连接未使用该算法时会发出警告。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>签名证明通信两端是谁。</strong> <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh-mldsa44-ed25519</code> 将 ML-DSA-44（NIST FIPS 204）与 Ed25519 结合，<strong>签名只有在两部分都验证通过时才有效</strong>。OpenSSH 从 10.6 版本开始支持。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们选择一次性轮换 hf.co、ssh.hf.space 和 ssh.hf.jobs 的<strong>所有主机密钥（包括后量子密钥）</strong>，这样你只需更新一次 known_hosts。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">检查你的密钥交换</h3>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>ssh -v -S none -T git@hf.co 2&gt;&amp;1 | grep &quot;kex: algorithm&quot;</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">你应该看到 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">kex: algorithm: mlkem768x25519-sha256</code>。<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">-S none</code> 选项强制创建新连接，以防你通过 ControlMaster 复用了已有连接。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">试用后量子密钥</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">你需要 <strong>OpenSSH 10.6 或更高版本</strong>（用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ssh -V</code> 检查）。生成密钥：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>ssh-keygen -t mldsa44-ed25519 -C &quot;your_email@example.com&quot;</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">将 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">~/.ssh/id_mldsa44_ed25519.pub</code> 的内容添加到你的 SSH 密钥设置中。然后仅使用该密钥进行测试：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>ssh -v -S none -o IdentitiesOnly=yes -i ~/.ssh/id_mldsa44_ed25519 -T git@hf.co</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">检查输出中是否包含 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">Server accepts key:</code> 行（指向该密钥的路径），且问候语显示你的用户名。同一密钥也适用于 ssh.hf.space 和 ssh.hf.jobs。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">常见问题</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我需要生成新的 SSH 密钥吗？</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">不需要。轮换仅涉及我们服务器的密钥。<strong>只有仍在使用 DSA 的用户才需要新密钥。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我必须使用后量子密钥吗？</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">不必，这是可选的。<strong>只要你的客户端协商了后量子密钥交换，无论使用何种密钥类型，你的流量就已经能抵御录制流量攻击。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我看到「REMOTE HOST IDENTIFICATION HAS CHANGED」——是攻击吗？</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 12 月 9 日 UTC 09:00 之前，请将其视为攻击：不要连接。在那之后，按上文所示安装新密钥。如果指纹不匹配，请联系 security@huggingface.co。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>这影响 HTTPS 或 Token 吗？</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">不影响。<strong>仅 SSH 受影响。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">致社区</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果你看到与本文不匹配的指纹，请联系 security@huggingface.co。关于设置问题，请在论坛发帖。感谢帮助我们保持 Hub 的安全！</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Post-quantum SSH on the Hub · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/ssh-post-quantum">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
