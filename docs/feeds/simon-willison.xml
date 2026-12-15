@@ -7,6 +7,71 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/simon-willison.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[27分] Datasette  Advent 第14天：用「提取列」功能重构反规范化数据表</title>
+    <link>https://simonwillison.net/2026/Dec/14/refactoring-tables/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/14/refactoring-tables/</guid>
+    <pubDate>Mon, 14 Dec 2026 23:52:55 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">27 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>4</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Simon Willison 的 Datasette Advent 日常链接帖，仅一句话介绍新功能「extract columns」并附 PR 链接，无技术细节、无架构解读、无评测数据，属于典型的短平快日志条目，可跳过。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>极简功能公告：</strong> Datasette 新增「extract columns」UI——将反规范化表中的若干列提取为独立外键关联表，底层调用 sqlite-utils extract 机制</li><li style="margin:6px 0;line-height:1.65;">与 AI Agent / RSI / RL 后训练等前沿方向无直接关联，属于传统数据工程工具链的增量改进</li><li style="margin:6px 0;line-height:1.65;"><strong>唯一值得留意的趋势信号：</strong> Datasette 正在系统性地将 sqlite-utils 的数据清洗能力包装为 Web UI 功能，形成「CLI → UI」的产品化路径</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">注：本文为 Simon Willison 于 2026 年 12 月 14 日发布的链接博客短帖（Datasette Advent 系列第 14 天），原文信息量极为有限，以下忠实翻译全部内容。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Datasette Advent 第 14 天：用「提取列」重构数据表</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天演示的功能是我刚刚合并但尚未在 alpha 版本中发布的一个特性——<strong>「extract columns」</strong>（PR 链接见原文）。该功能为 Datasette 新增了一个 UI，用于<strong>重构反规范化表（denormalized table）</strong>：可以将其中一列或多列提取出来，生成一张独立的外键关联表。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我正在持续演进 Datasette，为其添加更多<strong>数据清洗</strong>方面的功能。这个新功能本质上是 <strong>sqlite-utils extract 机制的 Web UI 封装</strong>，而这种「将 sqlite-utils 能力搬到 Datasette 界面上」的做法正在逐渐成为一种趋势。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">发布时间：2026 年 12 月 14 日 23:52</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">近期文章（链接帖附带的相关条目）</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>GPT-6.3 Astra</strong> 在视频创作和 3D 建模方面表现强劲 —— 2026 年 12 月 13 日</li><li style="margin:5px 0;line-height:1.7;"><strong>dbshare.town</strong> 通过 AT Protocol 和 Bluesky 发布 SQLite 数据库 —— 2026 年 12 月 9 日</li><li style="margin:5px 0;line-height:1.7;">一个用于运行 <strong>Cohere Transcribe 2</strong> 实时转录的 Web 应用 —— 2026 年 12 月 7 日</li><li style="margin:5px 0;line-height:1.7;">Lenny&#x27;s Podcast：编程已被解决——接下来我们做什么？ —— 2026 年 11 月 29 日</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Datasette Advent 2026 系列回顾（部分）</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Day 11</strong>：为 Datasette 添加 GraphQL 支持，并使用 Datasette Agent 组装查询</li><li style="margin:5px 0;line-height:1.7;"><strong>Day 12</strong>：Datasette 支持 Bluesky 登录，以及 Datasette 权限系统介绍</li><li style="margin:5px 0;line-height:1.7;"><strong>Day 13</strong>：shot-scraper video——帮助 Agent 录制工作过程视频</li><li style="margin:5px 0;line-height:1.7;"><strong>Day 14</strong>：本文——用「extract columns」重构数据表</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>本文为 Simon Willison 链接帖的完整翻译。原文仅含上述两段正文内容，无代码示例、无截图说明、无性能数据。如需了解技术细节，建议直接查看原文所附的 PR 链接及 sqlite-utils extract 文档。</em></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Refactoring tables in Datasette with &quot;extract columns&quot; (Datasette Advent Day 14) · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/14/refactoring-tables/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[27分] Sarah Drasner：AI 正在重算 WebAssembly 的账——插件系统、边缘计算与 Agent 沙箱的新理由</title>
+    <link>https://simonwillison.net/2026/Dec/14/sarah-drasner/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/14/sarah-drasner/</guid>
+    <pubDate>Mon, 14 Dec 2026 23:01:10 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">27 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>4</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一条典型的 Simon Willison 式引用摘录，原文仅两句话、无实证数据、无架构细节，但恰好点出了 AI Agent 沙箱与 WASM 交叉的实用方向，作为信号值得关注、作为深度阅读则严重不足。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>AI 降低了 WASM 工具链门槛：</strong> Drasner 的核心论点是 AI 辅助编码大幅吸收了 WASM 长期以来的 FFI/绑定摩擦（toolchain friction），使得过去因工程复杂度高而放弃 WASM 的团队重新获得可行性</li><li style="margin:6px 0;line-height:1.65;"><strong>Agent 代码沙箱是 WASM 的新刚需场景：</strong> 她明确将「为 Agent 生成代码提供安全沙箱」列为 WASM 数学公式已变的关键用例之一，这与当前 AI Agent 生态中代码执行隔离的痛点高度吻合</li><li style="margin:6px 0;line-height:1.65;"><strong>引用本身缺乏技术深度与可操作细节：</strong> 全文仅两段引文，未给出具体 benchmark、架构方案或迁移路径，读者无法从中获得可直接落地的工程指导</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>AI has changed things: it absorbs a lot of the toolchain and FFI/binding friction that kept teams away from targeting WASM, while creating a massive new need for fast, portable sandboxes.</strong></blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">Sarah Drasner 在一篇题为《Recalculating How We Use WebAssembly》的文章中写道：AI 已经改变了局面——它吸收了大量工具链摩擦以及外部函数接口（FFI）/绑定层的复杂性，这些曾是阻碍团队选择 WASM 作为目标平台的主要原因；与此同时，AI 也催生了对<strong>快速、可移植沙箱</strong>的巨大新需求。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>You don&#x27;t need a Google-sized platform team to care anymore. If you&#x27;re building plugin systems, edge compute, multi-client shared logic, or sandboxes for agent-generated code, the math on WASM has changed. Worth a fresh look if you wrote it off a couple years ago.</strong></blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">她进一步指出：<strong>你不再需要拥有一个 Google 规模的平台团队才有资格关注 WASM</strong>。如果你正在构建<strong>插件系统、边缘计算、多客户端共享逻辑，或为 Agent 生成代码提供安全沙箱</strong>，那么 WASM 的「算术公式」已经发生了改变。如果你前几年已经把 WASM 划出技术雷达，现在值得重新审视。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">——Sarah Drasner,《Recalculating How We Use WebAssembly》</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;">以上内容由 <strong>Simon Willison</strong> 于 2026 年 12 月 14 日收录至其个人博客（Simon Willison&#x27;s Weblog），标签为 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">sandboxing</code> 与 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">webassembly</code>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">值得注意的是，Willison 的引用页面同时列出了近期若干篇文章标题，包括 <strong>GPT-6.3 Astra 在视频创作与 3D 建模方面的能力评测</strong>、<strong>dbshare.town 通过 AT Protocol 和 Bluesky 发布 SQLite 数据库</strong>、以及一期名为「Coding is solved—now what do we do?」的 Lenny&#x27;s Podcast，这些侧面反映了当前 AI 工程生态中几个热点方向的交汇。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">深度解读</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>AI 作为 WASM 的「摩擦力消除器」</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Drasner 的核心洞察并非新鲜事——WASM 的工具链复杂度（尤其是 Rust/C++ 到 WASM 的编译调试、与宿主环境的 FFI 绑定）一直是中小团队望而却步的痛点。但她的角度是将 <strong>AI 辅助编码视为这一摩擦的消解层</strong>：当 AI 能够自动生成绑定代码、处理构建配置、诊断编译错误时，WASM 的「隐性工程成本」被大幅压低。这个判断在方向上是合理的，但原文并未提供量化证据（如 WASM 项目采用率变化、AI 辅助开发的效率对比数据）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Agent 沙箱：WASM 的真正新战场</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">更值得关注的是 Drasner 将 <strong>Agent-generated code sandboxing</strong> 明确列为 WASM 的核心用例。当前 AI Agent 生态中，代码执行隔离是一个高频刚需——无论是 OpenAI 的 Code Interpreter、Anthropic 的 tool use，还是开源 Agent 框架（如 LangChain、CrewAI）中的代码执行环节，都面临「如何在安全边界内运行不可信代码」的问题。WASM 天然具备的<strong>确定性内存隔离、零权限默认策略和跨平台可移植性</strong>，使其成为这一场景的强候选方案，相比 Docker/容器方案在启动速度和资源开销上有数量级优势。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>局限与期待</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这条引用本质上是一个<strong>方向性信号</strong>而非技术深度分析。Drasner 没有给出：WASM 沙箱的具体性能数据（冷启动时间、内存开销）、与现有方案（gVisor、Firecracker、Deno sandbox）的对比、或 WASM 在 Agent 场景下的已知局限（如缺乏文件系统访问标准、线程模型限制）。对于希望深入探索这一方向的工程团队，建议将 Drasner 此文作为起点，进一步关注 <strong>Wasmtime、Wasmer、Bytecode Alliance</strong> 等项目的最新进展，以及它们与 AI Agent 框架的集成实践。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Quoting Sarah Drasner · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/14/sarah-drasner/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[36分] shot-scraper video：帮助 AI Agent 录制工作过程视频的 CLI 工具（Datasette Advent Day 13）</title>
     <link>https://simonwillison.net/2026/Dec/13/shot-scraper-video/</link>
     <guid isPermaLink="true">https://simonwillison.net/2026/Dec/13/shot-scraper-video/</guid>
@@ -472,72 +537,6 @@ datasette content.db --root --internal internal.db</code></pre>
 <p style="margin:0 0 13px 0;line-height:1.75;">这是 Simon Willison 于 2026 年 12 月 9 日发布的一篇链接博文。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">标签：youtube、ai、datasette、generative-ai、local-llms、llms、qwen、datasette-agent</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Running local LLMs like Qwen inside Datasette to analyze data and build custom apps (Advent Day 9) · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/9/running-local-llms/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[39分] datasette-llama-server-mac 1.1.1a0：一行命令在 Mac 上跑起本地大模型 + Datasette Agent</title>
-    <link>https://simonwillison.net/2026/Dec/9/datasette-llama-server-mac/</link>
-    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/9/datasette-llama-server-mac/</guid>
-    <pubDate>Wed, 09 Dec 2026 22:58:54 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">39 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>5</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一个极轻量的工具发布说明，技术深度几乎为零，但「一行命令拉起本地 LLM + Agent」的工程组合思路对快速原型演示有实用参考价值。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>一行命令的本地 AI 全栈体验：</strong> Simon Willison 通过 uvx 将 datasette、datasette-agent 与 llama-server（Apple Silicon 编译版）打包为单一插件，实现了零配置启动本地大模型推理服务 + Agent UI 的开发体验。</li><li style="margin:6px 0;line-height:1.65;"><strong>工具链选型信号：</strong> 选择 uv/uvx 作为 Python 包运行器、llama.cpp 作为本地推理后端、Datasette 作为数据展示层，这套组合体现了「轻量、可复现、一键演示」的工程哲学，值得做 Demo 或教育场景的开发者关注。</li><li style="margin:6px 0;line-height:1.65;"><strong>局限与定位：</strong> 这只是一个 alpha 版本的小插件发布，没有技术细节、性能数据或架构说明，本质上是作者为了方便自己录演示视频而写的便利工具，不构成范式级进展。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">——为 Datasette Agent 打包的 llama-server Apple Silicon 版本</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Simon Willison 发布了一个「俏皮的小插件」（原文：a cheeky little plugin），它将来自 <strong>llama.cpp</strong> 的最新 macOS 编译版 <strong>llama-server</strong> 二进制文件捆绑打包，使其成为 Datasette 生态的一个可安装插件。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">他构建这个插件的动机非常直接：<strong>为了在演示视频中能通过一条 uvx 单行命令就启动一套完整可用的 Datasette + Datasette Agent + llama-server 组合环境</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">具体命令如下：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>uvx --with datasette-llama-server-mac \
---with datasette-apps --with datasette-agent \
-datasette --root --internal internal.db</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 Mac 上运行这条命令后，应该会启动一个 <strong>Datasette 服务器</strong>，该服务器会运行捆绑的 llama-server 二进制文件，并提供一个用于<strong>安装和运行本地模型的 UI 界面</strong>。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">近期文章列表</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>dbshare.town</strong> 通过 AT Protocol 和 Bluesky 发布 SQLite 数据库 — 2026年12月9日</li><li style="margin:5px 0;line-height:1.7;">一个通过 <strong>Cohere Transcribe 2</strong> 运行实时转录的 Web 应用 — 2026年12月7日</li><li style="margin:5px 0;line-height:1.7;">Lenny&#x27;s Podcast：编程已被解决——接下来我们做什么？ — 2026年11月29日</li><li style="margin:5px 0;line-height:1.7;"><strong>代码驱动的 AI 插图</strong>比专用图像模型生成的图片更有用 — 2026年11月28日</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>本文为 Simon Willison 的博客文章，发布于 2026 年 12 月 9 日。标签：datasette、uv、llama-cpp。</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：datasette-llama-server-mac 1.1.1a0 · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/9/datasette-llama-server-mac/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[28分] datasette-llama-server 0.1a0：在 Datasette 中管理 llama.cpp 推理服务</title>
-    <link>https://simonwillison.net/2026/Dec/9/datasette-llama-server/</link>
-    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/9/datasette-llama-server/</guid>
-    <pubDate>Wed, 09 Dec 2026 22:49:53 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">28 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>4</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇极短的开源插件发布备忘，信息量极低——没有架构细节、没有性能数据、没有技术深度分析，仅是「装个插件就能在 Datasette 里管 llama-server」的一句话介绍，属于日常工具更新通告级别。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>插件定位：</strong> Datasette 生态的 LLM 推理管理界面</li><li style="margin:6px 0;line-height:1.65;">核心机制依赖 llama-server 的 HTTP API</li><li style="margin:6px 0;line-height:1.65;"><strong>实践价值有限但思路值得留意：</strong> 数据探索平台与本地推理的整合方向</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Simon Willison 的网络日志</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>赞助商：Oracle——给你的 AI 一个所有工具都能通过 MCP 共享的第二大脑。立即构建你的。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">2026 年 12 月 9 日</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">发布</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">datasette-llama-server 0.1a0</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">— 在 Datasette 内部运行 llama.cpp llama-server</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>llama.cpp 项目的 llama-server 二进制文件是一个精品</strong>——它可以从 Hugging Face 提供任意 GGUF 模型的服务，兼容 OpenAI API（包括 chat completion 和 responses 两种变体），同时还自带一个简洁的 JavaScript UI。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">该服务器还提供了 <strong>HTTP API 端点用于加载新模型和检查服务器状态</strong>……正是这些端点催生了这个新的 Datasette 插件。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">安装 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">datasette-llama-server</code> 后，Datasette 会获得一个新页面，用于管理 llama-server 子进程，包括选择要加载的模型，甚至可以直接从 Hugging Face 安装新模型。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在最新的 Datasette Advent Calendar 视频中可以看到该插件的完整演示。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">发布于 2026 年 12 月 9 日 晚上 10:49</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">近期文章</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">dbshare.town 通过 AT Protocol 和 Bluesky 发布 SQLite 数据库 - 2026 年 12 月 9 日</li><li style="margin:5px 0;line-height:1.7;">一个通过 Cohere Transcribe 2 运行实时转录的 Web 应用 - 2026 年 12 月 7 日</li><li style="margin:5px 0;line-height:1.7;">Lenny&#x27;s Podcast：编程已被解决——接下来我们做什么？ - 2026 年 11 月 29 日</li><li style="margin:5px 0;line-height:1.7;">代码驱动的 AI 插图比专用图像模型生成的图片更有用 - 2026 年 11 月 28 日</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文是 Simon Willison 的一篇文章，发布于 2026 年 12 月 9 日。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">标签：datasette（1,603）、hugging-face（28）、llm（663）、llama-cpp（32）、datasette-agent（36）</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：datasette-llama-server 0.1a0 · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/9/datasette-llama-server/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
