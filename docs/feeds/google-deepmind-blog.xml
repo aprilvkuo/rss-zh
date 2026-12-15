@@ -127,6 +127,100 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：How Gemini 4 is helping scientists accelerate their research · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/how-gemini-4-is-helping-scientists-accelerate-their-research/">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[69分] Gemini Decision 2：前沿决策模型发布——原生多模态、130ms 延迟、零输出计费</title>
+    <link>https://deepmind.google/blog/gemini-decision-2-a-frontier-decision-model/</link>
+    <guid isPermaLink="true">https://deepmind.google/blog/gemini-decision-2-a-frontier-decision-model/</guid>
+    <pubDate>Tue, 15 Dec 2026 09:55:26 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">69 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>产品发布公告而非深度研究，但「决策模型」这一品类本身值得关注——零输出 token 计费、原生多模态概率评分、130ms 延迟的组合在 Agent 路由与大规模分类场景中有明确的工程替代价值；技术细节偏薄，缺少 benchmark 对比表与失败案例分析。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>决策模型范式：</strong> 从生成到概率直出——与传统生成式 LLM 逐 token 输出不同，Decision Model 一步返回选项概率分布，天然适合 Agent 工具选择、路由分发和大规模质检，但本质上是一种受限推理（无 CoT），在复杂多跳推理上可能天花板较低</li><li style="margin:6px 0;line-height:1.65;"><strong>原生多模态 + 256K 长上下文：</strong> 视频/音频/PDF 直接输入无需预处理管线，对 YouTube 内容质量评估和 Google Shopping 报价筛选等场景意味着砍掉 ASR、OCR 等中间步骤，简化架构并降低延迟累积误差</li><li style="margin:6px 0;line-height:1.65;"><strong>工程落地信号：</strong> $0.10/百万输入 token + $0 输出计费、单次请求多问题共享输入只计一次费——这种定价结构明确瞄准高吞吐分类与路由场景，但公告未给出 benchmark 对比细节（如与 GPT-4o-mini 或 Claude Haiku 做同等任务的准确率/成本对照），实际竞争力仍需实测验证</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Gemini Decision 2 是 Google DeepMind 最新发布的前沿决策模型，在 <strong>Artificial Analysis Decision Index</strong> 上取得 79 分并列榜首（较一代提升 13 分），原生支持文本、图像、音频、视频和 PDF 输入，端到端 API 延迟降至 <strong>120-170ms</strong>，定价维持 $0.10/百万输入 token、输出零费用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">与逐词生成文本的生成式模型不同，<strong>决策模型（Decision Model）</strong> 接收输入（文本、图像、音频、视频或 PDF）及固定问题后，一步直接返回每个选项的概率分数。你可以在毫秒内对同一共享输入提出数百个是/否、多选或评分规则问题。自上月 Gemini Decisions API 上线以来，Google 内部团队和外部开发者已通过该 API 完成超过 <strong>300 亿次决策调用</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更快、更准确</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Gemini Decision 2 在 Artificial Analysis Decision Index 上以 79 分并列第一，同时将端到端 API 延迟降至 <strong>120-170ms</strong>。在各项评估中，它在<strong>多步推理、256K 长上下文评估、评分规则打分（rubric scoring）、多语言理解和原生多模态任务</strong>上展现出最大幅度提升。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">实践中的五大改进方向</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>长文档与转录文本评估：</strong> 更强的推理能力让你可以在单次请求中对合同、PDF 和多轮 Agent 历史进行数十项合规与评分检查，支持最高 <strong>256K token</strong>。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>图像与视频判断：</strong> 更强的视觉定位（visual grounding）和视频理解能力使 Agent 能在点击前验证屏幕状态，或直接对视频帧进行评分。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>复杂知识密集型任务：</strong> 在 AA-Omniscience-Decision 和 MMLU-Pro 等基准上得分更高，可对技术内容进行快速评级和复杂查询路由。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Agent 路由与工具选择：</strong> 更好的工具使用判断力让 Agent 决定何时调用工具、将查询路由至更快的 Gemini 模型或升级到更深推理。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>上下文排序与检索：</strong> 更强的排序精度使搜索和 RAG 管线能在单次请求中对候选文档或产品进行重排序。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">以下示例展示了如何通过一次 API 调用对视频同时进行是/否（noul）、多选（choice）和评分规则（score）三类问题评估：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>from google import genai
+
+client = genai.Client(http_options={&quot;api_version&quot;: &quot;v1beta&quot;})
+
+result = client.decisions.create(
+    model=&quot;gemini-decision-2&quot;,
+    input=[
+        {
+            &quot;type&quot;: &quot;video&quot;,
+            &quot;uri&quot;: &quot;https://storage.googleapis.com/generativeai-downloads/videos/ForBiggerBlazes.mp4&quot;,
+            &quot;mime_type&quot;: &quot;video/mp4&quot;,
+            &quot;resolution&quot;: &quot;low&quot;,
+        },
+    ],
+    questions={
+        &quot;has_fire&quot;: {
+            &quot;type&quot;: &quot;noul&quot;,
+            &quot;instructions&quot;: &quot;Does the video show fire or flames?&quot;,
+        },
+        &quot;format&quot;: {
+            &quot;type&quot;: &quot;choice&quot;,
+            &quot;instructions&quot;: &quot;Classify the video format.&quot;,
+            &quot;criteria&quot;: {
+                &quot;advertisement&quot;: &quot;Product ad or commercial.&quot;,
+                &quot;tutorial&quot;: &quot;How-to guide or walkthrough.&quot;,
+                &quot;news&quot;: &quot;News report or interview.&quot;,
+            },
+        },
+        &quot;action_intensity&quot;: {
+            &quot;type&quot;: &quot;score&quot;,
+            &quot;instructions&quot;: &quot;Rate the visual action intensity of the clip.&quot;,
+            &quot;criteria&quot;: [
+                &quot;Calm scene with minimal motion.&quot;,
+                &quot;Moderate movement or cuts.&quot;,
+                &quot;Fast-paced action with dramatic effects.&quot;,
+            ],
+        },
+    },
+)
+
+print(&quot;has_fire:&quot;, round(result.answers[&quot;has_fire&quot;].noul, 2))
+print(&quot;format:&quot;, result.answers[&quot;format&quot;].choice)
+intensity = result.answers[&quot;action_intensity&quot;]
+print(f&quot;intensity={intensity.score:.2f} confidence={intensity.confidence:.2f}&quot;)</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">实际运行演示</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Gemini Decision 2 在不到 1 秒内扫描 100 份 PDF 协议</strong>，标记出 97 份已签署和 3 份未签署合同，并深入每份被标记文件高亮缺失的供应商签名。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Call Router（通话路由器）</strong> 使用 Gemini Decision 2 在单次前向传播中将客户支持音频分类为账单、IT、物流和销售四类，无需单独的语音转文本步骤即可完成路由交接。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Gemini Decision 2 对视频中红车进行 10 个并行是/否检查</strong>，在 9.7 秒内完成 2,330 次决策评分，计数结果为 10/10 通过。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Gemini Decision 2 评估四个多模态场景</strong>，同时运行是/否、4 选项选择和评分规则检查以触发下游工具调用。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Google 内部团队如何构建 Gemini Decision 2</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Google 各团队正在采用 Gemini Decision 2 替代自定义分类器和更慢的生成式检查，用于大规模生产系统：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>YouTube 推荐的内容质量评估：</strong> YouTube 使用 Decisions API 大规模评估内容质量信号以支撑其推荐系统。校准后的概率为 YouTube 提供了比生成式调用更快、更准确的质量信号。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Google Shopping 优选报价：</strong> Google Shopping 检索团队使用 Decisions API 优先选择可靠且价格有竞争力的报价，排除高运费或总价更高的列表。它将包含超过 10 项质量偏好的长指令转化为一次决策：<strong>这个报价对买家好吗？</strong></li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">早期采用者如何使用 Gemini Decision 2</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 Google AI Studio（通过 Gemini API）和 Gemini for Business 的早期访问计划中，各团队已在生产工作流中使用 Gemini Decision 2：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>处理长篇混合文档：</strong> 团队同时对聊天线程、邮件、手机照片和多页 PDF 运行并行政策和分类检查。更可靠的置信度分数自动清除明显不匹配项，减少人工跟进审核。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>审查音频通话：</strong> 运营团队直接从录音中对客户通话进行评分，一步获得质量检查、合规标记和通话路由，无需先运行单独的语音转文本系统。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>视觉检查与严重性分级：</strong> 工程团队检查图像和视频以评定问题严重等级并减少误报。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">立即开始构建</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Gemini Decision 2 定价为 <strong>$0.10/百万输入 token、输出零费用</strong>，Google AI Studio 提供免费层用于原型开发。无论评估多少问题，共享输入在每次请求中仅计费一次，无输出 token 费用或可变思考 token 账单。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>新用户：</strong> 在 Google AI Studio 获取 API 密钥，在 Decisions API Playground 中测试提示词，阅读 Python、JavaScript 和 REST 指南。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>现有用户：</strong> 将模型代码更新为 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">gemini-decision-2</code> 并遵循迁移指南。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>企业团队：</strong> 通过 Google Cloud 上的 Gemini Decisions API 在 Gemini for Business 公开预览中试用。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>第三方框架开发者：</strong> Gemini Decision 2 兼容 OpenRouter、LangChain、Vercel、LiteLLM、Pydantic AI、Pipecat、LiveKit 和 OpenCode，以及 google-genai SDK。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Gemini Decision 2: A frontier decision model · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/gemini-decision-2-a-frontier-decision-model/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[54分] DeepMind CANOS-PST 与 CANOS-Switch：用物理约束神经网络在毫秒内缓解电网阻塞</title>
     <link>https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/</link>
     <guid isPermaLink="true">https://deepmind.google/blog/canos-pst-and-canos-switch-easing-power-grid-congestion/</guid>
@@ -646,69 +740,6 @@
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>面向消费者：</strong> 如果你是 Google AI Pro 或 Ultra 订阅用户，可以在 Gemini 应用的模型下拉菜单中选择 Gemini 4 Neon。</li></ul>
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>面向网络安全防御者：</strong> 符合条件的 Fairwind 计划成员将在未来几天开始获得访问权限。如需申请 Fairwind 计划访问权限，请联系你的 Cloud 账户团队。</li></ul>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Introducing Gemini 4 Neon · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/introducing-gemini-4-neon/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[68分] Google DeepMind 发布 Gemini 4 Live 与 Gemini 4 Live Translate：语音延迟降低三倍、70+ 语种实时翻译、2000+ 预设音色</title>
-    <link>https://deepmind.google/blog/introducing-gemini-4-live-and-gemini-4-live-translate/</link>
-    <guid isPermaLink="true">https://deepmind.google/blog/introducing-gemini-4-live-and-gemini-4-live-translate/</guid>
-    <pubDate>Wed, 18 Nov 2026 21:35:43 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">68 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Google DeepMind 在实时语音交互与翻译方向的重要产品更新，延迟降低 3 倍、Tau Voice v2 从 65.1% 跃升至 79.6% 是硬核数据亮点；但整体仍属产品发布通稿而非深度技术文章，模型架构与训练细节缺失拉低了技术纵深。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;">可调思考等级（Adjustable Thinking Levels）是本次最关键的工程范式：开发者可按场景动态分配推理预算，简单轮次低延迟响应、复杂多步工具调用时提升思考等级并行处理，在速度与质量之间实现 Pareto 最优权衡</li><li style="margin:6px 0;line-height:1.65;">Proactive Video（主动视频理解）标志着语音 Agent 从被动应答走向主动感知——OmniInteract 和 ProactiveVideoQA 两项基准上领先，Aira 视障辅助场景是最具社会价值的落地案例</li><li style="margin:6px 0;line-height:1.65;">2000+ 预设音色、自定义声音克隆（Tier 3 限定 + 口头同意验证）、SynthID 水印三重安全机制，说明 Google 在语音规模化部署上已构建较完整的合规与品牌保护体系</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Gemini 4 Live 与 Gemini 4 Live Translate：更快、更高质量的实时音频体验</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">2026 年 12 月 2 日 | Bo Li（首席研究科学家）、Evan Crew（技术人员），代表 Gemini Audio 团队</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Google DeepMind 正式推出 <strong>Gemini 4 Live</strong> 和 <strong>Gemini 4 Live Translate</strong>，旨在提供更快速、更自然的实时语音交互与语音翻译体验。这两个模型显著降低了延迟并提升了推理能力，帮助用户跨语言、跨设备更高效地沟通与完成任务。用户即日起可在 Gemini 应用、Google 翻译和 Google AI Studio 中体验这些更新，也可在 12 月 10 日即将发布的智能眼镜中率先使用。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>核心要点概览：</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">推出 Gemini 4 Live 和 Gemini 4 Live Translate，提供更快速、更自然的语音交互。</li><li style="margin:5px 0;line-height:1.7;"><strong>Gemini 4 Live 将音频延迟降低超过 3 倍</strong>，并为复杂任务提供可调思考等级。</li><li style="margin:5px 0;line-height:1.7;">Gemini 4 Live Translate 缩短了 70+ 语种实时语音翻译的等待时间。</li><li style="margin:5px 0;line-height:1.7;">开发者可在 Google AI Studio 中访问 <strong>2000+ 预设音色</strong>、自定义声音克隆以及主动视频功能。</li><li style="margin:5px 0;line-height:1.7;">这些模型正在向 Gemini 应用、搜索、Google 翻译、Google Meet 和智能眼镜推送。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">今天宣布的 Gemini 4 Live 和 Gemini 4 Live Translate，在 Gemini 3.8 Live 和 Gemini 3.5 Live Translate 的基础上构建，提供了更快、更自然的实时交互能力。<strong>这一代模型大幅削减了延迟</strong>，使实时对话和现场语音翻译更加即时。同时为 Google AI Studio 和 Gemini Live API 中的开发者新增了超过 2000 个预设音色。每个模型针对不同实时需求量身定制：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Gemini 4 Live</strong>：与 Gemini 3.8 Live 相比，首次音频输出时间缩短超过 3 倍，并可选高思考等级（high thinking level）以提升多步推理能力、实现更可靠的任务完成。同时为开发者新增自定义声音克隆和主动视频功能，以及实时视觉响应。</li><li style="margin:5px 0;line-height:1.7;"><strong>Gemini 4 Live Translate</strong>：在 70+ 语种中将初始实时翻译启动时间几乎减半，整体翻译准确率更高，并具备自动回声消除功能，在扬声器和可穿戴设备上播放更清晰。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">两个模型均已在 Google AI Studio 和 Gemini Live API 中上线推送，即将登陆 Gemini for Business 和新发布的内置 Gemini 的智能眼镜。Gemini 4 Live 已在 Antigravity 和 Gemini 应用中可用，并正在向搜索推送。Gemini 4 Live Translate 正在向 Google 翻译和 Google Meet 推送。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更快、更高质量的对话体验</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">语音 Agent 通常面临一个取舍困境：快速模型难以处理复杂请求，而更智能的模型则让通话者在查询订单、核对政策或协调预订时陷入尴尬的沉默——或者反复听到填充式的「嗯，请稍等」。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Gemini 4 Live 通过速度与强推理能力的结合弥合了这一鸿沟。</strong> 它比 Gemini 3.8 Live 快 3 倍以上，将初始延迟降至 <strong>0.39 秒</strong>（上一代产品超过 1 秒）。此外，开发者现在可以调整思考等级以匹配场景——简单轮次保持快速响应，困难任务则提高思考等级。当请求需要在后台进行多步工具调用时，模型会立即响应用户并保持对话自然推进，同时并行完成工作。<strong>在高思考等级下，Gemini 4 Live 处于速度与推理质量的 Pareto 前沿</strong>，达到 <strong>79.6% 的 Tau Voice v2 分数</strong>（从 Gemini 3.8 Live 的 65.1% 大幅提升），使 Agent 能够可靠地完成复杂任务而不拖慢对话节奏。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更流畅的翻译，跟上实时对话的节奏</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Gemini 4 Live Translate 将精准的实时语音翻译进一步拉近到日常对话的节奏。在上一代模型的基础上，<strong>Gemini 4 Live Translate 将初始翻译延迟几乎减半——从超过三秒缩短至不到两秒</strong>，让听者能够轻松跟上说话者的节奏。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">优秀的实时翻译不仅仅是速度问题，更需要同时平衡三件事：<strong>用词准确、听起来自然、跟上说话者的语速</strong>。在实时场景中实现这一点是一个困难的技术挑战，通常需要在速度和质量之间做出取舍。为了测试领先的流式模型如何处理这些权衡，研究团队在来自 FLORAS、ACL 60/60 和 MCIF 的 <strong>1500 个语音片段</strong>上进行了自动化基准测试，涵盖 <strong>12 个语言对</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在这些基准测试中，<strong>Gemini 4 Live Translate 处于翻译质量与延迟的 Pareto 前沿</strong>——拥有最快的启动时间、自然的语音质量、最高的说话者相似度以及一致的语音输出。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>指标解读：</strong> S2S AutoMQM 评分衡量翻译准确性和流畅度。在语音质量方面，UTMOSv2 衡量自然度，WavLM Similarity 衡量输出与原始说话者声音的接近程度，WavLM Consistency 检查会话中途的声音漂移。在延迟方面，Start Offset 是翻译开始前的初始等待时间，S2S YAAL 是持续的字级落后于说话者的延迟。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">Gemini 4 Live Translate 在受评模型中启动最快，同时提供接近最优的翻译质量。Gemini 4 Live Translate 在高翻译质量与低中途延迟之间实现了平衡。Gemini 4 Live Translate 提升了整体翻译准确率，包括在句子结构差异显著的语言对上（如英语和印地语），词序差异可能使翻译变得棘手。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">实时翻译在你通过扬声器外放或面对面交谈时也更为可靠。<strong>改进的回声处理</strong>有助于防止模型拾取并重新翻译自身扬声器的音频，使手机和新发布的智能眼镜上的免提使用更加流畅。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更丰富的语音库：超过 2000 个表现力音色</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">对于 Google AI Studio 和 Gemini Live API 中的开发者，两个模型均提供 <strong>超过 2000 个生产就绪的音色</strong>。开发者可以在 AI Studio 中浏览和选择预设音色——或直接在 API 中指定——以匹配产品的风格和语调。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">对于使用 Gemini 4 Live 构建且拥有标志性品牌声音的团队，<strong>自定义声音克隆功能现已向 Gemini API 的 Tier 3 项目开放</strong>，并配有口头同意验证和安全护栏机制。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 Gemini 应用中，Gemini 4 Live 还带来了来自美国、英国、印度、印度尼西亚、韩国和巴西的本地口音新音色。用户可以直接在 Gemini 语音选择器中切换音色，用更接近本地的声音进行对话。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更智能的语音 Agent：看见世界并在变化时主动发声</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">自然对话延伸到视觉领域。通过 <strong>Proactive Video（主动视频）</strong>功能，Gemini 4 Live 可以分析实时摄像头或屏幕画面，并在场景发生变化时主动发声。该功能可通过 Google AI Studio 中的开关启用，并在 Gemini Live API 中提供预览，让开发者构建能在正确时机介入而无需等待询问的实时助手。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这对于 <strong>Aira</strong> 至关重要——其 Aira Explorer 应用通过实时视频将盲人或低视力人士与训练有素的人类视觉解读员连接起来。Aira 正在与可信测试者一起测试主动视频原型以及与其人类团队配合的方案。它跟随实时摄像头画面，在新细节进入画面时主动描述，无需重新提示。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Aira 的主动视频原型描述了周围环境、发现掉落的布料，并在每件物品进入画面时识别衣物。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 Google AI Studio 中启用主动视频后，Agent 在你工作时保持安静，只在视觉指导有帮助时才发声。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>启用主动视频后，Gemini 4 Live 在评估何时发言而不进行不必要打断的公开基准测试上取得了业界领先的表现。</strong> OmniInteract 测试模型使用问答式交互处理流式视频的能力，ProactiveVideoQA 则测试基于指令遵循的时刻检索能力。在这两项基准上，Gemini 4 Live 在已报告分数的流式系统中均处于领先地位。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">OmniInteract 基准衡量用户-Agent 对话期间的视频主动性。评估在生产 API 上进行，遵循论文协议和官方评分流程。竞品分数取自 OmniInteract 原始论文中的报告值。</blockquote>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">ProactiveVideoQA 基准衡量跨多个领域的主动视频理解能力。在 WEB 和 EGO 子集上评估（占完整数据集轮次的 82.7%），其他子集因合规限制被省略。与已报告方法类似，对文本提示合成音频以模拟音视频流式输入并针对生产 API 运行。竞品分数取自各自博客文章的报告值。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将实时音频带入 Google 全线产品</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 <strong>Search Live</strong> 中，Gemini 4 Live 为语音对话带来多模态输出。该更新将在未来几周内全球推送，提供与音频响应同步生成的即时视觉响应。屏幕上的文字和视觉内容根据用户问题定制，方便快速参考有用信息——如产品对比、本地搜索结果或分步说明——同时继续进行来回对话并探索有用的网页链接。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 <strong>Antigravity</strong> 中，Gemini 4 Live 驱动桌面应用和 CLI 的原生语音模式。开发者可以完全免提地进行头脑风暴、启动多文件任务和调试问题。由于 Agent 在后台工作时对话保持响应，你可以听到实时进度更新、中途打断以引导方向，并通过口头确认常规步骤。高影响操作仍需点击确认。开发者还可以通过 Gemini Live API 为自己的 Agent 添加相同的实时语音层。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Gemini 4 Live 和 Gemini 4 Live Translate 也共同登陆了新发布的<strong>内置 Gemini 的智能眼镜</strong>，12 月 10 日上市。Gemini 4 Live 提供按需摄像头与语音辅助——比如对照活动海报查看日历或将物品添加到购物清单。Gemini 4 Live Translate 为智能眼镜带来快速、高质量的翻译——无论你在首尔市场听供应商报价，还是跟随使用另一种语言的当地导游，都可以免提实时听到翻译内容。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Gemini 4 Live Translate 还在升级 Google 翻译和 Google Meet 的实时语音翻译。在全球 Android 和 iOS 的 Google 翻译应用中，听者可以搭配任何耳机，在 <strong>70+ 语种间以几乎一半的时间</strong>听到实时语音翻译——措辞更加自然、日常化。在 Google Meet 中，符合条件的 Google AI 订阅者和 Workspace 客户在多语言通话中获得更低延迟、更准确的语音翻译，帮助全球团队协作而不打断对话流。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">使用 Gemini 4 Live 和 Live Translate 构建：合作伙伴与开发者的早期成果</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">通过 <strong>Gemini Live API</strong> 和 <strong>Gemini for Business</strong>，实时语音和电话平台——包括 <strong>LiveKit、Agora 和 Stream</strong>——可以便捷地将低延迟语音 Agent 和实时语音翻译连接到现有的电话线路、Web 应用和直播视频流。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">大规模安全构建</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Gemini 4 Live 和 Gemini 4 Live Translate 的每一路音频流都携带一个<strong>不可感知的 SynthID 水印</strong>，使 AI 生成的语音保持可检测性。有关评估、自定义声音保护措施和安全测试的更多详细信息，请参阅模型卡。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">立即开始使用最新 Gemini Audio 模型</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Gemini 4 Live 今日开始推送：</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>面向所有用户：</strong> Gemini 应用中的 Gemini Live、Search Live 和智能眼镜（现已开放预购，12 月 10 日上架）。</li><li style="margin:5px 0;line-height:1.7;"><strong>面向开发者：</strong> Antigravity、Google AI Studio 和 Gemini Live API 中提供预览。自定义声音克隆向 Gemini API 的 Tier 3 项目开放。</li><li style="margin:5px 0;line-height:1.7;"><strong>面向企业：</strong> 即将通过 API 登陆 Gemini for Business。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Gemini 4 Live Translate 今日开始推送：</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>面向所有用户：</strong> 全球 Android 和 iOS 的 Google 翻译应用（兼容任何耳机）、智能眼镜（首先在美国和韩国推出），以及面向符合条件的 Google AI 订阅者的 Google Meet 语音翻译。</li><li style="margin:5px 0;line-height:1.7;"><strong>面向开发者：</strong> 通过 Gemini Live API 和 Google AI Studio。</li><li style="margin:5px 0;line-height:1.7;"><strong>面向企业：</strong> 即将通过 API 登陆 Gemini for Business，以及面向符合条件的 Workspace 订阅者的 Google Meet 语音翻译。</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Introducing Gemini 4 Live &amp; Gemini 4 Live Translate · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/introducing-gemini-4-live-and-gemini-4-live-translate/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
