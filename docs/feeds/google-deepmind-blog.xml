@@ -7,6 +7,79 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/google-deepmind-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[75分] Gemini Live 1 与 Gemini Live Duplex 1：Google DeepMind 推进实时全双工音视频对话前沿</title>
+    <link>https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/</link>
+    <guid isPermaLink="true">https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/</guid>
+    <pubDate>Wed, 16 Dec 2026 20:03:38 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">75 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Google DeepMind 首次发布全双工（full-duplex）实时音视频对话模型，架构思路和评测体系均有实质推进，但博客偏产品公告风格，技术细节不够深入；LiveAV-Bench 新基准的提出和全双工三条并行流的设计思路是最大亮点。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>全双工范式突破：</strong> 从半双工轮流发言到三条连续流并行（用户视频、用户音频、模型语音同时运行），彻底消除对话中的「等待轮次」瓶颈，这是实时语音 AI 交互范式的实质性跃迁</li><li style="margin:6px 0;line-height:1.65;"><strong>评测体系自建与基准领先：</strong> 推出 LiveAV-Bench 填补了全双工+视频联合评测的空白；在 Artificial Analysis S2S Index 登顶、Full-Duplex-Bench v1.5 达 88.4%、Tau-Bench 3.0 Voice 任务完成率从 79.2% 跃升至 88.0%，数据可信但缺乏对失败案例和局限性的讨论</li><li style="margin:6px 0;line-height:1.65;"><strong>工程落地信号明确：</strong> Implicit context caching 95% 折扣降低长会话成本、支持 70+ 语言 2000+ 音色、Live Interactions API 可通过 WebRTC/WebSocket 接入，加上 Agora/LiveKit/Pipecat 等平台集成，表明 Google 在语音 Agent 生产化部署上已形成完整工具链</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>发布日期：2026 年 12 月 16 日 | Google DeepMind Blog</em></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天，我们正式发布 <strong>Gemini Live 1</strong> 和 <strong>Gemini Live Duplex 1</strong>。两款模型共享来自 Gemini 4 Live 模型的升级基础架构——拥有更温暖、更自然、更具表现力的语音，以及实时视频与屏幕理解能力。它们同时采用了在 Gemini Transcribe 1 发布中引入的新命名体系，标志着音频模型进入新纪元。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>作者：Slav Petrov（Google DeepMind 研究副总裁）、Tara Sainath（杰出研究科学家），代表 Gemini 音频与视觉团队</em></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">前沿级实时对话模型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 <strong>Artificial Analysis Speech-to-Speech Index</strong>（衡量语音对话模型在任务完成、推理和人类偏好方面的综合指标）上，<strong>Gemini Live Duplex 1 以总分第一的成绩 debut</strong>，Gemini Live 1 则攀升至第三名。Gemini Live Duplex 1 还在<strong>对话质量与任务完成率的帕累托前沿</strong>上树立了新标杆——将顶级人类偏好与强任务准确性结合在一起。两款模型在 <strong>Hume Real World VoiceEQ</strong> 综合排行榜上也均处于领先地位，该榜单衡量模型在高对抗条件下保持语音自然度和对话质量的能力。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">两款模型现已支持 <strong>Implicit context caching（隐式上下文缓存）</strong>，缓存输入 token 享受 <strong>95% 折扣</strong>，有助于降低长时间多轮语音 Agent 会话的成本。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">关键评测数据汇总：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Artificial Analysis Speech-to-Speech Index：<strong>Duplex 1 排名第 1，Live 1 排名第 3</strong></li><li style="margin:5px 0;line-height:1.7;">Tau 2.0（英语）任务准确率 vs. Arena Elo 人类偏好：Duplex 1 在帕累托前沿右上角领先</li><li style="margin:5px 0;line-height:1.7;">Hume Real World VoiceEQ 人工评估（1-5 分制，涵盖语音自然度、表现力鲁棒性、问题重定向、情绪理解和情绪对齐五项指标）：<strong>两款模型均领先</strong></li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">用 Gemini Live Duplex 1 驱动自然的实时音视频对话</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">超越轮流发言（turn-taking）会从根本上改变你与 AI 协作的方式。你可以<strong>边想边说、展示所见内容、实时碰撞想法</strong>，而无需等待轮到自己开口。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">共享对话空间</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">真实的人类协作往往是混乱的、半成形的、相互重叠的。即便是快速的语音 AI 仍然依赖刚性的轮流机制：你说完请求，等待回复；如果你在模型说话时随口说一句「嗯」或「知道了」，它会突然中断并强制暂停。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Gemini Live Duplex 1 采取了完全不同的路径</strong>——作为一个实时协作者与你共享对话空间：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>自然对话流</strong>：你可以边想边说、在句子中间停顿、或插入简短的确认语而不会打断 Gemini 的思路，并且随时可以快速重新引导对话方向。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>主动倾听</strong>：Gemini 在你说话时保持参与感，会给出「嗯哼」「对的」或简短笑声等反馈信号，让你知道它在跟着你的思路，并在合适的间隙自然插话。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>主动双向中断</strong>：Gemini Live Duplex 1 还可以在你思考过程中主动插入——纠正错误、在实时辩论中反驳、或在你们一起头脑风暴和互相批评想法时做出即时反应。</li></ul>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>Critique 示例</strong>：Gemini Live Duplex 1 在用户说话时通过简短倾听信号跟进，然后随时跳入进行实时批评和反驳。<br/><strong>Debate 示例</strong>：Gemini Live Duplex 1 跟上快速轮替节奏，在用户论述时给出简短倾听信号，并通过快速反应保持对话流畅。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">这种流畅性也体现在基准测试中：<strong>Gemini Live Duplex 1 在 Full-Duplex-Bench v1.5 上以 88.4% 的平均分领先</strong>——该基准衡量模型处理中断、倾听信号和背景杂音的能力（涵盖用户中断、倾听反馈、背景语音和旁侧对话四项任务）。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">同时看、听、说</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">虽然两款 Gemini Live 模型在被授权时都能看到你的摄像头和屏幕，但 <strong>Gemini Live Duplex 1 在说话的同时仍然保持视觉观察</strong>，因此你可以共享眼前的内容并实时共同反应。开启视频后，对话保持快速流畅，同时具备敏锐的实时视觉理解能力。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>示例场景 1</strong>：Gemini Live Duplex 1 玩一个实时猜图游戏——一边看着海盗船的素描逐渐成形，一边说话并实时更新猜测。<br/><strong>示例场景 2</strong>：Gemini Live Duplex 1 在说话的同时观看一棵苹果树下人物的素描展开过程，实时连接线索，最终猜出是 <strong>Isaac Newton（牛顿）</strong>。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">在底层机制上，<strong>Gemini Live Duplex 1 将传入的音频、实时视频和自身语音编织成一条连续的统一流</strong>，因此在说话时能持续观察而不会减速。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">全双工+视频的工作模式：<strong>三条连续轨道并行运行——你的视频、你的音频、Gemini 的音频——而非轮流交替</strong>。由于所有流都无需暂停，Gemini Live Duplex 1 在说话的同时仍然保持观察和倾听——捕捉视觉错误、给出反馈信号，并在你重新引导方向时立即让出话语权。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">推出 LiveAV-Bench：实时音视频模型的全新评测方式</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">现有的大多数全双工基准测试都是<strong>孤立地测试音频</strong>，实时视频部分基本未被衡量。为了测试 Gemini Live Duplex 1 的实时音视频能力，我们同时推出了 <strong>LiveAV-Bench</strong>——一个专为评估实时音频和视频对话而构建的新基准。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">LiveAV-Bench 测试的内容包括：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在实时视频流传输的同时，<strong>口语轮替和中断处理是否依然可靠</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>实时视觉问答</strong>的准确性</li><li style="margin:5px 0;line-height:1.7;"><strong>屏幕理解</strong>能力</li><li style="margin:5px 0;line-height:1.7;">场景变化时模型<strong>避免视觉幻觉</strong>的表现</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">通过公开这项工作，我们希望为研究者和开发者提供一个<strong>共享标准</strong>来衡量和推进全双工音视频 AI。完整方法论和结果请查阅研究论文。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">LiveAV-Bench 评测指标涵盖：<strong>对话自然度、响应速度和实时视频流传输中的视觉智能</strong>。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">用 Gemini Live 1 规模化部署语音 Agent</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">除了 Gemini Live Duplex 1，我们还推出了 <strong>Gemini Live 1</strong>——专为在全球规模生产环境中运行的语音 Agent 而构建。该模型解决了开发者最迫切的反馈：<strong>更好的语音质量、缓存带来的更可扩展的定价、以及跨语言的更强任务完成能力</strong>。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>更高语音质量</strong>：与 Gemini Live Duplex 1 类似，Gemini Live 1 带来可与文本转语音模型相媲美的实时对话语音质量，在长时间对话中提供<strong>更温暖、更清晰、更一致</strong>的语音。模型还能在 Hume Real-World VoiceEQ 评估中保持语音自然度和对话流畅性。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>推理时更流畅的叙述</strong>：Gemini Live 1 在执行多步函数调用时说话更加自然，保持对话推进，<strong>避免了「让我帮你查一下」这类重复性短语</strong>。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>更强的多语言任务完成能力</strong>：Gemini Live 1 将 <strong>Tau-Bench 3.0 Voice 任务完成率提升至 88.0%</strong>（从上一代模型的 79.2% 大幅提升）。</li></ul>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Sierra Tau-Bench 3.0 Voice 多语言任务完成率：Gemini Live 1 以前沿语音模型中的显著跃升领先。</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在 Gemini 应用中用 Gemini Live 完成更多事情</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Gemini Live 1 还为 Gemini 应用中的 <strong>Gemini Live</strong> 功能带来重大更新，帮助实现更流畅的对话，同时支持异步处理任务——比如对你展示的内容采取行动、在你挂断后继续完成任务、以及一次性分配多个待办事项。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">安全构建</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">全双工音频和实时视频引入了新的安全考量——从确保简短的主动倾听信号<strong>不会无意中肯定有害内容</strong>，到实时监控连续的音视频流。我们已针对这些连续交互场景调整了安全评估和护栏机制。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">来自 Gemini Live Duplex 1 和 Gemini Live 1 的每条音频流都携带一个<strong>不可感知的 SynthID 水印</strong>，确保 AI 生成的语音始终可被检测。关于评估、保障措施和安全测试的更多细节，请查阅 <strong>Gemini Live Duplex 1 和 Gemini Live 1 模型卡</strong>。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">开始使用</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>试用和构建 Gemini Live Duplex 1</strong>：在 Google AI Studio 中压力测试你的创意提案、大声辩论想法、或共享屏幕获取实时反馈；或通过 <strong>Live Interactions API</strong>（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">gemini-live-duplex-1</code>）基于 <strong>WebRTC 和 WebSocket</strong> 进行构建，支持异步工具调用和 Google Search grounding。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>用 Gemini Live 1 全球部署</strong>：在 Google AI Studio 和 Gemini API（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">gemini-live-1</code>）中升级生产环境语音 Agent。查看开发者文档、完整模型对比指南和定价信息。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>在 Gemini 应用中试用 Gemini Live 1</strong>：在移动端 Gemini 应用中体验更新后的 Gemini Live，目前正在逐步推送。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>通过开发者平台部署</strong>：使用 <strong>Agora、Fishjam、LiveKit、Pipecat、Stream Agents 和 Vercel</strong> 更快构建和发布语音 Agent——这些平台集成了 Gemini Live API，开箱即用地处理实时媒体流基础设施。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>免责声明：兼容性和可用性有所不同。部分功能需要设置或订阅。请密切监督，必要时中断。仅限 18 岁以上用户。</em></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1 · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[73分] Google DeepMind 发布 Gemini Titanium：面向前沿网络防御的专用安全大模型</title>
     <link>https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/</link>
     <guid isPermaLink="true">https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/</guid>
@@ -698,44 +771,6 @@ print(f&quot;intensity={intensity.score:.2f} confidence={intensity.confidence:.2
 <p style="margin:0 0 13px 0;line-height:1.75;">Mass Spec Skills 现已在 Google Antigravity 上线。下载 Antigravity 应用并安装 Mass Spec 插件即可使用。企业用户可通过选择「使用商业账户」并以 Google Cloud 凭证登录来开始使用。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">为进一步推进研究速度，团队向 <strong>10,000 名科学家</strong>提供免费 6 个月的 Google Antigravity 最高使用层级（滚动入驻），需符合资格、容量和筛选条件。申请现已开放。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：From spectrum to structure: Identifying molecules with Mass Spec Skills for Google Antigravity · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/interpreting-mass-spectra-with-google-antigravity/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[71分] 用 Agent 团队与形式化验证寻找更快的量子算法</title>
-    <link>https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification/</link>
-    <guid isPermaLink="true">https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification/</guid>
-    <pubDate>Mon, 23 Nov 2026 16:59:40 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">71 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Google DeepMind 用 Gemini 4 Agent 团队+Lean 形式化验证优化量子算法，产出扎实且开源了框架，是 AI-for-Science 方向的高信号工作；但博文层面技术细节偏少，Agent 协作机制未充分展开。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>多 Agent 辩论式搜索架构：</strong>独立 Agent 团队每四小时进行虚拟会议交换想法、辩论比较，逐步收敛到高效方案——这种「分布式创意竞争+共享笔记本」模式可迁移至其他科学发现场景</li><li style="margin:6px 0;line-height:1.65;"><strong>形式化验证作为硬约束闭环：</strong>所有 Agent 产出的算法改进必须经 Lean 定理证明器数学验证后才能进入共享池，彻底消除了 LLM 幻觉风险，为 AI 驱动科研提供了可信保障范式</li><li style="margin:6px 0;line-height:1.65;"><strong>量化成果显著且开源可复用：</strong>惯性约束聚变电路资源降 11.8×、arcsin 例程加速 290×、Grover 算法特定实现提速 2.57×；Lean 库与问题规格已开源，其他研究团队可直接在此基础上构建</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Sergey Shirobokov、Ben Jaderberg 和 Ryan Babbush</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">如何使用 Agent 团队与形式化验证改进用于模拟聚变能、化学和酶的量子算法</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>量子计算机可能很快就能解决经典超级计算机无法企及的问题。</strong> 但有一个前提条件：即使使用最优的量子算法，一些重要应用仍然需要超出早期量子硬件所能支撑的资源量。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在一篇新论文中，我们使用 <strong>Gemini 4 Agent 团队</strong>改进了广为人知的量子算法，创建了高效量子电路。这些经过优化的电路——即量子计算机执行算法的指令——有朝一日将帮助我们运行模拟，解决从聚变能到药物设计等复杂科学难题。<strong>为了帮助社区在此基础上继续推进，我们在 GitHub 上开源了 Lean 库、问题规格和已验证的解决方案。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">由于我们无法在经典计算机或当今的小型量子处理器上测试资源密集型量子电路，我们必须通过数学方式证明它们的正确性。<strong>我们的 Agent 团队使用 Lean（一种形式化定理证明器）证明了每个结果。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">利用 Agent 团队改进量子算法</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">对于每个问题，我们让独立的 Agent 团队分别负责寻找算法改进方案。这些想法随后在 Lean 中接受验证，然后进入共享笔记本。<strong>每隔四小时，各团队的 Agent 会在一场虚拟会议上碰面，交换、辩论和比较想法。</strong> 随着团队随时间推移产出更有效的方案，计算成本逐步下降，直至实验结束。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们选择聚焦于那些可能影响人类最重大挑战的应用领域，例如清洁能源和药物设计，但我们的方法并不局限于这些问题域。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>惯性约束聚变（ICF）：</strong> 我们发现了一种量子电路，有助于计算惯性约束聚变的一个重要属性——这是一种使用激光压缩氢燃料直至点火的聚变反应方式。<strong>Agent 团队将所需计算成本（结合所需量子比特数和操作数的综合指标）降低了 11.8 倍</strong>，并将所需内存从 5,650 个纠错量子比特降至 4,338 个。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>药物代谢与光化学反应的分子模拟：</strong> Agent 团队还降低了模拟药物代谢和特定光化学反应中分子的开销——这些是经典计算机难以模拟的复杂反应。<strong>对于一种常见的光敏分子，Agent 团队使量子模拟成本降低了 8 倍</strong>，简化了算法追踪粒子位置和电场的方式。对于细胞色素 P450（一种分解大多数人体药物、对药物设计至关重要的酶），他们通过替换笨重的内存查找操作，<strong>实现了 2.5 倍的改进，并将内存需求从 481 个量子比特降至 333 个</strong>。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>基础算法与算术构建模块：</strong> 我们还改进了一个基础量子算法和一个广泛使用的算术组件。<strong>对于 Grover 算法的一种特定实现（一种基础的量子搜索操作），我们发现了 2.57 倍的加速</strong>；对于 arcsin（许多其他量子算法用来将数字加载到量子态中的常用例程），<strong>实现了 290 倍的加速</strong>。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">在科学模拟中运行这些算法仍然需要比第一代纠错量子计算机可能提供的更多计算资源，但这些改进是显著的。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">方法论的意义</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们对发现这些成果的方式也感到兴奋。<strong>我们构建了一个新的开源 Lean 库，专为量子算法设计，可供协作 Agent 团队使用，使其想法获得数学正确性保证的支撑。</strong> 然后我们可以通过为 Agent 团队指定问题来设定研究方向，并监督他们的进展。我们对量子算法的专业知识，结合 Agent 团队的组建方式，产生了真正的科学成果。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>同样的方法也可以加速量子计算研究的其他方面，以及更广泛意义上的科学发现。</strong> 经过证明校验的 AI 搜索压缩了曾经需要数年人工设计的工作量，使研究者能够专注于选择问题和解读结果。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">致谢</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">这项研究是 <strong>Google DeepMind</strong> 与 <strong>Google Quantum AI</strong> 之间的合作。论文作者包括：Sergey Shirobokov、Ben Jaderberg、Katerina Hristova、George Tsoukalas、Johannes Bausch、Eric Wieser、Francisco J. H. Heras、Nicholas C. Rubin、Guang Hao Low、Sébastien Racanière、Nenad Tomašev、Lei M. Zhang、James D. Watson、Tanuj Khattar、Aws Albarghouthi、Stavan Jain、Harun Khan、Leopoldo Sarra、Andrew W. Senior、Michael Broughton、Hussain Masoom、Sergio Boixo、Ryan Babbush、Swarat Chaudhuri 和 Pushmeet Kohli。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">相关文章</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>AlphaEvolve：由 Gemini 驱动的编码 Agent，用于设计先进算法</strong>（2025 年 5 月）</li><li style="margin:5px 0;line-height:1.7;"><strong>AI 达到国际数学奥林匹克竞赛银牌水平</strong>（2024 年 7 月）</li><li style="margin:5px 0;line-height:1.7;"><strong>AlphaQubit 应对量子计算最大挑战之一</strong>（2024 年 11 月）</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Finding faster quantum algorithms with agents and formal verification · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/finding-faster-quantum-algorithms-with-agents-and-formal-verification/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
