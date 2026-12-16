@@ -7,6 +7,34 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/simon-willison.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[33分] Datasette 1.0a49 发布：列提取、API 浏览器与权限调试改进</title>
+    <link>https://simonwillison.net/2026/Dec/16/datasette/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/16/datasette/</guid>
+    <pubDate>Wed, 16 Dec 2026 05:30:37 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">33 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>5</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Simon Willison 的 Datasette 常规 alpha 版发布日志，信息量极少，仅概述了列提取功能和权限调试机制改进，无技术深度可言，属于工具维护者日常更新通告，可略过。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>Datasette 列提取功能：</strong> 将表中一列或多列抽取至新表并以外键关联，是数据建模层面的实用小特性</li><li style="margin:6px 0;line-height:1.65;"><strong>权限检查追踪机制优化：</strong> 引入「used」标记区分真实操作触发的权限检查与 UI 渲染噪声，并提供 request_permission_checks() 插件钩子</li><li style="margin:6px 0;line-height:1.65;">本文无 AI/Agent/RL 相关内容，属于纯数据工具维护日志，对大模型方向读者几乎无参考价值</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>一个用于探索和发布数据的开源多用途工具</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Simon Willison 在两天前发布的圣诞倒计时视频中介绍了本次版本最大的功能特性：<strong>列提取（column extraction）</strong>——允许用户选择表中的一列或多列，将它们提取到另一张新表中，并通过外键进行引用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">该版本还包含了一个全新的 <strong>API 浏览器（API explorer）</strong>，以及一套改进后的权限检查追踪与调试系统。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">权限检查调试机制的改进</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Datasette 会追踪最近执行的 <strong>200 次权限检查</strong>。拥有 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">permissions-debug</code> 权限的用户可以借此调试权限策略。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">不过，这个接口此前产生的噪声相当大——一个页面可能仅为了判断用户是否应该看到「编辑」按钮之类的 UI 元素，就会触发数十次权限检查。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">现在，<strong>Datasette 核心会将那些真正门控了用户实际操作的权限检查标记为「used（已使用）」</strong>——例如更新或删除某一行数据时触发的检查。插件随后可以利用新增的 <strong><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">request_permission_checks()</code> 钩子</strong>，对本次请求期间被标记为「已使用」的检查列表执行自定义操作。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>发布于 2026 年 12 月 16 日</em></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：datasette 1.0a49 · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/16/datasette/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[31分] Simon Willison 用 Fly Sprites 为 Datasette Agent 构建沙箱代码执行环境</title>
     <link>https://simonwillison.net/2026/Dec/15/fly-sprites-datasette-agent/</link>
     <guid isPermaLink="true">https://simonwillison.net/2026/Dec/15/fly-sprites-datasette-agent/</guid>
@@ -493,32 +521,6 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <p style="margin:0 0 13px 0;line-height:1.75;"><em>来源：Simon Willison（中文） | 标签：ai, openai, generative-ai, llms, pelican-riding-a-bicycle, llm-release, gpt</em></p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：GPT-6.3 Astra · <a href="https://simonwillison.net/2026/Dec/11/gpt-63-astra/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[20分] datasette-graphql 3.2a0 发布：与 Datasette Agent 的可选集成</title>
-    <link>https://simonwillison.net/2026/Dec/11/datasette-graphql/</link>
-    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/11/datasette-graphql/</guid>
-    <pubDate>Fri, 11 Dec 2026 21:16:05 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">20 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>2</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>3</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一条极短的小版本 alpha 发布公告，仅提及一项与 Datasette Agent 的可选集成功能，无技术细节、无评测数据、无架构说明，属于常规开源插件更新日志，信息量极为有限。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>极简更新：</strong> 仅一项功能变更</li><li style="margin:6px 0;line-height:1.65;">本次 3.2a0 alpha 版本唯一的实质变化是 datasette-graphql 插件新增了对 Datasette Agent 的可选集成，使 Agent 获得组合和测试 GraphQL 查询的工具能力（PR #110）。没有 API 设计细节、性能数据或使用示例。</li><li style="margin:6px 0;line-height:1.65;">Datasette Agent 集成的方向性信号</li><li style="margin:6px 0;line-height:1.65;">虽然公告本身极简，但可以看到 Simon Willison 在持续将 AI Agent 能力嵌入 Datasette 生态——让 Agent 能自主编写和验证 GraphQL 查询，这是「数据库即工具」思路的延伸，值得关注后续正式版的实现深度。</li><li style="margin:6px 0;line-height:1.65;">不构成独立阅读价值</li><li style="margin:6px 0;line-height:1.65;">本文本质是 changelog 片段加博客侧边栏文章列表，不包含任何可操作的工程指导或深度分析，建议仅作为 Datasette 生态动态的一瞥，无需精读。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Datasette 插件，为你的 SQLite 数据库提供自动 GraphQL API。</strong></p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">可选集成 Datasette Agent。如果你同时安装了 datasette-graphql 和 Datasette Agent，Agent 将获得用于组合和测试 GraphQL 查询的工具能力。（#110）</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">Simon Willison 在其最新的 advent 视频中演示了该功能。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">发布于 2026 年 12 月 11 日 晚 9:16</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">近期文章</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">dbshare.town 通过 AT Protocol 和 Bluesky 发布 SQLite 数据库 — 2026 年 12 月 9 日</li><li style="margin:5px 0;line-height:1.7;">一个通过 Cohere Transcribe 2 运行实时转录的 Web 应用 — 2026 年 12 月 7 日</li><li style="margin:5px 0;line-height:1.7;">Lenny&#x27;s Podcast：编程已被解决——接下来我们做什么？ — 2026 年 11 月 29 日</li><li style="margin:5px 0;line-height:1.7;">代码驱动的 AI 插图比专用图像模型生成的图片更有用 — 2026 年 11 月 28 日</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">这是 Simon Willison 的一篇文章，发布于 2026 年 12 月 11 日。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：datasette-graphql 3.2a0 · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/11/datasette-graphql/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
