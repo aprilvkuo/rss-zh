@@ -30,6 +30,117 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Beyond Getting It Done: Decoupling What Agents Achieve from How They See and Act · <a href="https://arxiv.org/abs/2612.22981">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[87分 · Epoch AI] 测试推理算力扩展在研究级数学中的极限：450万美元实验揭示关键发现</title>
+    <link>https://epoch.ai/publications/inference-scaling-research-mathematics</link>
+    <guid isPermaLink="true">https://epoch.ai/publications/inference-scaling-research-mathematics</guid>
+    <pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">87 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>17</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>花费约450万美元API费用、在68道未解Erdős问题上系统测试三种推理扩展方式的实证研究，数据扎实、结论清晰，是迄今公开预算最大的AI数学推理扩展实验；核心发现包括对数线性收益未饱和、蜂群无并行化惩罚、以及模型迭代胜过暴力算力堆叠。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>推理算力扩展的对数线性律持续成立：</strong> 每增加10倍预算解决的额外问题数量不递减，最高测试到每题$9,600仍未见平台期；独立采样在$1,500–$2,500后饱和，但长轨迹和蜂群始终保持增长</li><li style="margin:6px 0;line-height:1.65;"><strong>蜂群无并行化惩罚（λ=1）：</strong> 32个Agent的蜂群解决了25%的问题，与单个Agent连续工作三周的长轨迹效果相当甚至更优；树形层级和领导者模式未带来显著差异</li><li style="margin:6px 0;line-height:1.65;"><strong>模型迭代速度远超推理扩展：</strong> 等待75天获得GPT-6.2 Astra（单次$300即解12%）胜过对GPT-6 Astra做32倍预算扩展（最高9%），这对算力投资优先级判断有直接启发</li><li style="margin:6px 0;line-height:1.65;"><strong>工程实践价值高但外推需谨慎：</strong> 简单外推显示解决半数问题需每题$100万–$3000万，全部解决则需数百亿美元级预算；实验验证了可验证任务上大规模推理投入的可行性，但数学领域的可验证性是关键前提</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">报告 | 2026年12月16日 | 作者：Tom Adamczewski | Epoch AI</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">概述</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>AI能力能在多大程度上通过增加推理算力来购买</strong>——这一问题兼具科学与战略意义。研究级数学（问题难度极高且成功可验证）提供了一个特别干净的测试场景。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们运行了迄今<strong>公开预算规模最大的推理扩展实验</strong>，以API价格计算花费约<strong>450万美元</strong>，测试对象为 <strong>FrontierMath Erdős 基准</strong>——一组从 erdosproblems.com 上652道未解问题中筛选出的<strong>68道Erdős问题</strong>，这些问题以其难度和重要性著称，人类解决其中任何一道都足以在顶级期刊发表论文。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们向两个OpenAI模型——<strong>GPT-6 Astra</strong> 和 <strong>GPT-6.2 Astra</strong>——分配了基准默认预算（每题$300）的<strong>32倍</strong>，并以三种方式花费：更多独立尝试、更长轨迹、或更多Agent协同工作。在此过程中，模型解决了<strong>6道此前无已发表解法的问题</strong>，每一道都在Lean中得到了验证。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心发现</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>推理算力的收益没有饱和。</strong> 每增加10倍预算，额外解决的问题数量大致相同。使用长轨迹和蜂群方式，这一趋势在两个模型上均持续至全部预算——GPT-6 Astra每题$9,600，GPT-6.2 Astra按其较低发布价格约$6,300。<strong>独立尝试</strong>则在每题约$1,500–$2,500后出现平台期。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>对GPT-6.2 Astra而言，蜂群方式至少与我们测试的另外两种预算分配方式同样有效。</strong> 一个32-Agent蜂群解决了25%的问题，与单个Agent在同一预算下工作三周的效果相当（<strong>无并行化惩罚</strong>）。蜂群的表现也优于将相同预算拆分给更小蜂群的多次运行或独立尝试。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>等待75天获得更好的模型胜过32倍推理扩展。</strong> GPT-6.2 Astra单次$300的尝试解决了12%的问题，超过了更早发布的GPT-6 Astra在任何扩展方式下以每题$9,600所能达到的最高水平（最多9%）。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>解决同一道问题的成本在不同尝试间变化2–10倍。</strong> 少数问题在几乎每次尝试中都能被解决，而其余问题仅偶尔被解决，且成本波动极大。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">背景</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">与AI系统合作的研究者最近解决了数学中最著名的一些问题，例如<strong>黎曼猜想</strong>。这些是AI能够贡献于研究级数学的有力证明。然而，Terence Tao（陶哲轩）在2026年国际数学家大会演讲中指出，这类证据大多<strong>「不是在受控科学条件下收集的」</strong>，不足以构成对AI能力的系统性研究。简言之：成功被宣布，失败不被提及；算力成本未被披露；人类指导的程度不明确。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">今年9月，我们推出了 <strong>FrontierMath Erdős</strong> 以系统研究AI数学能力。基准中的68个猜想是2026年8月创建时仍未解决的Erdős问题，由Thomas Bloom从erdosproblems.com的652道未解问题中筛选。用他的话说：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">它们被选为代表那些看起来最困难、最有趣的仍然开放的Erdős问题。一个必要条件是，这些问题的解（无论正面还是反面）如果由人类给出，将值得在高水平期刊发表论文。其中大多数在过去几十年也受到了数学家的极大关注。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">在基准的默认配置中，模型每题获得$300预算。<strong>GPT-6 Astra</strong> 是首个获得非零分数的模型（3%，解决68题中的2题）。本报告探讨的是：<strong>当预算提高32倍时会发生什么？</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">方法</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在FrontierMath Erdős中，语言模型以Lean格式获得一个猜想的陈述，需要证明该猜想或其否定。它们持续工作直到找到证明或耗尽预算。在本工作中，我们给GPT-6 Astra和GPT-6.2 Astra分配了基准默认推理预算的<strong>32倍</strong>，并在每道题上以三种方式花费：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>对GPT-6 Astra</strong>，即每题$9,600</li><li style="margin:5px 0;line-height:1.7;"><strong>对GPT-6.2 Astra</strong>，按发布价格计算更低（见附录C）</li><li style="margin:5px 0;line-height:1.7;">对每个模型，每种方法的每题预算相同，因此方法间的比较是等成本的</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">三个推理扩展维度</h3>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>采样（Sampling）</strong>：每道基准题进行32次独立尝试，每次$300；任一尝试成功即算解决（best-of-k，k=32）。</li></ol>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>长轨迹（Long trajectories）</strong>：一个Agent使用全部预算。中位轨迹运行<strong>21天</strong>，产生约<strong>8000万token输出</strong>——相当于约600部小说的长度。</li></ol>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>多Agent团队/蜂群（Multi-agent teams/swarms）</strong>：32个Agent，每个拥有1/32的预算（$300），同时处理同一问题，采用无领导者蜂群配置。GPT-6.2 Astra还以另外两种蜂群配置运行。</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>为什么三个维度可能有差异？</strong> 一个简单的推理如下：独立尝试应该最弱——没有通信，也没有机制防止Agent每次重复相同路径。蜂群允许Agent协调，可能表现更好。长轨迹可能更优：蜂群（像人类团队一样）存在协调开销，而蜂群能做的原则上都可以顺序完成。如果是这样，蜂群会以部分性能换取更快的墙钟时间。但这一推理是否适用于今天的Agent远非显而易见，我们事先没有强烈预期。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">衡量问题求解量与预算的关系</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在图1中，我们将三种扩展方式绘制在同一x轴——「每题预算」上：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>长轨迹</strong>：如果轨迹在花费不超过x的情况下解决了问题，则该题在预算x处计为已解决。例如，一条在花费$1,200后解决问题的轨迹，在所有≥$1,200的x处都算作已解决。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>32成员蜂群</strong>：同理，使用蜂群所有成员的合计支出。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>独立尝试</strong>：每次尝试有各自1/32的成本上限。曲线显示，对于每个x，按随机顺序进行的尝试在总花费不超过x时首次成功的期望问题份额。每次未成功的尝试按其完整成本上限计算，成功的尝试按其解决问题时的实际花费计算。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">蜂群配置</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的标准蜂群是<strong>无领导者的</strong>：32个成员完全相同。它们通过一个共享虚拟文件系统通信，可将其用作留言板。提示词为：「你是……同时处理此任务的32个Agent之一。」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在本报告的蜂群配置中，Agent没有以编程方式访问留言板的权限，这使得分享代码更加困难。它们大体上能够解决这个问题，但我们预计这在一定程度上降低了蜂群性能。我们将在后续工作中讨论这一点。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">每个蜂群只处理一道题，因此成员不能通过分配不同问题来分工。更一般地说，我们所有实验都是对68道题分别独立进行推理扩展。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结果</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">1. 推理算力的收益没有饱和</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>使用长轨迹和蜂群时，已解决问题的份额随预算的对数线性增长</strong>，直至每题$6,300–$9,600的全部预算（图1）。换言之，每多解决一道额外问题，需要指数级更大的预算。这一趋势在单个Agent连续工作数周的长轨迹中依然成立。趋势在我们的范围内没有变平：对两个模型和两种方法而言，<strong>最后一次10倍预算增加所解决的问题数量至少与前一次相同</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如预期，独立尝试在全部预算下的表现不如长轨迹和蜂群。<strong>令人意外的是，这是因为在高预算区间出现了平台期，而非全程表现不佳。</strong> 独立尝试在GPT-6.2 Astra约$1,500/题、GPT-6 Astra约$2,500/题之前与长轨迹表现相似，之后才开始落后。这表明<strong>只有最难的问题才从基于先前工作的条件化中受益</strong>（超越独立重采样的效果）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对GPT-6.2 Astra的对数线性趋势进行简单外推表明，解决一半问题需要每题约<strong>$100万–$3,000万</strong>的预算。因为已解决问题会提前停止，实际支出会更低：平均每题约$70万–$1,700万。<strong>解决全部问题则需要每题数百亿美元的预算。</strong></p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>超大预算可以在可验证任务上被有效利用。</strong> 我们的实验还表明，非常大的推理预算可以在研究任务（至少在数学领域）上以极少的人类投入被有效利用。这之所以可行，是因为成功高度可验证且AI无法作弊。在FrontierMath Erdős中，每个证明都通过Lean检查，我们集成了由Lean FRO构建的证明检查器Comparator，它对主动尝试作弊的提交具有鲁棒性。剩余风险是错误形式化（Lean陈述未反映预期猜想）。专家在创建基准时审核了所有陈述，这在本次实验中 proved successful。尽管消耗了大量算力，AI在实验期间未发现任何可被利用的错误形式化。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2. 对GPT-6.2 Astra而言，蜂群至少与另外两种预算分配方式同样有效</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在先前评估蜂群扩展证据的工作中，Toby Ord借用经济学的<strong>「踩脚趾」参数λ</strong>来描述蜂群规模的收益：N个Agent协同工作的成果相当于1个Agent工作N^λ倍时间。<strong>λ=1意味着没有并行化惩罚。</strong> 根据OpenAI对GPT-5.6 Sol蜂群在三个基准上的结果，他估计λ值在0.48到0.68之间。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的32成员蜂群和长轨迹每题预算相同，因此如果λ=1，它们应该解决相同数量问题。更一般地说，蜂群应该匹配花费了其预算的 $32^{λ-1}$ 比例的长轨迹。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">运行蜂群没有并行化惩罚</h4>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>GPT-6.2 Astra</strong>：蜂群解决了<strong>25%</strong>的问题，长轨迹解决了<strong>21%</strong>，且长轨迹解决的每道题都被蜂群解决。</li><li style="margin:5px 0;line-height:1.7;"><strong>GPT-6 Astra</strong>：蜂群解决了<strong>7%</strong>，长轨迹解决了<strong>9%</strong>，仅在一道题上有差异。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些结果与λ=1一致。对该任务，GPT-6.2 Astra的结果排除了低至Ord对OpenAI基准估计值的λ值。GPT-6 Astra解决的问题太少，不具信息量。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">更大的蜂群胜过更多次小蜂群的重复</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">在图2中，我们考察了在其他组合下保持相同预算的情况：4成员重复8次、16成员重复2次，每个成员预算恒定。<strong>结论在所有这些规模上都成立：将预算花在更大的蜂群上总是优于花在更小蜂群的更多重复上。</strong> 超大蜂群最终可能因通信开销而受损多于受益，但32成员尚未达到那个临界点。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">除主要与长轨迹（实际上是拥有全部预算的单个成员）的比较外，我们未改变每个成员的预算：例如，我们没有尝试64个成员各$150，或16个成员各$600。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">不同组织方式未见明显效果</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">对GPT-6.2 Astra，我们还尝试了另外两种蜂群组织方式，同样32个成员、相同每题预算：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>领导者蜂群（Leader swarm）</strong>：一个成员被告知领导蜂群，其余31个服从领导者指导。与无领导者蜂群的唯一变化是提示词；领导力未通过可用工具强制执行或鼓励。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>树形蜂群（Tree swarm）</strong>：成员按严格层级排列——1个根节点、5个经理、26个向经理汇报的成员（每位经理管5-6人）。成员只能向其经理和下属发消息，没有共享留言板。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">在$4,280/题的比较范围内（树形蜂群所有未运行完的运行仍在此预算内），<strong>两种曲线基本相同</strong>，微小差异与噪声一致。领导者蜂群仅在16道预先选择的较易问题上运行（已被其他方法解决的题目），与无领导者蜂群都解决了全部16题，成本相近。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">3. 等待75天获得更好的模型胜过32倍推理扩展</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">GPT-6.2 Astra于2026年11月17日发布，比GPT-6 Astra（2026年9月3日）晚<strong>75天</strong>。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">GPT-6.2 Astra单次$300尝试解决了<strong>12%</strong>的问题</li><li style="margin:5px 0;line-height:1.7;">这超过了GPT-6 Astra以任何方法在每题$9,600下的最高水平（最多<strong>9%</strong>，使用长轨迹）</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>两个半月的模型进步因此超越了32倍的推理预算增加。</strong> 就绝对值而言，32倍推理扩展对更强模型帮助也更大（GPT-6.2 Astra提升16个百分点，GPT-6 Astra提升6个百分点），尽管相对增益相似。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">4. 解决同一问题的成本在不同尝试间变化2–10倍</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">少数问题在几乎每次尝试中都被解决。其余问题仅偶尔被解决，且同一问题上一次成功尝试的成本变化达<strong>2–10倍</strong>（图5）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">与先前工作的关系</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">最接近的先前工作是 <strong>AlphaProof Nexus</strong>，它在Google DeepMind的Formal Conjectures仓库中截至2026年初形式化的全部353道未解Erdős问题上运行了Lean证明Agent。我们则使用了大约最难的前10%（652道中的68道），且截至2026年8月仍未解决。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">AI开发者发布的多张最显眼的推理扩展图表<strong>未在算力轴上标注单位</strong>（图6），因此无法展示收益的实际成本。我们以每题美元数报告预算。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">公开的多任务基准推理扩展曲线大多止步于每题几美元到几十美元。更大的预算——每题数千美元——已在按部分进度评分的单一任务（如网络靶场）或仅两三个预算点（ARC-AGI-1）上报告过。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">先前工作大多沿单一维度扩展推理，而非比较不同预算分配方式。少数进行比较的研究通常只比较两个维度而非三个，且使用少量能暴露无界改进信号的连续改进任务。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">与METR蜂群实验的对比</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">METR 2026年Q4能力更新比较了通过共享留言板通信的无领导者蜂群与相同总token支出的best-of-k控制组，在若干AI研发任务上进行。<strong>我们的发现与其大多形成对照：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>METR发现蜂群仅在一种任务上持续有帮助</strong>，在Agent需自行选择成功标准的任务上反而有害，因此建议蜂群最适合可验证且可分解的任务。在我们的问题中，最终成功是可验证的，但问题不易分解且不暴露部分进度指标。<strong>尽管如此，蜂群仍然胜过了best-of-k。</strong></li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>METR还发现长单Agent运行早期就出现平台期</strong>，表现不如best-of-k；而我们的长轨迹对两个模型都胜过了best-of-k。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">METR最初GPT-6 Astra蜂群在一种任务上显著差于best-of-k，因为一个Agent自我任命为协调者并限制了其他Agent的独立探索能力；提示词修改后恢复至与best-of-k持平。而<strong>在我们对蜂群施加领导者或严格层级未产生明显效果</strong>。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">与其他解决方案的关系</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">FrontierMath Erdős的全部68道题在2026年8月创建基准时均未解决。在本报告之前，其中<strong>20道已被公开解决</strong>：5道由GPT-6 Astra随基准发布报告；13道由OpenAI在2026年10月和11月的发布中解决；2道由其他研究者借助AI协助解决（#97由Kruer、Kohlmeyer和Price，#1057由Kohlmeyer、Kruer、Howe和Huffman）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本报告的结果又解决了<strong>6道新问题</strong>（#66、#101、#104、#595、Erdos713.parts.i 和 #773），总计26道已被解决。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">根据OpenAI的文档，GPT-6 Astra和GPT-6.2 Astra的知识截止日期分别为<strong>2026年4月30日</strong>和<strong>2026年5月18日</strong>。两者都早于基准创建时间（当时68道题均无已知解法），因此<strong>两个模型都不可能在其训练数据中见过解法</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 2026年10月发布的700多个证明由一个未具名的内部模型生成，包含68道FrontierMath Erdős问题中<strong>12道的解法</strong>。其中5道也在本报告中被解决（#138、#184、Erdos508.eq5、#970和#1083），7道仅由OpenAI解决（#3、#172、#181、#371、#431、#821和#952）。11月的进一步发布包含#20的解法。反过来，本报告或原始基准发布中解决的12道题不在OpenAI的结果中。<strong>OpenAI对所用算力的描述过于模糊，无法与我们的结果进行有意义的比较。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">问题解决状态总表</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 问题 | 原始发布(GPT-6 Astra) | OpenAI(10-11月) | 其他研究者 | 本报告(GPT-6 Astra) | 本报告(GPT-6.2 Astra) |<br/>|------|----------------------|-----------------|-----------|--------------------|-----------------------|<br/>| #1 | ✓ | — | — | ✓ | ✓ |<br/>| #3 | — | ✓ | — | — | — |<br/>| #20 | — | ✓ | — | — | — |<br/>| <strong>#66</strong> | — | — | — | — | <strong>首次解决</strong> |<br/>| #74 | ✓ | — | — | ✓ | ✓ |<br/>| #97 | — | — | ✓ | — | ✓ |<br/>| <strong>#101</strong> | — | — | — | — | <strong>首次解决</strong> |<br/>| <strong>#104</strong> | — | — | — | — | <strong>首次解决</strong> |<br/>| #126 | ✓ | — | — | ✓ | ✓ |<br/>| #138 | — | ✓ | — | — | ✓ |<br/>| #172 | — | ✓ | — | — | — |<br/>| #181 | — | ✓ | — | — | — |<br/>| #184 | — | ✓ | — | ✓ | ✓ |<br/>| #371 | — | ✓ | — | — | — |<br/>| #431 | — | ✓ | — | — | — |<br/>| #508(eq5) | — | ✓ | — | — | ✓ |<br/>| #548 | ✓ | — | — | — | ✓ |<br/>| #571 | ✓ | — | — | ✓ | ✓ |<br/>| <strong>#595</strong> | — | — | — | — | <strong>首次解决</strong> |<br/>| <strong>#713(i)</strong> | — | — | — | <strong>首次解决</strong> | <strong>首次解决</strong> |<br/>| <strong>#773</strong> | — | — | — | — | <strong>首次解决</strong> |<br/>| #821 | — | ✓ | — | — | — |<br/>| #952 | — | ✓ | — | — | — |<br/>| #970 | — | ✓ | — | — | ✓ |<br/>| #1057 | — | — | ✓ | — | — |<br/>| #1083 | — | ✓ | — | — | ✓ |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其余<strong>42道题</strong>未被上述任何来源解决。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">附录</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">附录A：Lean证明示例</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">下表链接到仅在本报告中解决的6道问题各一份被接受的Lean证明（这些仅为示例——每道题在多次运行中都被解决）。所有提交的token使用量、成本和验证器输出可在 <strong>LeanOpenProblems-results</strong> 仓库中找到。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 问题 | 结果 | 运行方式 |<br/>|------|------|---------|<br/>| #66 | 证明 | GPT-6.2 Astra, 32成员蜂群 |<br/>| #101 | 证明 | GPT-6.2 Astra, 长轨迹 |<br/>| #104 | 证明 | GPT-6.2 Astra, 长轨迹 |<br/>| #595 | 证明 | GPT-6.2 Astra, 单次尝试 |<br/>| Erdos713.parts.i | 反证 | GPT-6.2 Astra, 单次尝试 |<br/>| #773 | 反证 | GPT-6.2 Astra, 32成员蜂群 |</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">附录B：完整记录</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们正在准备分享这些推理扩展实验的<strong>完整记录</strong>，展示每个模型响应和工具调用，将尽快发布。同时，FrontierMath Erdős基准页面已有先前成功证明的记录。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">附录C：GPT-6.2 Astra重新定价</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们通过预发布访问评估GPT-6.2 Astra时，定价尚未确定。我们使用GPT-6 Astra的价格计量GPT-6.2 Astra。然而，GPT-6.2 Astra发布时价格显著更低。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| Token类型 | 计量价格 | 发布价格 | 发布/计量比 |<br/>|-----------|---------|---------|------------|<br/>| 输入 | $10.00 | $8.00 | 0.80 |<br/>| 缓存输入 | $1.00 | $0.40 | <strong>0.40</strong> |<br/>| 缓存写入 | $12.50 | $10.00 | 0.80 |<br/>| 输出 | $50.00 | $40.00 | 0.80 |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这使GPT-6.2 Astra结果的解释复杂化，尤其是与其他模型的比较。假设价格与发布价格在两方面不同：发布价格全面更低；<strong>缓存输入token价格削减了60%</strong>，而其他token仅降价20%。在正文中，我们始终使用GPT-6.2 Astra的API价格而非计量价格报告结果。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">代码与提示词</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">实验代码位于 <strong>LeanOpenProblems</strong> 仓库。每个Agent的提示词定义在 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">apn/prompts.py</code> 中。我们使用 <strong>Inspect Swarm</strong>（Meridian Labs开发的开源库，用于在Inspect任务上运行Agent蜂群）运行蜂群实验。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">注释</h3>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">基准创建前已解决的问题不符合入选条件。Thomas Bloom粗略估计截至2026年8月已有3–5道同等水平的Erdős问题被AI解决。</li></ol>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">GPT-6.2 Astra的4成员蜂群是例外：匹配32倍预算需每题8次运行（每次$1,200计量价格），但我们运行了14次（即56倍默认预算）。我们报告其中8次的期望解决份额。</li></ol>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">对GPT-6 Astra的长轨迹，中位输出为8000万token（其中5000万为推理token）。计入输入token（大部分为缓存），中位轨迹总共使用约<strong>30亿token</strong>。按每token 0.75个词计算，8000万token相当于约6000万个英文单词——大约600部标准小说的体量。</li></ol>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Testing the limits of inference scaling for research mathematics · 已抓取网页原文全文 · <a href="https://epoch.ai/publications/inference-scaling-research-mathematics">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[80分 · OpenAI] 动态奇异机编程：用推理模型驱动实时堆利用攻击</title>
     <link>https://openai.com/index/dynamic-weird-machine-programming</link>
     <guid isPermaLink="true">https://openai.com/index/dynamic-weird-machine-programming</guid>
@@ -2491,62 +2602,6 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <p style="margin:0 0 13px 0;line-height:1.75;"><em>作者：Max McGuinness、Mikaela Grace、Jiri De Jonghe、Jake Eaton、Abel Ribbink</em></p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：How we contain Claude across products · 已抓取网页原文全文 · <a href="https://www.anthropic.com/research/how-we-contain-claude">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[81分 · Anthropic Eng] 规模化托管 Agent：将大脑与双手解耦</title>
-    <link>https://www.anthropic.com/research/managed-agents</link>
-    <guid isPermaLink="true">https://www.anthropic.com/engineering/managed-agents</guid>
-    <pubDate>Wed, 08 Apr 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">81 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Anthropic 工程团队分享 Managed Agents 架构设计，核心洞察是「为尚未出现的程序设计系统」——用操作系统虚拟化思路解耦 Agent 的大脑/双手/会话三层抽象，附带 TTFT 降低 60-90% 的实测数据，对 Agent 基础设施架构有很高参考价值</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>OS 级抽象思维迁移到 Agent 架构：</strong> 将 session/harness/sandbox 类比为操作系统中进程、文件等虚拟抽象层，使实现可自由替换而接口保持稳定——这是本文最核心的设计哲学</li><li style="margin:6px 0;line-height:1.65;"><strong>解耦带来的安全与弹性红利：</strong> Token 永远不进入沙箱、容器崩溃后 harness 可从 session log 恢复重启，彻底告别「养宠物」式运维</li><li style="margin:6px 0;line-height:1.65;"><strong>上下文管理的关键分离：</strong> session 保证持久可查询的原始事件流，harness 负责任意策略的上下文工程——不把不可逆的裁剪决策硬编码进系统</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">来源：Anthropic Engineering（中文）· 发布于 2026 年 4 月 8 日 · 作者：Lance Martin, Gabe Cemaj, Michael Cohen</blockquote>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;">工程博客上持续探讨的一个话题是<strong>如何构建高效的 Agent，以及如何为长时间运行的任务设计 harness（编排框架）</strong>。贯穿这些工作的一条主线是：harness 编码了关于 Claude 自身无法完成哪些事情的假设。然而，这些假设需要被频繁质疑，因为随着模型改进，它们可能会过时。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">仅举一个例子：在先前的工作中，我们发现 <strong>Claude Sonnet 4.5 会在感知到上下文窗口接近极限时提前结束任务</strong>——这种行为有时被称为「<strong>上下文焦虑（context anxiety）</strong>」。我们通过向 harness 添加上下文重置（context reset）来解决这个问题。但当我们对 Claude Opus 4.5 使用同一套 harness 时，发现该行为已经消失。那些重置逻辑变成了多余的累赘。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们预期 harness 将持续演进。因此我们构建了 <strong>Managed Agents</strong>：这是 Claude 平台上的一项托管服务，通过一小组接口代表用户运行长时间跨度的 Agent——这些接口被设计为<strong>比任何特定实现（包括我们今天运行的实现）都更持久</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">构建 Managed Agents 意味着要解决计算领域的一个老问题：<strong>如何为「尚未被想到的程序」设计系统？</strong> 几十年前，操作系统通过将硬件虚拟化为抽象概念——进程、文件——来解决这个问题，这些抽象足够通用，能容纳当时尚不存在的程序。<strong>抽象比硬件活得更久。</strong> <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">read()</code> 命令不关心它访问的是 1970 年代的磁盘组还是现代 SSD。上层抽象保持稳定，底层实现自由变化。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Managed Agents 遵循相同的模式。我们将 Agent 的各组件虚拟化：<strong>一个 session（会话）</strong>（所有已发生事件的仅追加日志）、<strong>一个 harness（编排器）</strong>（调用 Claude 并将其工具调用路由到相关基础设施的循环）、以及<strong>一个 sandbox（沙箱）</strong>（Claude 可以运行代码和编辑文件的执行环境）。这使得每个组件的实现可以被替换而不会干扰其他组件。<strong>我们对这些接口的形态持明确观点，但对接口背后运行的内容不持观点。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">不要养宠物</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们最初将所有 Agent 组件放入单个容器中，这意味着 session、Agent harness 和 sandbox 共享同一个环境。这种方法有好处，包括文件编辑是直接的系统调用，且无需设计服务边界。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">但将所有内容耦合到一个容器中，我们遇到了一个经典的基础设施问题：<strong>我们养了一只宠物。</strong> 在「宠物 vs 牲畜」的类比中，宠物是一个有名字的、精心照料的个体，你承受不起失去它；而牲畜是可互换的。在我们的场景中，服务器变成了那只宠物——如果容器故障，会话就丢失了；如果容器无响应，我们就必须把它救回来。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">拯救容器意味着调试无响应的卡住会话。<strong>我们唯一的观察窗口是 WebSocket 事件流</strong>，但它无法告诉我们故障发生在哪里。这意味着 harness 中的 bug、事件流中的丢包、或容器下线，在表现上完全相同。要搞清楚出了什么问题，工程师必须在容器内打开一个 shell，但由于该容器通常也保存着用户数据，这种方法实际上意味着<strong>我们缺乏调试能力</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">第二个问题是 harness 假设 Claude 处理的内容都存在于与其同处的容器中。<strong>当客户要求我们将 Claude 连接到他们的 VPC（虚拟私有云）时</strong>，他们要么需要与我们的网络对等互联，要么在自己的环境中运行我们的 harness。一个嵌入在 harness 中的假设，在我们想要连接不同基础设施时就成了问题。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将大脑与双手解耦</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们最终的解决方案是<strong>将「大脑」（Claude 及其 harness）与「双手」（执行操作的沙箱和工具）以及「会话」（会话事件日志）解耦</strong>。每个组件都成为一个接口，对其他组件的假设极少，且每个都可以独立故障或被替换。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Harness 离开容器。</strong> 将大脑与双手解耦意味着 harness 不再生活在容器内部。它调用容器的方式与调用任何其他工具相同：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">execute(name, input) → string</code>。容器变成了「牲畜」。如果容器挂了，harness 将其捕获为工具调用错误并传回给 Claude。如果 Claude 决定重试，可以用标准配方重新初始化一个新容器：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">provision({resources})</code>。<strong>我们不再需要将失败的容器救活。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>从 harness 故障中恢复。</strong> Harness 本身也变成了「牲畜」。因为会话日志位于 harness 外部，harness 中的任何东西都不需要在崩溃后存活。当一个 harness 失败时，可以用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">wake(sessionId)</code> 重启一个新的，用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">getSession(id)</code> 恢复事件日志，并从最后一个事件继续。在 Agent 循环期间，harness 通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">emitEvent(id, event)</code> 写入会话，以保持事件的持久记录。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>安全边界。</strong> 在耦合设计中，Claude 生成的任何不可信代码都在与凭证相同的容器中运行——因此一次 prompt injection 只需要说服 Claude 读取自己的环境变量即可。一旦攻击者获得这些 token，他们就可以生成全新的、不受限制的会话并委派任务给它们。缩小权限范围是一个明显的缓解措施，但这编码了关于 Claude 在使用有限 token 时无法做什么的假设——而 Claude 正变得越来越聪明。<strong>结构性修复是确保 token 从 Claude 生成代码运行的沙箱中永远不可达。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们使用了两种模式来确保这一点：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Auth 可以与资源捆绑</strong>或保存在沙箱外部的保险库中。对于 Git，我们使用每个仓库的访问令牌在沙箱初始化期间克隆仓库，并将其接入本地 git remote。<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">git push</code> 和 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">git pull</code> 可以从沙箱内部工作，而 Agent 本身永远不需要处理 token。</li><li style="margin:5px 0;line-height:1.7;"><strong>对于自定义工具</strong>，我们支持 MCP 并将 OAuth token 存储在安全保险库中。Claude 通过专用代理调用 MCP 工具；该代理接收与会话关联的 token，然后从保险库获取相应凭证并向外部服务发起调用。<strong>Harness 永远不会感知到任何凭证。</strong></li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Session 不等于 Claude 的上下文窗口</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">长时间跨度的任务经常超出 Claude 上下文窗口的长度，而标准的解决方式都涉及关于保留什么的<strong>不可逆决策</strong>。我们在先前关于上下文工程的工作中探索过这些技术。例如，<strong>压缩（compaction）</strong>让 Claude 保存其上下文窗口的摘要；<strong>记忆工具（memory tool）</strong>让 Claude 将上下文写入文件，实现跨会话学习。这可以与<strong>上下文裁剪（context trimming）</strong>配对使用，后者选择性地移除 token，如旧的工具结果或思考块。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">但选择性保留或丢弃上下文的不可逆决策可能导致失败。<strong>很难知道未来的轮次需要哪些 token。</strong> 如果消息被压缩步骤转换，harness 会从 Claude 的上下文窗口中移除被压缩的消息，而这些消息只有在被存储的情况下才可恢复。先前的工作探索了将上下文作为存在于上下文窗口之外的对象来存储的方法。例如，上下文可以是 REPL 中的一个对象，LLM 通过编写代码来过滤或切片它以编程方式访问。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 Managed Agents 中，<strong>session 提供了同样的好处</strong>——作为一个存在于 Claude 上下文窗口之外的上下文对象。但与存储在沙箱或 REPL 中不同，上下文被持久存储在会话日志中。<strong>接口 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">getEvents()</code> 允许大脑通过选择事件流的位置切片来查询上下文。</strong> 该接口可以灵活使用：让大脑从上次停止阅读的地方继续、在特定时刻之前回退几个事件以查看前因、或在执行特定操作之前重新阅读上下文。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">任何获取的事件也可以在 harness 中被转换后再传递给 Claude 的上下文窗口。这些转换可以是 harness 编码的任何逻辑，包括<strong>实现高 prompt cache 命中率的上下文组织</strong>和各种上下文工程策略。<strong>我们将可恢复的上下文存储（在 session 中）与任意上下文管理（在 harness 中）的关注点分离</strong>，因为我们无法预测未来模型需要什么特定的上下文工程。接口将上下文管理推入 harness，而只保证 session 是持久的且可供查询的。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">多个大脑，多双手</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>多个大脑。</strong> 将大脑与双手解耦解决了我们最早的客户投诉之一。当团队希望 Claude 对其自己 VPC 中的资源工作时，唯一的路径是与我们的网络对等互联，因为保存 harness 的容器假设每个资源都在它旁边。一旦 harness 不再在容器中，该假设就消失了。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">同样的变化带来了性能收益。当我们最初将大脑放在容器中时，意味着许多大脑需要同样多的容器。<strong>对于每个大脑，在容器配置完成之前无法进行推理；每个会话都要预先支付完整的容器搭建成本。</strong> 每个会话——即使那些永远不会触及沙箱的会话——都必须克隆仓库、启动进程、从我们的服务器获取待处理事件。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这些死区时间体现在 <strong>TTFT（Time-to-First-Token，首 token 延迟）</strong>上，它衡量的是会话在接受工作和产生第一个响应 token 之间等待的时间。<strong>TTFT 是用户最强烈感受到的延迟。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">将大脑与双手解耦意味着容器由大脑通过工具调用（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">execute(name, input) → string</code>）来配置——仅在需要时。因此不需要立即使用容器的会话不必等待容器。推理可以在编排层从会话日志中拉取待处理事件后立即开始。<strong>使用该架构，我们的 p50 TTFT 下降了约 60%，p95 下降了超过 90%。</strong> 扩展到多个大脑只需启动多个无状态 harness，仅在需要时连接到双手。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>多双手。</strong> 我们还希望具备将每个大脑连接到多双手的能力。在实践中，这意味着 Claude 必须对多个执行环境进行推理并决定将工作发送到哪里——这比在单个 shell 中操作是更难的认知任务。我们最初将大脑放在单个容器中，是因为早期模型不具备这种能力。<strong>随着智能的扩展，单容器反而成了限制</strong>：当该容器故障时，我们失去了大脑伸入的每一双手的状态。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">将大脑与双手解耦使每双手都成为一个工具：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">execute(name, input) → string</code>——一个名称和输入进去，一个字符串返回。该接口支持任何自定义工具、任何 MCP 服务器以及我们自己的工具。<strong>Harness 不知道沙箱是容器、手机还是宝可梦模拟器。</strong> 而且因为没有任何一只手与任何大脑耦合，大脑之间可以互相传递双手。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结论</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们面临的挑战是一个古老的挑战：<strong>如何为「尚未被想到的程序」设计系统。</strong> 操作系统通过将硬件虚拟化为足够通用的抽象而延续了几十年，这些抽象能容纳当时尚不存在的程序。通过 Managed Agents，我们的目标是设计一个能够容纳未来围绕 Claude 的 harness、沙箱或其他组件的系统。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Managed Agents 是一个元 harness（meta-harness）</strong>，以同样的精神运作——对 Claude 未来需要的特定 harness 不持观点。相反，它是一个具有通用接口的系统，允许许多不同的 harness。例如，Claude Code 是一个优秀的 harness，我们在各种任务中广泛使用它。我们也展示了任务特定的 Agent harness 在狭窄领域中的优势。<strong>Managed Agents 可以容纳这些中的任何一种，随时间匹配 Claude 的智能水平。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">元 harness 设计意味着<strong>对围绕 Claude 的接口持明确观点</strong>：我们预期 Claude 将需要操作状态（session）和执行计算（sandbox）的能力。我们也预期 Claude 将需要扩展到多个大脑和多个双手的能力。我们设计这些接口是为了使它们能在长时间跨度内可靠、安全地运行。<strong>但我们对 Claude 需要的大脑或双手的数量或位置不做任何假设。</strong></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>作者：Lance Martin, Gabe Cemaj, Michael Cohen。感谢 N.T.A. 和 Jeremy Fox 在这些话题上的有益讨论。特别感谢 Agents API 团队和 Jake Eaton 的贡献。</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Scaling Managed Agents: Decoupling the brain from the hands · 已抓取网页原文全文 · <a href="https://www.anthropic.com/research/managed-agents">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
