@@ -7,6 +7,100 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/huggingface-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[66分] 为 vLLM 适配 Molmo 3：分割与无文本指向推理的工程实战</title>
+    <link>https://huggingface.co/blog/allenai/molmo3-vllm</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/allenai/molmo3-vllm</guid>
+    <pubDate>Thu, 17 Dec 2026 19:24:18 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">66 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>9</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一手工程移植实录，详细拆解了 vLLM 管线中 side-channel hack 的全链路设计，对多模态推理部署有实操参考价值；但属于框架适配而非范式突破，影响面偏窄。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>注意力指向头的架构创新：</strong> 三粒度（patch/subpatch/location）由粗到细的视觉定位机制，用点积注意力替代文本坐标输出，效率与精度均优于传统 VLM 方案</li><li style="margin:6px 0;line-height:1.65;"><strong>vLLM 管线侵入式改造的全链路 hack 策略：</strong> 通过伪造 token 编码位置 ID、扩展 bf16 张量侧信道传递 ViT 特征与元数据、利用 vLLM-Omni 的 per-request 状态字典管理 grounding state，形成一套完整的工程 workaround</li><li style="margin:6px 0;line-height:1.65;"><strong>AI 编码 Agent 的实际局限暴露：</strong> Agent 缺乏主动探索同类模型实现的内驱力，且倾向于在初始方案不佳时持续打补丁而非寻找更优架构解法</li><li style="margin:6px 0;line-height:1.65;"><strong>基础设施锁定效应值得警惕：</strong> vLLM 等高度优化的推理框架对特定模型架构的隐含假设，正在收窄研究者愿意考虑的模型设计空间</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Molmo 3 模型概述</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">几周前我们发布了 <strong>Molmo 3</strong>，这是 Molmo 2 视觉-语言模型（VLM）的升级版，支持多种新的 3D 和定位任务。Molmo 3 采用了一种全新的架构方法来实现定位——模型使用<strong>基于注意力的指向头（pointing head）和分割头（segmentation head）</strong>来构建点和掩码。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文将聚焦于将 Molmo 3 移植到 <strong>vLLM</strong>（一个用于优化 LLM 和 VLM 推理的开源代码库）的全过程。vLLM 是一个优秀的开源工具，但其架构并未为这类建模变更做好准备，因此需要大量 hack 手段来将 Molmo 3 所需的组件「塞」进其模型管线中。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Molmo 3 模型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">首先快速概述 Molmo 3 及其指向头和分割头的工作原理。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Molmo 3 遵循相当标准的 VLM 方法，结合了语言模型、视觉 Transformer（ViT）和一个连接器（connector）：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">图像经 ViT 处理后，为每个 <strong>14×14 图像 patch</strong> 生成 ViT 特征。</li><li style="margin:5px 0;line-height:1.7;">连接器对特征进行池化，构建覆盖 <strong>28×28 图像 patch</strong> 的池化特征。这些池化特征将作为视觉 token 提供给语言模型。</li><li style="margin:5px 0;line-height:1.7;">视觉 token 与输入文本的 embedding 一起由语言模型处理，为每个 token 构建隐藏状态并预测下一个 token。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">指向与分割</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">典型的 VLM 通过输出字面文本中的图像坐标来指向（例如生成「x=64.2, y=45.2」）。在 MolmoPoint 工作中我们论证了这是一种<strong>本质上笨拙且低效的方法</strong>，并发现使用基于注意力的指向头能提升性能和学习效率。Molmo 3 采用了这种方法并将其扩展到分割任务。其工作原理如下：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>为图像的不同区域构建图像 key，分三个粒度层级：</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>patch key</strong>：为每个视觉 token（代表一个 28×28 patch）使用其最终隐藏状态构建；</li><li style="margin:5px 0;line-height:1.7;"><strong>subpatch key</strong>：从连接器池化之前的 ViT 特征构建，代表 14×14 区域；</li><li style="margin:5px 0;line-height:1.7;"><strong>location key</strong>：代表每个 subpatch 内的 16 个区域，每个标记一个 <strong>3.5×3.5 像素</strong>的区域，由 ViT 特征构建。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>在词汇表中添加了定位 token。</strong> 指向用三个：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;|PATCH|&gt;</code>、<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;|SUBPATCH|&gt;</code>、<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;|LOCATION|&gt;</code>；分割用一个：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;|MASK|&gt;</code>。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>当模型接收到指向 token 作为输入时</strong>，激活指向头——使用该 token 的最终隐藏状态构建查询向量，然后通过点积注意力对相应粒度层级的 key 进行评分。这些头选择得分最高的 key 并返回其索引，我们称之为 <strong>location ID</strong>。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>模型以由粗到细的方式进行指向</strong>：依次生成 token 序列 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;|PATCH|&gt; &lt;|SUBPATCH|&gt; &lt;|LOCATION|&gt;</code>，在每个粒度层级逐步选择更精细的位置。后处理将这些 location ID 转换回图像坐标。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>当这些定位 token 作为输入使用时</strong>，其 location ID 通过基于所选位置构建特征并添加到后续 token 的 embedding 中来实现嵌入。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>模型通过先生成一个 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;|PATCH|&gt;</code> token 产生粗粒度锚点，再生成一个 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;|MASK|&gt;</code> token 来激活掩码头。</strong> 该头构建 patch、subpatch 和 location 查询向量，与相同的 key 进行评分。各分数求和生成分割掩码。后处理将该掩码重缩放以匹配原始输入图像尺寸。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">还有许多额外细节，包括用于标记与上一个生成点相对距离的 <strong>RoPE embedding</strong>，以及确定模型何时应停止或继续指向的特殊处理——这些将在技术报告中详述。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">vLLM 框架</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">接下来看需要适配的 vLLM 框架。vLLM 按以下管线处理请求：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>pre_process</strong>：运行分词器并应用聊天模板，生成模型输入的 token ID 序列，其中包含视觉 token 的占位符。</li><li style="margin:5px 0;line-height:1.7;"><strong>embed_multimodal</strong>：运行 ViT 和连接器构建视觉 token。</li><li style="margin:5px 0;line-height:1.7;"><strong>embed_input_ids</strong>：嵌入文本 token ID，并用 embed_multimodal 输出的图像 embedding 填充视觉 token 占位符，生成二维输入张量。</li><li style="margin:5px 0;line-height:1.7;"><strong>forward</strong>：运行语言模型（包括 prefilling 和解码步骤），使用 KV cache 追踪注意力层产生的 key 和 value，输出 Transformer 的最终隐藏状态。</li><li style="margin:5px 0;line-height:1.7;"><strong>compute_logits</strong>：运行最终线性层从隐藏状态生成 logits。</li><li style="margin:5px 0;line-height:1.7;"><strong>post_process</strong>：将生成的 token 反分词为文本输出。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">这对大多数 VLM 来说没有问题，但指向头和分割头虽然只增加了少量参数，却<strong>显著复杂化了整体流程</strong>，因为它们在各步骤之间引入了更多依赖关系。对于 Molmo 3，数据流图需要大量额外的箭头——从上到下：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>pre_process</strong> 需要保存关于每张图像的关键元数据，包括哪些 ViT patch 被池化为每个视觉 token 的映射、每个 ViT patch 对应的像素坐标（合称<strong>位置映射</strong>），以及原始图像尺寸。这些信息用于在 post_process 中将 location ID 解码回图像坐标，以及在 forward 中做簿记。pre_process 还需要为输入消息中的定位 token 计算 location ID 并传递给 embed_input_ids。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>embed_multimodal</strong> 需要传递 ViT 特征，因为构建图像 key 和嵌入 location ID 都需要它们。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>forward</strong> 需要追踪一些 grounding 状态。例如，它需要记住上一个生成步骤是否是 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;|PATCH|&gt;</code> token 及其选定的 location ID，以便在输入 embedding 中嵌入该 location ID。<strong>compute_logits</strong> 也需要访问该状态，以确保定位 token 按正确顺序生成（例如 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;|SUBPATCH|&gt;</code> 只能在 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;|PATCH|&gt;</code> 之后生成）。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>post_process</strong> 需要位置映射和图像尺寸来将选定位置转换为图像坐标中的点，并将掩码重缩放到原始图像。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">在普通的 PyTorch Module 中适配这些组件并不困难（因为 forward 端到端地构建 logits），但 <strong>vLLM 更为严格的分区结构使事情变得更加复杂</strong>。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在 vLLM 中实现 Molmo 3</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了处理这些问题，我们将使用各种<strong>侧信道（side channel）和 hack 手段</strong>来将信息传递到需要的位置。这会变得有些混乱，请耐心跟随。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">pre_process</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">输入的定位 token 需要输入 location ID 来构建其 embedding，因此请求需要一种方式来包含它们，并将它们发送到嵌入阶段。我们的处理方式是<strong>将 location ID「藏」进 token 序列本身</strong>。技巧是向分词器添加一些模型永远不会使用的伪造 token，但可以用它们将额外信息搭载到 token 序列中。具体来说，我们添加了诸如 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;|PATCH_591|&gt;</code> 这样的 token，表示一个 location ID 为 591 的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;|PATCH|&gt;</code> token。pre_process 将这些 token 添加到分词器中，重写查询以使用扩展 token 格式，然后让 vLLM 像平常一样将这些扩展 token ID 传入 embed_input_ids，后者再将它们转换回「常规」token ID 和 location ID。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">位置映射也需要传递到 forward。为此我们先将它传递给 embed_multimodal——这一次很容易，因为该函数接受来自 pre_process 的任意关键字参数。图像尺寸也以同样方式传递，embed_multimodal 继续转发两者。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了支持以输入方式发送点或掩码，我们允许客户端：（1）以扩展 token 格式发送文本（便于与模型进行连续对话），或（2）发送包含点或其他定位对象的 JSON 对象，此时预处理器会检测它们并将其分词为 token 和 location ID。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">embed_multimodal</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">该函数运行 ViT 和连接器获取图像 embedding，同时需要将位置映射、图像尺寸从 pre_process 传递过来，以及将 ViT 特征传递给 forward。<strong>vLLM 会为每张图像缓存此函数的输出</strong>以避免重复计算，因此我们需要确保使用缓存输出时不会出错。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为此我们使用另一个 hack：<strong>vLLM 期望该函数返回一个与模型 embedding 宽度匹配的张量，但实际上宽度从未被检查</strong>，且张量只会被传递给我们自己的 embed_input_ids。因此我们可以「偷偷」输出一个更宽的张量而不会被发现。我们的策略是将所有内容打包进自己的扩展输出张量中，每一行保存：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>图像 embedding</strong>（通常的部分）。这是 vLLM 认为它获得的唯一内容。</li><li style="margin:5px 0;line-height:1.7;"><strong>被池化以构建该 token 的 ViT 特征</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>位置映射和图像尺寸</strong>，为每个视觉 token 重复存储。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">由于张量是 <strong>bf16 格式，只能精确表示到 256 的整数</strong>，我们将每个整数拆分为多个 base-256 数位，每个数位存储为一个独立的 bf16 值。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这种方法与缓存机制配合良好——vLLM 会乐意存储这个扩展张量并在图像被多个请求使用时复用。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">embed_input_ids</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">该函数获取用于侧信道传递 ViT 特征的扩展图像 embedding，以及用于侧信道传递 location ID 的扩展 token ID。它解包两者以恢复原始 token ID 和图像 embedding，并将它们嵌入为一个序列。<strong>Location ID 在此阶段暂不嵌入</strong>；它们需要一些状态追踪（例如你需要知道 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;|PATCH|&gt;</code> token 选择了什么才能正确嵌入 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;|SUBPATCH|&gt;</code> token），这使得在 forward 中完成此嵌入更为方便——那里本来就在追踪状态。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">该函数还需要将侧信道数据传递给 forward。此时我们已经用完了所有 hack：输出 embedding 需要是正确的大小，因为它会被写入 vLLM 为输入 embedding 预留的内存块中，因此无法重复返回扩展张量的技巧。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">幸运的是，我们可以用一个简单方法蒙混过关：<strong>在模型上添加一个字段，将额外数据塞进去，然后在 forward 被调用时再取出来。</strong> 这之所以可行，是因为在每一步中 vLLM 都会先调用 embed_input_ids 紧接着调用 forward。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">forward</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">forward 像平常一样运行 LLM（包括 prefilling 和单独的解码步骤）。它还有三项 vLLM 完全不知道的任务：<strong>给定位 token 正确的输入 embedding、运行指向头和分割头，以及追踪跨解码步骤所需的状态。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">首先，每个跟在定位 token 后面的 token 的 embedding 会使用该 location ID 和 ViT 特征进行更新。这些 embedding 通过对定位 token 所选位置处的图像 embedding 或 ViT 特征使用轻量编码器来构建。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于任何图像 token，图像 key 通过其最终隐藏状态和 ViT 特征构建。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然后图像 key 需要被缓存（供指向头和分割头使用），ViT 特征也需要被缓存（用于嵌入未来的定位 token）。此外，forward 需要追踪关于之前生成的定位 token 的一些状态，这些状态是 <strong>RoPE embedding</strong> 和确保定位 token 按有效顺序生成所需要的。这些共同构成了 <strong>grounding state</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这很棘手：forward 同时处理许多请求，有些在 prefilling、有些在解码。它们的顺序没有保证且会随着请求完成而在步骤间变化，vLLM 还可能抢占一个请求以释放内存并在之后重启它。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>vLLM-Omni 在此处拯救了我们。</strong> vLLM-Omni 是 vLLM 的一个扩展，主要为生成图像或音频的多阶段模型构建，但对我们而言关键的是其 <strong>model runner 为每个请求提供了一个字典来追踪任意状态</strong>。将实现从基础 vLLM 切换到 vLLM-Omni 意味着我们可以用它来存储 grounding state。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">默认情况下我们将大张量卸载到 CPU。这代价很低，因为每个定位 token 只读取几行。我们也支持将它们存储在自己的 KV cache 组中（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">MOLMO3_GROUNDING_STORE=kv</code>），使其保留在 GPU 上并纳入 vLLM 的内存管理。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">vLLM-Omni 还为我们提供了一种返回指向头和分割头输出的方式：我们的 forward 返回一个 <strong>OmniOutput</strong>，其 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">multimodal_outputs</code> 字段将头的输出与隐藏状态并列携带。vLLM-Omni 按请求收集它并将其附加到请求的输出上，供 post_process 获取。<strong>我们用它来返回这些头预测的 location ID 和掩码。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们还将位置映射和图像尺寸存储在图像后生成的第一个输出 token 的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">multimodal_outputs</code> 中，post_process 可以从中获取。这就是图中从 pre_process 到 post_process 的箭头的实际实现方式。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">当 vLLM 重启被抢占的请求时，它会对 prompt 加上迄今已生成的所有内容重新运行 prefill。这意味着我们还需要追踪每个请求使用的 location ID，以便在请求被重放时可以重建定位 token 的 embedding。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">compute_logits</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">还有最后一个需要侧信道的地方：<strong>compute_logits 需要屏蔽某些 token 以防止模型预测无效的定位 token</strong>（例如它必须按顺序预测 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;|PATCH|&gt; &lt;|SUBPATCH|&gt; &lt;|LOCATION|&gt;</code>）。我们再次使用模型字段来实现这一点（依赖于 compute_logits 在 forward 之后立即被调用的事实），compute_logits 检查最后生成了哪些定位 token，然后按需屏蔽输出 logits。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">post_process</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">post_process 获取 token ID 以及通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">multimodal_outputs</code> 字段传递过来的 location ID、位置映射和图像尺寸。现在它拥有了将所有信息解码为图像像素坐标所需的一切，并通过<strong>重缩放和阈值化</strong> forward 输出的软掩码来构建最终分割结果，然后将其压缩为 <strong>run-length encoding（游程编码）</strong> 返回。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">局限性</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些 hack 导致 vLLM 中出现了一些限制：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">vLLM 默认的 <strong>FULL_AND_PIECEWISE</strong> 和 <strong>FULL</strong> 编译模式不受支持，因为内存预分配与 grounding head 的协同工作非常困难。</li><li style="margin:5px 0;line-height:1.7;"><strong>前缀缓存（prefix caching）、流水线并行（pipeline parallelism）和投机解码（speculative decoding）</strong> 也不受支持。</li><li style="margin:5px 0;line-height:1.7;"><strong>Beam search</strong> 不受支持。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">编码复盘</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本次工作我使用了 <strong>Claude Opus 5.1 到 5.4</strong>；几乎所有代码都不是我手写的。我确实与 Agent 进行了大量来回交互来解决技术问题。我通常不会遇到最新一代编码 Agent 的局限性，但在这个项目中确实遇到了几个：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Agent 有时会断言某事不可能实现</strong>，然后我会要求它查看其他模型是如何实现的，之后它才会意识到已有现成方案。总体而言，Agent 在主动查看同一框架上其他模型的解决方案方面表现不够积极。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Agent 有时会找到一个不太合适的初始方案</strong>，然后只是不断打补丁和修修补补直到勉强能用。这包括一段长时间尝试使用模型字段来处理输入 location ID，以及用 embed_multimodal 到 embed_input_ids 的侧信道——两种情况都存在更好且更「开箱即用」的方案。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">作为附带说明，构建这个项目还发现了 vLLM 的一个<strong>核心 bug</strong>：图像 token 可能被错误分割并分块送入 forward。这会导致使用图像 token 双向注意力的模型出现轻微性能下降，但<strong>严重破坏了我们的设置</strong>——正是在压力测试中我们发现了这个错误。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">基础设施锁定效应</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这次移植所付出的工作量让我反思一种可以称之为<strong>「基础设施锁定」（infrastructure lock-in）</strong> 的现象：当软件基础设施针对特定类型的模型高度优化时，它会变成一种阻碍你去开发其他类型模型的消极力量。这种现象的发生是可以理解的——深度性能优化和/或追求更简洁的 API，自然会将基础设施推向对支持的模型做出各种假设，而这些假设在实践中往往是有效的。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，作为研究者，很难不为此感到不安——<strong>它正在对我们愿意考虑的解决方案空间施加压力</strong>。即使是纯学术项目也清楚地知道，能够干净地融入现有软件生态是项目的一项重要资产，而以部署或广泛采用为目标的项目则面临更大的这种激励。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这不是对 vLLM 的批评。它已经做出了真正的努力来支持广泛的架构，包括 SSM 和混合模型，而且 Molmo 3 能够作为插件（而非 fork）被支持也值得肯定。但我认为我们应该警惕这种效应将我们推向<strong>模型设计形态的局部最优解</strong>——尽管那确实是一个非常好的局部最优。研究社区可以通过不过度押注短期可部署性来避免这个问题，而基础设施维护者在模型 API 中保持最大灵活性也将是一大资产。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Adding segmentation and text-free pointing to vLLM for Molmo 3 · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/allenai/molmo3-vllm">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[65分] Granite Switch 4.1.2：用模块化适配器增强前沿模型的路由与Agent能力</title>
     <link>https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2</link>
     <guid isPermaLink="true">https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2</guid>
@@ -1002,129 +1096,6 @@ cd swarm-evaluation</code></pre>
 <h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结论</h3>
 <p style="margin:0 0 13px 0;line-height:1.75;">在 HiddenBench 上，仅事实的板帮助四个智能体在相同生成上限下击败独立投票，即使每个人都从相同的线索开始。<strong>共享可以引入缺失的事实或将被忽视的线索重新带入焦点。</strong> 接下来，我们将测试在成功的团队对话上训练是否改善了新任务上的协调。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk? · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/training-swarms-part-2">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[64分] PB 级流式拷贝：从 Amazon S3 到 Hugging Face Buckets</title>
-    <link>https://huggingface.co/blog/hf-s3ream</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/hf-s3ream</guid>
-    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">64 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>10</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇高质量的基础设施工程博客，实测数据扎实（PB 级、千万文件、自适应并发策略），但属于数据迁移工具范畴而非 AI 核心研究，对 Agent/RL 方向直接价值有限。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>自适应并发的工程细节值得借鉴：</strong> planner 每两分钟采样所有 copier 吞吐，仅在增速为正时扩容、饱和后回退到最优并发数（约 42 个 copier / 43 GiB/s），本质是一种简单的闭环控制而非复杂调度</li><li style="margin:6px 0;line-height:1.65;">Xet 去重分块上传 + --skip-existing 实现幂等断点续传：失败重启或增量同步时不重复上传已有 chunk，将 PB 级迁移的边际成本压到接近零，这是与传统 rclone/mount-s3 方案的核心差异</li><li style="margin:6px 0;line-height:1.65;"><strong>对 AI Agent 工程师的启发：</strong> 该工具展示了「用云端 Job 编排替代本地机器运维」的模式——数据不过笔记本、断线不断任务、浏览器与 CLI 双入口共享状态，这种设计思路可直接迁移到需要长时间后台运行的 Agent 工作流中</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">今天我们介绍 <strong>hf-s3ream</strong>，一款将数据从 AWS S3 存储桶复制到 Hugging Face Storage Bucket 的工具。你可以从终端或网页启动复制。复制本身运行在 HF Jobs 上，按分钟计费。多个 Job 分担工作量，因此数据以极快速度在云间流转，完全不经过你的笔记本或本地网络。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">hf-s3ream 专为大型数据集打造：数十 TB、数十万个文件。它是开源的，也是官方推荐给合作伙伴用于从 S3 迁移大规模数据的工具。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">从终端使用，只需将其安装为 hf CLI 的扩展并启动复制：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code># 如果你还没有 hf CLI（版本 2.4 或更高）：
-curl -LsSf https://hf.co/cli/install.sh | bash
-
-# 添加 hf-s3ream 扩展
-hf extensions install glutamatt/hf-s3ream
-
-# 开始复制
-hf s3ream s3://my-bucket/my/prefix/ hf://buckets/my-org/my-bucket</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">你也可以从浏览器启动：hf-s3ream Space 是该工具在 Hugging Face 上的 Web 界面，无需安装任何东西。实时图表展示复制进度和费用。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果你关闭终端或浏览器标签页，<strong>复制会继续运行</strong>。之后想重新跟踪，可在任何终端运行 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf s3ream attach</code>，或用相同地址再次打开 Space。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">启动前，两种方式都会展示一个包含预估时间和成本计划。<strong>大量复制 Job 并行运行</strong>，完成后工具会校验目标端。这些 Job 使用 Xet（Hub 的存储系统）写入，仅上传存储中尚不存在的 chunk。因此当部分复制失败重启、或你再次运行时，已存储的数据不会被重复上传。在最大规模测试中，hf-s3ream 在不到 6 小时内复制了超过 <strong>1,000 TiB</strong>、横跨 <strong>1,170 万个文件</strong>，每 TiB 的 Jobs 费用不到 $1。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">何时使用 hf-s3ream</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">假设你的数据在 S3 中，你想把它放到 Hugging Face Bucket。目前有三种常见方式：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>通过 mount-s3 挂载 S3 存储桶并运行 hf sync。</strong> 这是通常的起点。不需要本地磁盘，且由于数据经过 Xet 客户端，只有新 chunk 会被上传。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>使用 rclone 配合 Hub 的 S3 兼容网关。</strong> 同样不需要本地磁盘，但会发送每一个字节。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>在 Job 中运行脚本。</strong> 如果你不想管理机器，这对中等大小的文件夹可行。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">使用 mount 或 rclone 时，数据要经过一台由你运行的机器。对于几百 GB 这没问题，但对于数十 TB 就变得困难：你必须选择机器、保持其运行数小时甚至数天并监控它，一旦出错就要重新开始复制。<strong>这台机器的网卡也限制了速度</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">对于非常大的 S3 文件夹，hf-s3ream <strong>移除了中间机器</strong>。每个 copier 是一个独立的 Job，拥有从 S3 到 Bucket 的专属路径，因此更多 copier 同时复制更多数据。这会一直工作直到另一个极限出现：单个超大文件、极多小文件数量、或存储本身的上限。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">与 hf sync 一样，hf-s3ream 使用 Xet 写入。Xet 将文件切分为 chunk，仅发送存储中尚不存在的 chunk。如果使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--skip-existing</code> 运行第二次复制，它会跳过 Bucket 中已存在且大小相同的文件。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果 hf sync 或 rclone 对你来说已经够用，就继续用它们。它们更简单，<strong>hf-s3ream 适用于中间机器成为瓶颈的场景</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">启动同一复制的两种方式</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">你可以从终端（CLI）或浏览器（Space）使用 hf-s3ream。两者启动相同的 Job、执行相同的计划和最终的校验：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| | CLI（终端） | Space（浏览器） |<br/>|---|---|---|<br/>| 安装 | 安装 hf CLI 和一个扩展 | 无需安装 |<br/>| AWS 凭证 | 你的环境或 AWS CLI profile（支持 SSO） | 在 Space 中输入的密钥 |<br/>| 跟踪复制 | 终端实时进度；稍后从任何终端 attach 重新跟踪 | 所有 Job 的实时图表及每个的成本；再次打开同一地址即可跟踪 |<br/>| 适用场景 | 脚本和 AI Agent；从任何地方查看状态和停止 | 无需设置；实时观看复制 |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">两者都遵循相同的三个步骤：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>1. 计划（Plan）。</strong> 一个小型测试 Job——&quot;dry-run&quot;——从 Hugging Face 端列出源数据，同时验证 Job 确实能读取它。它会发现存储桶的 AWS 区域、统计文件数和字节数，并提出一个方案：copier 的机器类型、工作如何切分、可同时运行的 copier 数量、时间限制以及预估时间和成本。对于极大的存储桶，它只列出两分钟的内容并据此制定计划，因此显示的时间和成本是最低估计。如果目标 Bucket 不存在，工具会将其创建为私有 Bucket。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>2. 复制（Copy）。</strong> 确认后，一个单独的&quot;planner&quot; Job 启动并管理整个复制过程。运行期间，你可以看到已复制的字节和文件数、copier 数量和当前成本。你可以关闭终端或浏览器标签页：复制继续运行。你也可以随时从 CLI、Space 或 Jobs 页面停止它。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>3. 校验（Check）。</strong> 所有 copier 完成后，planner 列出目标端并与计划比较：先比较每部分的文件数和字节数，然后对差异部分比较名称和大小。<strong>它不比较文件内容</strong>，因为没有校验和。你会得到结果，包括已复制的文件、字节和成本。如果文件缺失，planner 日志会列出最多十个文件名及重新复制每个不完整部分的命令。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">你的 Hugging Face 账户需要有正的信用余额。预付费信用额有效，PRO、Team 或 Enterprise 计划的月度信用额也有效。<strong>公开源完全不需要 AWS 密钥</strong>，例如 AWS Open Data 注册表中的存储桶。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">hf-s3ream CLI</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf s3ream</code> 是 hf 命令行的扩展，使用你的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf auth login</code> token。它从你的环境或 AWS CLI profile（包括 SSO）获取 AWS 凭证，对于公开 Bucket，添加 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--no-sign-request</code>：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>hf extensions install glutamatt/hf-s3ream
-hf s3ream s3://my-bucket/my/prefix/ hf://buckets/my-org/my-bucket/some/path</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">每个文件保留其在源文件夹下的路径：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">my/prefix/a/b.bin</code> 变为 Bucket 中的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">some/path/a/b.bin</code>。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--dry-run</code> 在计划阶段后停止。不复制也不创建任何东西。</li><li style="margin:5px 0;line-height:1.7;">复制期间，按 <strong>d</strong> 离开但让它继续运行。之后从同一或另一台机器，<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf s3ream attach &lt;run&gt;</code> 重新跟踪直到结束。<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">status</code> 显示进度，<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">stop</code> 停止——包括从浏览器启动的复制。</li><li style="margin:5px 0;line-height:1.7;"><strong>面向脚本和 AI Agent：</strong> <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--json</code> 每行打印一个 JSON 事件。<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--yes</code> 无需确认直接启动。<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--detach</code> 在复制启动后立即返回。<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--max-cost</code> 如果成本超出预算则拒绝启动。</li><li style="margin:5px 0;line-height:1.7;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--namespace my-org</code> 在组织中运行 Job 并向其计费。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">所有选项和退出码见 CLI README。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">图示为一次公开 NOAA 数据复制的指标（30.2 TiB，756,592 个文件，17 分钟）。名称为示例。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">hf-s3ream Space</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Space 是一个静态页面，没有自己的服务器：你的浏览器直接与 Hugging Face API 通信。使用 Hugging Face 登录，输入源和目标地址，然后输入能读取源的 AWS 密钥。对于公开源，打开&quot;Public bucket&quot;开关，Space 不发送任何密钥。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Analyze</strong> 展示计划。如果 Bucket 已存在，Space 还会显示它是公开还是私有的，因此在复制私有数据前请确认。</li><li style="margin:5px 0;line-height:1.7;"><strong>Run copy</strong> 启动 planner，Space 在一个实时图表上绘制整个复制过程，并显示从你的账单中读取的每个 Job 的成本。</li><li style="margin:5px 0;line-height:1.7;">最后，Space 展示校验结果，以及总览：copier Job 数、计费分钟数、成本和每 TiB 成本。</li><li style="margin:5px 0;line-height:1.7;"><strong>Stop copy</strong> 在标签页打开时停止复制。浏览器地址命名了该复制：再次打开它（即使关闭标签后），Space 会从头重新展示。你也可以用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf s3ream attach</code> 或在 Jobs 页面跟踪。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">Space 的演示模式重放了一次 32.9 TiB 公开 NOAA 数据的复制。其费用并非真实数据。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">要从任何地方停止复制，在你的 Jobs 页面取消 planner Job：planner 随后取消其 copiers，copier 也会在 planner 结束后自行取消。<strong>已复制的文件留在 Bucket 中</strong>。之后要完成复制，使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--skip-existing</code> 重新运行（Space 中的 Skip existing），这样已有且大小相同的文件会被跳过。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>在复制期间增长的源不会导致失败。</strong> Planner 在开始时列出一次源，此后到达的文件不会被复制。它们不算作失败，复制结束时报告会显示数量。要复制它们，使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--skip-existing</code> 重新运行。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">PB 级实战：从 S3 迁移一个 Petabyte</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">2026 年 12 月 10 日，我用默认设置将我们自己的一个 S3 Bucket（包含过去训练运行的模型检查点）复制到了一个 Hugging Face Bucket。该存储从未见过这些数据，因此每个字节都被上传。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>1,170 万个文件，1,017 TiB</strong>，平均每文件约 90 MiB</li><li style="margin:5px 0;line-height:1.7;">从 planner 启动到结束共 <strong>5 小时 40 分钟</strong></li><li style="margin:5px 0;line-height:1.7;">16 → 64 copiers：平均约 <strong>50 GiB/s</strong>，峰值达 <strong>70 GiB/s</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>无失败 range</strong>：当一个 copier 失去机器时，planner 自动重启它</li><li style="margin:5px 0;line-height:1.7;">已校验：Bucket 拥有与源相同的文件和字节</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">在此之前，我在四个公开卫星图像文件夹（NOAA 的 GOES 卫星，8 到 33 TiB，文件 40-50 MiB）上测试了该工具。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">对你的 Bucket 的预期</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">两次存储从未见过的 NOAA 数据复制（GOES-18，2023 和 2024 年），每个字节都被上传和校验。速度在 copier 数量增长时测量：<strong>最多约 40 个 copier 时，每个新 copier 增加约 1.1 GiB/s；超过约 45 个 copier 后，速度稳定在约 43 GiB/s</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">两个极限决定复制时间：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>字节数。</strong> 在这些复制中，每个 copier 发送约 1.1 GiB/s。复制从 16 个 copier 开始，每分钟增加 4 个直到吞吐继续增长，最多同时 64 个。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>文件数。</strong> 目标端每个 Bucket 每秒注册约 1,000 个文件，这是图表中的平坦部分：43 GiB/s 的约 42 MiB 文件约为每秒 1,000 个文件。<strong>对于小文件，这就是瓶颈</strong>，即使增加 copier 也无济于事：例如 1,000 万个文件大约需要三小时。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 PB 级复制中，约 90 MiB 的文件使速率保持在每秒 1,000 个文件以下，因此速度随 copier 增长直到最大值 64 个：每个约 1.1 GiB/s。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>复制时间约为这两个时间中较长的那个</strong>，dry-run 会为你的 Bucket 进行此计算并给出预估成本。实际运行可能有差异，因为速度也取决于共享存储当时的繁忙程度。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">工作原理</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">一个 planner Job 列出一次源并将其切分为大小相似的部分（称为&quot;ranges&quot;）。它为每个 range 启动一个 copier Job 并监控它们：如果 copier 失败，planner 重启它；最后校验结果。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Planner 从不接触数据：</strong> 每个 copier 从 S3 读取自己的 range 并写入 Bucket。数据留在内存中，不向磁盘写文件。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">同时运行多少 copiers</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果 copier 太少，复制会很慢。但每个额外 copier 都要花钱，超过某个点后只会给共享存储增加负担。因此 planner 在复制过程中动态决定 copier 数量：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">每个 copier 尽最大速度发送。仅当存储回复&quot;慢下来&quot;（429 和 5xx 错误）时才减速。</li><li style="margin:5px 0;line-height:1.7;"><strong>Planner 仅在 copier 有帮助时添加它们。</strong> 每两分钟测量所有 copier，仅在使复制更快时增加更多。</li><li style="margin:5px 0;line-height:1.7;"><strong>Planner 跟踪存储状态。</strong> 当更多 copier 不能加速时，planner 回退到测得的最佳 copier 数量。当存储响应变慢时，使用更少 copier。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">NOAA 数据复制示例：839,981 个文件，32.8 TiB。Copier 数从 16 增长到 56，但速度在约 42 个 copier 时稳定在 40-44 GiB/s。更多 copier 不能加速，因此 planner 回退到 42 个——测得的最佳数量。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">你的密钥和 Token</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">你的 AWS 密钥从你的机器（终端）或浏览器（Space）发送到 Hugging Face API，API 将其作为加密 Job secrets 保存。Space 没有自己的服务器，所以你的密钥不会去其他地方。<strong>Planner 将密钥以加密 secrets 形式传递给每个 copier</strong>，因此你必须信任这些 Job 中运行的代码。CLI、Space 和容器镜像都是开源的，每次复制运行的是固定版本的镜像（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf s3ream --version</code> 显示版本）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">尽管如此，请给复制最小的密钥：<strong>只读密钥，仅针对源文件夹</strong>（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">s3:ListBucket</code> 和 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">s3:GetObject</code>），即将过期但在复制结束前有效。公开源不需要密钥。以下是最小 IAM 策略：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>{
-  &quot;Version&quot;: &quot;2012-10-17&quot;,
-  &quot;Statement&quot;: [
-    {
-      &quot;Effect&quot;: &quot;Allow&quot;,
-      &quot;Action&quot;: &quot;s3:ListBucket&quot;,
-      &quot;Resource&quot;: &quot;arn:aws:s3:::my-bucket&quot;,
-      &quot;Condition&quot;: { &quot;StringLike&quot;: { &quot;s3:prefix&quot;: [&quot;my/prefix/*&quot;] } }
-    },
-    {
-      &quot;Effect&quot;: &quot;Allow&quot;,
-      &quot;Action&quot;: &quot;s3:GetObject&quot;,
-      &quot;Resource&quot;: &quot;arn:aws:s3:::my-bucket/my/prefix/*&quot;
-    }
-  ]
-}</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">使用此策略时，源路径末尾要加 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">/</code>：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">s3://my-bucket/my/prefix/</code>。没有它，列表请求会要求策略不允许的前缀，复制会以 AccessDenied 停止。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Job 还需要 Hugging Face token：你的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf auth login</code> token 或 Space 登录的 token。两者都能做超出复制所需的事情——启动 Job、创建和写入仓库及 Bucket。Space 的 token 还能读取你的账单，它在 Job secrets 中保留直到过期（登录后 60 小时）。Planner 需要启动 Job 和写入，copier 获得相同 token 但只需写入。<strong>如果你想要更少权限的 token</strong>，以单程序方式运行复制：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf s3ream --local</code> 在你的机器上，或在单个 Job 中运行容器。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">限制与何时使用其他方案</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>小复制。</strong> 对于几百 GB，hf sync 配合 mount 或 rclone 更简单。</li><li style="margin:5px 0;line-height:1.7;"><strong>复制内容。</strong> 仅复制文件夹中的文件名和字节：S3 版本、元数据、标签和原始日期不复制。工具添加和替换文件，但<strong>从不删除目标中的文件</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>某些文件名。</strong> Bucket 不接受所有 S3 名称。含空部分的名称（如 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">a//b</code>）会被跳过并计入 planner 日志。其他被 Bucket 拒绝的名称会导致其 range 失败。</li><li style="margin:5px 0;line-height:1.7;"><strong>仅接受私有网络（VPC）的 Bucket。</strong> HF Jobs 在你的 AWS 网络外运行，即使有有效密钥也会得到 403 错误。此时使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf s3ream --local</code>（或容器）从私有网络内的机器运行。</li><li style="margin:5px 0;line-height:1.7;"><strong>复制期间变化的源。</strong> Planner 在开始时列出一次源。新文件被单独计数，但计划不跟踪其他变化。因此该工具适合迁移、归档和只增长的源，<strong>不适合文件被覆写的 Bucket</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>超长复制。</strong> Planner Job 最多有 48 小时时限，Space 登录持续 60 小时，因此在 Space 中请在点击 Run copy 前刚登录。停止的 planner 不会从断点继续：使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--skip-existing</code> 重新运行。</li><li style="margin:5px 0;line-height:1.7;"><strong>Requester Pays 和 KMS。</strong> Requester Pays Bucket 不可用。KMS 加密的文件还需要 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">kms:Decrypt</code> 权限。</li><li style="margin:5px 0;line-height:1.7;"><strong>目前仅支持 S3。</strong> Google Cloud Storage 有类似 S3 的 API，初步测试中工具已从公开 Bucket 复制文件（以单程序方式运行）。Planner 尚不支持：如需要请在 GitHub issue 中提出。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">费用构成</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>HF Jobs</strong>，按分钟计费到你的 Hugging Face 账户，按公布价格。计划显示启动前估计，复制期间 CLI 和 Space 从你的账单显示已产生的成本。</li><li style="margin:5px 0;line-height:1.7;"><strong>AWS 数据传输和请求费</strong>，计费到源 Bucket 所有者。<strong>离开 AWS 的数据可能是迁移的最大成本</strong>，开始前请用 AWS 定价核实。大量小文件的请求也要花钱。</li><li style="margin:5px 0;line-height:1.7;"><strong>Hugging Face 上的 Bucket 存储</strong>，按存储价格计费。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">使用案例：Common Crawl</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Common Crawl 提供网络副本（称为 crawl），其主副本在 S3 中。自 2026 年 4 月起，部分 crawl 也在公开的 Hugging Face Bucket <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">commoncrawl/commoncrawl</code> 中。<strong>Common Crawl 使用 hf-s3ream 将其最新 crawl 复制到那里</strong>：每月一次，约 50 万个文件。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Common Crawl 的 Malte Ostendorff <strong>不使用 planner</strong>：他将容器作为单个程序在一个 HF Job 中运行数小时。他选择这种方式因为简单、速度对每月一次的 crawl 足够，且不想给 Job 一个能启动其他 Job 的 token。他还为 hf-s3ream 添加了 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--skip-existing</code> 选项，使停止的复制能重新开始并跳过 Bucket 中已有的内容。<strong>Planner 适用于时间紧迫的场景；不急时，一个容器就够了。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">构建过程中我学到的东西</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>1. Bucket 差异巨大。</strong> 一个 Bucket 有数百万个几 KB 的文件，另一个只有几个 200 GiB 的文件。对于小文件，每个文件的固定成本占据大部分时间，而超大文件受限于单个 copier 的速度。因此两个字节数相同的 range 可能耗时差异极大，planner 会查看每个 range 中小文件的占比来为每个 copier 分配各自设置。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>2. 读取和上传必须同时进行。</strong> Copier 在上传当前部分时读取文件的下一部分，因此单个大文件不会慢。Reader 独立运行，如果它崩溃，看起来可能像正常的文件结束。因此 <strong>copier 仅在获得精确的预期字节数后才完成一个文件</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>3. 内存是共享的，所以要公平分配。</strong> Copier 启动时读取其内存限制，从中创建一个内存池，给每个大文件公平的份额。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>4. 每个文件必须被注册。</strong> 对于单个 Bucket，存储每秒注册约一千个文件，因此大量小文件时更多 copier 不会更快完成。Copier 在上传时注册小批量的文件，计划同时考虑文件数和字节数。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>5. Job 速度有波动。</strong> 在较小类型的 Job 上，速度从一个到下一个变化很大，因此对于大复制，计划建议使用更大的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">cpu-performance</code> 类型。它还给每个 copier 分配几分钟的工作量，因为每个新 copier 要等待机器并为其启动的每一分钟付费。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">试一试</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>首次测试，无需 AWS 密钥：</strong> 选择 AWS Open Data 注册表中的公开 Bucket，仅运行 dry-run（在最小机器上运行一个短 Job）。</li><li style="margin:5px 0;line-height:1.7;"><strong>从浏览器：</strong> 打开 Space，开启 Public bucket，点击 Analyze（如果目标 Bucket 不存在，Analyze 会将其创建为私有 Bucket）。</li><li style="margin:5px 0;line-height:1.7;"><strong>从终端：</strong></li></ul>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>hf extensions install glutamatt/hf-s3ream
-hf s3ream s3://&lt;public-bucket&gt;/&lt;prefix&gt;/ hf://buckets/&lt;namespace&gt;/&lt;bucket&gt; \
---no-sign-request --dry-run</code></pre>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">然后用自己的 Bucket 复制一个小文件夹，加上 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--max-cost</code>，再处理整个 Bucket。</li><li style="margin:5px 0;line-height:1.7;">代码和文档采用 Apache-2.0 许可：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">github.com/glutamatt/hf-s3ream</code>。从用户指南开始。</li><li style="margin:5px 0;line-height:1.7;">Bug、问题、想法：GitHub issues。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">感谢 Daniel van Strien、Lucain Pouget 和 Malte Ostendorff。他们每人添加了各自需要的功能：公开源、目标路径和 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--skip-existing</code>。也感谢 Xet 团队的 Rajat Arya 在存储端的工作和对测试的反馈，这些塑造了 fleet 规则。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Petabyte-scale streaming copy from Amazon S3 to Hugging Face Buckets · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/hf-s3ream">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
