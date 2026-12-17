@@ -7,6 +7,132 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/huggingface-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[65分] Granite Switch 4.1.2：用模块化适配器增强前沿模型的路由与Agent能力</title>
+    <link>https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2</guid>
+    <pubDate>Thu, 17 Dec 2026 17:52:43 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">65 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>10</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>IBM Granite Switch的模块化适配器思路有工程价值，AskIBM路由案例提供了真实生产数据（2.3倍加速、85%一致率），但整体属于企业产品迭代公告而非范式突破。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>模块化Switch适配器架构：</strong> 无需重训基座即可组合决策、护栏、语音等能力，模型体积仅增3.5%，体现了LoRA/aLoRA组合的工程可行性</li><li style="margin:6px 0;line-height:1.65;"><strong>AskIBM路由实战数据：</strong> Granite Switch 8B以3.65秒中位延迟替代Claude Sonnet 5的8.5秒路由调用，在1000条真实对话上达到85%决策一致率，验证了小模型做路由的经济性</li><li style="margin:6px 0;line-height:1.65;"><strong>跨模型MCP服务模式：</strong> Granite Switch的Agent适配器函数（查询澄清、幻觉检测、引用生成）以MCP Server暴露，任何具备工具调用能力的闭源前沿模型均可调用，概念类似「打电话求助朋友」</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Granite Switch 项目实现了一种模块化的模型开发方法。今年10月，IBM发布了 Granite Switch 4.1.0 和 4.1.1，展示了决策、护栏和语音能力如何在不重训基座模型的情况下进行组合与更新。<strong>本次 Granite Switch 4.1.2 版本聚焦于改进的 Decision 适配器性能，以及小型 Switch 模型与闭源前沿模型的协同工作方式。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">此次更新的核心内容包括：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Decision 适配器性能提升</strong>：展示了 AskIBM 如何利用 Granite Switch 以前沿模型更快的速度做出路由决策</li><li style="margin:5px 0;line-height:1.7;"><strong>Agent 适配器函数套件</strong>（查询澄清、可回答性检查、幻觉检测、引用生成），以 MCP Server 形式暴露，供任何具备工具调用能力的模型或 Agent 使用</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Decision 能力更新：新的训练目标带来大幅跃升</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 Granite Switch 4.1.2 中，IBM 为 Granite 4.1 8B 和 30B 重新训练了 Decision 适配器，采用了<strong>新的训练目标</strong>：奖励将正确选项排在首位，并给出与模型实际置信度匹配的概率。结果是 <strong>Jev Decision Index 所有类别均大幅提升</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">具体数据如下：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>30B LoRA</strong>：总分从 53.8 提升至 <strong>67.6</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>8B LoRA</strong>：总分从 48.2 提升至 <strong>64.4</strong></li><li style="margin:5px 0;line-height:1.7;">aLoRA 版本也有类似幅度的提升</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">最新版本现在可以利用 vLLM 新支持的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">/v1/systemone</code> 端点：<strong>发送一个状态和若干标注问题，即可获取每个选项的校准概率——无需 prompt engineering，无需自定义 readout 代码。</strong> 一次请求可同时提出多个问题，全部由同一模型回答。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">此外，Decision aLoRA 还支持<strong>缓存复用特性</strong>，可直接在实时对话中使用。它在携带问题的用户轮次时激活，而该轮次之前的对话可以与主模型共享 prompt cache。这使得更新后的 Decision 适配器成为路由任务的天然选择。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从基准到实践：Granite Switch 作为 AskIBM 的路由器</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">AskIBM 是一个企业级 AI Agent，帮助 IBM 员工导航内部知识、服务和工作流。<strong>它每天处理约 20,000 次对话，覆盖超过 250,000 名员工。</strong> 在每一轮对话中，它需要决定是执行快速操作（如打开 IT 工单或查找经理）、直接从 IBM 内部搜索结果回答，还是转交给一个或多个专家 Agent。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">目前，该路由由 <strong>Claude Sonnet 5</strong> 完成。调用中位延迟为 <strong>8.5 秒</strong>，是每次对话中最高的固定开销。AskIBM 团队测试了 Granite Switch 4.1 8B 能否以更快的速度做出相同决策。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队将三个 Switch 适配器组合成单个运行在单张 GPU 上的 Granite Switch 模型：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>快速操作适配器</strong>：识别可以完全跳过路由的请求</li><li style="margin:5px 0;line-height:1.7;"><strong>路由器适配器</strong>：决定是直接从搜索结果回答还是转交给专家 Agent</li><li style="margin:5px 0;line-height:1.7;"><strong>护栏适配器</strong>：对每条消息进行 prompt injection 尝试筛查</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">快速操作适配器和路由器适配器都是从早期 Decision 适配器版本出发，使用各自数据微调的自定义适配器，然后集体组合成一个 Switch 模型。<strong>两个适配器共享一个 prompt cache，对话只需处理一次而非分别处理。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">添加这些适配器后，模型体积仅增长约 <strong>3.5%</strong>。在实验室测试中，包含全部三个适配器的完整轮次中位延迟为 <strong>3.65 秒</strong>——比 Claude 模型单独路由调用的 8.5 秒快了<strong>两倍以上</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 1,000 条训练中未见过的真实对话轮次上：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>路由器适配器与 Claude 的答案或路由决策一致率为 85%</strong></li><li style="margin:5px 0;line-height:1.7;">快速操作方面，之前的 Decision 适配器开箱即用准确率为 69%，在 AskIBM 数据上微调后达到 <strong>87%</strong>，与 AskIBM 生产环境中使用的专用分类器持平</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Granite Switch 作为闭源前沿模型的工具</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">无论什么领域，Agent 都应能执行许多标准功能：<strong>检查来源、请求澄清、复核幻觉、引用出处。</strong> Granite Switch 4.1.2 现在预装了专门设计用于执行这些 Agent 功能的适配器。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">当以 <strong>MCP Server</strong> 形式暴露时，任何模型（不仅是 Granite）都可以利用自身的原生工具调用能力，在 Agent 循环中请求 Granite Switch 代为执行这些功能——概念上类似于「打电话给朋友求助」。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">例如在一个演示中，基于 Claude Opus 构建的 Agent 在其 Agent 循环中对 Granite Switch 进行工具调用，获取查询澄清、可回答性检查、幻觉检测和引用生成方面的帮助。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队在 <strong>MT-RAG-UN</strong>（一个包含 507 段多轮对话的基准测试）上测试了这种模式，这些对话围绕困难案例构建：模糊问题或文档无法回答的问题。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">使用 Granite Switch 后，Agent 在三个指标上均有改善，其中<strong>模糊问题上的提升最大</strong>：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>78 段模糊对话中，67 段成功提出了澄清问题</strong></li><li style="margin:5px 0;line-height:1.7;">单独使用时仅为 31 段</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">开始使用</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Granite Switch 的设计目标是让你可以在不重训模型的情况下为其添加新技能。在 4.1.2 版本中，这些技能不再局限于 Granite。<strong>任何具备工具调用能力的 Agent 都可以将路由、澄清或事实核查等聚焦任务交给 Granite Switch，同时让前沿模型处理其余部分。</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">阅读 Decision 适配器模型卡了解更新后的 4.1.2 结果和用法</li><li style="margin:5px 0;line-height:1.7;">在 GitHub 上探索 Granite Switch，构建并组合你自己的适配器到单一 checkpoint</li><li style="margin:5px 0;line-height:1.7;">通过 Granite Switch MCP Server 将 Agent 适配器函数连接到你自己的 Agent</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Granite Switch 4.1.2: Augmenting Frontier Models with Granite Switch · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[73分] AI 评测生态全景图：专业能力、访问权限与开放度</title>
+    <link>https://huggingface.co/blog/mapping-evaluation-ecosystem</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/mapping-evaluation-ecosystem</guid>
+    <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">73 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Hugging Face 政策团队基于 72 家第三方评测机构的系统性梳理，揭示了模型访问权限高度集中于美英商业机构、学术与全球南方组织被边缘化的结构性问题，数据扎实但偏政策倡议性质，技术深度有限。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>评测生态的权力不对称：</strong> 31/72 家机构拥有预发布或嵌入式访问权限，其中 81% 集中在美英两国，全部六家嵌入式评测方均与 Anthropic 或 OpenAI 合作——评测权本身即是地缘与商业权力的延伸</li><li style="margin:6px 0;line-height:1.65;"><strong>专业能力与访问权限严重错配：</strong> 红队/安全保障类机构几乎全部获得深度访问，而聚焦消费者安全、社会危害、公平性和多语言语境的专家却极少被纳入评测链条，导致部署前的风险评估存在系统性盲区</li><li style="margin:6px 0;line-height:1.65;"><strong>开放基础设施是打破壁垒的关键杠杆：</strong> 开源权重模型使跨境独立评测成为可能（如美英联合评估 Kimi K3、Vals AI 评估 MiniMax M4），但公开披露率仅 47%，商业机构反而比学术组织更封闭</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">第三方评测为 AI 系统提供外部审视，在部署前后对其安全性和可靠性进行评估中发挥着重要作用。<strong>开放权重模型</strong>、公共基准测试和开源评测工具日益普及，使得更广泛的研究者社区能够评估模型能力、调查潜在危害，并针对不同部署场景开发相应的安全措施。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">基于我们与 <strong>EvalEval 联盟</strong>（一个开放的评测研究者与实践者社区）的合作，以及近期评测者峰会的讨论成果，我们考察了前沿模型访问权在评测生态中的分布情况、所评估的风险范围，以及开放评测基础设施在扩大参与度和促进公共审视方面的作用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们推出了<strong>第三方 AI 评测机构名录（Third-Party AI Evaluator Rolodex）</strong>——一份涵盖 72 家 AI 评测相关组织的交互式目录，同时提供了关于开放性和披露的指导方针，以支撑更强大的评测生态系统。该名录汇集了各组织的<strong>专业领域、过往评测项目、公开记录的承诺，以及基准测试和评测工具的可用性</strong>信息。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在审查的 72 家组织中，<strong>31 家拥有文档记录的预发布或嵌入式访问权限</strong>，其中六家通过 Anthropic 或 OpenAI 的安排获得了嵌入式访问。<strong>总部位于美国和英国的机构占了这 31 家中的 25 家</strong>。访问权限在不同专业领域之间的分布也差异显著——专注于安全保障和监控的组织比聚焦消费者安全、社会危害、公平性或区域语言语境的组织更频繁地获得访问权。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们将继续扩展这一资源，随着新模型发布、评测合作和研究发现的公布而持续更新。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评测机构名录</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">该名录收录了对开放权重和闭源权重前沿模型进行评测、委托评测或支持评测的组织。我们通过公开记录的评测报告、模型与系统卡、研究出版物以及评测合作公告来识别这些组织。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第三方评测</strong>由模型开发者外部的组织开展。这包括对公开可用模型的评估以及在发布前进行的评估。部分第三方评测者参与嵌入式评测，即研究者能够获取开发者的内部系统、文档和人员支持。预发布评测与嵌入式评测可能存在重叠。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">读者可以按专业领域、地理位置、机构隶属关系、公共基准测试和评测工具的可用性，以及与模型开发者的记录关系来浏览该名录。<strong>开放模型开发者和 AI 安全研究所</strong>可以利用此目录寻找潜在评测合作伙伴、审查其过往工作并发现与其评估相关的资源。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">探索完整交互式名录：https://rolodex.eval-eval.org</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">第三方评测时间线</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">近期评测涵盖了开放权重和闭源权重的多个模型系列。虽然部分评测在发布前进行，但<strong>开放权重也使发布后的国际测试成为可能</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">图 1 追溯了从 <strong>2024 年 11 月至 2026 年 12 月</strong>的这些发展进程。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 1：第三方 AI 评测的精选进展（2024 年 11 月–2026 年 12 月）。时间线涵盖评测安排、安全事件、新兴标准和政策提案。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">访问权限与专业能力的分布</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">部署前所审查的风险范围，部分取决于<strong>哪些组织能够获取未发布模型和内部系统</strong>。例如，评估一个系统在不同语言中的表现或它对特定社区的影响，需要具备其使用场景的专业知识。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">基于开发者系统卡、评测者报告和公开公告，我们梳理了参与第三方 AI 评测的 <strong>72 家组织</strong>。第三方评测者名录记录了它们的专业领域、机构隶属关系、所在地、公共评测资源以及与开发者的关系。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 72 家组织中：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>40 家</strong>与至少一家开发者有公开记录的合作安排</li><li style="margin:5px 0;line-height:1.7;"><strong>28 家</strong>曾在模型发布前进行测试</li><li style="margin:5px 0;line-height:1.7;"><strong>6 家</strong>参与了嵌入式评测</li><li style="margin:5px 0;line-height:1.7;"><strong>3 家组织（METR、Apollo Research 和 Faculty）两种都有</strong>，合计拥有某种形式访问权的组织总数为 <strong>31 家</strong></li><li style="margin:5px 0;line-height:1.7;">另外 9 家与开发者存在研究合作、顾问角色或其他安排</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">跨开发者与跨司法管辖区的访问分布</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">虽然嵌入式评测安排仍集中在闭源权重前沿模型的开发者中，但<strong>开放权重前沿模型日益普及已扩展了第三方评测的机会</strong>。获取模型权重、公共基准测试和开源评测框架使研究者能够独立于与开发者的正式协议进行评估，将评测方法适配到本地语境，并考察后续模型修改的影响。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 2：16 家开发者与 42 家评测者之间的关系，按地区分组。每对关系出现一次。虚线圈标注了 11 个示例性评测案例——我们发现这些案例没有开发者协议支持。来源：名录中汇编的开发者和评测者披露信息（2024–2026）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>所有六家拥有嵌入式访问权限的组织均与 Anthropic、OpenAI 或两者合作</strong>。预发布评测安排则更为普遍，尤其是对通用模型能力的评估。例如，<strong>Epoch AI、Artificial Analysis 和 ARC Prize Foundation</strong> 曾评估过 OpenAI 的未发布模型，而 <strong>METR 的前沿风险报告</strong>则借助了来自四家开发者的内部模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们观察到美国和中国 AI 生态系统在跨境参与方面的差异。<strong>图 2 中的八家美国开发者均未公开确认总部位于中国的评测合作伙伴</strong>，而中国开发者则报告同时与国内外评测者合作。腾讯将功劳归于方寸 AI、ALICE 和新加坡的 Neo Research；总部位于比利时的 Aikido Security 对 Z.ai 的 GLM-5.3 进行了预发布评估。然而，<strong>披露实践的差异限制了直接比较</strong>。2026 年 10 月对九家领先中国开发者的一项分析发现，仅 <strong>3.6%</strong> 的版本发布附有模型专属的安全结果。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>开放权重即使在直接机构合作有限的情况下也促进了跨境评测。</strong> 研究者和政府机构可以利用自己的评测基础设施，对其他司法管辖区开发的模型进行符合本地安全要求的评估。近期案例包括：美英研究所联合评估 Kimi K3、Vals AI 评估 MiniMax M4、SaferAI 评估 GLM-5.2。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">风险覆盖与专业领域分布</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 3：72 家组织按主要专业领域和与开发者的记录关系分类。每家组织出现一次，包括跨多个领域开展评估的组织。来源：名录，2026 年 12 月 11 日。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>在 19 家专注于红队测试和安全保障或控制与监控的组织中，有 15 家拥有文档记录的预发布或嵌入式访问权限。</strong> 而在 16 家专注于儿童与消费者安全、社会危害与公平性、或语言与区域语境的专家中，仅有一家拥有任何形式的访问权。Pattrn AI 在发布前对 Gemini 4 Argon 进行了有害操纵评估。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其他专业组织通过不同安排作出贡献。<strong>Thorn</strong> 为 OpenAI 开展儿童安全评估；<strong>MLCommons</strong> 正与 Microsoft 和 Google DeepMind 合作扩展其 AILuminate 基准测试；<strong>Collective Intelligence Project</strong> 和 <strong>Karya</strong> 在印度开展了基于社区的评测。图 3 衡量的是专业组织的参与度——单项评估可能涵盖额外风险，如 Concordia AI 对 DeepSeek 的评估也涉及有害操纵。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>公共采购为扩大独立评测中代表性专业范围提供了机会。</strong> 欧盟 AI Office 在六个风险领域的技术支持采购包括对有害操纵和社会技术风险的专项评估，同时也涵盖化学、生物、放射性和核风险以及网络安全工作。这些安排使公共当局能够委托反映其监管优先事项的评估，并借助跨多个机构的专业知识。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们建议开发者和公共机构<strong>选择在其计划部署系统的场景中具备专业知识的评测者</strong>。对于医疗、教育、就业和公共服务领域的应用，这包括熟悉使用系统的机构和受其决策影响的人群。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">地理与机构代表性</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在我们分析的 72 家组织中，<strong>36 家总部位于美国，7 家位于英国</strong>。两国合计占了 31 家拥有预发布或嵌入式访问权限组织中的 <strong>25 家（81%）</strong>，包括全部六家嵌入式评测者。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们发现，AI4Bharat、Karya、CENIA 和 Masakhane——我们样本中总部位于<strong>印度、拉丁美洲或非洲</strong>的四家组织——没有任何文档记录的预发布或嵌入式访问权限。仅看总部所在地无法完整反映跨国研究团队的情况。<strong>本地机构能够在区域语言、文化语境以及危害在不同人群中的分布方面贡献专业知识。</strong></p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">地理集中性也延伸到评测标准的制定。<strong>AI Evaluator Forum 的 14 名成员中，12 家总部位于美国</strong>，其余两家分别位于英国和法国。更多司法管辖区的机构参与将有助于确保新兴标准考虑到监管要求、研究能力和部署场景的差异。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的分析识别出：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>29 家非营利组织</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>28 家商业公司</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>10 家政府或国家支持的机构</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>5 家学术团体</strong></li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">商业公司在 31 家拥有预发布或嵌入式访问权限的组织中占了 <strong>20 家</strong>，而五家学术团体无一拥有任何形式的访问权。EvalEval 联盟小型会议参与者将<strong>评测成本</strong>确定为学术参与的障碍。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">开放评测基础设施与公共披露</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">公共基准测试、评测代码和结果使研究者能够评估评测方法的有效性并尝试复现发现。我们考察了评测组织在 GitHub 和 Hugging Face Hub 上公开的资源，以及开发者和评测者如何记录单项评估的条款。<strong>这两种披露形式服务于不同目的</strong>，特别是当公共机构依赖评测结果做出采购决策时。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">基准测试与评测工具的可用性</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在审查的 72 家组织中：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>19 家（26%）同时发布了基准测试和评测工具</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>34 家（47%）公开了部分评测资源</strong></li><li style="margin:5px 0;line-height:1.7;">其余 <strong>19 家</strong>在 GitHub 或 Hugging Face Hub 上既未找到公共基准测试也未找到评测代码</li></ul>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 4：按机构部门（A）、嵌入式访问权限（B）和主要工作领域（C）分类的基准测试与工具公开可用性。每个面板涵盖相同的 72 家组织。条形段显示各组内的比例，标签给出计数。来源：名录。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>对前沿模型拥有更多访问权限的组织并不一定会公开更多评测资源。</strong> 虽然商业公司占了拥有预发布或嵌入式访问权限组织的多数，但 28 家中仅有 1 家同时发布了基准测试和评测工具——相比之下，五家学术团体全部做到了这一点。专注于社会、消费者和区域问题的组织也比专注于安全保障和监控的组织更频繁地公开两种资源，尽管它们对未发布模型的访问权要少得多。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">披露差异可能反映了<strong>机构激励、合同义务和评测材料的敏感性</strong>。学术研究者可能从其方法获得更广泛采用中受益，而商业提供商可能依赖专有基准测试获取收入。发布完整测试集也可能损害后续评估的有效性。例如，Gray Swan 发布代表性测试项目和评分方法，但限制对其完整测试集的访问。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">适当的披露水平也因评测领域而异。虽然多语言能力评估可能受益于完整数据集和评测代码的发布，但<strong>某些网络安全和生物安全评估可能需要对特定测试材料施加限制</strong>，以防止被滥用利用。涉及医疗、儿童或其他敏感个人数据的评估可能同样需要额外的隐私保护。在许多情况下，评测方法论、评分标准、汇总结果和适当筛选的示例仍可公开发布。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我们建议评测者和委托组织<strong>记录每项评估中使用的资源，识别任何发布限制，并解释促成这些决策的风险</strong>。在全面公开披露不合适的情况下，为合格研究者提供受控访问可以支持独立审视和验证。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">第三方评测的文档记录</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">评估第三方评测的可信度和独立性，需要了解所采用的技术方法论以及管理其执行的机构安排。<strong>我们建议模型开发者、评测者和委托组织在公布评测结果的同时，公开披露第三方评估的条款</strong>，包括评测者如何被选择和资助、提供的访问范围，以及对发布或独立复测的任何限制。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">基于与 EvalEval 联盟的讨论和 AI Evaluator Forum 的 <strong>AEF-1 标准</strong>，我们识别出支持评测者独立性的 <strong>13 项机构条件</strong>和支持可复现性的 <strong>8 项技术披露</strong>。13 项机构条件中有 10 项通常可以完整披露而无需发布敏感评测材料。其余三项——涉及删节、方法论和纠正措施的独立验证——可能需要进行部分或分阶段披露。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">表 1：第三方 AI 评测的推荐技术和机构披露事项，按责任方、时间和披露范围组织。展开各条目可查看实施指南和 Hugging Face Hub 示例。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的<strong>智能体评测指南</strong>说明了研究者如何在保护敏感测试材料的同时记录评测方法论。与 EvalEval 联盟一道，我们还将评估卡（Evaluation Cards）映射到了<strong>加州 SB 813 和 AB 1405</strong> 的报告要求。更广泛地采用互操作的文档标准可以减少跨司法管辖区的重复报告，并促进对评测发现的独立审视。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">展望</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">随着 AI 系统能力不断增强并在更广泛的应用场景中部署，研究者、政策制定者和用户将越来越依赖独立评估来了解其能力、局限性和社会影响。<strong>扩大模型访问权、评测数据集、工具和计算资源的获取</strong>对于确保具有不同专业领域的组织能够参与这些评估并独立审视其发现至关重要。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">商业、学术和非营利评测者在这个生态系统中发挥互补作用，拥有不同的机构激励、资金模式和开放性方法。<strong>当政策制定者考虑第三方评测者的认证框架和资质要求时</strong>，应特别关注评测者如何被选择和资助、其评估的独立性，以及支持其工作所需的基础设施。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在未来几周内，我们将分享关于支持多元化、独立且负责任的评测生态系统所需的机构和政策框架的进一步建议。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>参考文献</strong>（精选关键条目）：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Anthropic (2026). <em>An Update on Independent Evaluators.</em></li><li style="margin:5px 0;line-height:1.7;">OpenAI (2026). <em>Our First Phase of Embedded Assessments.</em></li><li style="margin:5px 0;line-height:1.7;">METR (2026). <em>Frontier Risk Report</em> (February to March 2026).</li><li style="margin:5px 0;line-height:1.7;">Google DeepMind (2026). <em>Gemini 4 Argon Safety &amp; Security Report.</em></li><li style="margin:5px 0;line-height:1.7;">UK AI Security Institute (2026). <em>Our Evaluation of Claude Mythos Preview&#x27;s Cyber Capabilities.</em></li><li style="margin:5px 0;line-height:1.7;">Microsoft (2026). <em>Advancing AI Evaluation with CAISI and the AI Security Institute.</em></li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Mapping the AI Evaluation Ecosystem: Expertise, Access and Openness · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/mapping-evaluation-ecosystem">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[83分] SmolSwarm：通过自蒸馏学会协作——用4个训练后Agent匹配16个基座Agent的蜂群效率</title>
     <link>https://huggingface.co/blog/smolswarm</link>
     <guid isPermaLink="true">https://huggingface.co/blog/smolswarm</guid>
@@ -999,151 +1125,6 @@ hf s3ream s3://&lt;public-bucket&gt;/&lt;prefix&gt;/ hf://buckets/&lt;namespace&
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">然后用自己的 Bucket 复制一个小文件夹，加上 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--max-cost</code>，再处理整个 Bucket。</li><li style="margin:5px 0;line-height:1.7;">代码和文档采用 Apache-2.0 许可：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">github.com/glutamatt/hf-s3ream</code>。从用户指南开始。</li><li style="margin:5px 0;line-height:1.7;">Bug、问题、想法：GitHub issues。</li></ul>
 <p style="margin:0 0 13px 0;line-height:1.75;">感谢 Daniel van Strien、Lucain Pouget 和 Malte Ostendorff。他们每人添加了各自需要的功能：公开源、目标路径和 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--skip-existing</code>。也感谢 Xet 团队的 Rajat Arya 在存储端的工作和对测试的反馈，这些塑造了 fleet 规则。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Petabyte-scale streaming copy from Amazon S3 to Hugging Face Buckets · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/hf-s3ream">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[57分] 用 Google Cloud TPU 训练下一代 Olmo：72.6B MoE 模型与混合注意力架构的工程实践</title>
-    <link>https://huggingface.co/blog/allenai/google-cloud-neurips</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/allenai/google-cloud-neurips</guid>
-    <pubDate>Thu, 10 Dec 2026 15:05:52 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">57 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>11</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Ai2 与 Google Cloud 合作的下一代 Olmo 预告，披露了 MoE 架构（72.6B 总参/4.1B 激活）、混合注意力（每8层一次全注意力+Kimi Delta Attention）、EMO 专家分组策略及 TPU 训练效率数据（MFU 从12%优化至~30%），信息量尚可但整体偏企业通稿，缺乏完整评测对比与消融实验细节。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>MoE+混合注意力的稀疏架构路线：</strong> 72.6B总参数仅激活4.1B，每8层交替全注意力与线性注意力（Kimi Delta Attention），初步评测以约30%训练算力追平 Olmo 3 32B——这一效率比值得关注但需等待完整基准验证</li><li style="margin:6px 0;line-height:1.65;"><strong>EMO 专家分组与路由策略的工程教训：</strong> 初始方案用整篇文档选专家导致训练-推理信息泄漏，预训练第6天切换为逐token因果路由；早期结果显示较小的专家子集即可保留大部分能力</li><li style="margin:6px 0;line-height:1.65;"><strong>TPU 跨框架迁移的实操细节有限但方向明确：</strong> PyTorch→MaxText 的 checkpoint 转换与 loss 对齐验证了配方可移植性，MFU 从12%爬升至~30%说明仍有优化空间，完整训练栈（JAX/MaxText/Pallas/GKE）的工程经验对计划上 TPU 的团队有参考价值</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">与 Google Cloud 合作，我们正在探索模型架构、训练方法和大规模 AI 基础设施方面的进展如何赋能更强大、更高效的开放模型。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">自 2024 年 2 月第一版 Olmo 发布以来，<strong>每一次 Olmo 的版本发布都包含了权重、训练数据和代码</strong>。这种开放性使整个 AI 研究者生态能够发现并修复那些在封闭模型中永远不会被暴露的问题。在我们展望下一版 Olmo 之际，我们很高兴与 Google Cloud 合作，由其作为我们最新预训练运行的硬件提供商。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">此次合作建立在早期与 Google Cloud 的研究基础之上。今年 9 月，Google Cloud 团队展示了其可以使用 <strong>MaxText 和 Cloud TPU</strong> 复现 Olmo 3 7B 的预训练和中训练过程，并与我们基于 PyTorch 的原始训练运行取得了匹配的评估结果。这项工作证明了 Olmo 训练配方的可移植性，并为共同开发新模型奠定了基础。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;Olmo 的开放性为研究人员和工程师提供了一个难得的机会来研究和复现整个模型开发过程。通过将 Ai2 的研究专长与 Google Cloud 的 AI 基础设施、硬件-模型协同设计以及开源软件栈相结合，我们正在帮助推动更广泛 AI 社区能够构建的成果。&quot; —— Max Sapo，TPU 协同设计与性能高级产品经理</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">本周在 NeurIPS 大会上，我们分享了此次合作成果的初步预览：<strong>下一代 Olmo——一个总参数量 726 亿、每 token 激活参数 41 亿的混合专家（Mixture-of-Experts）模型</strong>。使用单切片 <strong>3,072 块 Cloud TPU v4 芯片</strong>，我们在 <strong>17.8 天内完成了 14 万亿 token 的预训练</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">下一代 Olmo 是我们使强大开放模型的训练更加高效、更易于研究和构建这一努力的一部分。<strong>在初步评估中，其表现与 Olmo 3 32B 持平或更优，同时训练算力消耗减少了约 70%。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Ai2 设计了模型架构、构建了 Dolma 训练数据，并开发了训练配方和评估体系。Google Cloud 提供了 TPU 算力，并与我们在硬件感知的架构协同设计方面展开合作——<strong>包括关于专家粒度和 7:1 混合注意力比例的消融实验</strong>——同时在整个训练栈（涵盖 JAX、MaxText、Cloud Pathways（在 768 台主机上运行单控制器）、Pallas 自定义内核和 GKE）上进行优化，以在这个规模下高效可靠地训练。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我们对 Olmo 的目标始终是民主化理解语言模型的构建方式，让社区能够开发自己的新方法。在 TPU 上进行预训练使我们能够将这一努力扩展到不同的训练栈，同时探索高效模型设计和训练的新方向。&quot; —— Iz Beltagy，Ai2 AI 研究总监</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">虽然后训练仍在进行中，但我们很高兴分享目前为止的一些发现——从在 TPU 上扩展 Olmo 训练配方到探索新模型如何将 token 路由到其专家。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将 Olmo 配方迁移至 TPU</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在扩展到完整 TPU 切片之前，我们希望确认新的训练配方在两个框架中的行为一致：<strong>Ai2 基于 PyTorch 的 Olmo-core</strong> 和 <strong>Google Cloud 的 MaxText</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们在框架之间转换 checkpoint，使用相同的数据加载器运行两个训练器，并对齐了它们测量和记录训练损失的方式。在这些测试中，<strong>两个训练器产生了匹配的 loss 曲线和评估结果</strong>，这给了我们信心在 MaxText 上扩大规模而不改变训练数据。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">整个预训练过程中使用了相同的 TPU 切片。<strong>在总计 422 小时的壁钟时间中：406.5 小时（96.3%）用于训练步骤，7.0 小时（1.7%）用于 checkpoint 保存和评估，8.4 小时（2.0%）用于从计划外重启中恢复。</strong> 峰值 MFU 从 10 月初的 12% 提升到了主力运行时的约 30%。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Olmo 架构的演进</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">新模型采用了<strong>混合专家架构</strong>，其中每个 MoE 层将一个 token 路由到其 <strong>256 个路由专家中的 8 个</strong>，外加一个处理所有 token 的共享专家。对于任何单个 token，模型 726 亿参数中仅有 <strong>41 亿处于激活状态</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">它还建立在 Olmo Hybrid 的基础上，结合了两种用于关注先前 token 的机制。<strong>每第八层使用全注意力</strong>（可以回看上下文中的各个 token），其余层使用 <strong>Kimi Delta Attention</strong>——一种线性注意力形式，维护先前 token 的固定大小摘要。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们还引入了 <strong>EMO</strong>，这是我们训练在数学和代码等特定领域专业化的专家组的方法。在标准混合专家中，路由器为每个 token 独立选择专家，因此单个文档可以调用模型的大部分专家池。这种专业化方法使我们能够研究在给定领域中保留多少模型能力可以使用更少的专家。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">最初，我们基于文档的所有 token 为其选择专家池。但这引入了<strong>训练与推理之间的不匹配</strong>：路由器可以使用文档后面部分的信息来为开头 token 选择专家，而这些信息在生成文本时是不可用的。我们发现早期 token 的性能受到了影响，<strong>特别是在短文档集合中</strong>。预训练进行到第 6 天时，我们改变了路由策略，使每个 token 的专家池仅基于模型截至该点已看到的文本进行选择。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>早期结果表明，模型专家的显著更小子集可以在某些任务上保留大部分能力。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">未来展望</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们也已将中训练配置迁移到了 MaxText。预训练于 11 月 18 日完成后，使用新数据组合的中训练和监督微调（教模型遵循指令）都在同一 TPU 切片上运行。<strong>强化学习目前正在进行中。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们与 Google Cloud 的合作展示了完全开放的训练配方如何迁移到不同的硬件和软件栈。我们正在探索如何使强大开放模型的训练和大规模运行更加高效。我们期待与 research community 分享所学到的经验，以及复现和构建我们工作的资源。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我们的目标是在 2027 年初发布这个下一代 Olmo 版本。</strong> 一旦后训练完成，我们将分享模型能力的完整图景、与其他开放模型的对比、运行所需资源以及训练方式。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">12 月 10 日星期四，在亚特兰大的 NeurIPS 大会上，Ai2 研究人员将在 Google 展位（#316）以美东时间上午 10:00 展示训练下一代 Olmo 模型的方法和发现（含问答环节），随后于美东时间上午 11:15 进行交互式演示。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">与此同时，欢迎在此探索我们之前发布的模型、训练数据和代码。如果您希望使用下一代 Olmo 的 checkpoint 进行非商业研究，可以申请早期访问权限。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">本研究得到了 Google Cloud 的支持，其提供了 Cloud TPU v4 算力和工程支持。感谢 Google Cloud 团队在整个过程中的紧密合作。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Training the next Olmo with Google Cloud TPUs · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/allenai/google-cloud-neurips">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[66分] QVAC TranscribePsy2：更精准的多语言语音识别，从手机到 GPU 全覆盖</title>
-    <link>https://huggingface.co/blog/qvac/transcribepsy2</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/qvac/transcribepsy2</guid>
-    <pubDate>Thu, 10 Dec 2026 09:18:08 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">66 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>扎实的第二代开源 ASR 模型发布博客，有完整的 leaderboard 对比数据、量化量化精度损失表和可运行代码示例，工程参考价值高；但核心创新是在 Parakeet-TDT-0.6B-v3 上做微调+重标注蒸馏，属于增量改进而非范式突破。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>数据重标注驱动的提升策略：</strong> 用 Nemotron-3.5-Transcribe-30B 和 whisper-large-v3-turbo 两个大模型对训练数据重新标注，保留人工转写作为校验，本质上是用大模型蒸馏提升小模型精度的经典路线</li><li style="margin:6px 0;line-height:1.65;"><strong>量化部署的精度-体积权衡非常实用：</strong> GGUF Q8_0 几乎无损（WER 变化 +0.02~0.03），Q4_0 仅增加 0.17~0.21 WER，意味着 4-bit 量化后模型仍可跑在手机端且精度可控</li><li style="margin:6px 0;line-height:1.65;"><strong>与 AI Agent/RSI 方向的关联较弱：</strong> 本文聚焦语音识别垂直领域的工程优化，不涉及推理、Agent 或递归自进化等前沿方向，但对需要语音输入能力的端侧 Agent 应用有直接支撑价值</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Tether AI Research 今日发布了 <strong>TranscribePsy2</strong>——其开源语音识别模型家族的第二代产品。本次共推出两个规格：<strong>TranscribePsy2-0.6B</strong>（627M 参数）覆盖 25 种欧洲语言，在 Open ASR Leaderboard 的每一个测试集上均超越 NVIDIA Parakeet-TDT-0.6B-v3；以及 <strong>TranscribePsy2-250M-EU-sub</strong>（254M 参数）覆盖 Multilingual LibriSpeech 的 8 种语言，在同等参数量下错误率比第一代减少约四分之一。两个模型均以 GGUF 格式在手机、笔记本和工作站上通过 qvac-fabric-speech.cpp 运行，也可在 GPU 上以 PyTorch（NeMo）或 TensorRT（fast-gpu-asr）方式部署。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">资源一览</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 资源 | 说明 | 运行时 |<br/>|------|------|--------|<br/>| TranscribePsy2-0.6B | 25 语言模型，可选 clean 模式 | NeMo (PyTorch)、示例 TensorRT 构建 |<br/>| TranscribePsy2-0.6B-ggufs | GGUF 版本，16-bit 到 4-bit | qvac-fabric-speech.cpp |<br/>| TranscribePsy2-250M-EU-sub | 8 语言模型，254M 参数 | NeMo (PyTorch)、示例 TensorRT 构建 |<br/>| TranscribePsy2-250M-EU-sub-ggufs | GGUF 版本，8-bit 到 4-bit | qvac-fabric-speech.cpp |</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心亮点</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>两个模型，一个家族。</strong> TranscribePsy2-0.6B 覆盖 25 种欧洲语言；TranscribePsy2-250M-EU-sub 以 254M 参数覆盖 Multilingual LibriSpeech 的 8 种语言。两者均可在手机、笔记本和工作站上以 GGUF 格式运行，也可通过 NVIDIA NeMo 或 TensorRT（fast-gpu-asr）在 GPU 上运行。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>TranscribePsy2-0.6B 在 Open ASR Leaderboard 全部 25 个测试集上击败 Parakeet-TDT-0.6B-v3</strong>，英语错误率降低 19%，多语言赛道降低 17%；在 Common Voice 24 种语言的测试集上平均减少 20% 的错误——参数量和速度不变。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>TranscribePsy2-250M-EU-sub 在全部 25 个测试集上优于前代</strong>，英语错误率降低 27%，多语言赛道降低 25%——参数量不变。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>两个模型均在 Open ASR Leaderboard 的帕累托前沿（精度 vs. 速度、精度 vs. 模型大小）上刷新了数据点。</strong> TranscribePsy2-0.6B 在英语和多语言赛道均创新高，TranscribePsy2-250M-EU-sub 在多语言赛道创新高。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>GPU 推理极快。</strong> 使用 fast-gpu-asr，TranscribePsy2-0.6B 在同一 GPU 上的速度是 NeMo 的 2.5~3.3 倍；TranscribePsy2-250M-EU-sub 在单块 NVIDIA H100 上英语推理速度超过 <strong>17,000 倍实时</strong>。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>开放权重，Apache 2.0 许可。</strong> 提供 PyTorch (NeMo) checkpoint、示例 TensorRT 构建以及从 16-bit 到 4-bit 的 GGUF 版本，供研究和教育用途。</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">TranscribePsy2 介绍</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Tether Data, S.A. de C.V.（Tether AI Research）发布了两个模型：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>TranscribePsy2-0.6B</strong>（627M 参数）覆盖与 Parakeet-TDT-0.6B-v3 相同的 25 种欧洲语言：保加利亚语、克罗地亚语、捷克语、丹麦语、荷兰语、英语、爱沙尼亚语、芬兰语、法语、德语、希腊语、匈牙利语、意大利语、拉脱维亚语、立陶宛语、马耳他语、波兰语、葡萄牙语、罗马尼亚语、俄语、斯洛伐克语、斯洛文尼亚语、西班牙语、瑞典语和乌克兰语。默认逐字转写（verbatim），可选 clean 模式输出编辑后的文本。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>TranscribePsy2-250M-EU-sub</strong>（254M 参数）覆盖 Multilingual LibriSpeech 的 8 种语言：荷兰语、英语、法语、德语、意大利语、波兰语、葡萄牙语和西班牙语。是 TranscribePsy-250M-EU-sub 的第二代，参数量不变。</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评测结果</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">本文中的排行榜对比基于 2026 年 12 月 2 日的 Open ASR Leaderboard 数据制作并经内部审核，不反映后续模型或排行榜变更。所有数字均使用 Open ASR Leaderboard 协议和文本归一化器测量。</blockquote>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">TranscribePsy2-0.6B vs Parakeet-TDT-0.6B-v3</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">TranscribePsy2-0.6B <strong>在全部 25 个 Open ASR Leaderboard 测试集上均更优</strong>，英语错误率降低 19%，多语言赛道降低 17%。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 Common Voice 25.0（24 种语言的多语言基准）上，平均减少 20% 的错误，其中<strong>斯洛文尼亚语、拉脱维亚语、保加利亚语和瑞典语提升最大</strong>。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">TranscribePsy2-250M-EU-sub vs 第一代</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">在同等参数量下，TranscribePsy2-250M-EU-sub <strong>在全部 25 个测试集上均更优</strong>，英语错误率降低 27%，多语言赛道降低 25%。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">帕累托前沿</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">与 Open ASR Leaderboard 上的所有开源模型相比，TranscribePsy2 在<strong>精度 vs. 速度</strong>和<strong>精度 vs. 模型大小</strong>的帕累托前沿上均新增了数据点。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">构建方法</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>TranscribePsy2-0.6B</strong> 基于 NVIDIA Parakeet-TDT-0.6B-v3 微调。训练数据使用 <strong>NVIDIA-Nemotron-3.5-Transcribe-30B-A4B</strong> 和 <strong>TheStageAI thewhisper-large-v3-turbo</strong> 重新标注，同时保留可用的人工转写。其可选的 clean 模式基于 FluidVoice 的 Fluid Speech Pro 中的 clean-mode 模块微调而来。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>TranscribePsy2-250M-EU-sub</strong> 从第一代 TranscribePsy-250M-EU-sub 出发，使用 TranscribePsy2-0.6B 在其覆盖的 8 种语言上进行<strong>知识蒸馏</strong>，训练数据同样经过重标注。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">两个模型的训练数据集包括：Common Voice 25.0、Multilingual LibriSpeech、LibriSpeech（含 LibriSpeech-PC）、AMI、VCTK、National Speech Corpus、VoxPopuli、YODAS2、YODAS-Granary、Libri-Light、Europarl-ASR、FalAR 和 People&#x27;s Speech。完整技术报告将随后发布。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在 GPU 上运行：NeMo</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">两个模型均可通过 NeMo（nemo_toolkit[asr]，测试版本 2.7.2）加载。音频必须为 <strong>16 kHz 单声道</strong>。</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import nemo.collections.asr as nemo_asr
-
-model = nemo_asr.models.ASRModel.from_pretrained(&quot;qvac/TranscribePsy2-250M-EU-sub&quot;).eval()
-print(model.transcribe([&quot;audio_en.wav&quot;])[0].text)</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">TranscribePsy2-0.6B 在一个 checkpoint 中包含两种转写模式，需通过仓库中的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">transcribepsy2.py</code> 脚本加载：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>hf download qvac/TranscribePsy2-0.6B transcribepsy2.py --local-dir .</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">Clean 模式默认关闭，建议仅在需要去除重复词和填充词的编辑文本时开启：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import transcribepsy2
-
-model = transcribepsy2.load(&quot;qvac/TranscribePsy2-0.6B&quot;)  # verbatim，默认模式
-clean = transcribepsy2.load(&quot;qvac/TranscribePsy2-0.6B&quot;, clean_mode=True)  # 编辑后文本</code></pre>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在 GPU 上运行：TensorRT + fast-gpu-asr</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">两个模型与 Parakeet-TDT-0.6B-v3 同属一个架构家族，可导出为 fast-gpu-asr 格式以获得更高的 NVIDIA GPU 吞吐量。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 模型 | 运行时/解码方式 | 英语 WER | 多语言 WER | RTFx（英语） | RTFx（多语言） |<br/>|------|----------------|----------|-----------|-------------|---------------|<br/>| TranscribePsy2-0.6B | NeMo, beam 4 | 5.46 | 4.39 | 4,216 | 4,132 |<br/>| TranscribePsy2-0.6B | fast-gpu-asr, beam 4 | 5.48 | 4.39 | <strong>13,750</strong> | <strong>10,376</strong> |<br/>| TranscribePsy2-250M-EU-sub | NeMo, beam 4 | 7.26 | 4.89 | 4,817 | 4,483 |<br/>| TranscribePsy2-250M-EU-sub | fast-gpu-asr, beam 4 | 7.26 | 4.90 | <strong>17,068</strong> | <strong>12,845</strong> |</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">单块 NVIDIA H100，所有测试集上均为逐字转写。速度取决于 GPU、批大小和软件版本。上述帕累托图使用 Open ASR Leaderboard 所用的 NVIDIA H200 数据；此处数字在 H100 上测得。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">TensorRT 引擎只能在构建它的同一 GPU 和相同软件版本上运行。两个模型仓库均包含示例构建，但建议在自有 GPU 上导出 NeMo checkpoint。导出器不包含 clean-mode 权重，因此引擎仅执行逐字转写。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在手机和笔记本上运行：GGUF</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">GGUF 版本可在 <strong>qvac-fabric-speech.cpp</strong> 引擎中于 CPU 和 GPU 上运行。8-bit 文件与 NeMo checkpoint 精度几乎一致；5-bit 和 4-bit 文件对模型最敏感的部分保持较高精度。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 文件 | 大小 | 英语 WER 变化 | 多语言 WER 变化 |<br/>|------|------|--------------|----------------|<br/>| transcribepsy2-0.6b-q8_0.gguf | 715 MiB | +0.03 | +0.01 |<br/>| transcribepsy2-0.6b-q5_0-imat.gguf | 492 MiB | +0.06 | +0.03 |<br/>| transcribepsy2-0.6b-q4_0-imat.gguf | 411 MiB | +0.17 | +0.14 |<br/>| transcribepsy2-250m-eu-sub-q8_0.gguf | 291 MiB | +0.02 | +0.00 |<br/>| transcribepsy2-250m-eu-sub-q5_0-imat.gguf | 211 MiB | +0.06 | −0.02 |<br/>| transcribepsy2-250m-eu-sub-q4_0-imat.gguf | 180 MiB | +0.21 | +0.11 |</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">WER 变化为相对于 NeMo checkpoint 的平均绝对词错误率增量，贪心解码。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">值得注意的是，<strong>Q5_0-imat 量化版本在多语言指标上甚至出现了 −0.02 的负增长</strong>（即精度略有提升），说明 imat（importance matrix）量化策略在特定配置下可能优于全精度推理。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">预期用途与局限</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">TranscribePsy2 旨在支持高效多语言语音识别的研究与教育，如会议转写、媒体字幕、听写以及手机/笔记本/GPU 上的语音交互接口。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>仅覆盖 25 或 8 种欧洲语言。</strong> 列表之外的语言不受支持。</li><li style="margin:5px 0;line-height:1.7;"><strong>批量转写，非流式。</strong> 当前版本转写完整语句，不支持实时流式推理。</li><li style="margin:5px 0;line-height:1.7;"><strong>Clean 模式会编辑文本。</strong> 默认关闭；在需要精确记录的场景中请勿开启。</li><li style="margin:5px 0;line-height:1.7;"><strong>不适用于高风险场景。</strong> 未经人工监督，不得用于安全关键、医疗、法律或其他高风险系统。</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">许可证</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">PyTorch (NeMo) checkpoint、示例 TensorRT 构建以及从 16-bit 到 4-bit 的 GGUF 版本由 Tether Data, S.A. de C.V. 以 <strong>Apache 2.0</strong> 许可发布，供研究和教育用途。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">致谢</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">基于 NVIDIA Parakeet-TDT-0.6B-v3 和 NeMo toolkit 构建。训练标签来自 NVIDIA-Nemotron-3.5-Transcribe-30B-A4B 和 TheStageAI thewhisper-large-v3-turbo。Clean 模式基于 FluidVoice 的 Fluid Speech Pro。GPU 推理使用 SoundsGood AI 的 fast-gpu-asr。评测使用 Open ASR Leaderboard 协议和文本归一化器。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">引用</h3>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>@misc{transcribepsy2_2026,
-title = {{QVAC TranscribePsy2: More Accurate Multilingual Speech Recognition, from Phone to GPU}},
-author = {{Tether Data, S.A. de C.V. dba Tether AI Research}},
-year = {2026},
-howpublished = {\url{https://huggingface.co/blog/qvac/transcribepsy2}},
-note = {Hugging Face blog}
-}</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">技术报告即将发布。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">参考文献</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Parakeet-TDT-0.6B-v3. NVIDIA. https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3</li><li style="margin:5px 0;line-height:1.7;">NVIDIA-Nemotron-3.5-Transcribe-30B-A4B. NVIDIA. https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B</li><li style="margin:5px 0;line-height:1.7;">thewhisper-large-v3-turbo. TheStage AI. https://huggingface.co/TheStageAI/thewhisper-large-v3-turbo</li><li style="margin:5px 0;line-height:1.7;">Fluid Speech Pro. FluidVoice. https://huggingface.co/FluidVoice-Labs/fluid-speech-pro</li><li style="margin:5px 0;line-height:1.7;">fast-gpu-asr. SoundsGood AI. https://github.com/SoundsGoodAI/fast-gpu-asr</li><li style="margin:5px 0;line-height:1.7;">Open ASR Leaderboard. Hugging Face. https://huggingface.co/spaces/hf-audio/open_asr_leaderboard</li><li style="margin:5px 0;line-height:1.7;">TranscribePsy（第一代）. https://huggingface.co/blog/qvac/transcribepsy-250m</li><li style="margin:5px 0;line-height:1.7;">TranscribePsy-250M. Liu, T. et al. arXiv, 2026. https://arxiv.org/abs/2612.01891</li><li style="margin:5px 0;line-height:1.7;">CAFE. Liu, T. et al. arXiv, 2026. https://arxiv.com/abs/2610.19134</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：QVAC TranscribePsy2: More Accurate Multilingual Speech Recognition, from Phone to GPU · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/qvac/transcribepsy2">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
