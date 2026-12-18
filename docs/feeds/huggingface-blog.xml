@@ -7,84 +7,96 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/huggingface-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
-    <title>[79分] 微调 Nemotron 3.5 Decision：让编码 Agent 在正确时机把任务交接给更便宜的模型</title>
-    <link>https://huggingface.co/blog/nvidia/nemotron-decide-handoff</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/nvidia/nemotron-decide-handoff</guid>
-    <pubDate>Thu, 17 Dec 2026 22:51:03 GMT</pubDate>
+    <title>[70分] 阿拉伯语ASR与NVIDIA Nemotron 3.5 Transcribe：为什么提示语言如此重要</title>
+    <link>https://huggingface.co/blog/nvidia/nemotron-transcribe-arabic-prompts</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/nvidia/nemotron-transcribe-arabic-prompts</guid>
+    <pubDate>Fri, 18 Dec 2026 05:00:13 GMT</pubDate>
     <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">79 / 100</span>
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">70 / 100</span>
 <strong style="font-size:1.0em;">值得速览</strong>
 <span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>NVIDIA 官方工程博客，完整披露了「教师标注 + LoRA 微调决策模型 + Switchyard 路由」的全流程与真实 benchmark 数据，属于 Agent 成本优化方向的高质量实践参考；但本质是单一产品线的技术营销，尚未涉及 RL 后训练闭环，长期范式影响力有限。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>单次交接即可省近半 API 开销：</strong> 核心机制是用一个小型决策模型（Nemotron 3.5 Decision）实时评估当前任务是否已消除足够不确定性，若 READY 则一次性移交给更便宜的高效模型，在 Terminal-Bench 2.1 上节省 44.2% Actor API 费用且解题率持平，DeepSWE 1.1 上节省 39.0% 仅损失约 3 个百分点。</li><li style="margin:6px 0;line-height:1.65;"><strong>教师标注 + 逐轮训练样本构造方法值得复用：</strong> 用大模型回顾完整轨迹标注最早可交接点，再按「截至该轮的历史」切分为独立训练样本（52,260 条），使决策模型在推理时与真实场景信息对齐，避免数据泄露；LoRA rank=16 微调后准确率从 76% 提升到 87%。</li><li style="margin:6px 0;line-height:1.65;"><strong>阈值调优是工程关键杠杆：</strong> DeepSWE 1.1 上 READY 阈值从 0.5 拉到 0.9，中位交接轮次从第 12 轮推迟到第 20 轮，高效模型处理 72.9% 请求却只花 15.4% 费用——但决策模型推理 token 量也翻了近三倍，实际部署需权衡路由开销。</li></ul></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>10</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇扎实的实证工程报告，用严格的配对实验和内部探针揭示了指令语言对多语言语音模型输出文字系统的显著影响，数据充分、方法论透明，但属于特定语言的提示工程优化，非范式级进展。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>配对实验设计严谨：</strong> 在6189条SADA音频上固定所有变量仅切换指令语言，WER下降11.28个百分点，并通过2×2翻译交叉实验分离了「语言」与「措辞」两个因素的交互效应</li><li style="margin:6px 0;line-height:1.65;"><strong>内部探针定位了分歧发生点：</strong> 音频编码器输出在两种指令下逐位相同，差异出现在语言模型的隐藏状态中，且从第一个携带文字信息的生成token即可观测到——这意味着问题出在LM对编码音频的「渲染方式」而非语音感知本身</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发深远：</strong> 对于指令遵循型语音模型，提示语言应作为评测协议的正式变量；阿拉伯语指令带来5-11个百分点的WER改善无需修改模型权重，这是零成本的精度提升</li></ul></div>
 </div>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">一项任务，两个模型</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">文章开篇给出了一个直观案例：在 Terminal-Bench 2.1 的 <strong>fix-git</strong> 任务中，一位开发者切换分支后找不到最近的网站编辑记录。<strong>高能力模型</strong>（capable model）通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">git reflog</code> 定位到丢失的 commit，随后 Switchyard 将任务交接给<strong>高效模型</strong>（efficient model），后者解决了合并冲突并恢复了编辑内容。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">两种方案都成功解决了该任务，但 <strong>Switchyard 的交接方式将每次运行的平均 API 成本从 $0.22 降至 $0.08，降幅达 65%</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这一思路源自 NVIDIA Research 的 <strong>AgentBaton</strong> 论文——该研究发现，从高能力模型向高效模型的<strong>单次精准交接</strong>即可保留大部分准确率。本文在此基础上，将「就绪检测器」构建在 <strong>Nemotron 3.5 Decision</strong> 上，并在 Switchyard 框架内运行。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Switchyard 如何完成一次任务交接</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Switchyard 的集成架构如下：</p>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>高能力模型启动每个任务。</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>每轮工具调用后</strong>，Switchyard 将原始任务、所有工具调用及结果、以及此前所有 NOT_READY 决策发送给 Nemotron。</li><li style="margin:5px 0;line-height:1.7;">Nemotron 基于完整历史对两个选项打分：</li></ol>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>NOT_READY</strong>：高能力模型应继续探索。</li><li style="margin:5px 0;line-height:1.7;"><strong>READY</strong>：Agent 已解决主要技术不确定性，找到了高效模型可以跟进的方案。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">当 <strong>READY 概率超过可配置阈值</strong>时，Switchyard 将下一个请求（连同完整对话历史）路由给高效模型。<strong>交接是单向的</strong>——高效模型接管所有剩余请求，拥有相同的工具访问权限。文章特别强调：<strong>READY 分数是需要根据你自己的 workload 调优的阈值，而非经过校准的正确概率。</strong></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从历史运行中学习：训练数据构建</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">团队收集了 <strong>1,727 条编码轨迹</strong>，覆盖 <strong>1,338 个 SWE-rebench 任务</strong>，包含来自多个 LLM 和 Agent 框架的成功与失败运行。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>教师标注流程：</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">使用一个更大的语言模型作为教师（teacher），回顾每条完整轨迹，标记<strong>最早适合交接的轮次</strong>。</li><li style="margin:5px 0;line-height:1.7;">例如，若教师选择第 9 轮，则第 1–8 轮标记为 NOT_READY，其余标记为 READY。若无合适轮次，则全部标记为 NOT_READY。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>训练样本构造的关键设计：</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">每条样本模拟的是「Agent 截至该轮仍使用高能力模型」的视角——输入中的历史决策始终为 NOT_READY。</li><li style="margin:5px 0;line-height:1.7;">这意味着 <strong>Nemotron 3.5 Decision 学会识别合适的交接点，即使它错过了第一次机会</strong>。</li><li style="margin:5px 0;line-height:1.7;">教师审查的是完整运行，但每个工具轮次生成一条独立训练样本，<strong>仅包含该时点可用的历史</strong>。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">最终数据集规模：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 指标 | 数值 |<br/>|------|------|<br/>| 原始标注决策数 | &gt;98,000 |<br/>| 按任务划分 + 上下文长度过滤后 | <strong>52,260 条</strong> |<br/>| READY / NOT_READY 比例 | 各占一半 |</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">微调决策模型的具体方案</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">模型架构与训练设置</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Nemotron 3.5 Decision 使用 <strong>accuracy mode</strong>（一次评估一个问题），其双向编码器处理完整执行历史，在单次前向传播中为两个选项打分，支持最长 <strong>128K token</strong> 输入。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 字段 | 设定 |<br/>|------|------|<br/>| 状态 | 原始任务、工具调用与结果、此前 NOT_READY 决策 |<br/>| 问题 | Agent 是否已消除足够不确定性让小模型接管？ |<br/>| 选项 | READY / NOT_READY |<br/>| 训练目标 | 教师对当前轮次的标签，用于计算损失 |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>微调方法：LoRA（低秩适配）</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">应用于注意力层和前馈层</li><li style="margin:5px 0;line-height:1.7;">预训练权重和决策头保持冻结</li><li style="margin:5px 0;line-height:1.7;"><strong>rank = 16，alpha = 32，dropout = 0</strong></li><li style="margin:5px 0;line-height:1.7;">学习率：<strong>1 × 10⁻⁵</strong></li><li style="margin:5px 0;line-height:1.7;">全局 batch size：<strong>32</strong></li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">微调效果对比</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在包含 <strong>13,367 条决策</strong>的验证集上：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 模型 | 准确率 | Macro F1 | READY 精确率 | READY 召回率 |<br/>|------|--------|----------|-------------|-------------|<br/>| Base | 76.00% | 0.748 | 86.57% | 74.90% |<br/>| <strong>Fine-tuned</strong> | <strong>86.95%</strong> | <strong>0.859</strong> | <strong>91.98%</strong> | <strong>87.67%</strong> |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">微调使与教师的一致性提升了 <strong>10.9 个百分点</strong>。当教师标记 NOT_READY 时，模型误判为 READY 的比例从 21.9% 降至 <strong>14.4%</strong>。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">编码 Benchmark 上的 Switchyard 交接策略评估</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Terminal-Bench 2.1（89 个任务）</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">使用相同的交接 prompt，READY 阈值设为 <strong>0.5</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>微调将 Switchyard 解题率从 74.16% 提升至 78.65%</strong>。</li><li style="margin:5px 0;line-height:1.7;">平均每次运行多解 4 个任务，额外花费 $5.51。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>核心结论：</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">两轮运行中，微调策略平均解决 <strong>70/89</strong> 个任务，高能力模型单独使用解决 <strong>69/89</strong>——考虑到样本量小，视为持平。</li><li style="margin:5px 0;line-height:1.7;"><strong>Actor API 支出下降 44.2%</strong>：从 $51.58 降至 $28.79。</li><li style="margin:5px 0;line-height:1.7;">Base Nemotron Decision 在两轮中均以第 6 轮为中位交接点；<strong>微调将中位交接推迟到第 10–11 轮</strong>，给予高能力模型更多探索时间。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">DeepSWE 1.1（113 个任务）</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">测试了 <strong>5 个 READY 阈值</strong>，每个配置运行 3 轮完整评估：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 关键发现 | 数据 |<br/>|----------|------|<br/>| 阈值 0.9 vs 0.8 | 0.9 每轮多解约 4 题，额外 $9.28 |<br/>| 阈值 0.9 解题率 | <strong>66.08%</strong>（vs 高能力模型单独 69.03%） |<br/>| 阈值 0.9 API 节省 | <strong>Actor 支出降低 39.0%</strong> |<br/>| 阈值 0.6 | 高效模型处理 83.7% 请求，但解题率仅与高效模型单独使用持平，API 成本翻倍以上 |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>阈值从 0.5 提升到 0.9 的影响：</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">中位交接轮次：从第 12 轮 → <strong>第 20 轮</strong></li><li style="margin:5px 0;line-height:1.7;">在阈值 0.9 时，高效模型处理 <strong>72.9%</strong> 的编码请求，但仅占 <strong>15.4%</strong> 的 API 成本</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">决策模型推理开销</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Switchyard 在每轮工具结果后调用决策模型直到交接：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 指标 | 阈值 0.5 | 阈值 0.9 |<br/>|------|----------|----------|<br/>| 平均每轮调用次数 | 12.1 | <strong>22.3</strong> |<br/>| 平均每轮输入 token | 261,000 | <strong>733,000</strong>（近三倍） |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">由于每次调用都要重新读取不断增长的历史，决策模型自身的推理成本也不容忽视。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">经验教训与局限性</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">交接时机至关重要</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">NOT_READY 预测后 Nemotron 在下一轮工具调用后会获得再次评估的机会。但如果它<strong>过早预测 READY</strong>，小模型就必须独自完成任务——这可能失败。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">教师也可能犯错</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">即使回顾了完整轨迹，教师也只能<strong>估计</strong>小模型在某一轮是否能成功。一个完美匹配所有标签的模型仍可能交接过早或过晚。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">最佳阈值取决于工作负载与模型对</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">文章建议：<strong>测试多个阈值，选择满足目标解题率的最低成本方案。</strong></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">下一步方向：用强化学习优化交接策略</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">团队正在探索如何用 <strong>RL（强化学习）</strong> 帮助 Nemotron 基于实际执行结果学习何时交接任务。核心思路是：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在同一任务的多次运行中<strong>变化交接点</strong></li><li style="margin:5px 0;line-height:1.7;">测量交接时机如何影响任务成功率和 API 成本</li><li style="margin:5px 0;line-height:1.7;"><strong>目标：学习一个在更低成本下偏好成功运行的策略</strong></li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">这标志着从当前的「教师蒸馏 + 监督微调」范式向 <strong>RL 后训练闭环</strong>的演进方向。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">快速上手资源</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">探索 <strong>NVIDIA Nemotron 3.5 Decision 8B</strong> 模型卡</li><li style="margin:5px 0;line-height:1.7;">按照 <strong>NVIDIA NeMo AutoModel</strong> 微调方案将 Nemotron Decision 适配到你自己的数据集</li><li style="margin:5px 0;line-height:1.7;">探索 <strong>NVIDIA NeMo Switchyard</strong> 了解编码 Agent 中的模型间路由</li><li style="margin:5px 0;line-height:1.7;">阅读 <strong>AgentBaton</strong> 论文了解单次交接路由背后的研究</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Fine-Tuning NVIDIA Nemotron 3.5 Decision for Model Handoff in Agents · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/nvidia/nemotron-decide-handoff">查看英文原文 ↗</a></p>]]></description>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果提示词已经写了「仅使用阿拉伯文字」，那么这条提示本身是用英文还是阿拉伯文写的，有关系吗？</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于阿拉伯语转录任务，<strong>两种都值得一试</strong>。在 6,189 条音频的 SADA 测试集上，NVIDIA Nemotron 3.5 Transcribe 的词错误率（WER）在使用阿拉伯语指令时降低了 <strong>19.9%</strong>。后续实验表明，指令语言和措辞共同贡献了这一改善。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在一条阿拉伯语录音上，英文提示竟然生成了<strong>泰米尔文</strong>文本；而阿拉伯语提示生成的转录在归一化后与参考文本一致。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">跨 Open Universal Arabic ASR Leaderboard 全部六个测试集的对比也显示阿拉伯语指令的错误率更低，尽管英文和阿拉伯语的运行使用了不同硬件。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么指令语言对阿拉伯语 ASR 很重要？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Nemotron 3.5 Transcribe 是一个<strong>指令遵循型语音模型</strong>。如其技术报告所述，该模型将一个把音频转为嵌入的语音编码器与一个从嵌入和用户文本指令生成转录的语言模型组合在一起。指令可以要求逐字文本、清洗后的书面形式、翻译、说话人标签或其他输出风格。因此，指令是转录配置的一部分。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">阿拉伯语使得这种关系很容易观察。语音在<strong>现代标准阿拉伯语（MSA）和各地方言</strong>之间变化，而参考转录也反映了关于拼写、不流畅现象、数字和语码转换的选择。错误的书写系统立即可见，但更细微的差异需要固定的评分器。Open Universal Arabic ASR Leaderboard 提供了六个测试集，分别来自 SADA、Common Voice 18.0、MASC 干净和噪声版本、MGB-2 以及 Casablanca。本次评估使用的清单包含 <strong>46,757 条音频片段，约 60 小时</strong>的语音。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">阿拉伯语指令在同一音频上有多大帮助？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">配对比较在 SADA 测试集的全部 6,189 条音频上评估了两种指令。<strong>音频、模型权重、解码设置和评分器保持固定；只有指令发生变化。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>英文指令：</strong></p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Audio transcription. Language: as spoken. Wording: verbatim, including fillers and repetitions. Formatting: punctuation and capitalization. Output: transcript only. Use Arabic script only.</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>阿拉伯语指令：</strong></p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">فرّغ هذا التسجيل الصوتي كما نُطق حرفياً، باللهجة العربية المنطوقة (فصحى أو عامية)، بالحروف العربية. لا تترجم ولا تصحح الكلام. أخرج النص فقط.</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">阿拉伯语指令要求以口语阿拉伯语（标准语或方言）逐字转录，使用阿拉伯字母，不翻译也不纠正。配对结果如下：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 提示 | WER | CER | 主要为非阿拉伯文的输出 |<br/>|------|-----|-----|----------------------|<br/>| 英文 | 56.55% | 38.00% | 2,317 / 6,189 |<br/>| 阿拉伯文 | 45.27% | 24.85% | 422 / 6,189 |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>WER 改善为 11.28 个百分点。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在初始比较中，主要为非阿拉伯文的输出从 2,317 条降至 422 条。此处「主要为非阿拉伯文」的定义是：非空输出中使用阿拉伯文字的字母少于半数。将每条音频的两种预测配对后可以看到 WER 增益的来源（图 1）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>图 1：</strong> 11.28 个百分点 WER 下降的贡献分解。在 <strong>1,900 条音频</strong>上，英文提示生成了主要为非阿拉伯文的文本而阿拉伯语提示生成了阿拉伯文字；这些音频贡献了 <strong>9.24 个百分点</strong>。两种提示下都生成阿拉伯文字的 <strong>3,835 条音频</strong>贡献了 <strong>1.82 个百分点</strong>。剩余 454 条音频净贡献约 0.22 个百分点。<strong>切换到阿拉伯文字系统的音频占了大部分增益；而在两种提示下都输出阿拉伯文字的音频中，准确率也整体有所提高。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">开头那条音频就是一个转换案例。保存的预测如下：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>参考文本：</strong> هذا معناه انك انسان ضعيف وخواف</li><li style="margin:5px 0;line-height:1.7;"><strong>英文提示输出：</strong> அதன் எனக் தான் தவிர் குவாஸ்.（泰米尔文）</li><li style="margin:5px 0;line-height:1.7;"><strong>阿拉伯语提示输出：</strong> هذا معناه إنك إنسان ضعيف وخواف.（与参考一致）</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">英文指令明确要求了阿拉伯文字，但其在某些音频上的输出使用了<strong>泰米尔文、天城文、拉丁文、西里尔文或其他书写系统</strong>。两种指令在措辞上也有差异，因此仅凭这一比较无法将指令语言效应与内容效应分开。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">是指令语言还是措辞的影响？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为区分这两个因素，下一项测试将英文指令翻译为阿拉伯语，将阿拉伯语指令翻译为英文。这在同一 SADA 音频上创建了<strong>2×2 比较</strong>：每行保持请求内容大致固定，而列改变指令语言。翻译尽可能保留预期指令，尽管没有翻译能保留所有细微差别。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 指令内容 | 英文 WER / CER | 阿拉伯文 WER / CER |<br/>|---------|---------------|-------------------|<br/>| 原始英文提示内容 | 56.55% / 38.00% | 46.08% / 25.33% |<br/>| 原始阿拉伯语提示内容 | 51.17% / 33.10% | 45.27% / 24.85% |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">使用原始英文指令内容时，将提示语言切换为阿拉伯语使 WER 降低了 <strong>10.47 个百分点</strong>。使用另一种指令内容时，从英文切换到阿拉伯语使 WER 降低了 <strong>5.90 个百分点</strong>。两种效应之间 <strong>4.57 个百分点的差异</strong>（95% 源录音重采样区间：3.38–5.62 个百分点）是一个<strong>交互效应</strong>：提示语言的效果取决于措辞。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">措辞在同一语言内也很重要。在英文中，第二种指令的内容使 WER 降低了 <strong>5.38 个百分点</strong>。在阿拉伯语中，内容差异为 <strong>0.81 个百分点</strong>。<strong>没有一个单一数字能描述来自阿拉伯语指令的普遍收益；该结果适用于这些提示和此测试集。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">提示效应在模型中出现于何处？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">模型架构有助于定位效应。音频通过一个<strong>并行专家编码器（Parallel Expert Encoder）</strong>：一个 ASR 分支处理声学特征，而一个冻结的说话人分离分支提供说话人活动信息。一个投影将组合后的帧映射到语言模型的嵌入空间。这些投影帧替换用户轮次中的音频占位符。然后 <strong>Nemotron 3.5 Lightning 语言模型</strong>在一个序列中读取文本指令和音频嵌入，并逐 token 预测转录。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>图 2：</strong> 技术报告中描述的模型架构的简化实验视图。在检查的 8 条音频中，编码器的输出和进入语言模型的音频嵌入在两种提示下<strong>完全相同</strong>。柱状图显示了在单独的 6,189 条音频探针中第一个携带文字信息的选定 token 的文字类别；先前的文字中性 token 被跳过，使用 tokenizer 字节对部分 UTF-8 前缀进行分类。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于那 8 条音频，编码器输出在英文和阿拉伯语提示下<strong>逐位相同</strong>，插入到语言模型输入音频位置的嵌入也是如此。提示也改变了周围的文本，可能偏移了音频嵌入的 token 位置。一旦语言模型处理完每个序列，其在音频位置的隐藏状态就不同了。<strong>这将观察到的分歧定位在音频编码之后；但并未隔离特定的指令特征或内部电路。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">一个单独的探针检查了第一个携带文字信息的选定 token，跳过更早的文字中性 token 并使用 tokenizer 字节对部分 UTF-8 前缀进行分类。使用英文提示时，该 token 在 <strong>3,825 条</strong> SADA 音频上被分类为阿拉伯文，在 <strong>590 条</strong>上为泰米尔文。使用阿拉伯语提示时，阿拉伯文在 <strong>5,767 条</strong>上排第一，泰米尔文在 <strong>178 条</strong>上排第一。<strong>这些计数 closely track 完成转录的文字系统。</strong> 在英文提示产生主要为非阿拉伯文转录的音频中，阿拉伯语候选往往未出现在返回的前 20 个 token 中；那些列表中阿拉伯语候选平均占 <strong>3% 的概率质量</strong>。探针表明文字差异通常在<strong>第一个携带文字的生成步骤</strong>就已可见。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">综合来看，这些观察表明指令影响了语言模型如何渲染编码后的音频，差异从第一个携带文字的 token 开始可见。<strong>但它们并未确立模型内部如何表示口语语言。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">在英文提示中提及「阿拉伯语」是否有帮助？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在英文中明确提及阿拉伯语是否能产生类似增益？在全部 6,189 条 SADA 音频上测试了两种英文替代方案，模型和推理设置保持不变。一种是简单的&quot;Transcribe this Arabic audio.&quot;另一种保留原始提示但将&quot;Language: as spoken&quot;替换为&quot;Language: Arabic.&quot;</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 提示 | WER | CER | 泰米尔文输出 |<br/>|------|-----|-----|------------|<br/>| 原始英文 | 56.55% | 38.00% | 585 |<br/>| &quot;Transcribe this Arabic audio.&quot; | 54.24% | 35.22% | 336 |<br/>| 原始英文 + &quot;Language: Arabic&quot; | 57.51% | 37.89% | 507 |<br/>| 阿拉伯语指令 | 45.27% | 24.85% | 172 |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">简短的英文请求相对于原始英文指令使 WER 降低了 <strong>2.31 个百分点</strong>；阿拉伯语指令在此基础上再降低 <strong>8.97 个百分点</strong>。仅将语言字段改为&quot;Arabic&quot;<strong>并未改善 WER</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">还有什么影响文字选择？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">额外的探针测试了语言识别、解码约束和消息位置如何影响文字选择。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>语言识别显示了类似的泰米尔关联</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在要求命名口语语言的英文请求下，模型对 <strong>714 条</strong> SADA 音频回答了&quot;Tamil&quot;。这包括原始英文转录提示以泰米尔文渲染的 585 条中的 <strong>428 条</strong>。识别提示也是英文的，因此结果可能共享相同的提示敏感性。<strong>它显示了泰米尔关联跨任务的重复出现；但并未独立证明音频被识别为泰米尔语。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>测试阿拉伯语专用解码约束</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">一个解码约束阻止包含非阿拉伯字母的 token，同时允许数字、标点和空白。应用于原始英文提示时，WER 从 56.55% <strong>增加到 75.85%</strong>。在 <strong>1,267 条音频</strong>上输出完全没有字母；许多响应使用了允许的符号或达到了长度限制。<strong>在此实验中，限制可用文字并未改善转录准确率。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>消息位置和方言提示的变化较小</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">将阿拉伯语指令从用户消息移至系统消息使泰米尔文输出从 172 条减少到 <strong>32 条</strong>，但 WER 从 45.27% 上升到 <strong>47.93%</strong>。其他错误文字响应上升，生成限制命中也从 21 增加到 57。为每条 SADA 音频指定沙特方言使 WER 增加 0.23 个百分点；使用每条音频标注的方言使其降低 0.04 个百分点。使用每条 Casablanca 音频的国家标签作为方言提示使该集 WER 降低 <strong>0.60 个百分点</strong>。<strong>这些控制未能复现阿拉伯语用户指令带来的更大增益。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">增益在六个阿拉伯语测试集上是否成立？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">配对实验测量了在共享推理设置下改变指令对一个数据集的效果。随后在全部六个测试集上运行了阿拉伯语指令。为进行比较，先前的英文提示预测使用相同的固定评分器重新评分。<strong>这六集比较使用了不同推理运行和硬件来分别处理英文和阿拉伯语，因此是该模式的更广泛证据而非第二个完全配对的提示实验。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 测试集 | 音频数 | 先前英文 WER / CER | 阿拉伯文 WER / CER |<br/>|--------|--------|-------------------|-------------------|<br/>| SADA | 6,189 | 56.41% / 37.85% | 45.27% / 24.85% |<br/>| Common Voice 18 | 10,471 | 12.39% / 4.58% | 11.75% / 4.05% |<br/>| MASC clean | 8,612 | 23.55% / 8.93% | 19.47% / 5.15% |<br/>| MASC noisy | 9,394 | 37.26% / 16.07% | 32.14% / 11.17% |<br/>| MGB-2 | 5,365 | 14.50% / 6.25% | 13.38% / 5.43% |<br/>| Casablanca | 6,726 | 71.92% / 40.85% | 63.32% / 29.27% |<br/>| <strong>六集未加权均值</strong> | <strong>46,757</strong> | <strong>36.01% / 19.09%</strong> | <strong>30.89% / 13.32%</strong> |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>两个指标在每个集上都下降。</strong> 平均 WER 降低 <strong>5.12 个百分点</strong>，CER 降低 <strong>5.77 个百分点</strong>。均值为六个语料库级别得分的未加权平均。Open Universal Arabic ASR Leaderboard 自 2026 年 11 月 25 日起收录了 Nemotron 3.5 Transcribe。截至 2026 年 12 月 9 日，其公开条目报告 <strong>37.55% 平均 WER</strong> 和 <strong>20.80% 平均 CER</strong>。本文报告的 30.89% WER 和 13.32% CER 来自单独的阿拉伯语指令评估。<strong>Nemotron 3.5 Transcribe 是通用多语言转录模型，专为阿拉伯语构建的模型在该排行榜上报告更低的平均值。如果提示测试在目标方言或领域留下准确率差距，请考虑微调。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">基准覆盖范围与区域表现</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">六个测试集覆盖了不同类型的阿拉伯语音：从 Common Voice 18 中的朗读句子到 MASC 中的 YouTube 录音，再到 MGB-2 中的广播语音、SADA 中的沙特电视节目以及 Casablanca 中的电视剧。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">SADA 提供说话人方言标签，Casablanca 覆盖北非、埃及、黎凡特和阿拉伯半岛的八个国家组。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>汇总分数可能掩盖跨区域语音变体的转录准确率差异。</strong> 例如，使用阿拉伯语指令时，Casablanca 上的总体 WER 为 63.32%，而在标注为埃及的 825 条音频上为 <strong>43.97%</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>SADA：按说话人方言标签的结果</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 说话人方言标签 | 音频数 | 英文 WER | 阿拉伯文 WER |<br/>|--------------|--------|---------|-------------|<br/>| Najdi | 1,703 | 52.44% | 40.56% |<br/>| Khaliji | 1,150 | 67.00% | 53.11% |<br/>| Hijazi | 809 | 56.66% | 42.04% |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Casablanca：按国家标签的结果</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 国家标签 | 音频数 | 先前英文 WER | 阿拉伯文 WER |<br/>|---------|--------|------------|-------------|<br/>| Algeria | 843 | 103.71% | 86.10% |<br/>| Egypt | 825 | 49.55% | 43.97% |<br/>| Jordan | 848 | 43.69% | 37.06% |<br/>| Mauritania | 948 | 95.69% | 85.61% |<br/>| Morocco | 1,045 | 94.76% | 87.26% |<br/>| Palestine | 667 | 54.16% | 48.11% |<br/>| UAE | 813 | 62.37% | 52.03% |<br/>| Yemen | 737 | 64.97% | 58.70% |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>组间差异可能反映语音内容和录音条件以及方言。</strong> 当插入错误使错误计数超过参考词数时，WER 可超过 100%。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">分数的计算方式</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">所有条件使用排行榜未修改的 eval.py（commit 070341f8）评分。比较前，评分器对参考和预测应用相同的归一化：移除指定标点和阿拉伯语变音符号、归一化选定的 hamza 和 alef 形式、将东方阿拉伯数字转换为西方数字、将独立的 و 连接到后续词。例如 إلى 和 الى 变为等价。<strong>拉丁字母保留在比较中，包括语码转换文本。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">测量与可复现性说明</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">配对比较在一台 <strong>NVIDIA DGX Station GB300</strong> 上运行，使用 BF16 checkpoint revision 9d8cd6b7、vLLM 0.32.0、NeMo Speech plugin commit 2ed70ab、16 kHz 音频、temperature 0、推理已禁用。两种指令出现在用户消息中音频之前。请求按块交替；全部 6,189 条音频在两种指令下完成，无失败或缺失请求。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">评分使用排行榜未修改的评分器（commit 070341f8），在计算语料库级别 WER 和 CER 前归一化参考和预测文本。对于每个条件，解码输出在评分前通过模型卡的生成循环防护栏。<strong>防护栏折叠长的精确重复序列。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对源录音进行重采样同时保持两种提示的预测配对，给出 WER 改善的 <strong>95% bootstrap 区间为 9.94–12.65 个百分点</strong>。这估计了来自录音样本的不确定性；未测量重新运行推理的变化。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">实验确立了什么</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在各项提示实验中，<strong>将原始指令翻译为阿拉伯语捕获了大部分提示增益</strong>（SADA 上 11.28 个 WER 点中的 10.47 个）；仅在英文中提及阿拉伯语并未如此。对于检查的 8 条音频，音频编码器在两种指令下提供了相同表示，而语言模型的隐藏状态不同。在单独测试中，提示效应从<strong>第一个携带文字的 token</strong>开始就已可见。<strong>差异出现在语言模型内部，但这些测试并未完全解释原因。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">阿拉伯语指令带来的增益是出乎意料的，因为训练使用的是英文指令提示（除上下文偏置关键词外）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">更广泛的六集比较在每个集上显示了相同方向的改善，尽管其运行和硬件不同。<strong>对于指令遵循型语音模型，指令应作为评测协议的正式组成部分，与解码器和评分器并列。</strong> 对于此处评估的阿拉伯语音，在英文指令旁测试目标语言指令揭示了<strong>无需更改模型权重的实质性准确率增益</strong>。该收益的大小应在每个部署使用的提示和语音上进行测量。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">实践建议</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在实践中使用 Nemotron 3.5 Transcribe 处理阿拉伯语音时：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>从上述阿拉伯语指令开始，将其放在用户消息中、音频之前。</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>不要依赖在英文指令中提及阿拉伯语或在解码时阻止非阿拉伯 token</strong>；两者在这些测试中都未恢复增益。</li><li style="margin:5px 0;line-height:1.7;"><strong>使用固定评分器（如排行榜的 eval.py）在自己音频的代表性样本上对英文和阿拉伯语指令进行评分，然后再做选择。</strong></li></ol>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">开始使用</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Nemotron 3.5 Transcribe 作为开放权重模型在 Hugging Face 上可用。要在自己的音频上测试阿拉伯语指令并进一步深入特定方言，请从以下资源开始：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">从 NVIDIA Nemotron 3.5 Transcribe 模型卡下载权重，该模型卡也记录了这些实验中使用的生成循环防护栏。</li><li style="margin:5px 0;line-height:1.7;">阅读 Nemotron 3.5 Transcribe 技术报告了解架构和评估细节。</li><li style="margin:5px 0;line-height:1.7;">查看模型的其他指令模式（包括翻译和说话人归属转录），见 NVIDIA Nemotron 3.5 Transcribe 和 Granary v2 发布博客。</li><li style="margin:5px 0;line-height:1.7;">使用排行榜的 eval.py 对自己的运行进行评分，并在 Open Universal Arabic ASR Leaderboard 上比较模型。</li><li style="margin:5px 0;line-height:1.7;">使用 Fine-Tuning NVIDIA Nemotron for Saudi Arabic Dialects（基于 SADA 的 NeMo 工作流）将模型适配到沙特方言。</li><li style="margin:5px 0;line-height:1.7;">使用 How to Fine-Tune Nemotron 3.5 ASR for Your Language, Domain, or Accent 将相同方法应用于其他方言和领域。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Arabic ASR with NVIDIA Nemotron 3.5 Transcribe: Why the Prompt Language Matters · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/nvidia/nemotron-transcribe-arabic-prompts">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
     <title>[66分] 为 vLLM 适配 Molmo 3：分割与无文本指向推理的工程实战</title>
