@@ -7,6 +7,86 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/huggingface-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[79分] 微调 Nemotron 3.5 Decision：让编码 Agent 在正确时机把任务交接给更便宜的模型</title>
+    <link>https://huggingface.co/blog/nvidia/nemotron-decide-handoff</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/nvidia/nemotron-decide-handoff</guid>
+    <pubDate>Thu, 17 Dec 2026 22:51:03 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">79 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>NVIDIA 官方工程博客，完整披露了「教师标注 + LoRA 微调决策模型 + Switchyard 路由」的全流程与真实 benchmark 数据，属于 Agent 成本优化方向的高质量实践参考；但本质是单一产品线的技术营销，尚未涉及 RL 后训练闭环，长期范式影响力有限。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>单次交接即可省近半 API 开销：</strong> 核心机制是用一个小型决策模型（Nemotron 3.5 Decision）实时评估当前任务是否已消除足够不确定性，若 READY 则一次性移交给更便宜的高效模型，在 Terminal-Bench 2.1 上节省 44.2% Actor API 费用且解题率持平，DeepSWE 1.1 上节省 39.0% 仅损失约 3 个百分点。</li><li style="margin:6px 0;line-height:1.65;"><strong>教师标注 + 逐轮训练样本构造方法值得复用：</strong> 用大模型回顾完整轨迹标注最早可交接点，再按「截至该轮的历史」切分为独立训练样本（52,260 条），使决策模型在推理时与真实场景信息对齐，避免数据泄露；LoRA rank=16 微调后准确率从 76% 提升到 87%。</li><li style="margin:6px 0;line-height:1.65;"><strong>阈值调优是工程关键杠杆：</strong> DeepSWE 1.1 上 READY 阈值从 0.5 拉到 0.9，中位交接轮次从第 12 轮推迟到第 20 轮，高效模型处理 72.9% 请求却只花 15.4% 费用——但决策模型推理 token 量也翻了近三倍，实际部署需权衡路由开销。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">一项任务，两个模型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">文章开篇给出了一个直观案例：在 Terminal-Bench 2.1 的 <strong>fix-git</strong> 任务中，一位开发者切换分支后找不到最近的网站编辑记录。<strong>高能力模型</strong>（capable model）通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">git reflog</code> 定位到丢失的 commit，随后 Switchyard 将任务交接给<strong>高效模型</strong>（efficient model），后者解决了合并冲突并恢复了编辑内容。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">两种方案都成功解决了该任务，但 <strong>Switchyard 的交接方式将每次运行的平均 API 成本从 $0.22 降至 $0.08，降幅达 65%</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这一思路源自 NVIDIA Research 的 <strong>AgentBaton</strong> 论文——该研究发现，从高能力模型向高效模型的<strong>单次精准交接</strong>即可保留大部分准确率。本文在此基础上，将「就绪检测器」构建在 <strong>Nemotron 3.5 Decision</strong> 上，并在 Switchyard 框架内运行。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Switchyard 如何完成一次任务交接</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Switchyard 的集成架构如下：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>高能力模型启动每个任务。</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>每轮工具调用后</strong>，Switchyard 将原始任务、所有工具调用及结果、以及此前所有 NOT_READY 决策发送给 Nemotron。</li><li style="margin:5px 0;line-height:1.7;">Nemotron 基于完整历史对两个选项打分：</li></ol>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>NOT_READY</strong>：高能力模型应继续探索。</li><li style="margin:5px 0;line-height:1.7;"><strong>READY</strong>：Agent 已解决主要技术不确定性，找到了高效模型可以跟进的方案。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">当 <strong>READY 概率超过可配置阈值</strong>时，Switchyard 将下一个请求（连同完整对话历史）路由给高效模型。<strong>交接是单向的</strong>——高效模型接管所有剩余请求，拥有相同的工具访问权限。文章特别强调：<strong>READY 分数是需要根据你自己的 workload 调优的阈值，而非经过校准的正确概率。</strong></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从历史运行中学习：训练数据构建</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队收集了 <strong>1,727 条编码轨迹</strong>，覆盖 <strong>1,338 个 SWE-rebench 任务</strong>，包含来自多个 LLM 和 Agent 框架的成功与失败运行。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>教师标注流程：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">使用一个更大的语言模型作为教师（teacher），回顾每条完整轨迹，标记<strong>最早适合交接的轮次</strong>。</li><li style="margin:5px 0;line-height:1.7;">例如，若教师选择第 9 轮，则第 1–8 轮标记为 NOT_READY，其余标记为 READY。若无合适轮次，则全部标记为 NOT_READY。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>训练样本构造的关键设计：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">每条样本模拟的是「Agent 截至该轮仍使用高能力模型」的视角——输入中的历史决策始终为 NOT_READY。</li><li style="margin:5px 0;line-height:1.7;">这意味着 <strong>Nemotron 3.5 Decision 学会识别合适的交接点，即使它错过了第一次机会</strong>。</li><li style="margin:5px 0;line-height:1.7;">教师审查的是完整运行，但每个工具轮次生成一条独立训练样本，<strong>仅包含该时点可用的历史</strong>。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">最终数据集规模：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 指标 | 数值 |<br/>|------|------|<br/>| 原始标注决策数 | &gt;98,000 |<br/>| 按任务划分 + 上下文长度过滤后 | <strong>52,260 条</strong> |<br/>| READY / NOT_READY 比例 | 各占一半 |</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">微调决策模型的具体方案</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">模型架构与训练设置</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Nemotron 3.5 Decision 使用 <strong>accuracy mode</strong>（一次评估一个问题），其双向编码器处理完整执行历史，在单次前向传播中为两个选项打分，支持最长 <strong>128K token</strong> 输入。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 字段 | 设定 |<br/>|------|------|<br/>| 状态 | 原始任务、工具调用与结果、此前 NOT_READY 决策 |<br/>| 问题 | Agent 是否已消除足够不确定性让小模型接管？ |<br/>| 选项 | READY / NOT_READY |<br/>| 训练目标 | 教师对当前轮次的标签，用于计算损失 |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>微调方法：LoRA（低秩适配）</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">应用于注意力层和前馈层</li><li style="margin:5px 0;line-height:1.7;">预训练权重和决策头保持冻结</li><li style="margin:5px 0;line-height:1.7;"><strong>rank = 16，alpha = 32，dropout = 0</strong></li><li style="margin:5px 0;line-height:1.7;">学习率：<strong>1 × 10⁻⁵</strong></li><li style="margin:5px 0;line-height:1.7;">全局 batch size：<strong>32</strong></li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">微调效果对比</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在包含 <strong>13,367 条决策</strong>的验证集上：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 模型 | 准确率 | Macro F1 | READY 精确率 | READY 召回率 |<br/>|------|--------|----------|-------------|-------------|<br/>| Base | 76.00% | 0.748 | 86.57% | 74.90% |<br/>| <strong>Fine-tuned</strong> | <strong>86.95%</strong> | <strong>0.859</strong> | <strong>91.98%</strong> | <strong>87.67%</strong> |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">微调使与教师的一致性提升了 <strong>10.9 个百分点</strong>。当教师标记 NOT_READY 时，模型误判为 READY 的比例从 21.9% 降至 <strong>14.4%</strong>。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">编码 Benchmark 上的 Switchyard 交接策略评估</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Terminal-Bench 2.1（89 个任务）</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">使用相同的交接 prompt，READY 阈值设为 <strong>0.5</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>微调将 Switchyard 解题率从 74.16% 提升至 78.65%</strong>。</li><li style="margin:5px 0;line-height:1.7;">平均每次运行多解 4 个任务，额外花费 $5.51。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>核心结论：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">两轮运行中，微调策略平均解决 <strong>70/89</strong> 个任务，高能力模型单独使用解决 <strong>69/89</strong>——考虑到样本量小，视为持平。</li><li style="margin:5px 0;line-height:1.7;"><strong>Actor API 支出下降 44.2%</strong>：从 $51.58 降至 $28.79。</li><li style="margin:5px 0;line-height:1.7;">Base Nemotron Decision 在两轮中均以第 6 轮为中位交接点；<strong>微调将中位交接推迟到第 10–11 轮</strong>，给予高能力模型更多探索时间。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">DeepSWE 1.1（113 个任务）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">测试了 <strong>5 个 READY 阈值</strong>，每个配置运行 3 轮完整评估：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 关键发现 | 数据 |<br/>|----------|------|<br/>| 阈值 0.9 vs 0.8 | 0.9 每轮多解约 4 题，额外 $9.28 |<br/>| 阈值 0.9 解题率 | <strong>66.08%</strong>（vs 高能力模型单独 69.03%） |<br/>| 阈值 0.9 API 节省 | <strong>Actor 支出降低 39.0%</strong> |<br/>| 阈值 0.6 | 高效模型处理 83.7% 请求，但解题率仅与高效模型单独使用持平，API 成本翻倍以上 |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>阈值从 0.5 提升到 0.9 的影响：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">中位交接轮次：从第 12 轮 → <strong>第 20 轮</strong></li><li style="margin:5px 0;line-height:1.7;">在阈值 0.9 时，高效模型处理 <strong>72.9%</strong> 的编码请求，但仅占 <strong>15.4%</strong> 的 API 成本</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">决策模型推理开销</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Switchyard 在每轮工具结果后调用决策模型直到交接：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 指标 | 阈值 0.5 | 阈值 0.9 |<br/>|------|----------|----------|<br/>| 平均每轮调用次数 | 12.1 | <strong>22.3</strong> |<br/>| 平均每轮输入 token | 261,000 | <strong>733,000</strong>（近三倍） |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">由于每次调用都要重新读取不断增长的历史，决策模型自身的推理成本也不容忽视。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">经验教训与局限性</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">交接时机至关重要</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">NOT_READY 预测后 Nemotron 在下一轮工具调用后会获得再次评估的机会。但如果它<strong>过早预测 READY</strong>，小模型就必须独自完成任务——这可能失败。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">教师也可能犯错</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">即使回顾了完整轨迹，教师也只能<strong>估计</strong>小模型在某一轮是否能成功。一个完美匹配所有标签的模型仍可能交接过早或过晚。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">最佳阈值取决于工作负载与模型对</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">文章建议：<strong>测试多个阈值，选择满足目标解题率的最低成本方案。</strong></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">下一步方向：用强化学习优化交接策略</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队正在探索如何用 <strong>RL（强化学习）</strong> 帮助 Nemotron 基于实际执行结果学习何时交接任务。核心思路是：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在同一任务的多次运行中<strong>变化交接点</strong></li><li style="margin:5px 0;line-height:1.7;">测量交接时机如何影响任务成功率和 API 成本</li><li style="margin:5px 0;line-height:1.7;"><strong>目标：学习一个在更低成本下偏好成功运行的策略</strong></li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">这标志着从当前的「教师蒸馏 + 监督微调」范式向 <strong>RL 后训练闭环</strong>的演进方向。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">快速上手资源</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">探索 <strong>NVIDIA Nemotron 3.5 Decision 8B</strong> 模型卡</li><li style="margin:5px 0;line-height:1.7;">按照 <strong>NVIDIA NeMo AutoModel</strong> 微调方案将 Nemotron Decision 适配到你自己的数据集</li><li style="margin:5px 0;line-height:1.7;">探索 <strong>NVIDIA NeMo Switchyard</strong> 了解编码 Agent 中的模型间路由</li><li style="margin:5px 0;line-height:1.7;">阅读 <strong>AgentBaton</strong> 论文了解单次交接路由背后的研究</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Fine-Tuning NVIDIA Nemotron 3.5 Decision for Model Handoff in Agents · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/nvidia/nemotron-decide-handoff">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[66分] 为 vLLM 适配 Molmo 3：分割与无文本指向推理的工程实战</title>
     <link>https://huggingface.co/blog/allenai/molmo3-vllm</link>
     <guid isPermaLink="true">https://huggingface.co/blog/allenai/molmo3-vllm</guid>
@@ -525,79 +605,6 @@ rust:1.93.0-bookworm bash /code/languages/measure.sh</code></pre>
 <p style="margin:0 0 13px 0;line-height:1.75;">运行于 2026 年 12 月 10 日：tokenizers 0.23.3 对比 1.0.0-rc.6.dev.0（main 分支 at 1fcc90c8），使用截至 2026 年 11 月 26 日下载量最高的 50,000 个 Hub 模型。</p>
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>输入</strong>：4,047,185 篇 FineWeb 文档，每篇由使用最广泛的 143 个分词器编码（<strong>578,747,455 次编码</strong>），以及 120,677 段对话由每个带聊天模板的分词器编码（9,150,779 次编码）。一次编码中任何一个 ID 不同即视为差异。</li><li style="margin:5px 0;line-height:1.7;"><strong>分词器池</strong>：50,000 个模型、下载计数和 3,611 个不同分词器文件。</li><li style="margin:5px 0;line-height:1.7;"><strong>语料库</strong>：FineWeb 样本、Unicode 探针以及对话和 Agent 追踪，每行指向其来源。</li><li style="margin:5px 0;line-height:1.7;"><strong>结果</strong>：逐分词器和逐语言的摘要、每个差异输入及对比的确切 wheel。</li><li style="margin:5px 0;line-height:1.7;"><strong>工具</strong>：在 HF Jobs 上运行的脚本。</li></ul>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：tokenizers v1.0.0: Faster. Correct. Everywhere. · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/tokenizers-v1-release">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[70分] NVIDIA Kumo-Labs TLP：表格基础模型与 LLM 的融合，让大模型原生理解结构化数据</title>
-    <link>https://huggingface.co/blog/nvidia/nvidia-kumo-labs-tabular-language-prediction-model</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/nvidia/nvidia-kumo-labs-tabular-language-prediction-model</guid>
-    <pubDate>Tue, 15 Dec 2026 18:00:53 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">70 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>NVIDIA 提出将表格基础模型（TFM）作为新模态接入 LLM 的架构，思路清晰、实验扎实、代码开源可复现，但当前仅支持分类任务且依赖合成数据训练，距真正通用还有距离。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>架构核心：</strong> 把 TFM 当「视觉编码器」用——LLaVA 式投影器将表格语义压缩为少量 token，彻底绕开上下文窗口瓶颈</li><li style="margin:6px 0;line-height:1.65;"><strong>WorldSCM 合成对齐语料：</strong> 用世界知识感知的结构因果模型生成训练数据，让描述文本真正携带表外信息，迫使模型学会融合两种证据源</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发与局限：</strong> 低样本场景下 TLP 比纯 TFM 节省 32-126 倍标注行、推理快 15 倍；但目前仅限分类（≤10 类），回归与生成任务尚未覆盖</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">亮点概述（TL;DR）</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>NVIDIA Kumo-Labs Tabular Language Prediction（TLP）</strong> 是一个多模态大语言模型，它使用 NVIDIA KumoTabular——一个表格基础模型（TFM）编码器——来对表格数据进行预测。该模型接受一张表格以及描述其列、内容和预测任务的文本，将这些描述与 LLM 预训练阶段学到的知识相结合以指导预测。在我们的评估中，提供相关描述<strong>减少了实现准确预测所需的示例行数</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Kumo-Labs TLP 仅在合成数据上预训练，通过开源库以 <strong>OpenMDW-1.1 许可证</strong>发布，可用于商业用途。作为 NVIDIA Kumo Structured 模型集合的一部分，该研究模型已在 Hugging Face 上公开发布，模型代码可在 GitHub 获取。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">模型代码：https://github.com/NVIDIA/structured-data-models</li><li style="margin:5px 0;line-height:1.7;">模型权重：https://huggingface.co/nvidia/Kumo-Labs-Tabular-Language-Predictor</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么表格数据能为 LLM 解锁新能力</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">世界上大量的运营数据存储于表格中：<strong>支付记录、理赔单、订单和病历</strong>。从这些数据中进行预测往往依赖于表格之外的知识。例如，一位欺诈分析师在查看来自新商户的四笔已标注支付时，还知道每个字段记录的是什么、哪些模式暗示欺诈，以及银行上周更改了哪条规则。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">尽管表格运营数据丰富，<strong>LLM 在对大型表格进行推理方面仍然力不从心</strong>。为了摄入表格数据，行必须被&quot;文本化&quot;——即转换为文本格式。这个过程可能模糊结构并迅速消耗上下文窗口。调用分析库的 Agent 方法可能有效，但无法很好地扩展到批量预测。然而，在少量示例下，LLM 已被证明是强大的上下文学习者和预测器。文本输入允许领域专家直接在提示中表达他们的知识——此前数据科学家需要针对每个用例将这些知识转化为模型假设或特征。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">与此同时，<strong>TFM（表格基础模型）已经改变了表格数据科学的格局</strong>，正如 LLM 改变了自然语言处理一样。当 TFM 在开箱即用的情况下匹配或超越特定任务模型的性能时，它们可以减少从零开始训练和特征工程的需求。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">一个自然的问题随之而来：<strong>我们能否将 TFM 的优势与 LLM 的优势结合起来？</strong> Kumo-Labs TLP 正是对这一问题的回答。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Kumo-Labs TLP 如何工作</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">受视觉-语言模型（VLM，如 LLaVA）的启发，<strong>Kumo-Labs TLP 将表格视为 LLM 的一种新输入模态</strong>。TFM 读取已标注的行以及查询行。我们发布的模型使用 <strong>NVIDIA KumoTabular 作为 TFM，NVIDIA Nemotron 3 Nano 作为 LLM</strong>。一个小型的训练投影器（projector）随后将 TFM 对查询行的表示映射到 LLM 的 token 嵌入空间中，形成少量 token。<strong>无论 TFM 读取多少行，这些 token 在 LLM 上下文中占据的比例始终相同</strong>。这使得 Kumo-Labs TLP 能够从远超序列化能力的表格中学习：我们计时测试中的 <strong>71,000 行表格</strong>如果以文本形式表示将超过 <strong>2100 万 token</strong>，约为 Nemotron 3 Nano 的 262K token 上下文窗口的 <strong>80 倍</strong>，是撰写时前沿 LLM 上下文窗口的 <strong>20 倍</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">提示的其余部分是普通文本：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">表格描述；</li><li style="margin:5px 0;line-height:1.7;">每列的名称和注释；</li><li style="margin:5px 0;line-height:1.7;">查询行的值；</li><li style="margin:5px 0;line-height:1.7;">类别列表，每个类别映射到一个答案字母。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">LLM 用单个字母回答，其对这些字母的概率分布成为 TLP 的类别概率。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在训练期间，<strong>TFM 和 LLM 都使用低秩适配器（LoRA）进行微调</strong>，而投影器则完全训练。Kumo-Labs TLP 还学习跨表格共享的<strong>软提示 token</strong>：表格描述后四个、每列之后四个。训练语料将表格与描述、研究发现和标注规则配对，以教会模型如何权衡来自行的证据与提供的文本——包括文本何时应该覆盖数据中的模式。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Kumo-Labs TLP 的训练方式</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为了获得最佳结果，LLM 和 Kumo-Labs TFM 需要被训练为协同工作。LLM 通常没有在需要对表格数据进行统计分析的数据上训练过，而 TFM 在去除语义的数据上训练。为了对齐两者，我们创建了一个<strong>合成对齐语料</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">与 Kumo Tabular 的训练数据一样，数据从<strong>结构因果模型（SCM）</strong>中采样。为了添加语义知识，模式（schema）由 LLM 编写，确保引入的相关性反映世界知识。这与随机生成的 SCM（RandomSCM）不同——由于模式具有世界知识感知能力，我们创造了自定义类型的结构因果模型：<strong>WorldSCM</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">然而，相关上下文并不仅仅体现在列名和类别名称中。<strong>大多数相关知识以用户指令、任务描述和上下文文档的形式出现</strong>。利用 LLM，我们为每个生成的训练表格创建丰富的描述。我们通过多种方式实现描述的相关性：让 LLM 访问 SCM、访问更大的数据样本，或在训练和测试数据之间人为引入标注偏移。在所有这些情况下，<strong>描述文本包含仅凭表格无法获得的信息</strong>，从而训练 Kumo-Labs TLP 模型结合两种信息源。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们在超过 <strong>100 万个生成示例</strong>上训练模型 <strong>10,000 步</strong>，训练数据将随代码一起发布。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">性能评估</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们将 Kumo-Labs TLP 与其组件 TFM 和 LLM 在 <strong>31 个数据集</strong>上进行对比评估，这些数据集来自流行的表格基准测试 <strong>TabArena、BeyondArena 和 STRABLE</strong>，设计用于最多 8 个类别的分类，支持最多 <strong>8192 行上下文</strong>。对于每个表格，我们以 Agent 方式创建提示，提供基于基准测试已发表来源的文本描述。提示经过工程优化，以最小化在未参与实验的留出验证集上的预测误差。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>二分类结果：</strong> 在低上下文行数下——即少量已标注行时——Kumo-Labs TLP 在 AUROC（越高越好）上优于 TFM 和 LLM 两者，展示了文本知识&quot;替代&quot;缺失标注样本的能力。具体而言，<strong>TFM 需要 64-256 行上下文才能达到 TLP 仅用 2 行的性能</strong>。总体而言，在低上下文规模下，TLP 相比 TFM 的 AUROC 提升高达 <strong>22%</strong>，相比 LLM 提升 <strong>12%</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在高上下文规模下，LLM 因上下文耗尽而性能严重下降，远低于 TFM——这正是<strong>表格基础模型大放异彩之处</strong>。Kumo-Labs TLP 保持领先或与组件 TFM 持平，随着行数增加差距缩小。我们推测在高上下文规模下，这些基准数据集中的统计模式已经包含了我们工程化提示所涵盖的所有信息。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>多分类结果：</strong> 在多分类数据集上，我们测量负对数似然（越低越好）。这里呈现类似的故事，不同之处在于 <strong>LLM 性能在每个上下文规模下都低于 TFM</strong>；尽管如此，Kumo-Labs TLP 相比两者都保持显著优势，随上下文增加与 TFM 的差距缩小。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>推理运行时对比：</strong> TFM 的运行时是严格下界，因为它是 Kumo-Labs TLP 架构的一个子集。在少量行数时，LLM 的前向传播主导推理运行时成本；但由于 Kumo-Labs TLP 的提示长度不随行数增加，它大致保持恒定，直到在更高上下文规模下接近 TFM 的推理运行时。在 LLM 仍可运行的最大上下文规模下，<strong>Kumo-Labs TLP 展示了 15 倍更快的推理速度</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">局限性</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Kumo-Labs TLP <strong>仅针对分类任务训练</strong>，最多支持 <strong>10 个目标类别</strong>。</li><li style="margin:5px 0;line-height:1.7;">为了让模型在预测任务上表现良好，<strong>必须提供表格和列的文本描述</strong>。</li><li style="margin:5px 0;line-height:1.7;">在训练和主要结果中，Kumo-Labs TLP 在表格上下文行中看到每个类别至少 1 个示例；论文中展示了一个关于未见类别预测的案例研究，表明该架构在未来研究中具有潜力。</li><li style="margin:5px 0;line-height:1.7;">与表格相伴的文本受到底层 LLM 相同的上下文限制——对于 Nemotron 3 Nano，即 <strong>262K token</strong>。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">快速开始</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Kumo-Labs TLP 通过 NVIDIA 最近发布的 GPU 原生库 <strong>structured-data-models</strong> 运行。该库在首次使用时从 Hub 下载权重，并提供预处理、提示构建、模型推理以及基准测试代码和论文中测量的描述。以下代码展示了模型在经典鸢尾花数据集上的运行：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import sdm # structured-data-models
-
-table = sdm.TableTensor.from_pandas(
-    df=df, # iris dataset with species in a &#x27;target&#x27; column.
-    stypes=sdm.infer_stypes(df, overrides={&quot;target&quot;: &quot;categorical&quot;}),
-    device=device,
-)
-model = sdm.models.kumo.KumoLabsTLP(device=device)
-
-probs = model(
-    x_context=table[:15].drop_columns(&quot;target&quot;),
-    y_context=table[:15, &quot;target&quot;],
-    x_query=table[15:47].drop_columns(&quot;target&quot;),
-    description=&quot;Flower measurements of iris plants&quot;,
-    column_descriptions={
-        &quot;sepal length (cm)&quot;: &quot;Length of the sepal in centimeters&quot;,
-        &quot;sepal width (cm)&quot;: &quot;Width of the sepal in centimeters&quot;,
-        &quot;petal length (cm)&quot;: &quot;Length of the petal in centimeters&quot;,
-        &quot;petal width (cm)&quot;: &quot;Width of the petal in centimeters&quot;,
-        &quot;target&quot;: &quot;Iris species&quot;,
-    }
-)</code></pre>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">致谢</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">这项工作是与斯坦福 InfoLab 的 <strong>Vignesh Kothapalli</strong> 和 <strong>Rishabh Ranjan</strong> 合作完成的。感谢他们的贡献。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：NVIDIA Kumo-Labs Tabular Language Prediction Model Brings Tabular In-Context Learning to LLMs · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/nvidia/nvidia-kumo-labs-tabular-language-prediction-model">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
     <title>[70分] Ash：8 GB Jetson 驱动真实机械臂，纯仿真数据习得操作技能</title>
