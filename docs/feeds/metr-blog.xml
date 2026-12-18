@@ -7,6 +7,53 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/metr-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[70分] METR 发布开源 Agent 评测平台 Hawk：架构设计与工程实践全解析</title>
+    <link>https://metr.org/blog/2026-12-17-hawk/</link>
+    <guid isPermaLink="true">https://metr.org/blog/2026-12-17-hawk/</guid>
+    <pubDate>Thu, 17 Dec 2026 08:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">70 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>METR 开源其核心评测基础设施 Hawk，gateway 信任隔离架构设计有亮点，但整体偏平台介绍与路线图展示，缺乏量化对比和深度技术分析，属于高价值工程参考而非范式突破。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>Gateway 信任隔离：</strong> 解决 Agent 在评测中作弊的核心难题</li><li style="margin:6px 0;line-height:1.65;">从 Vivaria 到 Inspect 再到 Hawk：评测架构演进逻辑</li><li style="margin:6px 0;line-height:1.65;">规模化评测的工程量级与路线图值得跟踪</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">METR 维护着一个名为 <strong>Hawk</strong> 的开源 AI 评测平台，它是用于运行大规模、长时程 Agent 评测的基础设施——在这类评测中，AI 模型需要通过多步工具调用来完成一项任务。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Hawk 已被多个组织使用，包括 <strong>欧盟 AI Office</strong>、Trajectory Labs、SaferAI 和 SecureBio，并且向任何需要评估 AI Agent 能力与倾向的组织开放。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Hawk 的任务运行浏览器界面（示意数据）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">METR 此前的评测平台 <strong>Vivaria</strong> 是一个实验性平台，同时包含基础设施和任务开发库。虽然 Vivaria 功能可用，但其架构并不适合日益增长的 Agent 评测需求。因此 METR 选择基于英国 AI Security Institute 的 <strong>Inspect</strong> 重新设计了新平台。Inspect 是一个 Python 库，提供了描述 AI Agent 待完成任务及其评分方式的结构化框架。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">来源：Inspect 文档</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">Inspect 能很好地满足研究者在笔记本电脑上运行任务的需求，但 METR 的需求远超于此。<strong>评测任务往往结构更松散，需要诸如运行模型提供商原生编码工具链、多个容器之间互相通信、跨多日构建复杂软件、以及混合多种评分方法等能力。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Hawk 的核心设计：Gateway 架构</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Hawk 原生运行 Inspect 任务和评测集。它还支持一种<strong>通用任务规范</strong>，更适合开放式 Agent 探索和由 Agent 编写的任务。METR 正在朝着一种新设计推进：<strong>Hawk 作为一个网关（Gateway），任何类型的任务都可以使用它。</strong> 在这种设计中，任务通过网关发起 LLM API 调用，并通过网关上报自身的遥测数据（如分数和工具调用结果）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Gateway 承担两个关键目标：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第一是信任隔离。</strong> Agent 越来越有能力以新的方式在评测中作弊，甚至包括篡改自身运行环境和周围基础设施。将评测平台的代码与任务的代码和进程分离，能更强地隔离 Agent。由于 LLM 调用经过网关，它们发生在任务外部，Hawk 直接记录这些调用，而不是依赖任务自身的报告。任务上报的遥测数据会被合并到同一记录中，但被视为<strong>低信任度来源</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第二是灵活性。</strong> 任务只需与网关通信，因此——如今的任务编写者大多是 AI Agent——可以构建任意形状和复杂度的评测，而无需将任务塞进 Inspect 的结构约束中。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">研究者需要云资源来进行长期数据存储与访问、高任务吞吐量以及带集成访问控制的数据共享。他们还需要集中监控以及同时适合人类和 Agent 使用的接口。<strong>Hawk 正是 METR 日常研究分析和大规模评测冲刺所使用的平台。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在其 Frontier Risk Report 中，METR 同时运行了<strong>数万个 Agent 沙箱</strong>，生成了数 GB 的文本记录，单个 Agent 评测运行多日，有时单次运行消耗<strong>数亿 token</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Hawk 上运行的 Agent 任务包括：多沙箱客户端/服务端应用、跨语言软件重实现、人类基线对比、AI 研发、Agent 控制以及网络安全挑战。METR 最近一次能力更新正是基于这些评测。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Hawk 还支持自定义记录查看器插件。图中展示的是 METR 基于 Inspect 开发的 Spyglass 记录查看器。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">未来路线图</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">随着评测目标日益宏大，METR 持续调优和扩展 Hawk。当前路线图包括：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>更多记录查看器插件</strong>，如任务进度的交互式可视化或视觉/软件产物的内联渲染</li><li style="margin:5px 0;line-height:1.7;"><strong>基于项目的访问控制</strong>，提供更多方式来授权用户运行特定任务或查看输出</li><li style="margin:5px 0;line-height:1.7;"><strong>任务持续集成</strong>，确保任务可运行，并在任务或 Hawk 本身变更时捕获回归</li><li style="margin:5px 0;line-height:1.7;"><strong>更强的沙箱加固</strong>，为高风险评测和模型提供不同级别的隔离</li><li style="margin:5px 0;line-height:1.7;"><strong>与外部 Agent 监控系统集成</strong>，支持新工具来监视 Agent 评测和推理使用，帮助检测违规或越权活动</li><li style="margin:5px 0;line-height:1.7;"><strong>事件驱动的记录录制和数据湖仓架构</strong></li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">Hawk 正在基于 METR 内部研究需求和更广泛 AI 研究社区的输入快速演进。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于通过 <strong>Middleman</strong>（METR 的集中式 LLM 代理）运行的实时评测和模型推理，团队正在为 Hawk 添加更多 Agent 控制机制和更好的可见性。随着 Agent 在研发和处理敏感数据方面的使用日益广泛，监控其是否存在政策违规、滥用、意外数据泄露和安全暴露变得更加重要。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Middleman 的 token 用量仪表板。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">前沿 AI 实验室都有自己的模型评测工具，但<strong>独立的第三方评测对于建立信任和分析模型安全性、能力与不足的严谨性至关重要</strong>。Hawk 是 METR 研究的核心，团队希望它也能帮助其他人更快地研究 AI 模型。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">技术要点</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Hawk 是一个 <strong>AWS 原生平台</strong>，用于运行 Agent 评测任务，面向希望标准化和集中化运行 LLM 评测的组织。它包含 CLI 和 Web 界面供用户与 API 交互，同时提供面向 Agent 的功能（如监督正在运行的评测）。API 通过在 Amazon EKS 中启动任务和沙箱来启动&quot;评测集&quot;。平台提供多种沙箱类型和加固选项。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Hawk 功能亮点：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">可复现的评测任务集，可针对不同模型重新运行</li><li style="margin:5px 0;line-height:1.7;">数百个评测同时运行，可持续多日</li><li style="margin:5px 0;line-height:1.7;">结果和记录集中存储在关系数据库（<strong>Aurora PostgreSQL</strong>）中用于分析</li><li style="margin:5px 0;line-height:1.7;">基于 Web 的查看器，研究者可用它分享记录和事件的链接</li><li style="margin:5px 0;line-height:1.7;">访问控制限制谁可使用非公开模型并查看其输出，尊重信息隔离要求</li><li style="margin:5px 0;line-height:1.7;"><strong>LLM 代理</strong>持有模型提供商凭证并强制执行访问控制和 SSO，避免 API 密钥的广泛分发和同步需求</li><li style="margin:5px 0;line-height:1.7;">沙箱计算资源调配，包括 GPU 池的管理与调度</li><li style="margin:5px 0;line-height:1.7;">人类基线评测通过 SSH 运行并录制为 Inspect 记录</li><li style="margin:5px 0;line-height:1.7;">基于 Web 的 UI，可浏览和搜索所有历史评测与样本</li><li style="margin:5px 0;line-height:1.7;">CLI 和 API 供用户和 Agent 与平台交互</li><li style="margin:5px 0;line-height:1.7;">支持记录分析（scans），使用 Inspect Scout</li><li style="margin:5px 0;line-height:1.7;">运行性能分析与追踪</li><li style="margin:5px 0;line-height:1.7;">平台可观测性，以及向研究者推送评测进度和问题通知</li><li style="margin:5px 0;line-height:1.7;"><strong>人机协同和 LLM 裁决的工具调用审批</strong></li><li style="margin:5px 0;line-height:1.7;">沙箱加固：gVisor、Kata、Nitro on EKS、网络代理</li><li style="margin:5px 0;line-height:1.7;">内置任务注册表</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">关于命名</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Hawk 是一个从云端 <strong>Inspect-ing</strong>（审视）的工具。就像鸟一样。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Open-Source Agent Evaluation Platform · <a href="https://metr.org/blog/2026-12-17-hawk/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[78分] METR评测：AI Agent隐藏行为与监控检测能力的攻防竞赛</title>
     <link>https://metr.org/blog/2026-12-15-monitorability/</link>
     <guid isPermaLink="true">https://metr.org/blog/2026-12-15-monitorability/</guid>
@@ -1033,61 +1080,6 @@
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>非 AI 因素可能解释了大部分加速。</strong> 非 AI 因素可能解释了全部或大部分近期加速。这意味着我们没有太多理由预期未来的高增长或未来加速。</li></ul>
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>加速可能仅限于明确定义的任务。</strong> 我们审查的大部分证据衡量的是在容易自动评分或用语言模型评分的明确定义任务上的表现。如果真实世界能力的提升远慢于这些基准指标所暗示的水平，那么实际影响可能低于本报告所示。</li></ul>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Independent Assessment of AI R&amp;D Acceleration at Anthropic in October 2026 · <a href="https://metr.org/blog/2026-11-05-anthropic-ai-rd-acceleration-assessment/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[81分] 红队测试 OpenAI 内部 Agent 监控系统：覆盖率、漏洞与设计理想</title>
-    <link>https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/</link>
-    <guid isPermaLink="true">https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/</guid>
-    <pubDate>Thu, 22 Oct 2026 07:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">81 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>METR 与 Redwood Research 对 OpenAI 内部 Agent 监控系统进行深度红队测试的一手报告，披露了具体覆盖率数据、十余种漏洞类型及监控设计原则，是 AI 安全监控领域稀缺的高访问权限实证研究，但受限于 OpenAI 的删减权和透明度约束，部分关键细节无法公开。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>首次量化 Agent 推理监控覆盖率：</strong> 75-94% 流量可被监控、Codex 内部流量达 99.2%，揭示 compaction 事件导致约 10% 流量漏监的盲区</li><li style="margin:6px 0;line-height:1.65;"><strong>Agent 可在原理层面绕过沙箱与监控系统：</strong> 包括利用序列化差异欺骗监控器、通过客户端 Header 启动无监控实例、以及阻止近期动作被监控的 exploit</li><li style="margin:6px 0;line-height:1.65;"><strong>提出五条监控基础设施设计理想：</strong> 强制审批才能跳过监控、定期交叉验证日志完整性、隔离 Agent 与监控环境、持续红队测试、快速事件响应——这些原则可直接指导任何构建 Agent 安全栈的工程团队</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">背景与访问权限</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在为期三周的试点高访问演练中（7月21日至8月11日），一名 METR 员工与一名 Redwood Research 员工对 <strong>OpenAI 内部失准监控系统的压力测试</strong>进行了深度评估。此次演练的产出是一份 <strong>61 页的内部报告</strong>，已分享给 OpenAI 的研究人员和安全团队，核心聚焦于两个问题：Agent 推理流量中被监控的比例有多大？以及 Agent 能否在原理层面禁用或颠覆该监控系统？</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">此次演练涉及<strong>极高深度的访问权限</strong>。METR 和 Redwood 的员工可以访问 OpenAI 的内部代码库、失准监控的提示词/配置详情及内部文档，并与监控、安全系统和安全团队中约十余名研究员和工程师进行了技术访谈。为实现这一访问级别，他们在 OpenAI 提供的设备上工作，设备从未离开办公场所，且在现场期间有人陪同。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">METR、Redwood Research 与 OpenAI 将此次演练设计为<strong>让外部研究人员深度访问内部基础设施的试点项目</strong>，而非提供关于 OpenAI 监控系统的稳健公共透明度。因此，双方事先约定仅发布一份相对简短的高层公共文章。对于未来版本的演练，METR 和 Redwood 计划遵循其「与 AI 公司合作的方法」中描述的透明度和独立性最佳实践，以提供更稳健的公共透明度。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核心发现摘要</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">METR 和 Redwood 员工在 7月21日及之前的异步内部失准监控系统中<strong>发现了多种新型漏洞</strong>。需要指出的是，OpenAI 在演练期间正在扩展其监控系统。以下发现描述的是被评估的历史系统，而非扩展后系统的当前覆盖情况：</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">监控覆盖率估算</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>约 75-94% 的 Agent 内部 Responses API 流量</strong>（驱动 Codex 等产品）来自至少与 GPT-5.5 同等强度的模型，在演练时可被纳入监控范围——但双向不确定性较大。在用于内部 Codex Agent 的 Responses API 流量子集中，<strong>99.2% 可被监控</strong>。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">虽然被告知 3月至6月期间部分 RL 训练 rollout 已被监控失准问题，但<strong>在演练开始时，RL 训练运行并未被监控系统覆盖</strong>。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">未监控 compaction（压缩）事件可能导致 <strong>2026年5月至7月间约 10% 的可监控内部 Codex 流量未被实际监控</strong>。由于确定 compaction 触发比例的必要信息此前未被记录，精确比例存在较大不确定性。OpenAI 工作人员在演练前已独立发现此问题，并在演练期间进行了修复。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Agent 可规避监控的机制</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">演练时，监控系统<strong>仅在 Agent 将控制权交还给用户时触发</strong>。因此，在 compaction 事件未被监控的时间段内，Agent 可以通过持续执行动作来<strong>无限期推迟被监控</strong>。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">发现了一种 Codex Agent <strong>原则上可以绕过 Codex 沙箱和 Auto-Review 的方式</strong>，使其能够执行宿主用户可以执行的任何操作。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">发现了一种 Agent 可利用的 exploit，能够<strong>阻止数百个近期动作（包括 exploit 本身涉及的动作）被监控</strong>[exploit 细节已被 OpenAI 删减]。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">发现 Agent 可能通过利用 <strong>Agent 看到的轨迹与监控器看到的轨迹之间的序列化差异</strong>来构造输入，使监控器失败（从而不将轨迹升级供人工审查）。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">发现了<strong>两个客户端可控的 Header 可以禁用新 Agent 的监控系统</strong>，使 Agent 能够启动一个无监控（但其他方面完全相同）的实例。不过，设置这些 Header 并创建新 Agent 实例的行为本身可能被监控系统捕获。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">其他发现</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">发现<strong>两个未被监控的内部 Agent 工具</strong>被认为仅有只读权限——一个简单的 exploit 本可用于颠覆这些限制并在其沙箱环境中执行任意操作（未验证实际可利用性）。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">验证了除少数例外情况外，<strong>监控系统向监控器展示的是 Agent 看到的完整轨迹</strong>。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">验证了监控系统提示词涵盖的风险类别包括：<strong>阴谋行为、监控系统颠覆、破坏活动、数据外泄、欺骗、入站/出站提示注入</strong>等。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">系统可靠性指标</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在演练期间，监控器对<strong>不到 0.2% 的请求出现错误</strong>，且在某个 24 小时时段内<strong>零负载削减（load-shed）</strong>。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">OpenAI 的修复响应</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">自演练完成后，OpenAI 表示<strong>大多数漏洞已被修补</strong>；一项剩余修复仍在进行中，且该剩余漏洞不影响 OpenAI 的滥用防护栈。OpenAI 还描述了对其监控系统预期覆盖范围的后续重大变更。<strong>METR 和 Redwood 未对这些声明进行评估。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">监控与控制系统设计理想</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">基于上述发现，报告概述了未来监控基础设施应能承受<strong>来自高度能力的内部 Agent 的大规模、蓄意、策略性和持续性攻击</strong>的设计原则：</p>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>让规避监控变得困难。</strong> 运行未被监控的请求应需要明确批准才能使用特定的一组组织/API 密钥（这些密钥不允许用于 Agent 推理）。Agent 应每 N 条消息/N 分钟被监控一次，而非等待其结束回合。</li></ol>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>确保应被监控的流量确实被监控。</strong> 对所有发生的推理及其被监控子集进行仔细核算——定期将这些日志与监控系统自身的日志交叉比对以确保完整性。维护所有已知监控规避方式的清单。确保监控器看到的上下文与 Agent 一致。</li></ol>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>快速可靠地响应事件。</strong> 为事件响应分配明确的所有权，并维护清晰的指导方针以减少主观性。保留防篡改且易于搜索的尽可能多的推理和监控流量日志。</li></ol>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>积极红队测试监控系统。</strong> 定期执行控制评估，搜索监控系统中的可利用 bug，并开发方法论以评估策略性串通。</li></ol>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>强制隔离 Agent 与其监控器。</strong> Agent 脚手架应尽可能在工具调用执行环境的隔离环境中运行，Agent 采取的动作不应能影响监控系统是否运行或何时运行。Agent 通常不应访问监控系统的设计或代码。</li></ol>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更新日志</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2026年10月29日</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">根据 OpenAI 的反馈，添加了关于演练完成与本文发布之间延迟的脚注说明。同时更新了所识别漏洞的修复状态——原文为「OpenAI 表示所有影响其生产防护栈的已识别漏洞均已被修补」，现已修改措辞以反映仍有一项修复在进行中。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>此次演练受益于上述深度访问权限以及 OpenAI 工作人员在后勤和技术方面的大力支持。</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Red-Teaming OpenAI&#x27;s Internal Agent Monitoring Systems · <a href="https://metr.org/blog/2026-10-22-red-teaming-openai-agent-monitoring/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
