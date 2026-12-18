@@ -7,6 +7,144 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/anthropic-research.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[80分] FlashProve 最新进展：架构隐藏、安全护栏证明与推理吞吐量提升30倍</title>
+    <link>https://www.anthropic.com/research/progress-on-flashprove</link>
+    <guid isPermaLink="true">https://www.anthropic.com/research/progress-on-flashprove</guid>
+    <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">80 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Anthropic 联合 EPFL/MIT/StarkWare 的 zkSNARK 推理证明系统重磅更新，首次实现架构隐藏与安全防护证明，吞吐提升30倍至3680 tok/s/GPU，虽仍处研究原型阶段但离实用化又近一大步，对 AI 可信部署具有范式级意义。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>架构隐藏：</strong> 从权重保密到结构保密的跨越——FlashCard DSL 定义模型类（指数级大小），承诺与证明仅暴露类的成员身份而不暴露具体选择，已验证 Llama 4 Maverick 与 Nemotron 3 Super 两类截然不同的架构可被同时隐藏</li><li style="margin:6px 0;line-height:1.65;"><strong>原生推理与证明推理的偏差量化：</strong> 10-bit 权重将第99.5百分位偏差从0.64降至0.22，接近 vLLM 自身非确定性基线0.19；bf16 变体虽慢4.3倍但在尾部指标上并无额外优势，其价值在于无需评估中间量化模型的忠实度</li><li style="margin:6px 0;line-height:1.65;"><strong>重计算服务器架构的工程启示：</strong> 将推理与证明解耦至独立节点，推理服务无需修改即可运行优化引擎，证明在关键路径之外完成；但实际聊天场景开销仍为 vLLM 的6-16倍，长 Agent 会话更达160-190倍，距离生产部署仍有数量级差距</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">FlashProve 最新进展：新功能与效率提升</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">发布日期：2026年12月17日</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">作者：Alex Allain (Anthropic), Alessandro Chiesa (EPFL, StarkWare), Miranda Christ (MIT, RESI), Rahul Dalal (Anthropic), Giacomo Fenzi (EPFL), Ben Mayer (Anthropic Fellows Program, MIT), Roy Rinberg (Anthropic), Guy Weissenberg (EPFL)</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">作者按字母顺序排列。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">当你从 AI 模型获得回复时，你希望确信该回复确实是由你所期望的模型生成的。<strong>FlashProve</strong>——我们于十一月发布的开源研究原型——允许服务提供商附加一个密码学证明，证实其回复与其事先承诺的模型一致，同时不泄露关于权重的任何信息。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天，我们发布 FlashProve 的更新版本，使这些证明更接近实际应用场景。密码学证明可以帮助检测被入侵的服务器（该服务器可能篡改 token 或替换模型），并限制通过回复外泄的数据量。它们还可以帮助服务提供商证明其正在运行特定模型，从而有助于验证 AI 开发的节奏。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些证明通常需要高昂的计算代价。要被广泛使用，它们必须足够廉价，能在真实工作负载上运行，同时不牺牲使其具有价值的核心属性：<strong>可靠性</strong>（虚假声明不可能通过验证，除非概率可忽略不计）、<strong>零知识性</strong>（证明不泄露秘密，例如模型权重）和<strong>简洁性</strong>（证明短小且验证快速）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本次 FlashProve 发布包含使此类证明更实用、更私密的更新，具体包括：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>架构隐藏。</strong> 模型的架构通常与其权重一样受到严密保护。在上一版 FlashProve 中，模型架构被假设为公开信息。在本次发布中，我们使用一种方法来模糊架构：提供商仅发布一类架构（用领域特定语言编写），承诺和证明被设计为隐藏其使用的是该类中的哪个具体模型。该语言组合了注意力、混合专家（MoE）和状态空间层等常见模块。作为概念验证，我们成功隐藏了两个截然不同的模型：<strong>Llama 4 Maverick</strong> 和 <strong>NVIDIA Nemotron 3 Super</strong>。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>安全防护证明。</strong> 同一领域特定语言还允许指定推理计算上的安全防护约束，让提供商证明安全防护已在请求和回复上运行。提供商同时承诺模型规范和安全防护规范，然后证明推理计算的结果以及安全防护对请求和回复的处理结果。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们还提升了 FlashProve 的效率，使其更接近原生推理，并加强了可执行验证器的形式化保证：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>效率提升。</strong> 证明吞吐量比上一版本高出多达30倍：在1k token 请求上，每张 H100 可达 <strong>3,680 tokens/sec</strong>（架构隐藏模式下为2,900 tokens/sec），而此前仅为110 tokens/sec。尽管使用了更精确的模型版本（10位和12位整数而非4位），我们仍实现了这一加速。我们估计开销为 vLLM prefill 成本的3-5倍（架构隐藏模式为4-7倍）。验证在单个 CPU 核心上仅需0.3-0.6秒（1k tokens）。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>更长的上下文窗口。</strong> 上一版 FlashProve 仅能证明约1k token 的请求。本次发布可在短上下文模式下证明最多8k token 的请求，或在长上下文模式下证明最多<strong>256k token</strong>。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>迈向浮点计算。</strong> 上一版本证明的是4位整数版本的模型。本版本可以对 bf16（16位浮点格式）的原始权重进行承诺。bf16 版本是研究概念验证：我们使用自定义的浮点计算舍入规则，而非复现 GPU 的算术运算（因此仍存在微小差异）。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>形式化验证的快速验证器。</strong> 除形式化验证的 Lean 可执行验证器外，我们还提供了一个用 Rust 编写的快速验证器。借助 Aeneas，我们从形式上证明其核心逻辑仅接受 Lean 验证器所接受的内容（周围代码和底层速度优化经过测试但不携带此保证）。Rust 验证器还可编译为 WebAssembly 在浏览器中运行。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">在本文中，我们概述此次发布的内容，报告其性能和特性，并介绍底层技术。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>关于密码学的说明：</strong> 本次 FlashProve 发布与上一版本一样，仅依赖一种广泛使用的哈希函数（BLAKE2b），将其建模为随机预言机。该设计具有可信的后量子安全性，避免了&quot;结构化&quot;假设如整数分解、离散对数和格问题。设计仅将哈希函数作为&quot;黑箱&quot;使用，因此替换为其他哈希函数无需重新设计协议。协议本身仍为研究原型，尚未经过独立安全审计。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">1. 系统概览</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本次 FlashProve 发布引入了大幅效率改进和新功能（架构隐藏、安全防护），使可证明推理更接近实际使用。我们在此回顾系统的设置和保证。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">设置</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">FlashProve 是一个用于推理计算的 <strong>commit-and-prove zkSNARK</strong>（零知识简洁非交互式知识论证）。它针对 prefill 阶段——即模型在单次并行前向传播中处理已知 token 序列的阶段。相比之下，在 decode 阶段，token 逐个生成，每个 token 都需要以其所有前驱为条件的独立前向传播。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">使用 FlashProve 的一种方式是将之作为<strong>重计算服务器</strong>。在此设置中（图1）：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">模型提供商一次性承诺其模型的密钥权重。</li><li style="margin:5px 0;line-height:1.7;">模型提供商的推理服务器照常生成回复。</li><li style="margin:5px 0;line-height:1.7;">由同一模型提供商运行的重计算服务器对每批提示和回复重新运行承诺的模型，并使用 FlashProve 的证明器生成证明。</li><li style="margin:5px 0;line-height:1.7;">客户端运行 FlashProve 的验证器来验证证明。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">这种方法有两个优势。<strong>第一</strong>，生成（decode）每次产生一个 token，而重计算（prefill）在单次传播中处理整个提示和完整回复，吞吐量远高于逐 token 生成。<strong>第二</strong>，它将服务与证明分离：推理服务器无需修改，可以运行优化引擎并直接回复，无需等待证明。重计算服务器随后运行 FlashProve 证明器，处于关键路径之外。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>零知识推理证明的重计算服务器架构。</strong> 推理服务器照常回复客户端请求。独立地，重计算服务器获取每个提示和回复，并在其上重新运行承诺的模型。然后发布一个界限（表明回复与重算结果之间的偏差），以及一个零知识证明证实该界限成立。客户端验证证明，确认推理服务器与重计算服务器之间的偏差在可接受范围内。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">保证</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">密码学证明表明回复在整体上与诚实服务器可能发送的内容一致；它<strong>不保证逐 token 匹配</strong>。然而在实践中，一旦采样种子固定，诚实回复几乎没有差异空间。在早期实验中，运行相同模型的服务器和验证器在超过98%的位置上选择了相同的 token。当它们不同时，通常只有两三个合理的替代选项。我们使用一个估计器来衡量这种合理性——在我们的案例中是<strong>偏离参考散度（DiFR）分数</strong>（第3节）。在此设置下，密码学证明保证该分数的界限是正确的，但分数本身并非完美度量（例如，诚实回复可能得分较差，而操纵后的回复可能得分较好）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">即便如此，这种较弱的保证在两个方面仍然有用：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>限制数据外泄。</strong> 被入侵的推理服务器可能在 token 选择中隐藏数据（例如模型权重）。如果只有部分回复通过验证，服务器最多能在不被标记的情况下传递通过验证回复数量的对数（以比特计）。先前工作利用这一思想来限制通过重计算的外泄；然而这需要信任重计算服务器。FlashProve 转而使用密码学证明来建立其中大部分信任。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>帮助检测是否使用了不同模型。</strong> 单个证明不能被作为所用模型的保证。置信度需要跨多个 token 和多种提示的证明，因为行为不同的模型往往会偏离承诺的模型。这是所服务模型表现如承诺模型般的统计证据。然而接近的变体仍可能通过：在测试中，我们使用4位版本的模型生成回复并对照承诺的10位版本验证；在英文文本上它们通常通过（而来自完全不同模型的回复几乎从不会通过）。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2. 性能</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">相比上一版本，我们获得了大幅性能提升。我们通过多种协议变体添加了新功能，每种针对不同的使用场景。下面描述这些变体及其性能特征。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">协议变体</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本次发布包含三种主要协议变体，它们在数据格式和是否隐藏架构方面有所不同。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>快速变体。</strong> 提供商承诺量化为10位整数的模型权重。架构是公开的，部分权重的摘要统计量也是公开的（足以对模型进行指纹识别）。此变体优先考虑性能，代价是分享关于模型的信息；因此它更适合用于证明开源模型的推理——在这些场景中权重保密性不那么关键。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>架构隐藏变体。</strong> 提供商承诺量化为12位整数的权重。证明同时隐藏模型的架构和权重。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>bf16 变体（&quot;精确求和&quot;）。</strong> 提供商以 bf16（16位浮点格式）承诺权重，不进行量化，使用公开架构。在我们的原型中，我们对数字的舍入方式与 GPU 不同。这个概念验证使我们向可证明推理的浮点计算更近了一步。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们在第3节讨论量化的影响，在第4节讨论架构隐藏。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">效率</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">下表展示了 Llama 4 Maverick 的证明器速度（每 H100 每秒 token 数）、批大小（多少请求共享一个证明）、客户端一次性下载量和每个证明的下载量，以及验证器时间。我们使用此模型与上一版 FlashProve 进行比较；本版本支持广泛的模型类别（见第4节）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 变体 | 请求长度 | Tok/sec/H100 | 慢于 vLLM prefill 倍数 | 批大小 | 一次性下载 | 证明大小 | 验证时间 |<br/>|------|---------|-------------|---------------------|--------|-----------|---------|---------|<br/>| 上一版本 (4-bit) | 1k | 110 | 94-170x | 1 | 6.5 MB | 19 MB | 21 s |<br/>| 快速 (10-bit) | 1k | <strong>3,680</strong> | 3-5x | 344 | 6 MB | 23 MB | 0.3 s |<br/>| 快速 (10-bit) | 128k | 430 | 18-24x | 1 | 11 MB | 47 MB | 0.9 s |<br/>| 架构隐藏 (12-bit) | 1k | <strong>2,900</strong> | 4-7x | 288 | 7 MB | 24 MB | 0.3 s |<br/>| 架构隐藏 (12-bit) | 128k | 321 | 24-33x | 1 | 9 MB | 45 MB | 0.7 s |<br/>| bf16 | 1k | 852 | 12-22x | 104 | 15 MB | 24 MB | 0.6 s |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>各变体在 Llama 4 Maverick 上的性能基准，与上一版 FlashProve 对比。</em></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">上下文窗口</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">上一版本证明约1k token 的请求。更长的请求证明成本更高，因为注意力将每个 token 与其前面的所有 token 进行比较。我们现在支持两种模式：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>短模式（最多8k token）：</strong> 每个请求适合在一张 GPU 上运行，多个请求共享一个证明。所有变体都支持此模式。</li><li style="margin:5px 0;line-height:1.7;"><strong>长模式（最多256k token）：</strong> 每个请求分布在多张 GPU 上，一个证明容纳约128k token。快速变体可达256k，架构隐藏和 bf16 变体可达128k。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">图2展示了按请求长度的证明速度，图3展示了相对于 vLLM prefill 的减速比。快速变体从1k时的3,680 tokens/sec 降至256k时的247 tokens/sec——这仍然比上一版本在1k时更快。bf16 变体在切换到长模式时加速（从374升至534 tokens/sec），因为其长模式避免了对每个注意力分数进行承诺。这些 bf16 长模式速度是最佳情况：在长的多轮聊天中，证明器通常回退到一种慢得多的方法。验证器可以看到回退发生了，这会泄露关于权重和批次中文本的至多一个比特信息。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些数字相对乐观。<strong>真实流量成本更高</strong>，因为请求需要填充（padding），且聊天历史在每轮都要重新证明。在合成负载上，快速变体在多轮聊天中耗时为 vLLM 服务时间的6-16倍，在长 Agent 会话中更达<strong>160-190倍</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">证明通常随请求变长而减速。图中所示每个数据点都比上一版本在1k token时更快。bf16 长模式在某次运行中超过一半的测试批次在128k时发生了回退。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>产生证明的成本（相对于运行模型本身）。</strong> 使用整数权重时，最短请求的证明耗时为 prefill 的数倍，且开销随上下文长度增长。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">与上一版本的比较</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">此前，我们在单张 H100 上运行证明器而非八张，且每个请求生成一个证明而非每批共享。所证明的陈述不同——即提示后的下一个 token 是模型的贪心选择（存在 DiFR 选项但仅适用于贪心回复）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们现在从 vLLM 获取完整回复（贪心或从预先固定的种子采样），并证明其 DiFR 分数的界限，这比精确匹配更弱（第3节）。我们此前报告的开销为 vLLM 的70-95倍（分别对应低负载和高负载）；此后我们发现了一个更快的高负载 vLLM 配置（流水线并行而非张量并行），相对于该配置高负载数字从95升至约170。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">3. 原生推理 vs. 证明推理</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的上一版本——与先前许多零知识推理证明工作（zkLLM、zkGPT）一样——仅证明整数量化模型，而生产中的模型通常以浮点数运行。这一差异是更广泛区分的一部分：<strong>原生推理</strong>（提供商推理引擎如 vLLM 生成回复时执行的计算）与<strong>证明推理</strong>（证明所认证的计算）。理想情况下两者应一致，但它们因浮点与整数表示的差异以及 GPU 算术中的微妙非确定性而不同。下面讨论这一差距如何在我们的证明系统变体中体现，以及为何由此产生的保证是有意义的。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">推理中的非确定性</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">对同一请求运行同一模型两次可能产生略有不同的 logits。<strong>浮点加法和乘法不满足结合律</strong>，因此矩阵乘积的结果取决于运算顺序。这个顺序不是固定的——它随 GPU 类型、GPU 数量和批大小而变化。由此产生的差异很小，但可能被模型中的离散决策放大。例如，在混合专家（MoE）层中，最后一位的差异可能将 token 路由到不同的专家。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">第二个差异来源是：服务器逐 token 生成回复（decode），而证明是关于对提示及其回复的单次传播（prefill）。默认情况下，引擎在这两种情况下不执行相同的操作序列。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">某些非确定性来源可以通过足够的工程努力消除。近期工作报告了在小开销下实现比特级精确可复现性——前提是硬件和每个批次的组合已知。然而在整个行业中，推理通常仍是非确定性的。因此在本版本中，我们将某些非确定性视为原生推理固有的特性（我们使用未修改的 vLLM），并接受原生推理与证明推理之间的小偏差。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">选择证明哪种计算</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">由于某些偏差不可避免，我们在证明哪种计算上有一定自由度。这个选择取决于提供商承诺哪些权重以及如何定义对这些权重的算术运算。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在本次新版本中，两种整数变体分别将权重量化为10位和12位，并在整数上执行计算，缩放和舍入规则作为量化的一部分固定。然而量化可能改变模型的行为。<strong>温和的量化在实践中通常无害</strong>（4位模型仍然可靠；3位模型则不然），但一个模型可以被构建为在全精度下表现良好而在量化后恶意行为——即使量化到8位也是如此。在10位和12位下，典型响应与原生推理的偏差是轻微的（见图4）。我们不能排除在这些精度下被专门设计为异常行为的模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的 <strong>bf16 变体完全避免量化</strong>：提供商按发布原样承诺权重。虽然这避免了量化误差，但出现了另一个微妙问题。&quot;浮点推理&quot;不是单一明确定义的计算——其结果取决于运算顺序和中间结果在哪里舍入，不同引擎（和不同 GPU）做出不同选择。<strong>我们固定一条规则：</strong> 选择精确计算每个乘积之和（在实数上），然后将结果一次舍入到最近的 bf16 数（见第7节）。这条规则的结果不依赖于运算顺序，但它不是 GPU 遵循的规则——GPU 在每次运算后都进行舍入。我们认为这是可接受的，因为如上所述，原生推理无论如何都会偏离我们固定的任何规则。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">衡量偏差</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">证明系统允许的任何偏差都可能被攻击者利用，因此量化它很重要。为此，我们让 vLLM 以 bf16 生成回复，然后用每个变体（4位、10位、12位、我们的 bf16 规则）重新计算相同的 token。在每个位置，我们比较两个下一 token 分布并记录任何 token 概率的最大差异（<strong>L∞ 距离</strong>）。与 top-token 一致性不同，这个指标考虑了整个分布，误差不能相互抵消。我们仅使用此指标来比较变体；密码学证明约束的是一个相关量——DiFR 分数（下面定义）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们测量的偏差有两个来源，对应上述两个讨论：原生推理的非确定性，以及我们对权重和算术的选择。为区分它们，下图以灰色显示 vLLM 在第二台服务器上重新计算自身回复时输出的差异（仅捕捉第一个来源），彩色线条显示我们的变体（受两个来源影响）。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>新变体与原生推理的接近程度几乎与 vLLM 自身在第二台服务器上的接近程度相当（灰色线），且远优于上一版本。</strong></blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">两张图表明新变体比上一版本更接近原生推理。从4位到10位权重将偏差的第99.5百分位数从<strong>0.64降至0.22</strong>。剩余偏差与原生推理本身的非确定性相当——vLLM 在第二台服务器上重新计算自身回复在同一百分位给出<strong>0.19</strong>（长请求上为0.16，对比我们的0.19）。在此点上额外精度帮助不大，因为10位、12位和 bf16 变体落在几乎相同的位置（bf16 在尾部与10位整数持平，在典型 token 上比 float32 近9-24%——来自早期测试）。这些结果来自单一模型上的单次运行，某些文本类型（如代码）可能表现更差。此外灰色基线取决于部署方式——当单台服务器执行两个步骤时 vLLM 与自身的一致性更高。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">一般而言，更小的偏差意味着更高的证明成本。<strong>bf16 变体就是例证</strong>：它比快速变体慢约4.3倍，但在上述指标的尾部并不更接近原生推理。我们仍然将其包含在内作为研究概念验证，原因有二。<strong>第一</strong>，提供商按发布原样承诺权重，因此没有需要单独评估忠实度的中间量化模型。<strong>第二</strong>，任何精确匹配原生推理的证明（见下文）都将必须在浮点权重上运行并证明浮点舍入——此变体背后的技术同时做到了这两点。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">密码学证明的保证</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">由于原生推理与证明推理之间的偏差，我们不能要求证明表明回复逐 token 等于证明推理的输出。相反，<strong>证明建立回复 DiFR 分数的上界</strong>——这是对回复偏离证明推理选择程度的估计。粗略地说，对于回复的每个 token，我们考虑证明推理在该位置（给定提示和迄今的回复）会选择的 token 的 logit 与实际发送的 token 的 logit 之差。（对于采样回复，logits 包含从预先固定的种子派生的采样噪声。）分数是这些差异在回复上的总和，其中每个差异被限制在一个固定值。零界限意味着回复恰好是证明推理的输出，更大的界限允许回复相应地偏离。提供商从公开列表中声明一个界限，证明表明声明的界限成立，客户端然后将一组回复的平均分数与经验选择的阈值进行比较。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>证明确认回复接近承诺模型在证明推理下会产生的输出。然而攻击者仍可以微妙地引导输出，同时保持接近证明推理。</strong> 消除这种&quot;接近度差距&quot;将消除攻击者操纵输出的能力，但这项工作留待未来完成。同样，证明不告诉客户端所服务的模型是否被量化：在我们的测试中，同一模型的4位版本在英文文本上通常通过验证。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">迈向精确一致</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果原生推理是确定性的且证明推理逐比特匹配它，情况将发生质变。推理证明然后可以断言相等性——可以对 token 或计算中的任何其他值进行检查（例如通过比较模型内部状态的哈希 [Cankaya 2026, Arun et al. 2025]）。这对非 token 输出尤其相关，例如第5节讨论的安全防护探针——它们从模型的激活值计算分数。虽然数值噪声对 token 的影响现在已经得到相当好的理解，但其对此类值的影响尚不清楚，我们预计它们更为敏感。<strong>我们将精确一致留待未来工作。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">4. 架构隐藏</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">上一版 FlashProve 实现了<strong>权重隐藏</strong>：验证器不从证明中学习关于承诺权重的任何信息。我们没有试图隐藏模型架构——它是公开的。在实践中，闭源模型的架构几乎与权重本身一样受到严密保护，因为它揭示了关于模型如何开发的宝贵信息。这些信息可能允许竞争对手或恶意行为者以低于提供商（其必须通过高成本实验发现架构）的成本训练出性能相当的模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这对 AI 安全还有进一步影响。有了层大小，攻击者可以估计提供商在每个 token 上花费的计算量，为基于时序的侧信道权重外泄方法打开大门。出于这些原因，我们扩展了 FlashProve 以实现<strong>架构隐藏</strong>：证明被设计为保守架构秘密。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">一种架构隐藏的方法是证明如下形式的陈述：&quot;证明者已承诺一个 Python 程序，且该程序（在给定输入上运行时）输出声明的值。&quot;这将涉及关于&quot;通用电路&quot;的证明，大致遵循零知识虚拟机（zkVMs）的方法。此方法有很强的隐藏属性——承诺的程序可以是任何模型（或确实任何 Python 程序）。然而这将产生大量成本：由于证明者必须支持任意程序，它无法为我们预期在 LLM 中看到的计算结构进行优化。因此，我们追求一种略弱的隐藏属性——在一类可能的 LLM 架构内隐藏模型架构。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">初始设置固定一类架构。然后证明者可以对该类中选定的模型做出隐藏承诺。该类由模型可包含的层类型（如注意力、前馈网络、混合专家和状态空间）以及层数、宽度和注意力头及专家数量的上界来描述。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">承诺和证明隐藏模型的层和大小。<strong>仅看到承诺和证明的人应该无法判断它们是由该类中的哪个模型产生的。</strong> 我们仅为协议提供形式化证明（GPU 代码仍未经证明）；这些证明不覆盖回复本身、它们的分数、安全防护结果或时序——这些信息仍可被用来识别模型。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>架构隐藏的三步流程。</strong> 公开菜单列出模型可使用的构建模块和大小限制。提供商从此菜单组合其模型并做出承诺。承诺和证明被设计为表明模型来自菜单，同时不揭示具体做了哪些选择。（为简化起见，图中将回复显示为模型的精确输出。在实践中，证明表明回复接近承诺模型会产生的结果——见第3节。）</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">我们如何实现架构隐藏</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">架构类通过 <strong>FlashCard</strong> 指定——一种受 Python 启发的领域特定语言（DSL），模仿标准 ML 库。FlashCard 允许用户从一组支持的模块构建更大的模型。它支持像 Llama 4 Maverick 这样构建的 transformer 模型——每层由注意力后接前馈块或混合专家组成。它还支持像 NVIDIA Nemotron 3 Super 这样构建的混合模型——某些层使用状态空间（Mamba）层替代注意力，且专家在更低维度上工作（&quot;潜在&quot;专家）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">FlashCard 允许定义一个模型类——即具有不同架构选择的一组模型。提供商可以承诺该类中的任何模型，而证明不揭示选择了哪个架构。<strong>该类足够灵活，可以是指数级大小的</strong>，支持大量私密的模型架构选择。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">具体而言，我们描述一个包含多个模型的类，类似于 Llama 4 Maverick 和 Nemotron 3 Super。该类包含 <strong>2¹⁰⁸ 个成员</strong>，包括这两个模型：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>model LlamaLike {
+...
+private d_model &lt;= 5632
+private heads &lt;= 512
+private kv_heads &lt;= 32
+private d_ff &lt;= 32768
+private experts &lt;= 256
+private d_expert &lt;= 8192
+private depth &lt;= 48
+
+attn = Attention(heads = heads, kv_heads = kv_heads, head_dim = 128, ...)
+mlp = MLP(hidden = d_ff, ...)
+half = MLP(hidden = d_expert, ...)
+moe = MoE(experts = experts, top_k = 1, ..., expert = half, shared = half)
+
+layers = depth * [[attn, mlp | moe]]
+}
+
+model NemotronLike { ... }
+
+model Class = LlamaLike | NemotronLike</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">在此示例中，<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">LlamaLike</code> 块定义了一个模型架构类，每个以 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">private</code> 开头的行声明一个保持隐藏的模型参数。<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">layers</code> 行组合多个指定大小的块：模型有 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">depth</code> 层，每层是 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">attn</code> 后接 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">mlp</code> 或 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">moe</code>（各有自己的参数化）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">5. 安全防护证明</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">FlashCard DSL 还可以表达推理计算上的<strong>安全防护约束</strong>。这使提供商不仅能证明回复来自承诺的模型，还能证明安全防护（如内容审核、安全过滤器）已在请求和回复上运行。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">工作流程如下：提供商同时承诺一个<strong>模型规范</strong>和一个<strong>安全防护规范</strong>，然后证明推理计算的结果以及安全防护对请求和回复的处理结果。这意味着客户端可以验证：(1) 回复确实来自声明的模型；(2) 安全防护确实被执行且未被绕过。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">6. 形式化验证的快速验证器</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">除已有的形式化验证 Lean 可执行验证器外，本次发布新增了一个用 <strong>Rust</strong> 编写的快速验证器。关键创新在于：使用 <strong>Aeneas</strong>（一个从 Rust 到 Lean 的翻译工具），我们从形式上证明 Rust 验证器的核心逻辑仅接受 Lean 验证器所接受的内容——即两者在语义上等价。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">需要强调的是，这一保证仅覆盖核心逻辑；周围代码和底层速度优化虽然经过测试，但不携带形式化等价保证。此外，Rust 验证器还可编译为 <strong>WebAssembly</strong>，使其能够在浏览器中直接运行验证——这为客户端侧的轻量级验证打开了可能性。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">7. 关于 bf16 舍入规则的技术细节</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">bf16 变体采用&quot;精确求和&quot;方法：对于每个乘积之和，在实数域上精确计算总和，然后<strong>一次性</strong>舍入到最近的 bf16 浮点数。这与 GPU 的行为不同——GPU 在每次运算后立即进行舍入，导致误差逐步累积。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这种设计的优势在于结果不依赖于运算顺序（因此可复现），劣势是它不是 GPU 实际执行的计算。但如前所述，由于原生推理本身就存在非确定性，追求与特定 GPU 的比特级一致既不现实也不必要。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">总结与展望</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本次 FlashProve 更新标志着可证明 AI 推理从概念验证向实用化的重要一步：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>30倍吞吐量提升</strong>使证明成本首次进入可讨论的范围（3-5倍 vLLM prefill 开销）</li><li style="margin:5px 0;line-height:1.7;"><strong>架构隐藏</strong>保护了闭源模型最敏感的结构性信息</li><li style="margin:5px 0;line-height:1.7;"><strong>安全防护证明</strong>为端到端可信推理链提供了完整拼图</li><li style="margin:5px 0;line-height:1.7;"><strong>256k token 上下文支持</strong>覆盖了主流长上下文应用场景</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而挑战依然显著：真实工作负载下的开销仍高达 vLLM 的6-190倍；4位量化模型在英文文本上通常通过验证意味着&quot;证明使用了某个特定精度的模型&quot;这一目标尚未完全实现；整个系统仍为研究原型，未经独立安全审计。<strong>精确一致</strong>（逐比特匹配原生推理）和更低的证明开销是通向生产部署的关键里程碑。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Progress on FlashProve: New features and improved efficiency · 已抓取网页原文全文 · <a href="https://www.anthropic.com/research/progress-on-flashprove">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[78分] Anthropic 发布 Claude Conjectures：AI Agent 驱动数万条生物学候选发现，配套 1 亿美元资助计划</title>
     <link>https://www.anthropic.com/conjectures</link>
     <guid isPermaLink="true">https://www.anthropic.com/conjectures</guid>

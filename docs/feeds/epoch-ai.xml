@@ -7,6 +7,77 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/epoch-ai.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[76分] AI模型输出中存在蒸馏的证据：131个模型的写作模式对比揭示知识传递链条</title>
+    <link>https://epoch.ai/publications/evidence-of-distillation</link>
+    <guid isPermaLink="true">https://epoch.ai/publications/evidence-of-distillation</guid>
+    <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">76 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Epoch AI用ALM代理模型做跨实验室蒸馏检测，方法论新颖且首次大规模量化了中美模型间的写作相似性链条，核心发现（Kimi K3/GLM-5.3高度相似Claude Fable 5）具有强信号价值；但统计相似性不等于因果证明，方法本身无法区分蒸馏与训练数据重叠等替代解释。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>ALM代理检测法的巧妙设计：</strong> 用4层小Transformer学习每个模型的输出分布，再用该ALM预测其他模型输出，通过交叉预测准确率量化相似度——无需访问模型权重或训练数据即可发现潜在蒸馏关系</li><li style="margin:6px 0;line-height:1.65;"><strong>关键发现链条清晰但因果存疑：</strong> Kimi K3和GLM-5.3在所有四个领域均与Claude Fable 5最相似，Mistral Large 4反而与中国模型相似而非自家前代，MiniMax M3.1 Flash与GPT-5.6高度相似——这些跨实验室异常模式难以用巧合解释，但训练数据重叠、共享开源语料等替代假说未被排除</li><li style="margin:6px 0;line-height:1.65;"><strong>阿里巴巴Qwen系列呈现「多源探索」模式：</strong> 不同版本分别模仿Claude、GPT、Gemini和GLM，暗示内部可能存在多条技术路线并行试验，这与字节跳动模型仅与自身相似形成鲜明对比</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">概述</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">蒸馏（Distillation）已成为AI行业紧张关系的来源之一，各公司互相指责竞争对手利用其模型输出来开发竞品系统。然而，判断蒸馏是否实际发生、以及哪些模型可能从其他模型学习过，尤其当涉及闭源模型时，极具挑战性。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为填补这一空白，Epoch AI通过<strong>度量AI模型输出之间的相似性</strong>来揭示潜在的蒸馏行为。核心方法是：为每个模型训练一个小型类比语言模型（Analog Language Model, ALM），然后测试该ALM对其他模型输出的预测能力——预测效果越好，说明两个模型越相似。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>关键发现：</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">大多数实验室的模型与自家前代模型最为相似。这是OpenAI、Anthropic、Google DeepMind和字节跳动模型的典型模式。</li><li style="margin:5px 0;line-height:1.7;"><strong>部分中国AI模型与美国前沿早期模型表现出强烈相似性。</strong> Kimi K3和GLM-5.3与Claude Fable 5高度相似，而DeepSeek-V4-Pro则在不同领域分别模仿不同实验室的最佳模型。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">研究者将来自不同实验室的异常高相似度视为潜在蒸馏的信号，但该方法<strong>无法确认蒸馏是原因</strong>。需要进一步研究来确定蒸馏在多大程度上解释了这些相似性，以及它对模型能力的贡献有多大。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">背景</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">训练前沿AI模型可能需要数千块专用芯片、海量数据集和巨大的算力资源。这些资源集中在少数几家公司手中，但最大实验室的领先地位并不如其资源优势所暗示的那样明显。一种可能解释资源较少实验室如何跟上的技术就是<strong>蒸馏</strong>：开发者先训练一个模型，然后利用更强大模型的输出来优化其行为，教会它复制某些响应模式。这使得避免从零开始开发这些能力的高昂成本成为可能。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">蒸馏可以是AI开发的标准组成部分。公司使用自己的大模型来训练更高效的版本，在不重复完整训练过程的情况下传递原始模型学到的部分知识。但该技术也已成为重大争议来源——OpenAI和Anthropic指责中国AI公司未经授权就使用其模型输出来训练竞品系统。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些主张的影响远超商业竞争。如果能力可以通过蒸馏传递，这可能会加速AI进步并降低参与前沿竞争所需的投资。该问题已成为国家安全关切：美国安全机构已警告蒸馏威胁美国的技术领导地位，并呼吁采取协调应对措施。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">但在无法获取实验室训练数据和内部流程的情况下，很难判断蒸馏是否已经发生或哪些模型可能从其他模型学习过。这促使研究者提出：<strong>不同模型的输出是否存在可度量的模式，能够揭示它们之间的联系？</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结果</h3>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">Moonshot AI（月之暗面）</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">Moonshot AI的<strong>Kimi K3在所有研究数据集中都与其发布前不久推出的美国前沿模型集合异常相似</strong>。Anthropic的Claude Fable 5是一个明显的离群值，但来自Anthropic和OpenAI的几个模型的排名高于之前所有Kimi模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">下图展示了在Kimi K3发布前一个月或更长时间发布的模型。Claude Fable 5与Kimi K3非常相似而脱颖而出，而之前的Moonshot AI模型之间的相似度高于它们与其他实验室模型的相似度。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Kimi K3的能力跃升与其输出变得与Fable 5相似发生在同一时期。</strong> Fable 5发布时，在Epoch能力指数（ECI）上的得分远高于此前Claude模型的趋势线。一个月后发布的Kimi K3相对于更早的Kimi模型也表现出类似的跳跃。这一时间线与从Fable 5蒸馏的假说一致，尽管两个模型都比前代大得多且使用了更多算力训练，这可能解释了部分增益。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">Z.ai（智谱）</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">与Kimi K3类似，Z.ai的<strong>GLM-5.3在所有四个数据集中都比任何其他模型更像Claude Fable 5</strong>。之前的Z.ai模型，包括GLM-5.1和GLM-5.2，与GLM-5非常相似，未表现出异常模式。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">Mistral</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">Mistral于2026年4月发布了Medium 3.5模型。该模型与之前的Mistral模型 closely resembled彼此。但<strong>2026年10月发布的Mistral Large 4打破了这一趋势</strong>——它与其他Mistral模型不相似。然而，其写作风格与Kimi K3之前发布的Moonshot AI模型非常相似。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在编程领域，Mistral Large 4展现出与近期发布的Claude、Kimi和GLM模型相似的模式。这与我们关于Kimi K3和GLM-5.3与Claude模型高度相似的发现相吻合。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">字节跳动</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">字节跳动以不使用蒸馏训练模型而闻名。<strong>我们的发现与此一致：数据显示字节跳动的模型在写作上彼此高度相似，而没有与其他实验室模型的显著相似性。</strong></p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">MiniMax</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">在所有四个数据集中，<strong>MiniMax M3.1 Flash与GPT-5.6模型（其前面的OpenAI前沿模型）非常相似</strong>。M3.1 Flash于10月19日发布，距GPT-5.6模型7月9日发布仅三个月。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">阿里巴巴</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">阿里巴巴的Qwen模型展现出<strong>难以解读的模式</strong>。Qwen3.8-2.4T-A95B（一个纯文本模型，2026年8月13日发布）比其早10天发布的姊妹模型Qwen3.8-Max更像Claude Opus模型。这一模式在所有四个数据集中均成立。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Qwen3.8-Max也更像此前发布的GPT模型，而非最相似的Qwen模型Qwen3.6-Plus。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，当回顾更早的Qwen模型时，发现<strong>Qwen3.7-Max和Qwen3.5-Plus并不密切 resembling任何GPT模型</strong>。在所有散文领域中，Qwen3.7-Max最相似的早期模型是Gemini 3.1 Pro；在编程中，其最接近的对应物是Claude Opus 4.6。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">进一步回溯，画面再次改变：Qwen3.5-Plus在所有散文任务上 resembling GLM-4系列模型，在编程中与Gemini 3 Flash相似。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些发现指向一种可能性：<strong>阿里巴巴正在探索多种模型开发方法</strong>，每个Qwen变体借鉴与不同前沿模型相关的技术，而非在整个模型家族中遵循一致的方法。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">DeepSeek</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">DeepSeek-V4-Pro并未在所有领域中广泛类似于某一个模型，而是<strong>在不同领域 resembles不同实验室的模型</strong>。V4.1-Flash在V4-Pro和V4-Flash之后几个月发布，但在四个数据集中均非最相似于V4.1-Flash的模型。不过，DeepSeek-V3.x系列模型与之前的DeepSeek模型相似。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">新兴实验室</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Thinking Machines Lab</strong>是由前OpenAI CTO Mira Murati于2025年2月创立的AI研究和产品公司。其旗舰Inkling模型（2026年7月发布）在写作任务上与K3之前的Kimi模型高度相似。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Reflection AI</strong>是一家专注于开放权重基础模型的美国AI公司，由前Google DeepMind研究员于2024年创立。其Beam 1.0模型在法律和科学散文上与DeepSeek-V4.1-Flash高度相似；在小说和编程任务上则未密切 resembling任何特定模型。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">OpenAI、Anthropic、Google DeepMind</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们研究的美国实验室前沿模型<strong>均未表现出意外的相似性模式</strong>。它们通常与同一实验室的前代前沿模型最为相似。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">方法论</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了基于生成文本的模式来比较模型，研究者需要在不访问模型架构或训练数据的情况下识别这些模式。为此，他们跨四个不同数据集创建了一组提示词：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>法律：</strong> 撰写一篇法学院风格的文章，分析一项美国最高法院裁决。</li><li style="margin:5px 0;line-height:1.7;"><strong>科学：</strong> 为受过教育的普通读者撰写一篇解释某项科学发现或发明的文章。</li><li style="margin:5px 0;line-height:1.7;"><strong>小说：</strong> 根据创意简报写一篇短篇小说。</li><li style="margin:5px 0;line-height:1.7;"><strong>Python：</strong> 编写一个完整的、可运行的命令行应用程序以满足一组指定要求。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">提示词被设计为开放式任务，给予模型响应灵活性，同时要求长篇输出以产生大量文本。这些提示被提供给来自美国、中国和法国实验室的<strong>131个不同模型</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">利用模型对这些提示的输出作为训练数据，研究者构建了更小的模型——称为<strong>类比语言模型（ALM）</strong>。ALM的目标是学习原始模型输出中的统计模式，包括模型最常用的词汇、组合方式及其他特征。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">每个ALM是一个<strong>四层Transformer</strong>。对于每个数据集，一个包含300万至1100万参数的网络在每个模型的响应上训练，且每个模型的ALM额外增加约100万自身参数专门在该模型响应上训练。它们学习文本中的复杂模式，基于前面的token预测下一个token。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为度量原始模型之间的相似性，研究者测试了每个ALM预测其他模型生成文本的能力。例如，如果在一个Claude Opus 4.6的响应上训练的ALM能很好地预测GPT-5响应中的词汇，这表明这两个模型的写作风格相似。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">研究对比较进行了调整以考虑可能影响结果的其他因素，如每个类比模型整体预测文本的效果以及每个模型响应的可预测程度。这些调整后的比较展示了原始模型之间的相似性。然后结合模型发布日期来识别早期与后期系统之间可能的关系。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结论</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">蒸馏已成为AI行业竞争格局的一部分。这项研究可以为该实践带来更多透明度，并提供了一种审查不同AI系统可能如何关联的方式——即使它们的训练方法和数据是私有的。然而，<strong>统计相似性本身不能证明一个模型是在另一个模型上训练的，也不能展示其能力的多少被转移了</strong>。研究者从发布日期推断所提议关系的方向，而写作模式的相似性不一定意味着能力的相似性。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">他们计划在此基础上研究一个相关问题：<strong>蒸馏如何影响模型的能力，以及在多大程度上能够复制其所学习系统的能力？</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">关于作者</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Samuel Prieto</strong>是Epoch AI的研究员，专注于模型属性研究。加入Epoch AI之前，曾为Equistamp和CBAI提供合同研究服务。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Vanessa Bates Ramirez</strong>是Epoch AI的贡献作家和编辑。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Evidence of distillation in AI models&#x27; outputs · 已抓取网页原文全文 · <a href="https://epoch.ai/publications/evidence-of-distillation">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[61分] GPT-6.3 Astra 在《杀戮尖塔2》恐怖模式中击败普通人类玩家，但仍落后于顶尖选手</title>
     <link>https://epoch.ai/data-insights/slay-the-spire-2-dread-mode</link>
     <guid isPermaLink="true">https://epoch.ai/data-insights/slay-the-spire-2-dread-mode</guid>
@@ -649,64 +720,6 @@ note={Accessed: 2026-12-08}}</code></pre>
 <p style="margin:0 0 13px 0;line-height:1.75;">这篇分析的核心价值在于：<strong>Anthropic S-1 首次提供了季度级算力支出的精确数据</strong>，让我们得以窥见一家顶级 AI 实验室的真实扩张速度。几个关键结论值得记住：</p>
 <ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Anthropic 的算力增速（4x/年）已超过 OpenAI（3x/年）</strong>，但绝对规模仍有差距。</li><li style="margin:5px 0;line-height:1.7;"><strong>Anthropic 将绝大部分算力投入研发而非服务客户</strong>——这可能反映其更激进的研究导向战略，也可能暗示其商业化规模尚不及 OpenAI。</li><li style="margin:5px 0;line-height:1.7;"><strong>SpaceX 作为算力供应商的崛起是一个新信号</strong>——单季度 50 亿美元的合同规模表明 AI 公司对算力的需求已经溢出到传统云厂商之外的供应源。</li><li style="margin:5px 0;line-height:1.7;"><strong>4475 亿美元的承诺支出为未来增速设定了上限</strong>——当前 4x/年的爆发式增长是不可持续的，长期将趋于线性或更温和的增长曲线。</li></ol>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Anthropic’s compute spending is increasing by 4x per year, outpacing OpenAI’s 3x · 已抓取网页原文全文 · <a href="https://epoch.ai/data-insights/anthropic-openai-compute-spend-growth">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[67分] 你需要了解的AI芯片全景：供应链、成本曲线与电力瓶颈</title>
-    <link>https://epoch.ai/publications/chips-topic-overview</link>
-    <guid isPermaLink="true">https://epoch.ai/publications/chips-topic-overview</guid>
-    <pubDate>Fri, 01 May 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">67 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Epoch AI基于自有数据集的高质量综述，数据密度高、脉络清晰，但本质是科普级全景梳理而非一手研究突破，适合作为AI基础设施认知框架快速建立参考</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>供应链瓶颈高度集中：</strong>TSMC+ASML+HBM三寡头构成单点故障风险</li><li style="margin:6px 0;line-height:1.65;"><strong>性价比持续翻倍但总能耗同步攀升：</strong>每瓦效率与每美元算力改善速率几乎抵消</li><li style="margin:6px 0;line-height:1.65;"><strong>出口管制有效性存疑：</strong>中位数估计66万块H100等效算力被走私入华，约占中国总算力三分之一</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">主题概览：AI芯片 | Epoch AI<br/>更新日期：2026年11月18日</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">你需要了解的AI芯片</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">透视驱动现代AI的专用硬件——为什么每块芯片售价高达数万美元，以及为什么需求持续超过供给。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">塑造当今AI进步的最大因素之一，是对一种非常特定的计算机芯片的获取能力——这种芯片几乎完全由一家位于台湾的公司制造。这些专用AI芯片（有时也称为<strong>AI加速器</strong>）驱动着每一个前沿AI产品，从聊天机器人到图像生成器，是AI系统训练和部署最重要的物理输入。一些典型的AI芯片包括Nvidia的Blackwell和Hopper GPU（以其所继承的图形芯片命名）、Google的TPU以及Amazon的Trainium系列。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">谁在制造AI芯片、谁能买到它们、以及是否有足够的电力来大规模驱动它们——这些问题正在决定哪些公司能构建最强大的AI、哪些国家能支撑AI产业，以及这项技术 advances 的速度。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>关于AI芯片的关键事实：</strong><br/>- AI芯片（也称AI加速器）是专为训练和运行AI模型所需的<strong>大规模并行算术运算</strong>而设计的处理器。Nvidia的Blackwell和Hopper GPU、Google的TPU以及Amazon的Trainium是领先代表。<br/>- 根据Epoch AI的AI Chip Sales数据集，截至2025年底，五大芯片设计商已累计出货约<strong>2000万块</strong>AI芯片。Nvidia约占销售数量的<strong>一半</strong>，并占全球在用AI计算能力的<strong>66%以上</strong>。<br/>- Nvidia旗舰AI芯片价格从5,700美元（P100，2016年）涨至34,000美元（H100，2022年）——但根据Epoch AI的机器学习硬件数据库，H100每美元执行的计算量是前者的<strong>17倍</strong>。对买家而言，真正重要的是计算成本而非芯片价格——而这个数字一直在下降。<br/>- 几乎所有前沿AI芯片都由一家公司——<strong>台积电（TSMC）</strong>——制造，主要位于台湾。高带宽内存（由SK Hynix、Samsung和Micron生产）以及ASML的EUV光刻机是另外两大供应瓶颈。<br/>- 单块AI芯片满载功耗约<strong>1,000瓦</strong>。截至2025年底，AI数据中心总电力容量已达到约数十吉瓦——相当于纽约州的峰值用电需求。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么AI公司想要比能买到的更多的芯片</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">算力——以极快速度执行海量数值运算的能力——是训练新AI模型最重要的输入之一。开发和部署AI需要比通用计算机处理器更快、更便宜、更大规模的芯片。这种算力（通常称为&quot;compute&quot;）来自数千块AI芯片在称为AI数据中心的专用设施中协同工作。这些芯片对AI的持续进步如此核心，以至于大多数主要AI公司的高管都公开表示他们想要买到比实际能买到的更多的芯片。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">谁在制造AI芯片：从设计到制造的供应链</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">供给未能跟上需求的主要原因是AI芯片生产极其复杂，依赖多个相互依存的环节，且扩产速度只能与最慢的环节同步。<strong>供应链始于设计</strong>。少数公司创建AI芯片蓝图；Nvidia是最知名的，但Google、Amazon、AMD和华为也各自设计芯片。然而这些公司中的大多数并不自己制造芯片。芯片制造逼近物体微型化的物理极限，需要在接近单个原子尺度上工作。企业无需复制必要的技术诀窍，而是将设计发送给<strong>台积电（TSMC）</strong>——台积电运营着芯片物理生产的晶圆厂。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">TSMC是全球AI芯片制造领域的领导者（同时涵盖智能手机芯片等多种类型），无论数量还是质量：几乎全球AI芯片的全部供应——包括Nvidia、Google、Amazon和AMD设计的芯片，无论最终使用者是谁——都流经这一家公司。TSMC的大部分设施位于台湾，但正在亚利桑那州以及日本和德国的多个晶圆厂大量投资。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">一块AI芯片由多个部分组成；最昂贵的组件是其<strong>高带宽内存（HBM）</strong>——一种专用的快速存储器。主要由三家公司生产：Samsung、SK Hynix和Micron，然后运送到TSMC与芯片其余部分组合成最终封装。<strong>截至2025年底，HBM可能是AI芯片生产最具约束力的瓶颈</strong>。用Micron执行副总裁的话来说（2025年12月）：&quot;这是我们行业25年来经历的需求与供给之间最严重的脱节……&quot;</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">TSMC和内存公司反过来又依赖专用半导体制造设备来生产芯片。最复杂的设备是<strong>极紫外光刻（EUV）机</strong>，它在硅片上蚀刻比病毒还小的特征。<strong>只有一家公司生产这种设备：荷兰的ASML</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">一台重165吨的ASML制造的EUV设备安装在一间英特尔公司设施的洁净室中。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">芯片产量增长取决于所有这些参与者同步扩产。当做不到时，影响远远波及AI之外。为AI芯片供应内存的同一些公司也为智能手机、汽车和游戏主机供应内存。<strong>2025年，AI芯片的超常需求推高了所有这些行业的价格</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">现有多少AI芯片，谁主导市场</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">尽管供应链如此复杂，产量一直在快速增长。根据Epoch AI的AI Chip Sales数据集，截至2025年第四季度，五大芯片设计商已累计出货约<strong>2000万块</strong>AI芯片。自2024年以来，每季度新增的AI计算能力大约每九个月翻一番，这既受制造量增长驱动，也受每一代新芯片比上一代强大得多的推动。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Epoch AI的数据显示，截至2025年第四季度，<strong>Nvidia约占按数量计算的所有芯片的一半，以及全球在用AI总计算能力的66%以上</strong>。Google出货量排名第二，主要是其自用的TPU芯片。Amazon、AMD和华为各自占比较小但份额在增长。<strong>华为的Ascend系列在美国出口管制限制其获取TSMC服务后，通过独立的制造链开发，2025年约占芯片总量的6%</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">高需求也意味着这些芯片价格昂贵，且每一代都在涨价。但标签上的价格原来并不是应该关注的数字。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">AI芯片每年变得更具有成本效益</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Nvidia的旗舰AI芯片每一代都更贵：根据Epoch AI的机器学习硬件数据库，发布价格从2016年的5,700美元升至2022年的34,000美元。每块芯片的价格相当于一辆新车，而前沿AI项目需要数万到数十万块。<strong>计算硬件是AI开发中最大的单项支出</strong>。Epoch AI 2026年1月的公司支出分析发现，在能获取明细的主要AI公司中，芯片及运行它们的计算时间占总支出的<strong>54%至62%</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">但不断上涨的价格并未阻止各公司购买数十万块芯片。<strong>重要的不是每块芯片的成本，而是该芯片执行的每单位有用工作的成本</strong>。一家决定是否购买最新一代芯片的公司问的是：这块芯片能处理多少次AI查询、能支持多少次训练运行、能为模型训练节省多少时间？</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">衡量成本效益的标准指标是<strong>每美元计算量（compute per dollar）</strong>。芯片性能以FLOP/s（每秒浮点运算次数）衡量，每次运算是一个单独的算术操作如乘法或加法。训练大型AI模型可能需要每秒执行数万亿次这样的运算，持续数周。在这一指标上，趋势是极其正向的。例如，2022年的Nvidia H100比2016年的P100贵六倍，但<strong>每美元执行的计算量是其17倍</strong>。从买家角度看，更贵的芯片实际上因其完成的工作而便宜得多。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">原始机器学习性能自2015年以来大约每年增长<strong>1.6倍</strong>。由于性能增长速度超过同期价格增长，每美元计算量在每一代都在改善。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">近期AI芯片技术最重要的进步是改进的芯片架构、更高的晶体管密度（著名的摩尔定律所描述），以及下文所述的对更低精度算术的支持。<strong>跨芯片世代，自2010年代初以来每美元性能大约每2.5年翻一番</strong>，最新一代芯片如Nvidia的Blackwell家族延续了这一模式。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">上述第三个进步是<strong>降低算术精度</strong>。随着时间推移，AI开发者找到了如何让AI计算在精度较低的数字下表现良好的方法，芯片也被设计为以更高速度支持更低精度。粗略规则：<strong>将算术精度减半大约使芯片吞吐量翻倍</strong>。这在过去十年贡献了可观的额外收益，但到2025年，降低精度带来的大部分容易获得的收益似乎已被捕获；AI常用数字格式已从32位精度缩小到如今的8位或4位，几乎没有进一步缩小的空间。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这种快速改进意味着AI芯片很快退出前沿训练用途，尽管仍被广泛使用。在2025年3月对AI芯片寿命的分析中，Epoch AI发现，从一块领先AI芯片发布到用其训练的最后一个前沿模型发表，<strong>中位时间为3.9年</strong>（Nvidia V100及之后的芯片设计，个体范围为2.3至4.5年）。如果计算所有值得注意的AI模型而非仅最大的那些，中位数更接近两年——此后这些芯片在前沿被更新一代取代，后者在每美元和每瓦特计算量上更优。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">电力效率在提高，但总消耗也在增长</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">AI芯片需要电力运行。<strong>单块芯片满载功耗约1,000瓦</strong>，大约相当于一台台面微波炉不间断运行。一台微波炉不算什么，但数百万台24小时运行就是另一回事了。截至2025年底，AI数据中心总电力容量已达到约数十吉瓦，使AI的用电量相当于纽约州的峰值用电需求。每一代新芯片每美元提供更多计算。但每块芯片都需要插电、冷却并保持运行。<strong>如果电网无法供应足够电力，或新建发电能力不够快，昂贵的芯片就只能闲置在仓库里</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在单块芯片层面，每一代新AI芯片每消耗一瓦电力做更多有用功。领先芯片大约每年提高<strong>40%的能源效率</strong>，大约每2.7年翻一番。Nvidia 2024年发布的B200每瓦特计算量约为2020年A100的三倍。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">但同时总功耗在上升而非下降，因为安装的芯片数量增长快于效率提升所能抵消的速度。<strong>行业插入新芯片的速度快于工程师改善其能源效率的速度</strong>。每美元AI芯片支出消耗的瓦特数大致持平：能源效率（每瓦计算量）和成本效益（每美元计算量）以大致相同的速率改善，因此两个趋势大致相互抵消。所以如果AI硬件的累计支出继续增长，总能耗也将随时间增长。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">各国政府将AI芯片视为战略技术</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">由于AI芯片对AI进步如此核心，它们已成为政府政策的焦点。美国已对中国实施多轮以算力为重点的出口管制——最早针对半导体制造设备和特定公司，<strong>自2022年10月起广泛针对先进AI芯片</strong>。规则此后多次变化：2023年收紧，2025年4月扩展至Nvidia的中国市场H20芯片，随后在当年晚些时候部分放宽。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">美国及其若干盟友还控制着半导体制造设备（如EUV光刻机）以及中国难以国产的关键AI芯片组件（如逻辑芯片管芯和高带宽内存）的出口。<strong>上游管制正是华为Ascend芯片通过独立于Nvidia和其他芯片设计商所使用的制造链生产的原因</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">然而，管制并不完美。Epoch AI估计，截至2025年底，<strong>有29万至160万块H100等效算力被走私进入中国——中位数估计为66万块，大约是中国总算力的三分之一</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">除了直接控制芯片供应链外，几个政府还将算力本身用作监管触发条件，对超过特定算力阈值训练的模型施加要求——Epoch AI研究人员已分析了这一路径面临的挑战。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">AI芯片处于AI进步的中心</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">AI系统变得多么强大、改进速度多快、哪些公司领先哪些落后、哪些国家能建立AI产业？这些问题都贯穿同一个物理输入：一种特定类型的芯片，由少数几家公司在最前沿制造，产量尚未跟上需求。<strong>正在生产的芯片数量、每块芯片每单位计算量的成本、以及它们总体消耗多少电力</strong>——这些决定了AI能否扩展到2030年预测的千亿美元级、吉瓦级训练运行。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">如需了解容纳这些芯片的数据中心及其带来的基础设施挑战，请参阅Epoch AI关于&quot;你需要了解的AI数据中心&quot;的报告。如需查看更多AI芯片数据和信息，可访问其AI Chip Sales和机器学习硬件数据浏览器。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：What you need to know about AI chips · 已抓取网页原文全文 · <a href="https://epoch.ai/publications/chips-topic-overview">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>

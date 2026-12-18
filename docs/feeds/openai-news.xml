@@ -7,6 +7,203 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/openai-news.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[82分] OpenAI 深度拆解 ChatGPT Intelligent UI：用 MDX+JSX 替代 Markdown，让模型即时生成原生交互界面</title>
+    <link>https://openai.com/index/how-we-built-intelligent-ui</link>
+    <guid isPermaLink="true">https://openai.com/index/how-we-built-intelligent-ui</guid>
+    <pubDate>Fri, 18 Dec 2026 08:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">82 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>16</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>OpenAI 首次完整披露 ChatGPT 响应系统架构级重构的技术细节——从服务端编译器、客户端沙箱运行时到平台原生渲染器的全链路设计，信息密度极高，是理解「模型即界面」范式转变的必读工程文章。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>三层新架构：</strong> 编译器-运行时-原生渲染器构成完整响应栈：OpenAI 在 ChatGPT 请求的关键路径上新增了服务端编译器（将模型输出编译为 JS 程序）、客户端沙箱运行时（执行代码并做 UI 协调）和平台原生渲染器（iOS/Android 原生视图），三者协同实现了流式生成中的即时可交互体验。Codex 辅助性能优化将增量 CPU 开销从翻倍压至低个位数百分比，体现了用 AI 优化 AI 基础设施的工程实践。</li><li style="margin:6px 0;line-height:1.65;"><strong>格式设计哲学：</strong> MDX+JSX 兼顾表达力与 token 效率：选择 Markdown/JSX/JavaScript 而非自定义 DSL，核心考量是让模型复用预训练中已有的语法知识，将训练预算集中在「品味与判断力」上；组件默认值承担大量样式决策，减少单次生成中模型需要正确做出的选择数量，同时保持视觉一致性。HTML 作为逃生舱保留给复杂场景（3D 库、Web Audio API），但日常路径完全走原生渲染。</li><li style="margin:6px 0;line-height:1.65;"><strong>从「预置卡片」到「模型自主设计界面」的范式跃迁：</strong> 文章最深层的信号是产品工程投资方向的转变——团队不再为每种请求预建 UI，而是构建生成 UI 的系统本身；这意味着 OpenAI 的产品方法论从「人设计→模型选择」变为「模型设计→系统保障质量」，与 RSI/Agent 自主性方向高度一致，但文章未披露组件库具体 API 设计和训练数据规模等关键细节。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 于 2026 年 12 月 18 日发布了一篇重磅工程博客，完整披露了 ChatGPT 响应系统自上线以来最大规模的架构重构——<strong>Intelligent UI</strong>。该系统允许模型为每个回答即时生成量身定制的用户界面，而非局限于纯文本或预置卡片。文章由技术团队成员 Andrew Chen 和 Ethan Kay 撰写，从设计哲学、格式选型到服务端/客户端全链路实现细节做了系统性阐述。以下是对全文的完整翻译与解读。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么星轨会弯曲？（示例展示）</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">用户问：为什么星轨会弯曲？<br/>ChatGPT 回答：星轨弯曲是因为地球自转。（附带交互式曝光时间滑块，显示 15 分钟曝光效果）</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">文章开篇通过大量实例展示了 Intelligent UI 的能力范围：从食谱按比例缩放、时区重叠可视化、跑步数据图表，到多拍子节奏教学、天气对比卡片——<strong>ChatGPT 的回答不再只是文字，而是可以直接操作的原生界面</strong>。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么超越 Markdown</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 ChatGPT 上线的最初几年，<strong>Markdown 作为默认响应格式表现良好</strong>。它为模型提供了一种紧凑的、token 高效的文本格式化方式，其语法简洁性允许我们在流式传输时逐步渲染答案。Markdown 在预训练数据中也有充分代表，因此模型已经知道如何书写它。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，<strong>Markdown 局限于纯文本响应和基本格式化</strong>（如表格和标题）。我们很早就意识到希望让回答更具视觉性和交互性——因为即使模型有了好的答案，仅靠文本有时仍然难以理解信息或将其付诸使用。为了超越文本响应，我们首先尝试了两种熟悉的方法来增强 Markdown：1）让模型直接编写 HTML；2）让模型配置并放置我们预先设计好的答案卡片。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">内联 HTML 的局限</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>内联 HTML 是显而易见的起点。</strong> 我们的模型已经知道如何编写它，在浏览器或移动端 WebView 中展示也很直接——不需要围绕它重写产品代码。我们发布了一个版本，允许模型直接在 ChatGPT 响应中编写内联 HTML，给予其相当大的自由度来为特定请求创建可视化或交互。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，HTML 有两个重要局限阻止了我们将其广泛用作 ChatGPT 响应的默认格式：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>HTML 生成速度慢。</strong> 即使是一个小型内联体验，也可能需要大量 token 来描述其布局、样式和行为。我们只为那些用户可以开始工作、离开后再回来查看结果的请求保留 HTML。</li><li style="margin:5px 0;line-height:1.7;"><strong>在移动端，我们必须用 WebView 渲染 HTML。</strong> 这造成了性能限制——当多个 WebView 同时打开时应用有时会崩溃——而且即使答案看起来正确，它感觉就像对话中嵌入了一个网页。HTML 与 ChatGPT 其余部分之间的接缝是显而易见的。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">HTML 最终被证明非常适合一次性小应用、网站搭建，甚至一些内联图表。<strong>但我们无法证明将其放在每个响应的路径上是合理的。它太慢了，也太笨拙了。</strong></p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">预置答案卡片的局限</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>预置答案卡片给了我们另一种权衡。</strong> 我们的团队事先设计和构建每种卡片，选择它可以展示什么以及外观如何。对于格式可预测的常见请求（如查看天气或显示股票价格历史），答案卡片快速且精美。模型只需几个 token 就能指定参数，客户端可以渲染精致、原生的界面。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，<strong>即使用户需求发生微小变化，答案卡片就可能变得远没那么有用。</strong> 例如，我们预置的天气卡片显示一个地点的预报。如果有人想比较两个城市的天气，ChatGPT 可以显示两次卡片，但无法将预报并排展示以便于比较。为每种新的用户请求设计、构建和测试卡片并不合理。<strong>在我们用户每天发送到 ChatGPT 的数十亿条消息中，多样性和范围所需的界面远超过我们能合理预见和预先构建的数量。</strong> 即使我们（可能以 Agent 方式）构建了所有这些界面，模型仍然需要做更多工作来决定每个请求是否可以从卡片中受益，如果可以，使用哪一张。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>示例对比：</strong> 用户问「比较西雅图和波特兰周日的天气」——<br/>- <strong>Before（预置卡片）：</strong> 两张独立卡片，无法并排对比<br/>- <strong>After（Intelligent UI）：</strong> 生成一个完整的对比界面，包含温度、降雨概率、最佳日照时段等维度，并给出结论和推荐</blockquote>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">我们的设计目标</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">通过尝试用 Markdown、HTML 和答案卡片构建更丰富回答的经验，我们明确了 ChatGPT 响应中想要的东西：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>HTML 的表达范围</strong>，为每个回答创建正确的界面</li><li style="margin:5px 0;line-height:1.7;"><strong>答案卡片的精致度</strong>，使即使是我们从未预见过的界面也能在每个平台上感觉像是 ChatGPT 的一部分</li><li style="margin:5px 0;line-height:1.7;"><strong>日常聊天的响应速度</strong>，以用户已经习惯的速度提供丰富答案</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我们对 Intelligent UI 的赌注是：我们可以同时做到这三点——保持 HTML 的力量，同时让它在每个平台上都感觉快速和精致，就像它一直是 ChatGPT 的一部分。</strong></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">创建新的响应格式</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在考虑模型的新响应格式时，我们牢记了几个原则， leading us to a combination of choices that allowed us to balance across multiple independent priorities——expressivity（表达力）、speed（速度）、polish（精致度）、native feel（原生感）、familiar syntax（熟悉语法）和 token efficiency（token 效率）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>一个最小化的 Intelligent UI 响应可以由 Markdown、JavaScript 和 JSX 组成。</strong></p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">格式支持高度表达性和交互性的回答</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的北极星是<strong>在需要时具有 HTML 的表达力，同时默认值使即使复杂的界面也看起来和感觉起来像是 ChatGPT 的自然组成部分</strong>。简单的对话提示可能需要文本回答，而信息检索查询可能需要图像、对比、图表或测验。我们需要响应格式具有支持所有这些用例的范围。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>示例：</strong> 「能展示一下手表的主要测量维度吗？」——ChatGPT 生成了包含交互式尺寸表格和不同手腕尺寸效果展示的完整界面。<br/><strong>示例：</strong> 「解释为什么太阳在年中沿海和年末沿海的日落位置不同」——ChatGPT 生成了一个可拖拽滑块的季节性日落方位模拟器，展示地球 23.4° 轴倾斜的影响。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">Intelligent UI 通过让模型使用一组<strong>低级原语组件（以 JSX 语法编写）</strong>来组合其界面来实现这种表达范围，通过 JavaScript 实现交互性。如果你眯起眼睛看，这看起来像 HTML，不过不是 HTML 的 div 和 span，而是你会看到我们创建的一组组件，如 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">box</code> 和 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">text</code>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>选择组件的粒度是关键决策——它们必须足够低级，使模型能组合出我们未曾预见的界面；同时又足够抽象，使模型不必每次重建完整 UI 系统的所有细节。</strong> 对于交互性，模型可以使用熟悉的 React 概念（如 state、bindings 和 callbacks）编写 JavaScript。同样，粒度很重要。我们需要功能完备的 JavaScript，具有足够强大的状态原语，适用于所有平台且安全。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">熟悉的语法让我们专注于训练判断力</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>对我们来说重要的是基于模型从预训练中已经很熟悉的语法和编程构造来构建。</strong> 这意味着在我们为 Intelligent UI 训练每个模型时，它可以更多依赖已有知识，允许我们将时间花在教它品味和判断力上，而不是一种新语法。我们在大量转向现有标准（Markdown、JSX 和 JavaScript）之前尝试了许多方法，如更定制的 DSL 语言，任何偏离都严格限制在安全性或延迟要求范围内。<strong>我们最终的格式类似 MDX，但使用我们自己的组件库。</strong></p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">好的默认值减少模型需要正确做出的决策</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们希望模型对如何布局回答有相当大的自由，同时保持结果可识别为 ChatGPT。<strong>一些视觉一致性来自后训练（post-training），但我们把 ChatGPT 的大部分风格构建在组件的默认值中。每个组件都必须在没有设置任何属性的情况下看起来很好</strong>——无论是单独还是与答案中其他组件组合时。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些默认值在一个需要像 ChatGPT 一样快速和精致的产品中非常重要。<strong>当工程师构建界面时，他们可以运行它，注意到间距看起来不对，然后在发布前修复它。模型通过工具循环构建 artifact 也可以这样做。但日常的 ChatGPT 回答在几秒内就开始流式传输，用户在模型仍在编写时就看到界面。</strong> 每个组件默认提供的布局、样式和行为越多，模型在那单次传递中需要正确做出的决策就越少，需要花在细节上的 token 也就越少。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">丰富回答可以是 token 高效的</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>延迟和计算成本都随模型生成的 token 数量扩展</strong>，因此我们有动力使格式对用户和服务基础设施都 token 高效。例如，Markdown 和组件默认值都服务于双重目的。我们的模型已经在 Markdown 上预训练过，且 Markdown 相当 token 高效；强大的组件默认值确保良好 UI 风格并需要更少 token 来构建界面。<strong>在这里节省 token 允许我们将更多 token 花在最重要的地方——独特的布局或交互性——并使更常见的回答和布局保持快速。</strong></p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">答案在不完整时也可以有用</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">为确保响应可流式传输，我们<strong>自动关闭 JSX 标签和 Markdown</strong>，使我们能够以小片段递送内容，使响应更加流畅。这允许组件和布局在模型仅部分编写时就能流式显示。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在模型编写的 HTML 响应中，任何交互性通常延迟到 JavaScript 在响应末尾编写完毕之后。用户必须等待那段代码才能与答案交互。<strong>在 Intelligent UI 中，我们让模型在 JavaScript 代码块周围编写特殊分隔符，这样模型可以在控件出现之前紧挨着编写最小代码。</strong> 这让用户在答案的其余部分仍在流式传输时就能与答案的某部分交互。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">HTML 给模型一个逃生舱</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">最后，我们知道有些回答会需要超出我们设计格式的能力。例如，复杂游戏可能需要功能完备的 3D 库，和弦探索器可能受益于 Web Audio API。<strong>对于这种情况，我们让模型内联编写 HTML，并传入 ChatGPT 的共享样式，使其感觉像是同一答案的一部分。</strong></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">ChatGPT 如何渲染回答</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Intelligent UI 向 ChatGPT 响应栈引入了<strong>三个新组件</strong>：一个将模型响应转换为 JavaScript 程序的服务端编译器、一个执行程序并处理用户交互的客户端运行时，以及将程序输出转换为用户看到和使用的界面的平台原生渲染器。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">服务端编译器为每个响应构建程序</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了支持赋予模型的新表达水平，<strong>我们的服务器将模型的响应编译成一个 JavaScript 程序</strong>，可以在我们每个客户端上运行以显示输出。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">编译器帮助答案更快显示并在流式传输时感觉响应灵敏。例如，一旦 JSX 起始标签完成，编译器就提供一个隐式结束标签，使客户端能在模型仍在编写其子内容时显示组件。<strong>在服务端编译还允许我们在模型请求时立即开始异步服务端工作，如图片获取。</strong> 如果模型想显示埃菲尔铁塔的图片，它可以在答案中图片应该出现的位置写一个搜索查询。一旦该标签完成，我们就开始图片搜索，同时模型继续编写，然后在结果就绪时将其修补到位。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">客户端运行时管理执行、状态和交互</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">一旦编译器将程序发送到客户端，我们需要一个地方来运行它。<strong>每个客户端都附带一个 JavaScript 运行时来执行编译后的程序、跟踪答案的本地状态并处理用户的交互。</strong> 当程序或状态变化时，运行时的自定义协调器（reconciler）找出界面的哪些部分发生了变化，并将这些更新发送到渲染器进行绘制。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>因为运行时执行模型编写的代码，所以它在隔离沙箱中运行。</strong> 直接在 chatgpt.com 上运行代码会赋予它页面本身的权限，包括改变自身答案之外内容的能力。代码在沙箱中运行，通过运行时向渲染器发送安全的 UI 更新，渲染器将其应用到答案。代码也可以通过受限 API 执行操作。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>当模型流式传输程序时，用户可能已经在改变其状态，这些变化应该在响应其余部分到达时持续存在。</strong> 例如，如果用户在答案仍在流式传输时移动滑块，程序的下一个版本不应该让滑块跳回初始值。<strong>为了在流式传输时保持这种交互性，运行时在这些更新中保留组件身份和状态</strong>，所以滑块留在用户留下的位置，同时界面的其余部分继续到达。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">平台原生渲染器将同一答案适配每个平台</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>ChatGPT 的大多数对话始于移动端，我们的用户期望响应具有高水平的精致度。</strong> 我们需要用 Intelligent UI 继续达到这个标准。这就是为什么对于移动端客户端，组件被渲染为原生视图——与平台手势、动画、导航模式、覆盖层、地图、图片查看器和其他系统级体验无缝集成。每个客户端从运行时接收更新并直接在对话中渲染界面。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>原生渲染还带来了构建 Intelligent UI 时的一个实际问题：当应用在发布后更新组件时会发生什么？</strong> 当我们发布改进或新组件时，我们希望所有用户尽快受益。<strong>我们构建了一个支持组件库空中下载（OTA）更新的系统</strong>，允许我们更快向用户递送新的和改进的视觉体验，而无需为每个更改进行完整的应用更新。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">安全边界的加固</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">通过运行时和渲染器执行模型编写的代码还给我们带来了需要防御的新安全边界。例如，允许模型从运行时获取数据可能让模型将数据发送到 ChatGPT 之外。<strong>为了加固系统，我们在大规模自动化红队演练中运行了 Daybreak 赋能的模型</strong>，包括试图将合成数据发送到我们控制的蜜罐（诱饵）端点的尝试。任何成功的尝试随后都被加固，直到我们最复杂的模型无法再成功。凭借我们模型的网络安全防御能力和持久性，<strong>Intelligent UI 现在是我们测试最广泛的代码库之一，尽管其能力表面积增加了。</strong></p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">用 Codex 优化性能</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我们还使用 Codex 来优化这个新响应栈的性能。</strong> Intelligent UI 需要在每个 ChatGPT 请求的关键路径上添加编译器、运行时和渲染器，但在早期负载测试中，开启这些组件在我们尝试的每种工作负载上都使服务器 CPU 使用率增加了一倍以上。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>通过 Codex Agent 并行分析栈的不同部分，我们的工程师在几天内落地了数十个有时相当微妙的优化。</strong> 到发布时，我们将增量 CPU 成本降低到了低个位数百分比。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">软件的新愿景</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Intelligent UI 开辟了<strong>软件适应用户当下需求</strong>的可能性。ChatGPT 可以创建为每个用户个性化的界面，针对手头的任务定制，并对用户选择如何交互（通过文本、语音或触摸）做出响应。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>这项技术也在改变我们在 OpenAI 进行产品开发的方式。</strong> 此前，我们的团队设计、构建和完善模型可以从中选择的界面集。有了 Intelligent UI，<strong>模型在理解你想要做什么后，可以自己设计界面</strong>。这从根本上改变了我们投资产品努力的方向。现在，我们构建和塑造创建这些界面的系统，教授模型良好设计和工程的原则，使它们能在我们从未预见的情境中应用它们。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">展望未来，随着模型改进，它们创建的界面可以随之改进。<strong>随着时间的推移，我们的模型将发现比我们手动设计的更个性化、更有效的用户沟通方式。</strong> Intelligent UI 是迈向这个「面向 AGI 的接口」的第一步，使我们能够在 ChatGPT 中更好地表达我们模型智能的全部范围。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">延伸阅读</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Continuous voice interaction with GPT Live</strong>（Engineering, Aug 3, 2026）</li><li style="margin:5px 0;line-height:1.7;"><strong>Rapidly scaling online storage to serve over 1 billion ChatGPT users</strong>（Engineering, Sep 11, 2026）</li><li style="margin:5px 0;line-height:1.7;"><strong>Building a safe, effective sandbox to enable Codex on Windows</strong>（Engineering, May 13, 2026）</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：How we built Intelligent UI in ChatGPT · 已抓取网页原文全文 · <a href="https://openai.com/index/how-we-built-intelligent-ui">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[69分] OpenAI 发布 GPT-Live-1.2：全双工视频能力正式落地实时语音模型</title>
+    <link>https://openai.com/index/introducing-gpt-live-1-2</link>
+    <guid isPermaLink="true">https://openai.com/index/introducing-gpt-live-1-2</guid>
+    <pubDate>Fri, 18 Dec 2026 08:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">69 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>11</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>产品发布通稿但信息密度不低，全双工视频是实时多模态 Agent 的范式级能力扩展，API 开放与伙伴量化数据提供了工程参考，但技术架构细节几乎为零、评测表格缺失、安全部分流于概述。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>全双工视频：</strong> 从「听+说」到「听+说+看」的架构延伸：GPT-Live-1 首次实现全双工音频（同时听与说），1.2 将同一实时流式架构扩展到视频帧处理，模型在持续接收摄像头/屏幕画面的同时决定何时发言或将复杂推理委派给前沿模型。这是 Agent 从纯语音走向视觉感知+语音交互融合的关键一步。</li><li style="margin:6px 0;line-height:1.65;">API 开放与 speech_eagerness 参数：开发者可通过 API 构建同时听、说、看的音视频 Agent；新增 speech_eagerness 参数控制响应速度，适合需要精细调节对话节奏的场景（如客服引导 vs. 自由聊天）。伙伴数据中 Fin 报告幻觉降低一个数量级、HubSpot 79/80 委派成功率、Sable 94% 时序准确率，为实际部署提供了量化参考。</li><li style="margin:6px 0;line-height:1.65;"><strong>局限：</strong> 技术深度不足与安全细节缺失：文章未披露全双工视频的具体架构（帧采样率、视觉编码器选择、音频-视频同步机制），评测表格在原文中为空白无法验证具体分数对比；安全部分仅概述性描述，无量化指标或对抗测试结果。对于想深入理解技术实现的研究者而言信息量有限。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 于 2026 年 12 月 18 日发布 GPT-Live-1.2，这是其最新、最智能且最自然的语音模型，<strong>原生支持全双工视频（full-duplex video）</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">借助 GPT-Live-1.2，ChatGPT 可以同时听、说、看，保持与早期 GPT-Live 模型相同的自然交互节奏。<strong>实时视频</strong>在逐步指导、主动反馈和书面文本翻译等场景中尤为有用。例如，你可以将摄像头对准正在组装的家具，在每个步骤中获得实时更新；或者在国外旅行时翻译街边标识牌。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">用户始终掌控 ChatGPT 的视觉输入——<strong>摄像头仅在用户主动开启实时视频时才激活</strong>。你还可以与 ChatGPT 共享手机屏幕，讨论当前可见内容，比如正在填写的汽车保险表格或新 App 的使用方法。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">发布范围与语音扩展</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>GPT-Live-1.2 现已成为 Plus、Pro、Business 和 Enterprise 用户在 ChatGPT 中的默认语音模型</strong>，并在 iOS 和 Android 上支持实时视频与屏幕共享。它同时为 Codex 的语音功能以及与 dot 的通话提供动力。<strong>GPT-Live-1.2 Quip</strong> 则是 Free 和 Go 用户的默认语音模型，相比 GPT-Live-1.1 带来更好的智能表现、改进的音频感知与指令遵循能力。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 同时发布了 <strong>15 个新语音</strong>，覆盖英语（英国、印度、澳大利亚、爱尔兰）、埃及阿拉伯语、普通话、西班牙语（西班牙）和土耳其语，使 ChatGPT 中可用语音总数达到 <strong>41 个独特语音，横跨 11 种语言</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">开发者现在可以在 OpenAI API 中使用 GPT-Live-1.2，包括全双工视频能力。API 端同步上线 <strong>10 个新语音</strong>（土耳其语、普通话、西班牙语、韩语、埃及阿拉伯语和印度英语），API 可选语音总数达到 <strong>40 个</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">原生全双工视频</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">GPT-Live-1 首次引入了<strong>全双工音频架构</strong>，允许模型同时听和说。GPT-Live-1.2 将这一架构扩展到实时视频——使模型能够<strong>同时听、说、看</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 ChatGPT 的语音对话中，模型持续处理来自摄像头或共享手机屏幕的语音和视频帧。与此同时，它判断何时发言，或将更复杂的推理任务委派给前沿模型。这使得模型能够实时完成硬件故障排查、书面文本翻译或视觉反馈等工作。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">智能与自然度提升</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">GPT-Live-1.2 在理解用户话语和遵循指令方面大幅提升，包括<strong>响应详细程度、何时以及如何介入对话</strong>的判断。对话体验也更为自然和富有表现力，在多种语言中具有一致且真实的口音。即使在嘈杂环境中，它也能区分不同说话者、追踪谁说了什么，并识别自己是否正在被呼叫。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评测结果</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">GPT-Live-1.2 在 <strong>5 项视频基准中的 4 项</strong>上得分高于或持平所有其他参评模型。同时，它在 <strong>5 项语音基准中的 4 项</strong>上得分高于所有其他模型。（注：原文中评测表格数据未能呈现。）</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">向 ChatGPT 展示你所见</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">实时视频使仅靠语音无法实现的用例成为可能。ChatGPT 现在可以看到你周围的世界并实时主动响应，特别适用于以下场景：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>回答关于周围环境的问题</strong>——将摄像头对准你想识别的植物、想了解的城市地标，或试图解读的停车标志。使用方法：开始语音对话后点击右上角的视频图标，即可与 ChatGPT 讨论摄像头所见内容。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>通过逐步指导排查问题</strong>——ChatGPT 可以引导你解决日常问题，如修理故障洗碗机、更换爆胎或学习新食谱。向它展示你看到的画面，它会一步步指导操作。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>学习新知识</strong>——全双工视频让 ChatGPT 能同时听、说、看，在合适的时机主动介入。例如在一节高强度瑜伽课中，它可以在你的某个姿势开始变形的那一刻即时给出反馈。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>翻译书面文本</strong>——去一个你不熟悉语言的地方旅行时，ChatGPT 配合实时视频可以帮助翻译餐厅菜单、解读街边标识或解释博物馆说明牌。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>共享屏幕</strong>——屏幕共享让你可以就手机上的 App、文档或其他内容与 ChatGPT 对话。例如探索新 App 或更改不熟悉的手机设置时，共享屏幕让 ChatGPT 逐步引导操作。在语音对话中打开&quot;+&quot;菜单并选择&quot;Share screen&quot;即可使用。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">通过 OpenAI API 构建音视频 Agent</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>GPT-Live-1.2 配合实时视频已在 OpenAI API 中开放</strong>，开发者可以构建能够同时听、说、看的语音 Agent。例如：一个 Agent 可以引导客户正确连接新路由器的线缆；软件 Agent 可以跟踪用户共享的屏幕，指导他们创建第一个仪表盘。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为更好地控制对话节奏，开发者可以通过新的 <strong><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">speech_eagerness</code> 参数</strong>调节模型响应速度——调高可实现更快速的来回交流，调低则给用户更多停顿和思考的时间。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">合作伙伴反馈</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;GPT-Live-1.2 使 Fin Voice 明显更加可靠。在我们的测试中，它将语音生成中的幻觉减少了一个数量级，回答可靠性相比 GPT-Live-1.1 提高了约 20%。&quot;<br/>—Alihan Zihna, Staff Machine Learning Scientist, Fin</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;GPT-Live-1.2 令我们印象深刻的是它将对话转化为行动的可靠程度。在测试中，GPT-Live-1.2 成功将 80 个口语请求中的 79 个委派给 Breeze 在 CRM 中执行操作。&quot;<br/>—Mehmet Aydar, Software Engineer, HubSpot</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我们给 AI 员工 Aidan 配了一个虚拟遥控器，让它在主持通话的同时协调实时浏览器操作。GPT-Live-1.2 在动作与对话的时序配合上非常自然——在正确时机点击而不打断流程。早期测试中，Aidan 的时序准确率达到 94%，相比 GPT-Live-1.1 有了显著提升。&quot;<br/>—Bridget Ma, Member of Technical Staff, Sable</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我们的客户与 Mike（noon 的语音购物助手）对话的方式就像和真人说话一样——用自己的语言，甚至说到一半改主意。在测试中，GPT-Live-1.2 速度更快，能干净利落地处理打断和纠正，并且在各方言的阿拉伯语数字识别上明显更准确。&quot;<br/>—Maneeha Ejaz, Lead PM – Applied AI, noon E-Commerce</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">赋能所有人的承诺：无障碍应用</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">实时 AI 模型最有意义的 ứng 用之一是<strong>赋能残障人士</strong>。Skydive 是一个近期案例，展示了 AI 如何通过纯语音帮助行动不便者操作电脑。同样，GPT-Live-1.2 配合实时视频可以帮助盲人或低视力人群更独立地探索世界。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Be My Eyes</strong> 是一款连接盲人与视力正常志愿者及 AI 视觉辅助的应用。他们正在测试 GPT-Live-1.2，帮助用户获得关于周围环境的实时指导，自信地完成日常任务。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;GPT-Live-1.2 帮助父母辅导孩子作业、为朋友聚会提供穿搭或化妆建议、告知出租车已到——这些都在给予人们更大的生活独立性。&quot;<br/>—Mike Buckley, CEO, Be My Eyes</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;作为一个盲人，我对待化妆的方式一直是反复研究。今天实时视频带我完成了一个淡烟熏妆。它正确引导了我，在粉底摆放上给出了非常轻的建议（因为pressed powder 对我来说是噩梦），并确保了我的对称性。<strong>此前没有任何模型能足够快地反应来做到这一点</strong>。我非常感动。&quot;<br/>—Danielle, Be My Eyes 用户</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">安全</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">GPT-Live-1.2 在此前语音模型的安全训练和保障措施基础上，<strong>引入了专门针对实时视频的额外保护</strong>。模型经过训练以识别视频输入中的线索并在响应时考虑潜在风险。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 扩展了音频安全评估以更好反映日常对话场景，包括模型如何处理敏感话题以及与青少年的互动。对于视频，他们添加了<strong>视频输入安全训练</strong>并开发了使用实拍和合成素材的新评估。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">GPT-Live-1.2 在大多数音频安全评估中优于 GPT-Live-1.1，在视频安全评估中优于 Advanced Voice Mode。GPT-Live-1.2 Quip 的安全表现与 GPT-Live-1.1 Quip 大体持平。更多安全测试细节可在 <strong>GPT-Live 1.2 System Card</strong> 中查阅。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">可用性与局限</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">GPT-Live-1.2 现已成为所有 Plus、Pro、Business 和 Enterprise 用户在 ChatGPT、Codex 和 Dots 中的默认语音模型。GPT-Live-1.2 Quip 是 Free 和 Go 用户的默认选择。<strong>实时视频和屏幕共享</strong>已在 iOS 和 Android 上向所有付费用户开放，这些功能不再由 Advanced Voice 驱动（该模式已于本月早些时候退役）。开发者可在 OpenAI API 中使用 GPT-Live-1.2 进行构建。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>已知局限</strong>：使用实时视频时，模型可能犯错——如遗漏快速动作、误读小字文本，或声称你完成了实际跳过的步骤。OpenAI 将持续改进实时视频体验。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评测补充说明</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">视频评测中，除非另有说明，竞品分数来自其各自的博客文章或原始研究论文。Gemini Live Duplex 1 通过 Gemini Live API 使用默认系统指令和中等思考级别进行评估。</li><li style="margin:5px 0;line-height:1.7;">ProactiveVideoQA、Charades 和 RepCount-A 遵循 Thinking Machines Lab 描述的流式评估协议。</li><li style="margin:5px 0;line-height:1.7;">Gemini 4 Live 仅报告 ProactiveVideoQA 的 WEB+EGO 子集结果；在同一子集上，<strong>GPT-Live-1.2 得分为 50.6%</strong>。</li><li style="margin:5px 0;line-height:1.7;">AV-SpeakerBench 被改编为流式评估：合成指令、问题和选项的语音，并以原始音频流式传输每个视频。</li><li style="margin:5px 0;line-height:1.7;">语音评测使用 Artificial Analysis 和 τ-bench 的已发布分数，并补充了额外评估以填补缺失。</li><li style="margin:5px 0;line-height:1.7;">在 τ-Entity（pass³）任务中，只有当模型在全部三种音频条件下都正确捕获姓名、邮箱或其他细节时才算通过。</li><li style="margin:5px 0;line-height:1.7;">打断与 backchannel 给予同等权重；侧边对话与背景语音也给予同等权重。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Introducing GPT-Live-1.2 with full-duplex video · 已抓取网页原文全文 · <a href="https://openai.com/index/introducing-gpt-live-1-2">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[33分] ChatGPT 营销插件：让 AI Agent 接管从调研到投放的全链路</title>
+    <link>https://openai.com/index/market-beyond-your-means</link>
+    <guid isPermaLink="true">https://openai.com/index/market-beyond-your-means</guid>
+    <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">33 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>8</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>典型的产品发布通稿，零技术深度、零评测数据，但作为 ChatGPT 向垂直行业插件化生态扩张的信号仍有一定观察价值；干货几乎全在合作伙伴清单里。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>产品定位：</strong> ChatGPT 从通用对话工具向垂直场景 Agent 平台演进的关键一步</li><li style="margin:6px 0;line-height:1.65;"><strong>生态信号：</strong> 30+ 合作伙伴插件名单暴露了 OpenAI 的连接器战略意图与潜在竞争格局</li><li style="margin:6px 0;line-height:1.65;"><strong>实践局限：</strong> 全文无任何技术架构、模型能力边界或效果量化数据，仅能作为商业风向参考</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">ChatGPT for Marketing 旨在帮助你<strong>将单个创意转化为完整的营销活动</strong>——无论你的团队规模如何。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">安装营销插件（在新窗口中打开）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">作为营销人员，我们已经学会了在还没写下简报之前，就根据现有资源来削减自己的野心。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天我们推出 <strong>ChatGPT for Marketing</strong>，帮助团队用现有资源承接更具雄心的工作。<strong>新的营销插件将 ChatGPT 与你已经在使用的工具连接起来</strong>，并调用你的客户调研、品牌指南和历史活动数据，帮你规划、创作和衡量下一次营销活动。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">当你开始使用 ChatGPT for Marketing 时，插件会帮助 ChatGPT <strong>学习你运作流程的方式</strong>。你需要告诉 ChatGPT 你的上下文信息存放在哪里——指南、模板、设计系统、调研资料等。每次使用营销插件时，它都会拉取正确的上下文，确保产出的所有工作<strong>在品牌调性上保持一致且合规</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">营销插件如何帮助团队做得更多</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">了解你的客户真实想法</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">看看 ChatGPT 如何利用来自 Slack 的访谈笔记、过往项目和调研问卷，来建议探索方向以及如何触达目标受众。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">[目标受众] 为什么不尝试 [产品]？将我们的客户访谈与近期公开评价进行对比。展示他们在哪些地方存在分歧，并将每个发现链接到其来源。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 ChatGPT 中试试这个（在新窗口中打开）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>说明性示例。应用访问权限取决于你的设置和权限。</em></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将你的营销工具连接到 ChatGPT</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>合作伙伴插件让你将在使用的工具引入 ChatGPT</strong>——从你提出的第一个关于受众的问题，到上线后审查的结果数据，全程贯通。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>收集品牌指南和素材。</strong> 在 Dropbox 或 Brandfolder 中找到已审核的产品照片，在 Notion 中查看语音语调指南，或在 Slack 中了解团队达成的变更共识。</li><li style="margin:5px 0;line-height:1.7;"><strong>调研客户和市场。</strong> 将人们在 Ahrefs 或 Profound 上搜索的内容与他们在 SurveyMonkey 中的反馈进行对比。使用 Exa 或 Tinyfish 查看竞争对手如何回答相同的问题。</li><li style="margin:5px 0;line-height:1.7;"><strong>规划活动并撰写简报。</strong> 从 Asana、Airtable、Hightouch 或 monday.com 中的发布计划开始，然后将简报转化为团队可以在 Gamma 或 Beautiful.ai 中审查的提案。</li><li style="margin:5px 0;line-height:1.7;"><strong>设计视觉和落地页。</strong> 在 Adobe Creative Cloud、Canva 或 Figma 中探索广告概念。使用 Replit 或 Lovable 可以模拟用户点击后看到的页面。</li><li style="margin:5px 0;line-height:1.7;"><strong>创建视频、音频和广告。</strong> 用 Higgsfield 或 Magnific 探索新的开场镜头，用 CapCut、vidIQ、Adobe Express 或 Remotion 剪辑更短的版本，或者用 Suno 尝试不同的配乐。</li><li style="margin:5px 0;line-height:1.7;"><strong>管理渠道并衡量效果。</strong> 为 ActiveCampaign、Salesforce Marketing Cloud 或 HubSpot 撰写邮件，为 Postiz 撰写社交帖子。上线后，使用 Adobe Customer Journey Analytics 和 Supermetrics 对比结果，查看哪些渠道带来了用户回访。</li></ul>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">探索合作伙伴插件</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">营销团队如何使用 ChatGPT</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;Adspirer 与 ChatGPT 的结合改变了我们营销和广告团队的工作方式。搭建一个活动原来需要一到两个小时；现在不到十分钟。分析也是如此：不再需要登录每个平台手动构建报告，团队中的任何人都可以询问什么在驱动转化、预算浪费在哪里，然后在同一个对话中决定行动方案并做出改变。<strong>这种速度意味着报告更快，每位活动经理都拥有深度分析能力</strong>，因此我们能更快地做出更好的决策，因为分析始终触手可及。&quot;<br/>—Rima Mattok，Taboola 需求生成总监</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;vidIQ 在 ChatGPT 中迅速成为我们 TheStreet YouTube 工作流中的核心组件。它帮助我们优化内容包装策略，更好地理解什么能引起受众共鸣，从而做出更明智的决策来推动频道增长。&quot;<br/>—Sam Suzuki，TheStreet 高级制片人兼内容策略师</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;ChatGPT for Marketing 最大的好处之一是它为团队节省的时间。我们可以快速探索一个概念在不同广告格式中的呈现效果，使用我们自己的品牌元素，这让我们有更多自由去尝试原本可能不会考虑或没有时间 pursuit 的创意方向。&quot;<br/>—Showpass</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我们在一个真实客户简报中使用了 ChatGPT for Marketing。它能与现有的 Notion 模板协同工作，遵循客户的品牌指南，并在我们修改创意时保持产品细节的准确性。&quot;<br/>—Bryan Ribao，Webistry 绩效管理总监</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;简报、角色、语音、音乐和成品广告都在 ChatGPT 中一站式完成，当需要另一种语言版本时，直接在那里要求即可。&quot;<br/>—Yogev Shelly，TinyTap 联合创始人兼 CEO</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;Dropbox 帮助我们连接内容和上下文。它存储了十多年来的提案、RFP 和共享资源——这些上下文驱动着我们的增长。&quot;<br/>—Debbie Brannelly，Stoke 商务拓展与客户成功高级总监</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我们在 ChatGPT 中使用 Descript 将焦点小组录音转化为 90 秒的摘要片段。原来需要数小时的工作现在只需几分钟，而且任何人都能做！&quot;<br/>—Grace Stees，National Research Group (NRG)</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">你可以直接去创造。</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">想想你最近一个说服自己放弃的想法。<strong>你会先做什么？</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">安装营销插件（在新窗口中打开）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">要开始使用，请在 ChatGPT 中安装营销插件，连接你的工具，并在营销 Space 中构建你的品牌标识。告诉 ChatGPT 去哪里查找品牌指南、模板和历史活动，然后审查它找到的内容，选择哪些保存到未来的项目中使用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>可用性因计划、地区和工作区设置而异。请参阅帮助中心了解管理员控制选项。</em></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Market beyond your means · 已抓取网页原文全文 · <a href="https://openai.com/index/market-beyond-your-means">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[53分] OpenAI 2026全球选举安全报告：从支持选民到遏制滥用的全链路实践</title>
     <link>https://openai.com/index/global-post-election-report</link>
     <guid isPermaLink="true">https://openai.com/index/global-post-election-report</guid>
