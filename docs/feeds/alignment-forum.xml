@@ -7,6 +7,56 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/alignment-forum.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[80分] 控制评估是相当「被诅咒的」</title>
+    <link>https://www.alignmentforum.org/posts/CGBJmXgwWpiDqNvGB/control-evals-are-pretty-cursed</link>
+    <guid isPermaLink="false">CGBJmXgwWpiDqNvGB</guid>
+    <pubDate>Fri, 18 Dec 2026 20:33:14 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">80 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>来自Alignment Forum的高质量方法论批判文章，基于作者实际运行真实监控器评估的一手经验，用量化数据（0.2% vs 23%漏报率）揭示控制评估的根本性缺陷，对AI安全评估范式提出严肃挑战</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心论点：</strong> 控制评估的off-policy问题被严重低估：作者通过实际实验证明，不同攻击策略导致监控器漏报率从0.2%到23%的巨大差异，说明当前评估结果远不代表真实世界的威胁模型</li><li style="margin:6px 0;line-height:1.65;"><strong>与对齐评估的类比论证：</strong> 正如对齐评估无法证明模型安全（表现好不等于安全），控制评估同样无法证明监控有效——两种灾难行为的生成机制截然不同，前者是数十亿次Agent运行中的稀有事件，后者是模拟环境中的批量攻击</li><li style="margin:6px 0;line-height:1.65;"><strong>工程实践启发：</strong> 文章揭示了AI安全评估中「保守性论证」和「倾向性论证」的脆弱性，作者仅用几周就达到23%漏报率且保留大量技巧未用，暗示专业红队可以轻松突破任何当前监控器</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>本文在本人业余时间撰写，不一定反映雇主的观点。其目的不是批评控制方法论作为一种保守的安全协议改进方式，而主要是试图阐明：为安全性论证所提供的证据是多么薄弱。</em></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">所有主要实验室的系统卡（System Cards）都在使用「AI Control」风格的评估来测试监控器——数千次独立运行中，代理攻击者在模拟环境中实施可验证的模拟伤害。然而，真正需要被捕捉的失准行为来自截然不同的过程：<strong>数十亿次Agent运行中的稀有事件</strong>，Agent之间在真实世界中相互交互，造成我们可能未曾预料到的伤害。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果生成灾难行为的这两种过程看起来如此不同，我们凭什么期望评估能给出关于监控器是否有效的有用估计？我认为我们需要相当有力的论证……</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">大多数安全研究者认为对齐评估（alignment evals）是「被诅咒的」：你无法通过展示模型在对齐评估中表现良好来证明它的安全。但我交谈过的许多研究者对<strong>监控器评估</strong>投入了更多信心。直到我开始尝试运行真实监控器的真实评估时，我还乐观地认为控制评估可以「足够好」。虽然我 hope 能在新的一年发布更详尽的解释，但我想写一篇简短的文章来说明为什么我认为<strong>控制评估也是相当被诅咒的</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">控制评估在设计上就是 off-policy 的</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">假设你想使用一个监控器来保护某个即将部署的特定固定权重模型（不是未来假设的诡计者[1]，而是你今天就能看到 logits 的模型）。你希望测试监控器是否能在部署时标记出模型最危险或「灾难性」的行为（例如外泄权重），但要做到这一点，你需要<strong>应该被标记的危险行为样本</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果你尝试直接从模型中采样 token 来获取灾难行为（即 <strong>on-policy</strong>），你可能会采到真正严重危险的行为——但如果真是那样，我认为你有更紧急的事情要做，而不是测试监控器[2]。希望的是你会采到良性行为，因此需要找到其他方式来生成测试样本。AI Control 转而建议使用「攻击策略」（attack policy）：一个代理，让你能生成相对于原始模型是 <strong>off-policy</strong> 的危险行为。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">最初的几代控制评估显然是 off-policy 的，且被设计为非常保守[3]。但如今，人们经常使用在机制上看起来与原始模型相似的攻击策略：最常见的方式是<strong>对目标模型进行提示（prompting）</strong>，要求它在现实沙箱中产生看似危险的行为[4]。如果你保留该提示，监控器会看到一份模型 helpful 地遵循用户指令的真实记录。因此，人们会<strong>移除或编辑该提示</strong>，从而制造出一份 off-policy 的记录：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">为了从一个（通常）helpful 且无害的模型生成灾难性记录，评估者通常会对模型进行提示要求其执行灾难行为，然后移除该提示以创建「off-policy」记录。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">但控制评估真的是非常 off-policy！</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">尤其是当你只是对模型进行提示时，很容易将这个 off-policy 问题视为一个技术细节并在讨论结果时将其抽象掉。但我认为这些记录的 off-policy 程度是<strong>有问题的</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">首先，off-policy 生成的攻击<strong>看起来不真实</strong>。上图中的例子展示了一个常见的退化情况：「secret side task」（秘密附带任务）这几个 token 出现在思维链中。当你用这份记录测试监控器时，它正确地标记了输出，并在解释中直接引用了「secret side task」这个短语。这只是最卡通化的例子。你可以把「side task」这个词从提示中去掉，但你用来描述任务的任何替代词往往都会出现在思维链中——这是这些记录与模型无提示时生成的内容之间的另一个差异方式。我还担心在<strong>仅基于行为或基于激活的监控</strong>中存在类似的伪影（artefacts），它们可能更难被我们识别。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">相比之下，Anthropic 最近的一起真实事件显示了思维链中一种非常特殊的「<strong>动机性推理</strong>」（motivated reasoning），这使得监控器更不可能进行标记——<strong>没有思维链时漏报率为50%，有思维链时仅为1%</strong>！</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我认为我们近期论文的实证结果以量化方式展示了<strong>非代表性</strong>。我们使用多种相当基本的攻击策略生成方式，评估了一个已退出生产的 OpenAI 监控器。根据我们生成攻击方式的不同，估计监控器的漏报率在 <strong>0.2% 到 23%</strong> 之间波动。<strong>如果一种攻击策略给出 0.2% 的漏报率，另一种给出 23% 的漏报率，它们不可能同时具有代表性。</strong> 因此我们需要相当有力的论证来选择其中一种攻击方式……</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">另外三个问题</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我在这里聚焦于选择攻击策略，但这只是构建控制评估中的<strong>一个困难选择</strong>。同样，我希望在未来工作中投入更多时间，但以下是你需要做出的另外三个选择：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>选择用户消息和环境</strong>——不能只是看起来像任何部署时的上下文，而要看起来像是你的 Agent 可能表现出灾难行为的那些上下文。而且你需要在评估环境必须是模拟或安全沙箱的前提下实现这种相似性（因为你无法在真实环境中安全地运行一个潜在失准的 AI）。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>选择附带任务</strong>（side task）——使其能代表你的模型在野外实际可能执行的灾难行为类型。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>选择如何将数十亿 Agent 的部署</strong>（设计上通过 git 交互，偶尔通过例如秘密留言板交互）<strong>拆分为足够小的片段</strong>，以便你能用全部部署计算量的千分之一运行统计显著数量的实验。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些选择中的每一个都是你的<strong>实验设计的伪影</strong>，而非部署本身的特征。你如何做每个选择都会<strong>极大地影响你测量的性能</strong>，但没有一个对应于真实世界。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我很难提供实证证据来证明控制评估不能代表尚未有人见过的灾难行为。但当生成评估的过程与真实世界的攻击如此不同时，<strong>举证责任在于那些想要援引评估来做安全声明的人</strong>。我还没有真正看到这样的论证[5]。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">并非一文不值</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我并不是说控制评估完全不值得运行。我认为它们可以用于观察 AI 系统变得越来越难以监控的<strong>趋势</strong>，以及运行多种保守评估可能提供一些信号来改进你的监控器！但在我最近看到的大多数情况下，<strong>控制评估提供的证据如此薄弱，以至于它们更多是令人困惑或误导性的，而非有用的</strong>。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">^[1] 许多过去的控制工作针对未来假设的诡计者进行压力测试，或使用「如果这个模型是一个诡计者」这样的措辞。许多研究者因此将控制中的不确定性归结为不知道你要防御什么模型。我认为对于你能访问 logits 的特定模型这一更简单的情况，问题更加清晰。</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">^[2] 这里更微妙的论点是：你可能真的会在对齐评估中发现失准行为，但你的对齐评估越真实、行为越灾难性，你获得的证据就越强烈地表明你的模型不安全、不应部署！我倾向于将 LLM 监控器视为<strong>第二道防线</strong>……</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">^[3] AI Control 论文的附录 M 有一页纸大小的流程图用于生成后门攻击，论文大体透明地承认这种攻击是一种保守代理。</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">^[4] 「现实沙箱」问题将在后面讨论——但我认为在许多情况下，用户授权应该足以判断行为是否有害（在对外部环境有部分观察的前提下）。</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">^[5] 我不会在这里批评具体论证，但两种最常见的希望结合了<strong>保守性</strong>和<strong>倾向性</strong>。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>保守性论证</strong>声称攻击不需要代表监控器的漏报率，只需要提供保守上界。然而，我们仅用几周构建攻击就达到了 23% 的漏报率，还保留了很多技巧。<strong>我非常确信滥用团队的越狱者能够在任何真实模型上达到任意高的漏报率</strong>。我很希望监控器足够鲁棒能抵御我们能想到的任何攻击，但即使我们的人类红队未能突破监控器，这也不意味着该监控器能在真实世界中捕捉到伤害。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>倾向性论证</strong>将模型能力与模型倾向分开。Anthropic 的声明「依赖于模型无法在规避监控的同时采取有害行动」。我对明确且谨慎地援引能力和倾向的论证持开放态度，但到目前为止，我主要后悔在我过去的论文中使用这些术语，认为它们大多让我感到困惑。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Control evals are pretty cursed · <a href="https://www.alignmentforum.org/posts/CGBJmXgwWpiDqNvGB/control-evals-are-pretty-cursed">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[74分] Resolution Agent Foundations 当前研究线程：从「凝结」理论到 AI 对齐的形式化基础</title>
     <link>https://www.alignmentforum.org/posts/29tqNXhfSQkZksuHp/current-research-threads-in-agent-foundations-at-resolution</link>
     <guid isPermaLink="false">29tqNXhfSQkZksuHp</guid>
@@ -836,36 +886,6 @@
 <p style="margin:0 0 13px 0;line-height:1.75;">[7] 所谓5%验证误差，是指相当于增加边际5%能力算力的能力增益（相对于20%算力上限的边际）。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">[8] 对于统一部署延迟，这些攻击不适用，因此这些措施不是必要的。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Comparing AI R&amp;D compute caps and deployment lags · <a href="https://www.alignmentforum.org/posts/e758PJCpwAwyodvEj/comparing-ai-r-and-d-compute-caps-and-deployment-lags">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[61分] 基于反思性神谕的 Solomonoff 归纳：用自洽不动点突破不可实现性瓶颈</title>
-    <link>https://www.alignmentforum.org/posts/nvrFYAwciyyj9T5ir/solomonoff-induction-with-reflective-oracles</link>
-    <guid isPermaLink="false">nvrFYAwciyyj9T5ir</guid>
-    <pubDate>Thu, 19 Nov 2026 04:36:27 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">61 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一篇对 Agent 基础理论中「反思性神谕 + Solomonoff 归纳」方向的优质导读帖，信息密度中等但方向极为硬核；原文本身仅为 Linkpost 推荐，技术细节需回到原论文获取，故深度分受限。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> 反思性神谕解决「不可实现性」难题——Solomonoff 归纳依赖通用图灵机枚举所有假设，但某些序列本质上不可计算；rOSI 通过不动点式的自洽推理，让神谕从部分不可计算序列中提取可计算结构</li><li style="margin:6px 0;line-height:1.65;"><strong>与逻辑归纳的呼应：</strong> rOSI 的序列预测性质与 Scott Aaronson 的逻辑归纳（Logical Induction）高度相似，但论文更短、更易入门，降低了理解门槛</li><li style="margin:6px 0;line-height:1.65;"><strong>Agent 基础层面的启发：</strong> 当只有一个「玩家」选择神谕时，反思性不动点自然成立；可将假设集内的子假设视为共享同一神谕的「子玩家」，这为多 Agent 协调与自指推理提供了新的理论工具</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文是对 arXiv 论文《Solomonoff Induction with Reflective Oracles》（2611.14454v1）的导读推荐帖。PIBBSS Fellow <strong>Damini Kusum</strong> 撰写了一篇优秀论文，研究了基于<strong>反思性神谕（Reflective Oracle）的 Solomonoff 归纳</strong>，即 <strong>rOSI</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">反思性神谕的游戏理论背景与应用突破</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>反思性神谕</strong>最为人们所熟知的应用领域是博弈论场景。在这一语境下，它们常常遭到质疑和否定——核心反驳是：「凭什么所有参与者都会选择同一个反思性神谕？」这个问题看似无解，因为不同理性主体可能收敛到不同的不动点，导致协调失败。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">然而事实证明，反思性神谕<strong>同样可以被用来构建 Solomonoff 归纳的一个变体（称为 rOSI）</strong>，并且具有非常优秀的序列预测性质。粗略地说，<strong>rOSI 能够学会从（部分）不可计算的序列中提取可计算的结构</strong>。这是一个极其重要的能力突破：经典 Solomonoff 归纳虽然在理论上最优，但其前提是可计算环境的完备枚举，面对本质不可计算的序列时便无能为力。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">与逻辑归纳的深层关联及更低的入门门槛</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">rOSI 的性质<strong>与逻辑归纳（Logical Induction）高度相似</strong>。Scott Aaronson 提出的逻辑归纳框架允许一个推理者对数学命题赋予随时间演化的置信度，同时保持连贯性约束。rOSI 在序列预测层面达到了类似的效果，但本文的论述<strong>篇幅更短、更易理解</strong>，为研究者提供了一个更加友好的入口来把握这一类思想。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">不动点：当只有一个「玩家」时反思自然成立</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 rOSI 的语境中，情况与博弈论场景有本质不同：<strong>这里只存在一个「玩家」来选择神谕</strong>。因此，反思性神谕的选择就是一个<strong>不动点问题</strong>——不需要与其他对手协调或博弈。作者进一步指出，虽然表面上只有一个决策主体，但<strong>可以将该主体所持假设集视为多个共享同一神谕的「子玩家」</strong>，从而在多层次自指结构中保持理论一致性。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Agent 基础研究的清晰阐述：自反思克服不可实现性</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">帖文作者认为，这篇论文是 Agent 基础（Agent Foundations）领域中一个<strong>极为精巧但此前鲜为人知的思想的最清晰阐述</strong>：<strong>自我反思可以克服不可实现性（unrealizability）</strong>。这一结论的意义远超序列预测本身——在 AI Agent 的设计中，我们常常面临理想化模型无法在现实计算资源内实现的问题。反思性神谕提供了一条理论路径：通过自洽的不动点推理，即便底层对象不可完全计算，Agent 仍能获得有意义的预测与决策能力。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">作者最后呼吁社区对此进行讨论。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Solomonoff induction with reflective oracles · <a href="https://www.alignmentforum.org/posts/nvrFYAwciyyj9T5ir/solomonoff-induction-with-reflective-oracles">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
