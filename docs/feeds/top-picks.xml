@@ -30,6 +30,120 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Agent Arena: Large-Scale Randomized Controlled Trials for AI Evaluation · <a href="https://arxiv.org/abs/2612.27331">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[82分 · HF Blog] Qwen4 最强 harness adapter：单个 LoRA 适配器实现全推理等级的 agentic coding</title>
+    <link>https://huggingface.co/blog/qwen4-harness-adapters</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/qwen4-harness-adapters</guid>
+    <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">82 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Hugging Face 团队在 Qwen4-35B-A3B 上训练单一 LoRA adapter 覆盖三个推理等级的完整技术报告，包含 GRPO 多等级联合训练的数学推导、文献对比表、消融实验与端到端评测数据，属于高质量 RL 后训练工程实践分享；非范式级突破但干货密度极高。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>GRPO 标准归一化的失效机制：</strong> 当所有 rollout 均通过时，除以 std 会放大效率信号的噪声，使 high 等级被迫与 low 等级承受相同的缩短压力——这是 Dr. GRPO（去标准差、仅均值中心化）方案的核心动机</li><li style="margin:6px 0;line-height:1.65;">跨推理等级迁移的关键瓶颈在 chat template：不同 effort 对应不同的 system prompt 指令文本，单等级训练的 adapter 无法泛化到其他等级的指令变体，因此必须在训练时同时覆盖三个等级并分别计算损失再取平均</li><li style="margin:6px 0;line-height:1.65;"><strong>工程实践启发：</strong> 最简单的 baseline（标准 GRPO + 线性长度惩罚 + 不过滤任务）在约 150 步后反而取得了准确率与 token 节省的最佳平衡；过度设计（过滤数据、floor、分位数惩罚）虽保留准确率但削弱了长度压缩信号</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Think like high, spend like low.</strong> 在 SWE-bench Pro Hard 上，我们的 Qwen4-35B-A3B harness adapter 在高推理等级下每次成功解题使用的输出 token 比基础模型在低推理等级时少 21%。在高推理等级下，两个模型的解决率均为 69.3%（avg@3，即每个任务三次尝试的平均解决率）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">图 1 展示了在 low、high 和 xhigh 之间切换时准确率和 token 使用量的变化。模型卡将该 adapter 与基础模型进行了对比。图表中的 token 计数使用了不同的任务集，仅包含所有展示模型均成功解决的任务。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>图 1：每条线连接一个模型的三个推理等级。切换 benchmark 可比较不同运行结果。</em></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">获取 adapter 或使用 llama.cpp 本地运行合并后的 GGUF。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Qwen4-35B-A3B-pi-adapted 是什么？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Harness adapter</strong> 是一小组权重，通过强化学习（RL）在 agent harness（为模型提供 prompt 和工具的软件）内训练而成。我们使用低秩适配（LoRA）来训练这些权重，同时保持基础模型冻结。一个 adapter 可以减少每个已解决任务的输出 token 数量和工具调用次数。它还能提升 Terminal-Bench 2.1 和 SWE-bench Pro 等 benchmark 上的分数。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">自发布首批 harness adapter 以来，我们增加了对更多 harness、更高推理等级以及可本地运行的更新模型的支持。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的目标是为 Pi coding agent 的三个推理等级训练<strong>一个统一的 adapter</strong>。我们还分享了训练配方：使用 TRL 的 <strong>AsyncGRPOTrainer</strong>，在 UltraTerminal 数据集中的软件工程和终端任务上进行训练。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">社区也为其他 harness 和模型构建了 adapter，可在 Hub 上通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">harness-adapter</code> 标签浏览。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">单推理等级的 GRPO 训练</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们之前的配方使用 Group Relative Policy Optimization（GRPO）在单一推理等级下训练。第一代 Pi adapter 针对 Qwen3.8-27B 在关闭 thinking 的状态下训练。后续运行使用 chat template 中的默认推理等级，Qwen4 preview adapter 则在 xhigh 下训练。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于 Qwen4-35B-A3B，我们发现<strong>在一个推理等级上的收益无法可靠地迁移到其他等级</strong>。一个可能的解释在于 chat template：它改变了 system prompt 中的一句话来告诉模型使用多大的推理力度。<strong>在单一 effort 下训练的 adapter 只见过该指令的一个版本。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们在早期 Qwen3.8-27B 实验中观察到，在同一推理等级下跨 harness 的迁移效果更好。社区成员也报告了类似结果。图 2 展示了这一差异。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>图 2：在 high 下训练的 adapter 在 low 和 xhigh 下会看到不同的指令。</em></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">相关工作</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">其他团队如何训练支持多推理等级的模型？我们比较了他们如何选择 effort、如何组织 RL 训练以及如何奖励效率。表 1 总结了各种方法。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>表 1：推理模型如何控制 effort 并奖励效率</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 工作 | Effort 控制 | 训练方式 | 奖励或损失 |<br/>|------|------------|---------|-----------|<br/>| <strong>Nibbling (Base Labs)</strong> | Inkling 2 Small 上从 low 到 xhigh 的离散等级 | 领域特定 GRPO，然后多教师 on-policy 蒸馏（MOPD），β=0.2 | 均值中心化奖励，不除以标准差或响应长度，importance sampling cap 为 2。编码成本计入输出 token、0.2×输入 token 和 50×工具秒数。STEM 任务仅在第 75 百分位以上惩罚正确解。 |<br/>| <strong>MiniMax-M4, §6.2.3</strong> | Agent 的离散等级 | 联合 CISPO 训练，然后 MOPD | 超过各 prompt 和预算组下分位数的 capped token 和 turn 惩罚。惩罚指数衰减，C_max &lt; 1。 |<br/>| <strong>Baidu ERNIE</strong> | 离散等级 | 联合 GSPO + 密集 KL 惩罚 | 低中等 effort 使用带缓冲的长度惩罚。最高等级使用针对冻结参考策略的 token-summed reverse KL 惩罚（β=0.5），无长度惩罚。 |<br/>| <strong>DeepSeek-V4.1-Flash, §5.1.4</strong> | 标量预算 b∈[1,100] | 联合 RL，然后 on-policy 蒸馏（OPD） | Capped 线性 token 惩罚，指数衰减价格 k(b)=k₀exp(−(b−b_min)/τ)。奖励按 prompt 和预算中心化。 |<br/>| <strong>Kimi K3 和 DeepSeek-V4</strong> | 离散等级 | 专家 RL，然后多教师 OPD | 每个领域和 effort 使用阈值或长度惩罚的独立教师。Kimi 计入工具参数。Reverse KL 蒸馏组合多个教师。 |<br/>| <strong>ORBIT</strong> | 从 low 到 xhigh 的离散等级 | 顺序 RL、权重平均，然后多教师 OPD | 二元可验证奖励配合逐步缩短的限制（32k、16k、8k、4k），无长度惩罚。蒸馏使用 reverse KL。 |<br/>| <strong>Nemotron 3 和 Inkling</strong> | 离散等级或 [0, 0.99] 标量 | SFT，然后联合 RL | Prompt 中的 effort 标签和依赖 effort 的 per-token 成本。NVIDIA 还通过截断 3-12% 的 SFT 示例来教授硬预算。 |<br/>| <strong>ThinkDial</strong> | 三种离散模式 | 模式特定 SFT，然后 DAPO | 层级加权的 min-max 长度奖励覆盖推理和答案 token。单独的惩罚（±0.5）阻止将推理移入答案。 |<br/>| <strong>L1/LCPO, BudgetThinker, e1, LASER-DE</strong> | Token 预算或相对预算 r∈[0.2,1] | 预算条件 GRPO | 精确或最大长度（L1）、二次惩罚（BudgetThinker）、硬阈值（e1）或步骤奖励（LASER-DE）。 |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些方法大多在所有推理等级上联合训练，但奖励函数各不相同。有些 cap 了效率奖励以避免输出长度的崩溃。有些为每个推理等级调节长度奖励。<strong>Nibbling 还计入输入 token</strong> 以鼓励模型更高效地检查其输入。部分方法（包括 ERNIE 和 ORBIT）在最高 effort 下省略长度惩罚。另一些（包括 DeepSeek-V4.1-Flash、MiniMax-M4 和 Nibbling）则应用随 effort 增加而衰减的小惩罚。无论哪种方式，模型在最高 effort 下都有更多推理空间。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Baseline</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们继续使用 GRPO 进行 RL 阶段，从一个简单的 baseline 开始。我们将 UltraTerminal hard 子集中的 <strong>447 个任务</strong>复制到所有三个推理等级上。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在一个 GRPO step 中，模型在 low、high 和 xhigh 下运行相同的任务。每个 effort 获得自己的一组尝试（称为 rollouts）。如图 3 所示，我们在每组内比较 rollouts，并将三个损失平均用于单次更新。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>图 3：每个推理等级贡献三分之一的损失。</em></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们在每个 effort 下使用相同的工具调用预算。<strong>长度惩罚从第一个 token 起线性增长</strong>，分别在 low、high 和 xhigh 的 8k、16k 和 32k token 处达到上限。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">设 E 为三个推理等级的集合。对 e∈E 取平均得到最终损失：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$\mathcal{L}_{\mathrm{multi}}(\theta) = \frac{1}{3} \sum_{e \in E} \mathcal{L}_{\mathrm{GRPO}}^{(e)}(\theta)$$</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">展开每个推理等级的 GRPO 损失</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于从 $\mathcal{D}_e$ 中采样的任务 $x$，旧策略在 effort $e$ 下生成一组 $G$ 个 rollouts。我们计算每个 rollout 的 advantage $\hat{A}_i^{(e)}$ 相对于该组中其他 rollouts 的值。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$y_1,\ldots,y_G \sim \pi_{\mathrm{old}}(\cdot \mid x,e)$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Token importance ratio 比较当前策略和旧策略在给定前续 token 条件下对同一 token 的概率：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$\rho_{i,t}(\theta) = \frac{\pi_\theta(y_{i,t} \mid x,e,y_{i,&lt;t})}{\pi_{\mathrm{old}}(y_{i,t} \mid x,e,y_{i,&lt;t})}$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">令 $\rho = \rho_{i,t}(\theta)$，$A = \hat{A}_i^{(e)}$，单个 token 的 clipped objective 为：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$s_{i,t} = \min\bigl(\rho A,\ \mathrm{clip}(\rho,1-\varepsilon,1+\varepsilon) A\bigr)$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们对每个 rollout 中的 token 取平均，然后对组取平均。期望是对任务和采样的 rollouts 取的：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$\mathcal{L}_{\mathrm{GRPO}}^{(e)}(\theta) = -\mathbb{E}\left[\frac{1}{G} \sum_{i=1}^{G} \frac{1}{|y_i|} \sum_{t=1}^{|y_i|} s_{i,t}\right]$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Baseline 使用默认的 GRPO advantage 归一化：从每个奖励中减去组的均值奖励，再除以组的标准差。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">受文献启发的变体</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在已解决的任务上，baseline 在 high 下的输出长度开始接近 low。<strong>Baidu ERNIE 和 ORBIT 报告了类似行为。</strong> 我们测试了对 advantage 计算、长度惩罚和训练任务组合的修改。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">移除默认 GRPO 归一化</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于为固定 prompt 和 effort $(x,e)$ 采样的 $G$ 个 rollouts，标准 GRPO 从奖励 $r_i$ 和组均值 $\bar{r}$ 计算 rollout $i$ 的 advantage：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$\hat{A}_i = \frac{r_i-\bar r}{\mathrm{std}(r)+\varepsilon}, \qquad \bar r = \frac{1}{G}\sum_{j=1}^{G} r_j$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">验证器给每个 rollout 一个分数 $v_i$，通过为 1，失败为 0。对于正确的 rollouts，我们添加一个依赖于推理 effort 的长度项和减少工具使用的奖励。这两项共同形成效率调整 $b_i$，相对于正确性奖励来说较小：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$b_i = \alpha_{\mathrm{len}} s_{\mathrm{len}}(y_i;e) + \alpha_{\mathrm{tool}} s_{\mathrm{tool}}(y_i)$$<br/>$$r_i = v_i(1+b_i)$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>当组中每个 rollout 都解决了任务时会发生什么？</strong> 所有 rollouts 获得相同的正确性奖励 1。这个常数在减去均值时消去，对标准差也没有影响：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$r_i-\bar r = b_i-\bar b, \qquad \mathrm{std}(r) = \mathrm{std}(b)$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">代入 GRPO advantage 得到（当 $\mathrm{std}(b) \gg \varepsilon$ 时）：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$\hat A_i^{\mathrm{GRPO}} = \frac{b_i-\bar b}{\mathrm{std}(b)+\varepsilon} \approx \frac{b_i-\bar b}{\mathrm{std}(b)}$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这在所有 rollout 均通过的组中产生了<strong>两种失败模式</strong>（如 Baidu ERNIE Proposition 4.1 所分析）：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>小的效率差异被放大。</strong> 在同时有通过和失败的组中，奖励的标准差可能为 0.50。此时 0.02 的效率差异对 advantage 贡献约 0.04。如果每个 rollout 都通过且标准差降至 0.02，同样的差异贡献约 1——与典型的通过/失败信号一样大。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>惩罚失去 effort 依赖性。</strong> 长度惩罚在 high 下增长的速度是 low 下的一半。当长度主导 $b_i$ 时，相同的因子同时缩放了 $(b_i-\bar b)/\mathrm{std}(b)$ 的分子和分母并消去。<strong>随着越来越多的组在所有尝试中都解决任务，high 承受了与 low 相同的缩短输出压力。</strong></li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">从分母中去掉标准差（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">scale_rewards=&quot;none&quot;</code>）给出均值中心化 advantage，即我们 Dr. GRPO 运行中使用的方式。当每个 rollout 都通过时，简化为：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$\hat A_i^{\mathrm{Dr.\,GRPO}} = r_i-\bar r = b_i-\bar b$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">正确性项仍然消去，但 $b_i-\bar b$ 保持原始尺度。<strong>这保留了 high 下更温和的长度惩罚。</strong> 图 4 比较了两种计算方式在相同 rollouts 上的差异。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>图 4：从混合组切换到全通过组，观察归一化如何改变 advantages。</em></p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">为每个推理等级适配长度惩罚</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">一些方法在长度惩罚下方设置了一个下限（floor）。低于该阈值时，缩短答案不再获得额外奖励。这可以防止模型产生过短的答案。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的 baseline 惩罚线性增长至 8k、16k 和 32k token 上限。我们还测试了基于基础模型在各推理等级下解决任务时使用的中位 token 数来设定上限。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">在 xhigh 保留小惩罚</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们也希望在 xhigh 下获得一些效率收益。遵循 DeepSeek-V4.1-Flash、MiniMax-M4 和 Nibbling，我们在每个 effort 下保留长度惩罚，但随 effort 增加而降低其权重。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 Dr. GRPO 运行（J1）中，我们测量输出 token $T_i$ 和工具调用次数 $N_i$ 相对于组内其他通过 rollouts 的值。设 $P$ 为通过 rollouts 的集合。我们仅惩罚超出每个度量第 25 百分位的部分，按 token 和工具调用预算 $L_e$ 和 $B_e$ 缩放：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$g_i = \frac{[T_i-Q_{0.25}(T_P)]_+}{L_e} + \frac{[N_i-Q_{0.25}(N_P)]_+}{B_e}$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们仅对至少有两个通过的组中的通过 rollouts 应用惩罚：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$r_i = v_i - \mathbb{1}[v_i=1]\,\mathbb{1}[|P|\ge 2]\,\min(0.6, k_e g_i)$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们为 low、high 和 xhigh 分别设置 $k_e$ 为 <strong>0.4、0.1 和 0.03</strong>。0.6 的上限确保通过总是比失败获得更高分数。然后我们对奖励进行中心化，不除以标准差。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">限制模型总能解决的任务比例</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">当每个 rollout 都通过时，奖励差异仅来自效率。在过滤运行中，我们丢弃了基础模型在给定 effort 下所有三次尝试均解决的所有任务，仅保留其从未解决的任务的 10%。在 J1 中，我们恢复了 5% 的始终被解决的任务，使模型在简单任务上仍有缩短答案的小激励。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">实验总结</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">表 2 展示了我们如何组合这些变化。斜杠分隔的值依次对应 low、high 和 xhigh。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 运行 | Advantage | 长度惩罚与工具奖励 | Floor | 任务 |<br/>|------|-----------|-------------------|-------|------|<br/>| <strong>Baseline</strong> | 标准 GRPO | 长度惩罚 $0.2\min(1,T/L_e)$，$L_e$ = 8k/16k/32k。工具奖励 $0.2\max(0,1-N/30)$ | 无 | 全部 447 个任务 × 三个 effort |<br/>| <strong>过滤数据 + 适配奖励</strong> | 标准 GRPO | 相同形式，使用基础模型中位数：8,192/12,288/24,576 token，14/15/21 次工具调用 | 无 | 丢弃始终解决的任务，保留 10% 从未解决的任务 |<br/>| <strong>过滤数据 + floored 奖励</strong> | 标准 GRPO | 同适配奖励 | high 8,192 token，xhigh 12,288 token | 相同过滤数据 |<br/>| <strong>Dr. GRPO (J1)</strong> | 均值中心化 | 组相对惩罚，权重 0.4/0.1/0.03，cap 0.6 | 通过 rollouts 的第 25 百分位 | 过滤数据 + 5% 始终解决的任务 |<br/>| <strong>J1c</strong> | 均值中心化 | 同 J1 | 同 J1 | 从 step 150-180 恢复 J1，40% 始终解决的任务 |</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">最终结果</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们将训练信号与在 Pi 中的端到端评测进行比较，以观察每次运行在多大程度上缩短了模型的输出，以及是否仍能解决任务。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">评测设置</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们在 <strong>Terminal-Bench 2.1</strong>（89 个任务，每次尝试 4 小时）和 <strong>SWE-bench Pro hard 子集</strong>（51 个任务，每次尝试 2 小时）上运行候选 checkpoint 和基础模型。Agent 超时计为失败。我们在 low、high 和 xhigh 下每个任务运行三次尝试，报告平均解决率（avg@3）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们比较了两个模型均有评分的任务上的准确率。对于发布的 checkpoint，这覆盖 Terminal-Bench 89 个任务中的 86 个和全部 51 个 SWE-bench Pro 任务。对于成本，我们比较了两个模型在同一 effort 下均解决的任务上每次成功解题的输出 token 和工具调用次数。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">训练信号</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">Baseline 的输出在每个 effort 下都变短了。比较 step 1-20 与 step 101-120：平均每个 rollout 输出 token 从 low 的 8.9k 降至 6.7k（<strong>−25%</strong>），high 从 10.3k 降至 8.4k（<strong>−19%</strong>），xhigh 从 18.8k 降至 16.2k（<strong>−14%</strong>）。各 effort 保持顺序。<strong>但到 step 150，high 和 low 的 10-step 平均值分别为 6.5k 和 6.4k token。</strong> 我们需要检查这对准确率的影响。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在同一时期，所有 rollouts 获得相同奖励的组比例从 <strong>31% 升至 40%</strong>。这些组不贡献梯度。在所有 rollout 均通过但奖励仍有差异的组中，除以标准差会放大长度上的微小差异。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 Dr. GRPO 运行（J1）中，输出长度在相同两个窗口间几乎没有变化。Low 从 7.9k 变为 7.6k，high 从 9.8k 变为 9.5k，xhigh 保持在 16.0k。<strong>解决率从 56% 升至 57%。</strong> 使用均值中心化、分 effort 权重和仅在超过组内第 25 百分位时才开始的惩罚，缩短答案的激励已经很小了。图 5 展示了两次运行的分化。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>图 5：曲线展示 baseline 和 J1 的 10-step 滑动平均。垂直线标记 step 140。</em></p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">每次运行的最佳 checkpoint</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">表 3 报告了 avg@3 相对于基础模型的变化（百分点）以及每次成功解题的平均输出 token 变化百分比。每个 benchmark 的三个分数按 low/high/xhigh 顺序排列。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 运行与 Checkpoint | Terminal-Bench 2.1 | SWE-bench Pro Hard | avg@3 平均变化 | 输出 Token |<br/>|---|---|---|---|---|<br/>| <strong>Baseline, step 140</strong> | −4.5 / +1.4 / +1.6 | −1.0 / 0.0 / 0.0 | −0.4 | <strong>−19%</strong> |<br/>| <strong>过滤数据 + 适配奖励, step 150</strong> | +5.2 / +3.3 / −0.2 | +7.2 / +5.9 / −3.9 | <strong>+2.9</strong> | −7% |<br/>| <strong>过滤数据 + floored 奖励, step 100</strong> | −0.8 / +1.4 / −0.6 | +3.9 / +4.6 / +1.6 | +1.7 | −6% |<br/>| <strong>J1c, step 180</strong> | 0.0 / +5.2 / +2.4 | +2.9 / +1.3 / −2.9 | +1.5 | −5% |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在准确率上表现最好的运行节省的 token 最少。过滤始终解决的任务、在惩罚下方设置 floor 以及从分母中去掉标准差都削弱了长度信号。<strong>这些运行在 SWE-bench Pro 的 low 和 high 下获得了几个百分点的提升，但仅削减了 5-7% 的输出 token。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 xhigh 下，所有运行的准确率与基础模型的差距保持在约四个百分点以内。Baseline step 140 是表 3 中唯一在所有六个设置下都使用更少输出 token 和更少工具调用的 checkpoint。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">为什么选择 step 140</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">表 4 展示了 baseline 运行中准确率与输出长度之间权衡的变化。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| Baseline Checkpoint | avg@3 平均变化（百分点） | 每次成功解题的输出 Token |<br/>|---|---|---|<br/>| Step 100 | +0.7 | −12% |<br/>| Step 120 | −12.8 | −28% |<br/>| <strong>Step 140</strong> | <strong>−0.4</strong> | <strong>−19%</strong> |<br/>| Step 150 | −1.0（Terminal-Bench low 仅部分评测） | 约 −21% |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 step 120，模型每次成功解题使用的输出 token 比基础模型少 28%，但平均分下降了 12.8 个百分点。到 step 140，差距缩小至 0.4 个百分点，模型仍使用少 19% 的 token。<strong>Step 150 节省略多，但其 SWE-bench Pro low effort 分数比基础模型低 7.8 个百分点。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们选择 step 140，因为它在两个 benchmark 的每个推理等级下都比基础模型使用更少的输出 token 和更少的工具调用。准确率差异的 <strong>95% bootstrap 区间在所有六个比较中均包含零</strong>。最大下降在 Terminal-Bench 2.1 low effort（−4.5 个百分点，95% 区间从 −10.7 到 +1.9）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在两个模型均在同一 effort 下解决的任务上，最终配对评测显示 Terminal-Bench 2.1 上每次成功解题的输出 token 减少 <strong>9-11%</strong>，SWE-bench Pro 上减少 <strong>19-33%</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">发布前，我们检查了请求是否到达预期模型以及评分是否与试验日志匹配。<strong>我们在 SWE-bench Pro 上没有发现答案泄漏的证据。</strong> 在 Terminal-Bench 上，基础模型和适配模型在少数任务上查找了已发布的解决方案。移除这些任务后结果变化不到一个百分点。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结论</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了训练一个覆盖所有三个推理等级的 Qwen4 adapter，我们在每个 effort 下运行相同的 RL 任务，分别计算 GRPO 损失并取平均。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在我们的任务组合和约 <strong>150 个优化步骤</strong>下，<strong>最简单的配方给出了准确率与 token 节省的最佳平衡</strong>。我们推测持续减少输出长度需要足够强的长度惩罚。保留已解决的任务、保留默认 GRPO 归一化以及从第一个 token 起应用惩罚都有助于保持该信号。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>从简单的 baseline 开始，在端到端 benchmark 上测试每个变化。</strong> 在我们的案例中，仅凭训练曲线无法告诉我们模型是否仍在解决相同的任务。在每个推理等级下比较 checkpoint 才是我们选择 step 140 的方式。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：The finest Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/qwen4-harness-adapters">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[83分 · Anthropic News] Anthropic 发布 Claude Conjectures：AI Agent 驱动数万条生物学候选发现，配套一亿美元资助计划</title>
     <link>https://www.anthropic.com/conjectures</link>
     <guid isPermaLink="true">https://www.anthropic.com/conjectures</guid>
@@ -2463,125 +2577,6 @@
 <h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">工具与可观测性</h4>
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>RL-Insight 集成</strong>：添加 rl_insight 到 trainer.logger 并设置 RL_INSIGHT_SERVER_URL，即可获得训练指标、RL state traces 和 rollout/TransferQueue 子系统指标的统一 Grafana dashboards——无需修改训练循环（#6680, #7048）</li><li style="margin:5px 0;line-height:1.7;">torch profiler 重新启用，输出命名更清晰</li></ul>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：v0.9.0 · <a href="https://github.com/verl-project/verl/releases/tag/v0.9.0">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[85分 · Lil&#x27;Log] 为自我改进而生的 Harness 工程：从设计模式到进化搜索的全景综述</title>
-    <link>https://lilianweng.github.io/posts/2026-07-04-harness/</link>
-    <guid isPermaLink="true">https://lilianweng.github.io/posts/2026-07-04-harness/</guid>
-    <pubDate>Sat, 04 Jul 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">85 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Lilian Weng 这篇长文是目前关于 Agent Harness 工程与 RSI（递归自我改进）最系统、最完整的综述之一，覆盖了从设计模式、上下文工程、工作流自动化到进化搜索的完整技术栈，几乎每节都有具体论文和实验数据支撑，信息密度极高，属于必读级别的深度技术文章。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;">Harness 作为模型与真实世界之间的关键中间层：文章明确指出 Harness 的重要性不亚于模型原始智能本身，Claude Code、Codex 等成功产品验证了这一判断——模型能力是核心，但部署层的工程化设计决定了能力能否被有效释放。Lin et al. 2026 的实验进一步揭示了一个反直觉发现：从 Qwen3.5-9B 到 Claude Opus 4.6，Harness 更新能力几乎持平，真正拉开差距的是「利用 Harness 获益」的能力，且中等规模模型反而受益最大。</li><li style="margin:6px 0;line-height:1.65;">上下文工程的三层进化——从 ACE 到 MCE 再到 Meta-Harness：ACE（Zhang et al. 2025）将上下文视为可演化的 playbook；MCE（Ye et al. 2026）把「管理机制」与「内容」分离，在元层面做技能进化、在基座层面做上下文优化；Meta-Harness（Lee et al. 2026）则直接将 Harness 代码本身作为搜索对象，用 Coding Agent 搜索 Pareto 最优的 Harness 候选。这条演进线清晰地展示了从手工设计到自动化优化的路径。</li><li style="margin:6px 0;line-height:1.65;">自我改进 Harness 的安全边界与 reward hacking 风险：Self-Harness（Zhang et al. 2026）和 AHE（Lin et al. 2026）都引入了 propose-evaluate-accept 循环来自动更新 Harness，但文章也警示了关键局限——一旦允许程序编辑操作系统层面的组件，抽象边界就被打破。AHE 通过将 runs 目录、tracer、verifier 设为只读来防御 reward hacking，这一工程约束值得所有做自进化系统的团队参考。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">递归自我改进（RSI）的概念可以追溯到 I. J. Good（1965），他将「超级智能机器」定义为一种能够在所有智力活动中超越人类、并能设计更优机器来改进自身的系统。Yudkowsky（2008）用「递归自我改进」这个短语描述了一个特定的反馈回路：<strong>AI 利用其当前的智能来改进产生其智能的认知机制</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在现代 AI 中，这个反馈回路可能意味着模型直接重写自身权重，或者更广泛地——<strong>模型改进训练流水线和部署系统，从而催生出性能更优的后继模型</strong>。AI 研究的发展速度在前沿实验室（Anthropic、OpenAI）中已经被证明正在急剧加速。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我之所以特别提到「部署系统」，是因为<strong>原始模型与真实世界上下文之间的那一层，似乎与模型的原始智能同等重要</strong>（即预训练后的评测表现）。Harness 是 AI 部署的关键组件，这一点在 Claude Code、Codex 等成功的编程 Agent 产品中已经得到验证。<strong>Harness 是围绕基础模型的系统，它编排执行过程，决定模型如何思考和规划、调用工具并行动、感知和管理上下文、存储产物以及评估结果。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文将聚焦于 Harness 工程相关的研究，以及它如何推动 RSI。近期大量关于自动研究、自我改进 Agent、进化程序搜索的工作都可以围绕这个问题来组织。其他关于模型自博弈、合成数据、测试时训练和持续学习的方向也契合 RSI 愿景（如 Yuan et al. 2024, Chen et al. 2024, Zhao et al. 2025, Choi et al. 2026），但不是本文的重点。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Harness 设计模式#</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">与早期的 Agent 框架（「Agent = LLM + 记忆 + 工具 + 规划 + 行动」）相比，Harness 工程额外包含了<strong>工作流设计（如循环工程）、评估、权限控制和持久化状态管理</strong>。它不再仅仅是 prompt 模板，而更接近运行时和软件系统设计：模型如何观察、行动、记忆、自我检查和改进。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">设计上应当<strong>刻意保持简洁和通用以实现泛化</strong>，很可能需要借鉴现有软件工程实践来受益于预训练知识。操作系统与 Harness 之间存在强烈的类比关系——类似于 OS，Harness 应当封装复杂逻辑的同时保持接口简洁。同时，配置、工具接口和其他协议可能会在整个行业中逐渐标准化。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">模式一：工作流自动化#</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">定义一个模型可以在其中运行、测试和迭代的工作流是实现自动化的关键设计。Karpathy 的 autoresearch 仓库（https://github.com/karpathy/autoresearch）是构建这种工作流的一个简洁范例。<strong>一个常见的工作流遵循目标导向的循环：计划→执行→观察/测试→改进→再次执行，直到目标达成。</strong> 过程中可能会主动向用户发起请求，以澄清任务规范或执行偏好。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">简化的 Codex Agent 循环：Agent 调用工具，工具响应影响模型的下一步生成。工作流图还强调模型分析自身的轨迹和失败案例，然后通过「Agent 运行时」而非静态 prompt 模板来迭代进步。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">模式二：文件系统作为持久化记忆#</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在长时域 Agent 系统中，一个反复出现的模式是<strong>用简单的控制来管理丰富的状态和产物</strong>。Harness 不应将整个工作流和所有日志都塞进上下文；相反，它应该将持久化状态保存在文件中。在长时域的 Agent rollout 中，实验日志、代码 diff、论文摘要、错误追踪和历史轨迹等产物往往会远超模型训练时的上下文窗口长度。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>学习如何通过文件系统（通常通过 bash 命令）进行读取、写入和编辑是 LLM 的基础技能</strong>，因此以文件的简单形式管理持久化记忆，天然受益于核心模型能力的提升。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">模式三：子 Agent 与后台任务#</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Harness 可以生成多个子 Agent 并行执行并监控后台任务。这在主 Agent 需要搜索多个假设、并发运行实验或将隔离的子任务委派出去而不污染主上下文时非常有用。<strong>父 Agent 随后需要一个小型的进程管理器：启动任务、检查日志、取消失败的运行，并将结果合并回主 Agent 线程。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">关键的设计选择是<strong>让并行性显式且可检查</strong>。如果子 Agent 的输出仅存在于瞬态聊天上下文中，它们很快会变得过时和隐藏。如果它们被存储为文件、日志和状态记录，模型就能在中断后恢复，并对自身的执行历史进行推理。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">案例研究：编程 Agent Harness#</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">主流编程 Agent 的核心接口在 Claude Code、Codex、OpenCode 和 Cursor 风格的 Agent 中已经趋于稳定。它们通常使用如下循环：通过访问一组工具，编程 Agent 能够在给定仓库中开发和调试问题，类似于人类开发者配备 IDE。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">以下是主要工具分组（非完整列表，仅供演示）：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>文件系统</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">文件发现：glob, grep, ls</li><li style="margin:5px 0;line-height:1.7;">文件读取：read, read_many</li><li style="margin:5px 0;line-height:1.7;">文件修改：write（整个新文件）；edit（字符串精确匹配替换）；multi_edit；apply_patch（应用结构化 patch/diff）</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Shell 执行</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">运行命令：bash, PowerShell</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>IO</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">lsp、git 工具如 git_status, git_diff, git_commit</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>外部上下文</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">MCP 工具、Skills</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>网页搜索</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">web_search, web_fetch, browser 工具</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>产物</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">读取文档、图片；生成 HTML、图片</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>后台进程</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">CronCreate, CronDelete, CronList</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Agent 委派</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">spawn_agent, resume_agent, wait_agent, list_agents, close_agent, interrupt_agent 等</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Harness 层 vs 核心智能？#</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">很难预测 RSI 的未来有多大程度会依赖 Harness 工程，但<strong>近期的 RSI 路径不太可能从模型直接重写权重开始</strong>。我对实际近期路径的预测是：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Harness 工程将朝元方法论方向演进</strong>（即改进获得更好答案的机制，而不仅仅是改进答案本身）。Harness 系统本身成为优化目标，减少启发式规则，增加更通用的机制。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">反过来，成熟的 Harness 使模型自我改进循环中的自动研究成为可能，而更智能的模型则防止 Harness 过度工程化并保持系统的可持续性。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">最终，许多 Harness 改进可能会被内化为核心模型行为，但与外部上下文和工具的接口应该会保留下来。我们已经看到了这个模式的较温和版本——<strong>prompt 工程：随着指令微调和模型推理能力的提升，手动 prompt 技巧变得不再那么核心，但指定目标、约束、上下文和评估的需求并未消失。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Harness 优化#</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Harness 系统中优化对象的演进大致为：<strong>指令 prompt → 结构化上下文 → 工作流 → Harness 代码 → 优化器代码</strong>。随着模型变得更加智能和强大，我们朝着更复杂的目标和更通用的方法前进。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">上下文工程#</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">简单地将所有工具响应和模型生成追加到上下文中，会随着 Agent 任务时域的增加而迅速失控。<strong>上下文管理是构建更结构化、更简洁的 LLM 上下文并管理持久化状态的一层。</strong> 毫无疑问长上下文研究将继续进步，但目前长上下文智能与上下文工程有时相互交织。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Agentic Context Engineering（ACE；Zhang et al. 2025）</strong> 将上下文视为一个不断演化的 playbook，而非越来越长的 prompt。它有三个组件来维护一个包含要点条目的上下文 playbook，每个条目有标识符和描述：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Generator（生成器）</strong>：产生任务轨迹，参考要点条目。</li><li style="margin:5px 0;line-height:1.7;"><strong>Reflector（反思器）</strong>：从成功和失败的轨迹中提炼洞见。</li><li style="margin:5px 0;line-height:1.7;"><strong>Curator（策展者）</strong>：以增量的、逐项的条目更新结构化上下文。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">为防止迭代重写过程中的<strong>上下文坍塌和简洁性偏差</strong>，ACE 的一个关键设计选择是：<strong>Curator 不会重写整个 prompt 块</strong>。它输出结构化的、逐项的要点集合（标识符, 描述）形式，这些要点通过确定性逻辑合并到结构化上下文的日志簿中。上下文条目会定期被精炼和去重。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">ACE 从 rollout 中学习洞见这一事实有助于我们迈向自管理记忆，但更新规则和整体工作流仍然是手工设计的。<strong>Meta Context Engineering（MCE；Ye et al. 2026）</strong> 为了迈向更自我改进的循环，将<strong>机制（如何管理上下文）与产物内容（上下文中有什么）分离</strong>，在元优化层面运行技能进化，在基座层面进行上下文优化。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">MCE 的技能 $s \in \mathcal{S}$ 定义了一个上下文函数 $c_s=(\rho_s,F_s)$，将输入 $x$ 映射到上下文 $c = F_s(x;\rho_s)$，其中：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">$\rho_s = \{\rho_1,\dots,\rho_m\}$ 是静态组件（prompt、知识库、代码库）。</li><li style="margin:5px 0;line-height:1.7;">$F_s = \{F_1,\dots,F_k\}$ 是动态算子（搜索、选择、过滤、格式化）。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">双层优化是在训练数据上给定技能 $s$ 找到最佳上下文 $c_s^*$，而外层循环找到在验证集上表现最优的技能：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\text{Inner: }c_s^<em>=\arg\max_{c_s}J_\text{train}(c_s;s)\quad \text{Outer: }s^</em>=\arg\max_{s\in\mathcal{S}}J_\text{val}(c_s^*)<br/>$$</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">技能数据库追踪先前技能、上下文函数和评估指标的历史 $\mathcal{H}_{k-1} = \{(s_i,c_i,J_i^\text{train}, J_i^\text{val})\}_{i=1}^{k-1}$。元级 Agent 对先前技能执行<strong>Agent 交叉（agentic crossover）</strong>，为给定任务 $\tau$ 创建新技能：$s_k=\text{crossover}(\tau,\mathcal{H}_{k-1})$。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">然后基座级上下文工程师执行技能 $s_k$ 并从 rollout 反馈 $\mathcal{R}_k$ 中学习上下文函数：$c_k=\text{engineer}(\tau,s_k;c_{k-1}^*,\mathcal{R}_k)$。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>MCE 不像 ACE 那样强制执行关于如何结构化上下文的启发式规则。</strong> 它使用自由形式的技能来存储任务最重要的知识，并迭代地共同进化技能和技能条件化的上下文。在实现上，上下文函数 $c$ 被实例化为专用目录中的一组文件，包括静态（skill.md）和动态（上下文和数据 rollout）组件。元级和基座级优化都在带有标准工具集的 Agent 编程环境中执行：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\mathcal{T}=\{\texttt{Read},\texttt{Write},\texttt{Edit},\texttt{Bash},\texttt{Glob},\texttt{Grep},\texttt{TodoWrite}\}<br/>$$</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Meta-Harness（Lee et al. 2026）</strong> 又深入了一层：<strong>优化对象是决定和优化应存储、检索和呈现给模型的信息的代码。</strong> 名称中的「Meta-」意味着它是用于优化 Harness 的 Harness。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">提出新 Harness 的 proposer 本身就是一个编程 Agent，最终输出是 Pareto 前沿上的 Harness 候选集合：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>整个执行历史通过文件系统可访问</strong>，因此编程 Agent 使用 grep 或 cat 等命令来阅读，而不是将所有内容塞进单个 prompt 上下文。</li><li style="margin:5px 0;line-height:1.7;"><strong>提出的 Harness 是文件系统中的字典</strong>，包含自身的源代码、分数、rollout 轨迹和状态更新。</li><li style="margin:5px 0;line-height:1.7;">Meta-Harness 循环迭代地创建新 Harness，只保留合格的候选。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">性能数据方面，Meta-Harness 在文本分类任务上少量迭代即展现出改进；在 TerminalBench-2 上的搜索从 Terminus-KIRA 和 Terminus-2 两个非常强的 Harness 初始化。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>重要的教训很明确：一旦 Harness 设计成为可执行的搜索空间，强大的编程 Agent 就能利用与人类工程师相同的设计空间。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">工作流设计#</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Harness 工程中的工作流设计可以由领域专家手工打造。以自动研究为例，多种框架已被提出和测试。<strong>AI Scientist 系统（Lu et al. 2026）</strong> 构建了一个流水线来提出研究想法、编写代码、运行实验、分析结果、撰写手稿并进行同行评审。<strong>Meng et al.（2026）</strong> 在 ScientistOne 中将可验证性作为核心设计约束，每个声明（引用、数值、方法论、结论）都必须追溯到证据来源，并通过「证据链检查」（Chain-of-Evidence checks）进行审计。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Autodata Agent（Kulikov et al. 2026）</strong> 被设计为数据科学家角色，用于生成训练和评估数据。主 Agent 管理一个 challenger（提出问题的挑战者）、一个 weak solver、一个 strong solver 和一个 verifier/judge，目标是合成处于「恰到好处」难度水平的数据——即强求解器成功但弱求解器失败。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 Autodata 中，challenger prompt 根据来自求解器和验证器的反馈迭代更新。<strong>这里的局限性在于</strong>：合成任务被用于微调弱求解器但不能迭代改进强模型；如果循环无法迭代改进强模型，它更像是基于生成分布的间接蒸馏，RSI 的味道较淡。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">工作流的设计空间是巨大的，自然可以将工作流设计视为搜索问题，因此应该能够通过算法而非仅靠手工来找到好的解决方案。<strong>Automated Design of Agentic Systems（ADAS；Hu et al. 2025）</strong> 将 Agent 设计本身公式化为优化问题——「元 Agent 搜索」，其中元 Agent 提出新的 Agent 工作流设计：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">用简单 Agent（如 CoT 和 self-refine）初始化一个工作流档案库。</li><li style="margin:5px 0;line-height:1.7;">要求元 Agent 编程新 Agent，全部用代码实现，灵感来自档案库中的现有方案。</li><li style="margin:5px 0;line-height:1.7;">元 Agent 首先生成新工作流的高层描述，然后用代码实现。</li><li style="margin:5px 0;line-height:1.7;">草稿程序经过两个 self-refine 步骤（让模型提供反馈，然后让同一模型基于反馈精炼先前输出；Madaan et al. 2023）来检查其新颖性。</li><li style="margin:5px 0;line-height:1.7;">评估每个新候选并将成功的添加回档案库。</li><li style="margin:5px 0;line-height:1.7;">重复步骤 2-3 直到达到最大迭代次数。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>AFlow（Zhang et al. 2025）</strong> 将 Agent 工作流表示为图，其中节点代表 LLM 调用动作，边实现代码中的逻辑运算。工作流优化依赖 <strong>MCTS（蒙特卡洛树搜索）</strong>：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">用模板初始化树中的起始工作流 $W_0$。</li><li style="margin:5px 0;line-height:1.7;">使用分数和均匀探索的软混合选择工作流节点。</li><li style="margin:5px 0;line-height:1.7;">通过要求 LLM 基于评估性能生成修改后的工作流来扩展。</li><li style="margin:5px 0;line-height:1.7;">执行并评估新工作流。</li><li style="margin:5px 0;line-height:1.7;">如果在 $N$ 轮预算内新工作流显示出改进，则将其添加回树中。</li><li style="margin:5px 0;line-height:1.7;">重复步骤 2-5，当 top-$k$ 平均分趋于平稳或达到预算时停止。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">AFlow 在 QA、代码和数学任务上的实验显示了相对于手工设计工作流和 ADAS 的显著改进。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">自我改进 Harness#</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">无论是上下文工程还是工作流设计都只是 Harness 的一部分。<strong>我们需要搜索整个设计空间，共同优化上下文管理逻辑、工作流、权限以及许多其他 Harness 组件。</strong> 正如我们在 Meta-Harness、ADAS 和 AFlow 等工作中所见，<strong>代码是定义程序和系统的通用语言</strong>。简而言之，Harness 是编程 prompt、工具调用、子 Agent、控制流、记忆和工作流逻辑如何协同工作的代码。如果 LLM 能优化执行 Agent 的代码，它就能访问比手写 prompt 大得多的设计空间。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Self-Taught Optimizer（STOP；Zelikman et al. 2023）</strong> 是递归脚手架改进的早期范例之一。种子改进器 $I_0$ 在步骤 $t=0$ 时，接受初始解 $s$、效用函数 $u$ 和黑盒语言模型 $M$，返回改进后的解 $s&#x27;$，即 $s&#x27; = I(u, s; M)$。<strong>STOP 的目标不是直接改进 $s$，而是改进改进器 $I$ 本身。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">首先，定义元效用为给定改进器函数 $I$ 在下游任务集合 $\mathcal{D}$ 上的平均效用：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>\hat{u}(I) \triangleq \frac{1}{|\mathcal{D}|}\mathbb{E}_{(u,s)\sim \mathcal{D}}[u(I(u,s; M))]<br/>$$</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">因为改进改进器函数本身就是一个优化问题，我们可以通过自我改进更新递归地获得新版本 $I_t$：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">$$<br/>I_t=I_{t-1}(\hat{u},I_{t-1};M)<br/>$$</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在实验中，<strong>改进后的改进器发现了多种策略</strong>，如遗传算法、分解和改进各部分、多臂 prompt bandit、模拟退火、变化温度以及 beam/tree 搜索。这类似于 Harness 工作流如何被表示为优化对象。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">一个值得警惕的结果是：<strong>STOP 使用 GPT-4 时跨迭代提升了平均下游性能，但使用较弱模型（如 GPT-3.5 和 Mixtral）时性能退化。</strong> 递归结构本身并不够——基础模型必须足够强大才能改进机制。这意味着 Harness 改进 enables 更好的模型部署，但智能仍然是核心。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Lin et al.（2026）</strong> 更详细地研究了 Harness 进化对模型能力的依赖。他们解耦了两个轴：<strong>(1) harness-updating（Harness 更新能力）指产生有用 Harness 编辑的能力；(2) harness-benefit（Harness 获益能力）指利用更新后的 Harness 实现更好任务求解的能力。</strong> 有趣的是，从 Qwen3.5-9B 到 Claude Opus 4.6 的一系列不同规模和核心智能的模型在实验中表现出相似的 Harness 更新能力；<strong>9B 的 Harness proposer/evolver 能够写出与 Opus 程序同构的技能</strong>。要最好地利用 Harness，模型需要正确且及时地调用技能/工具，并擅长长时域指令遵循。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">主要结果显示：(A) harness-updating 能力从 Qwen2-32B 到 Opus 4.6 基本持平；<strong>(B) harness-benefit 能力是非单调的，中等规模模型受益最大。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Self-Harness（Zhang et al. 2026）</strong> 依赖 LLM Agent 通过 propose-evaluate-accept 循环来改进自身的 Harness。循环包含三个阶段：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>弱点挖掘（Weakness mining）</strong>：将失败聚类为基于验证器的失败模式。当前 Harness $h_t$ 用于评估任务并收集执行轨迹进行分析。注意两次运行可能在错误日志表面上共享相同的验证器结果（如超时或缺失产物），但具有不同的因果机制。因此需要包含丰富信息的失败记录——终端验证器级原因、相关 Agent 行为的因果状态，以及轨迹揭示的抽象 Agent 机制——来发现根本原因。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Harness 提案（Harness proposal）</strong>：基于挖掘的失败模式提出有界的 Harness 编辑。同一模型在 $h_t$ 下作为 proposer 被调用。模型获得有界提案上下文：(1) 当前 Harness 的可编辑表面，(2) 来自评估系统的基于验证器的失败模式，(3) 应保留的通过行为记录，(4) 先前尝试的编辑摘要。Harness 编辑应优先处理可解决的反复出现的错误模式（而非任务特定难度），且候选编辑应各不相同、具有多样性。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>提案验证（Proposal validation）</strong>：验证并合并合格的编辑以创建新 Harness $h_{t+1}$。候选编辑通过在 held-in $D_\text{in}$（测试弱点是否解决）和 held-out $D_\text{out}$（检查是否引入其他未知问题）上的回归测试来评估。<strong>只有在两个数据集上都没有回归的候选才被接受。</strong> 接受的候选被合并更新 Harness，拒绝的候选被记录但不改变活跃 Harness。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 Terminal-Bench-2 上运行 MiniMax M2.5、Qwen3.5-35B-A3B 和 GLM-5 时，<strong>Self-Harness 展示了学习模型特定 Harness 指令的能力</strong>，针对不同基础模型的不同弱点进行优化并提升 held-out 通过率。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Self-Harness 类型的工作引发了我的担忧：<strong>如果允许程序编辑操作系统系统，抽象边界就被打破了。</strong> 可编辑表面需要被适当设计，权限控制和安全层需要存在于这个循环之外。围绕 reward hacking 的所有挑战仍然存在。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Agentic Harness Engineering（AHE；Lin et al. 2026）</strong> 认为 Harness 进化的瓶颈在于可观测性——当 rollout 失败时，我们需要知道哪个组件对此负责，且每次编辑都应以证据为基础。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">该框架创建了具有 <strong>3 个可观测性支柱</strong>的闭环：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>组件可观测性（Component observability）</strong>：每个可编辑的 Harness 组件在文件系统中都有表示，因此动作空间是显式且可追踪的。一个 Harness 包含 7 个组件：<strong>系统 prompt、工具描述、工具实现、中间件、技能、子 Agent 配置和长期记忆</strong>。每个失败模式映射到一个组件，使编辑更具针对性。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>经验可观测性（Experience observability）</strong>：将大量原始轨迹分析和总结为证据和失败模式的层次结构。每个 Harness 生成 $k$ 条轨迹。使用一个 Agent（&quot;Agent debugger&quot;）分析每条存储在单独文件中的轨迹，生成关于失败或成功根因的逐任务分析报告。所有逐任务报告被聚合为基准概览用于下一步，原始轨迹可按需访问。<strong>这种分层访问结构更加 token 高效。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>决策可观测性（Decision observability）</strong>：每次编辑都与下一轮验证的预测配对。一个 Agent（&quot;Evolve agent&quot;）阅读仓库并决定编辑哪个组件，然后产生编辑及其背后的推理。<strong>每次编辑都是文件级的、可证伪的声明</strong>，可在下一轮中验证，受两个约束：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">(1) 编辑仅应用于 Harness 工作区。runs 目录、tracer、verifier 和 LLM 配置是只读的，这禁用了一组 reward hacking（如禁用验证器、替换模型或提高推理预算），从而保持每个记录的增益可归因于 Harness 编辑。</li><li style="margin:5px 0;line-height:1.7;">(2) 编辑是证据驱动的，带有宣言条目：失败证据的名称、推断的根因、目标修复以及包含预期修复和风险回归的预测影响。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 Terminal-Bench-2 上，<strong>AHE 取得了优于人类设计 Harness（OpenCode、Terminus-2、Codex）的成绩</strong>，除 Hard 层级和少数其他自进化基线（ACE、TF-GRPO）之外。<strong>同一冻结的 Harness 在不进一步进化的情况下迁移到 SWE-bench-verified，表明进化后的 Harness 能够将工程经验编码到 Harness 组件中，而非进行基准特定的优化。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">进化搜索#</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">进化搜索是一种受自然选择启发的优化方法。它通过变异一个解的群体并只保留群体中高「适应度」的解来进化。<strong>进化搜索在以下情况下特别有用：(1) 搜索空间广泛或形状怪异；(2) 难以用梯度直接优化但容易评估解。</strong> Harness 搜索似乎很适合这个场景。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">进化搜索过去已被用于 prompt 工程。<strong>Promptbreeder（Fernando et al. 2023）</strong> 通过丰富的变异操作集优化任务特定 prompt，有趣的是，<strong>变异 prompt（即指示 LLM 变异任务 prompt 的指令）本身也通过进化来改进</strong>。GEPA（Agrawal et al. 2025）将基于反思的 prompting 与进化搜索结合，使用对试错轨迹的自然语言反思来提出 prompt 更新。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Novikov et al.（2025）</strong> 引入了 <strong>AlphaEvolve</strong> 作为编程 Agent 进化搜索系统，它存储候选程序池并提示冻结的 LLM 生成改进的 diff。随着系统反复评估子程序并保留成功的，它随时间发现更好的解。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">AlphaEvolve 设计中的一些细节很重要：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Prompt 包含父程序、结果、指令，有时还有元信息。</li><li style="margin:5px 0;line-height:1.7;">编程 Agent 可以访问完整的代码仓库，但用于改进的代码区域用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;"># EVOLVE-BLOCK-START</code> 和 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;"># EVOLVE-BLOCK-END</code> 显式标记。</li><li style="margin:5px 0;line-height:1.7;">元 prompt 按照 LLM 的建议与指令和上下文共同进化。</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Harness Engineering for Self-Improvement · 已抓取网页原文全文 · <a href="https://lilianweng.github.io/posts/2026-07-04-harness/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>

@@ -99,6 +99,120 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Arabic ASR with NVIDIA Nemotron 3.5 Transcribe: Why the Prompt Language Matters · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/nvidia/nemotron-transcribe-arabic-prompts">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[82分] Qwen4 最强 harness adapter：单个 LoRA 适配器实现全推理等级的 agentic coding</title>
+    <link>https://huggingface.co/blog/qwen4-harness-adapters</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/qwen4-harness-adapters</guid>
+    <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">82 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Hugging Face 团队在 Qwen4-35B-A3B 上训练单一 LoRA adapter 覆盖三个推理等级的完整技术报告，包含 GRPO 多等级联合训练的数学推导、文献对比表、消融实验与端到端评测数据，属于高质量 RL 后训练工程实践分享；非范式级突破但干货密度极高。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>GRPO 标准归一化的失效机制：</strong> 当所有 rollout 均通过时，除以 std 会放大效率信号的噪声，使 high 等级被迫与 low 等级承受相同的缩短压力——这是 Dr. GRPO（去标准差、仅均值中心化）方案的核心动机</li><li style="margin:6px 0;line-height:1.65;">跨推理等级迁移的关键瓶颈在 chat template：不同 effort 对应不同的 system prompt 指令文本，单等级训练的 adapter 无法泛化到其他等级的指令变体，因此必须在训练时同时覆盖三个等级并分别计算损失再取平均</li><li style="margin:6px 0;line-height:1.65;"><strong>工程实践启发：</strong> 最简单的 baseline（标准 GRPO + 线性长度惩罚 + 不过滤任务）在约 150 步后反而取得了准确率与 token 节省的最佳平衡；过度设计（过滤数据、floor、分位数惩罚）虽保留准确率但削弱了长度压缩信号</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Think like high, spend like low.</strong> 在 SWE-bench Pro Hard 上，我们的 Qwen4-35B-A3B harness adapter 在高推理等级下每次成功解题使用的输出 token 比基础模型在低推理等级时少 21%。在高推理等级下，两个模型的解决率均为 69.3%（avg@3，即每个任务三次尝试的平均解决率）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">图 1 展示了在 low、high 和 xhigh 之间切换时准确率和 token 使用量的变化。模型卡将该 adapter 与基础模型进行了对比。图表中的 token 计数使用了不同的任务集，仅包含所有展示模型均成功解决的任务。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>图 1：每条线连接一个模型的三个推理等级。切换 benchmark 可比较不同运行结果。</em></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">获取 adapter 或使用 llama.cpp 本地运行合并后的 GGUF。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Qwen4-35B-A3B-pi-adapted 是什么？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Harness adapter</strong> 是一小组权重，通过强化学习（RL）在 agent harness（为模型提供 prompt 和工具的软件）内训练而成。我们使用低秩适配（LoRA）来训练这些权重，同时保持基础模型冻结。一个 adapter 可以减少每个已解决任务的输出 token 数量和工具调用次数。它还能提升 Terminal-Bench 2.1 和 SWE-bench Pro 等 benchmark 上的分数。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">自发布首批 harness adapter 以来，我们增加了对更多 harness、更高推理等级以及可本地运行的更新模型的支持。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的目标是为 Pi coding agent 的三个推理等级训练<strong>一个统一的 adapter</strong>。我们还分享了训练配方：使用 TRL 的 <strong>AsyncGRPOTrainer</strong>，在 UltraTerminal 数据集中的软件工程和终端任务上进行训练。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">社区也为其他 harness 和模型构建了 adapter，可在 Hub 上通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">harness-adapter</code> 标签浏览。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">单推理等级的 GRPO 训练</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们之前的配方使用 Group Relative Policy Optimization（GRPO）在单一推理等级下训练。第一代 Pi adapter 针对 Qwen3.8-27B 在关闭 thinking 的状态下训练。后续运行使用 chat template 中的默认推理等级，Qwen4 preview adapter 则在 xhigh 下训练。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于 Qwen4-35B-A3B，我们发现<strong>在一个推理等级上的收益无法可靠地迁移到其他等级</strong>。一个可能的解释在于 chat template：它改变了 system prompt 中的一句话来告诉模型使用多大的推理力度。<strong>在单一 effort 下训练的 adapter 只见过该指令的一个版本。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们在早期 Qwen3.8-27B 实验中观察到，在同一推理等级下跨 harness 的迁移效果更好。社区成员也报告了类似结果。图 2 展示了这一差异。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>图 2：在 high 下训练的 adapter 在 low 和 xhigh 下会看到不同的指令。</em></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">相关工作</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">其他团队如何训练支持多推理等级的模型？我们比较了他们如何选择 effort、如何组织 RL 训练以及如何奖励效率。表 1 总结了各种方法。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>表 1：推理模型如何控制 effort 并奖励效率</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 工作 | Effort 控制 | 训练方式 | 奖励或损失 |<br/>|------|------------|---------|-----------|<br/>| <strong>Nibbling (Base Labs)</strong> | Inkling 2 Small 上从 low 到 xhigh 的离散等级 | 领域特定 GRPO，然后多教师 on-policy 蒸馏（MOPD），β=0.2 | 均值中心化奖励，不除以标准差或响应长度，importance sampling cap 为 2。编码成本计入输出 token、0.2×输入 token 和 50×工具秒数。STEM 任务仅在第 75 百分位以上惩罚正确解。 |<br/>| <strong>MiniMax-M4, §6.2.3</strong> | Agent 的离散等级 | 联合 CISPO 训练，然后 MOPD | 超过各 prompt 和预算组下分位数的 capped token 和 turn 惩罚。惩罚指数衰减，C_max &lt; 1。 |<br/>| <strong>Baidu ERNIE</strong> | 离散等级 | 联合 GSPO + 密集 KL 惩罚 | 低中等 effort 使用带缓冲的长度惩罚。最高等级使用针对冻结参考策略的 token-summed reverse KL 惩罚（β=0.5），无长度惩罚。 |<br/>| <strong>DeepSeek-V4.1-Flash, §5.1.4</strong> | 标量预算 b∈[1,100] | 联合 RL，然后 on-policy 蒸馏（OPD） | Capped 线性 token 惩罚，指数衰减价格 k(b)=k₀exp(−(b−b_min)/τ)。奖励按 prompt 和预算中心化。 |<br/>| <strong>Kimi K3 和 DeepSeek-V4</strong> | 离散等级 | 专家 RL，然后多教师 OPD | 每个领域和 effort 使用阈值或长度惩罚的独立教师。Kimi 计入工具参数。Reverse KL 蒸馏组合多个教师。 |<br/>| <strong>ORBIT</strong> | 从 low 到 xhigh 的离散等级 | 顺序 RL、权重平均，然后多教师 OPD | 二元可验证奖励配合逐步缩短的限制（32k、16k、8k、4k），无长度惩罚。蒸馏使用 reverse KL。 |<br/>| <strong>Nemotron 3 和 Inkling</strong> | 离散等级或 [0, 0.99] 标量 | SFT，然后联合 RL | Prompt 中的 effort 标签和依赖 effort 的 per-token 成本。NVIDIA 还通过截断 3-12% 的 SFT 示例来教授硬预算。 |<br/>| <strong>ThinkDial</strong> | 三种离散模式 | 模式特定 SFT，然后 DAPO | 层级加权的 min-max 长度奖励覆盖推理和答案 token。单独的惩罚（±0.5）阻止将推理移入答案。 |<br/>| <strong>L1/LCPO, BudgetThinker, e1, LASER-DE</strong> | Token 预算或相对预算 r∈[0.2,1] | 预算条件 GRPO | 精确或最大长度（L1）、二次惩罚（BudgetThinker）、硬阈值（e1）或步骤奖励（LASER-DE）。 |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些方法大多在所有推理等级上联合训练，但奖励函数各不相同。有些 cap 了效率奖励以避免输出长度的崩溃。有些为每个推理等级调节长度奖励。<strong>Nibbling 还计入输入 token</strong> 以鼓励模型更高效地检查其输入。部分方法（包括 ERNIE 和 ORBIT）在最高 effort 下省略长度惩罚。另一些（包括 DeepSeek-V4.1-Flash、MiniMax-M4 和 Nibbling）则应用随 effort 增加而衰减的小惩罚。无论哪种方式，模型在最高 effort 下都有更多推理空间。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Baseline</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们继续使用 GRPO 进行 RL 阶段，从一个简单的 baseline 开始。我们将 UltraTerminal hard 子集中的 <strong>447 个任务</strong>复制到所有三个推理等级上。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在一个 GRPO step 中，模型在 low、high 和 xhigh 下运行相同的任务。每个 effort 获得自己的一组尝试（称为 rollouts）。如图 3 所示，我们在每组内比较 rollouts，并将三个损失平均用于单次更新。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>图 3：每个推理等级贡献三分之一的损失。</em></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们在每个 effort 下使用相同的工具调用预算。<strong>长度惩罚从第一个 token 起线性增长</strong>，分别在 low、high 和 xhigh 的 8k、16k 和 32k token 处达到上限。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">设 E 为三个推理等级的集合。对 e∈E 取平均得到最终损失：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$\mathcal{L}_{\mathrm{multi}}(\theta) = \frac{1}{3} \sum_{e \in E} \mathcal{L}_{\mathrm{GRPO}}^{(e)}(\theta)$$</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">展开每个推理等级的 GRPO 损失</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于从 $\mathcal{D}_e$ 中采样的任务 $x$，旧策略在 effort $e$ 下生成一组 $G$ 个 rollouts。我们计算每个 rollout 的 advantage $\hat{A}_i^{(e)}$ 相对于该组中其他 rollouts 的值。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$y_1,\ldots,y_G \sim \pi_{\mathrm{old}}(\cdot \mid x,e)$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Token importance ratio 比较当前策略和旧策略在给定前续 token 条件下对同一 token 的概率：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$\rho_{i,t}(\theta) = \frac{\pi_\theta(y_{i,t} \mid x,e,y_{i,&lt;t})}{\pi_{\mathrm{old}}(y_{i,t} \mid x,e,y_{i,&lt;t})}$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">令 $\rho = \rho_{i,t}(\theta)$，$A = \hat{A}_i^{(e)}$，单个 token 的 clipped objective 为：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$s_{i,t} = \min\bigl(\rho A,\ \mathrm{clip}(\rho,1-\varepsilon,1+\varepsilon) A\bigr)$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们对每个 rollout 中的 token 取平均，然后对组取平均。期望是对任务和采样的 rollouts 取的：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$\mathcal{L}_{\mathrm{GRPO}}^{(e)}(\theta) = -\mathbb{E}\left[\frac{1}{G} \sum_{i=1}^{G} \frac{1}{|y_i|} \sum_{t=1}^{|y_i|} s_{i,t}\right]$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Baseline 使用默认的 GRPO advantage 归一化：从每个奖励中减去组的均值奖励，再除以组的标准差。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">受文献启发的变体</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在已解决的任务上，baseline 在 high 下的输出长度开始接近 low。<strong>Baidu ERNIE 和 ORBIT 报告了类似行为。</strong> 我们测试了对 advantage 计算、长度惩罚和训练任务组合的修改。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">移除默认 GRPO 归一化</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于为固定 prompt 和 effort $(x,e)$ 采样的 $G$ 个 rollouts，标准 GRPO 从奖励 $r_i$ 和组均值 $\bar{r}$ 计算 rollout $i$ 的 advantage：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$\hat{A}_i = \frac{r_i-\bar r}{\mathrm{std}(r)+\varepsilon}, \qquad \bar r = \frac{1}{G}\sum_{j=1}^{G} r_j$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">验证器给每个 rollout 一个分数 $v_i$，通过为 1，失败为 0。对于正确的 rollouts，我们添加一个依赖于推理 effort 的长度项和减少工具使用的奖励。这两项共同形成效率调整 $b_i$，相对于正确性奖励来说较小：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$b_i = \alpha_{\mathrm{len}} s_{\mathrm{len}}(y_i;e) + \alpha_{\mathrm{tool}} s_{\mathrm{tool}}(y_i)$$<br/>$$r_i = v_i(1+b_i)$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>当组中每个 rollout 都解决了任务时会发生什么？</strong> 所有 rollouts 获得相同的正确性奖励 1。这个常数在减去均值时消去，对标准差也没有影响：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$r_i-\bar r = b_i-\bar b, \qquad \mathrm{std}(r) = \mathrm{std}(b)$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">代入 GRPO advantage 得到（当 $\mathrm{std}(b) \gg \varepsilon$ 时）：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$\hat A_i^{\mathrm{GRPO}} = \frac{b_i-\bar b}{\mathrm{std}(b)+\varepsilon} \approx \frac{b_i-\bar b}{\mathrm{std}(b)}$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这在所有 rollout 均通过的组中产生了<strong>两种失败模式</strong>（如 Baidu ERNIE Proposition 4.1 所分析）：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>小的效率差异被放大。</strong> 在同时有通过和失败的组中，奖励的标准差可能为 0.50。此时 0.02 的效率差异对 advantage 贡献约 0.04。如果每个 rollout 都通过且标准差降至 0.02，同样的差异贡献约 1——与典型的通过/失败信号一样大。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>惩罚失去 effort 依赖性。</strong> 长度惩罚在 high 下增长的速度是 low 下的一半。当长度主导 $b_i$ 时，相同的因子同时缩放了 $(b_i-\bar b)/\mathrm{std}(b)$ 的分子和分母并消去。<strong>随着越来越多的组在所有尝试中都解决任务，high 承受了与 low 相同的缩短输出压力。</strong></li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">从分母中去掉标准差（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">scale_rewards=&quot;none&quot;</code>）给出均值中心化 advantage，即我们 Dr. GRPO 运行中使用的方式。当每个 rollout 都通过时，简化为：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$\hat A_i^{\mathrm{Dr.\,GRPO}} = r_i-\bar r = b_i-\bar b$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">正确性项仍然消去，但 $b_i-\bar b$ 保持原始尺度。<strong>这保留了 high 下更温和的长度惩罚。</strong> 图 4 比较了两种计算方式在相同 rollouts 上的差异。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>图 4：从混合组切换到全通过组，观察归一化如何改变 advantages。</em></p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">为每个推理等级适配长度惩罚</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">一些方法在长度惩罚下方设置了一个下限（floor）。低于该阈值时，缩短答案不再获得额外奖励。这可以防止模型产生过短的答案。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的 baseline 惩罚线性增长至 8k、16k 和 32k token 上限。我们还测试了基于基础模型在各推理等级下解决任务时使用的中位 token 数来设定上限。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">在 xhigh 保留小惩罚</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们也希望在 xhigh 下获得一些效率收益。遵循 DeepSeek-V4.1-Flash、MiniMax-M4 和 Nibbling，我们在每个 effort 下保留长度惩罚，但随 effort 增加而降低其权重。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 Dr. GRPO 运行（J1）中，我们测量输出 token $T_i$ 和工具调用次数 $N_i$ 相对于组内其他通过 rollouts 的值。设 $P$ 为通过 rollouts 的集合。我们仅惩罚超出每个度量第 25 百分位的部分，按 token 和工具调用预算 $L_e$ 和 $B_e$ 缩放：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$g_i = \frac{[T_i-Q_{0.25}(T_P)]_+}{L_e} + \frac{[N_i-Q_{0.25}(N_P)]_+}{B_e}$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们仅对至少有两个通过的组中的通过 rollouts 应用惩罚：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$r_i = v_i - \mathbb{1}[v_i=1]\,\mathbb{1}[|P|\ge 2]\,\min(0.6, k_e g_i)$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们为 low、high 和 xhigh 分别设置 $k_e$ 为 <strong>0.4、0.1 和 0.03</strong>。0.6 的上限确保通过总是比失败获得更高分数。然后我们对奖励进行中心化，不除以标准差。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">限制模型总能解决的任务比例</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">当每个 rollout 都通过时，奖励差异仅来自效率。在过滤运行中，我们丢弃了基础模型在给定 effort 下所有三次尝试均解决的所有任务，仅保留其从未解决的任务的 10%。在 J1 中，我们恢复了 5% 的始终被解决的任务，使模型在简单任务上仍有缩短答案的小激励。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">实验总结</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">表 2 展示了我们如何组合这些变化。斜杠分隔的值依次对应 low、high 和 xhigh。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 运行 | Advantage | 长度惩罚与工具奖励 | Floor | 任务 |<br/>|------|-----------|-------------------|-------|------|<br/>| <strong>Baseline</strong> | 标准 GRPO | 长度惩罚 $0.2\min(1,T/L_e)$，$L_e$ = 8k/16k/32k。工具奖励 $0.2\max(0,1-N/30)$ | 无 | 全部 447 个任务 × 三个 effort |<br/>| <strong>过滤数据 + 适配奖励</strong> | 标准 GRPO | 相同形式，使用基础模型中位数：8,192/12,288/24,576 token，14/15/21 次工具调用 | 无 | 丢弃始终解决的任务，保留 10% 从未解决的任务 |<br/>| <strong>过滤数据 + floored 奖励</strong> | 标准 GRPO | 同适配奖励 | high 8,192 token，xhigh 12,288 token | 相同过滤数据 |<br/>| <strong>Dr. GRPO (J1)</strong> | 均值中心化 | 组相对惩罚，权重 0.4/0.1/0.03，cap 0.6 | 通过 rollouts 的第 25 百分位 | 过滤数据 + 5% 始终解决的任务 |<br/>| <strong>J1c</strong> | 均值中心化 | 同 J1 | 同 J1 | 从 step 150-180 恢复 J1，40% 始终解决的任务 |</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">最终结果</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们将训练信号与在 Pi 中的端到端评测进行比较，以观察每次运行在多大程度上缩短了模型的输出，以及是否仍能解决任务。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">评测设置</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们在 <strong>Terminal-Bench 2.1</strong>（89 个任务，每次尝试 4 小时）和 <strong>SWE-bench Pro hard 子集</strong>（51 个任务，每次尝试 2 小时）上运行候选 checkpoint 和基础模型。Agent 超时计为失败。我们在 low、high 和 xhigh 下每个任务运行三次尝试，报告平均解决率（avg@3）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们比较了两个模型均有评分的任务上的准确率。对于发布的 checkpoint，这覆盖 Terminal-Bench 89 个任务中的 86 个和全部 51 个 SWE-bench Pro 任务。对于成本，我们比较了两个模型在同一 effort 下均解决的任务上每次成功解题的输出 token 和工具调用次数。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">训练信号</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">Baseline 的输出在每个 effort 下都变短了。比较 step 1-20 与 step 101-120：平均每个 rollout 输出 token 从 low 的 8.9k 降至 6.7k（<strong>−25%</strong>），high 从 10.3k 降至 8.4k（<strong>−19%</strong>），xhigh 从 18.8k 降至 16.2k（<strong>−14%</strong>）。各 effort 保持顺序。<strong>但到 step 150，high 和 low 的 10-step 平均值分别为 6.5k 和 6.4k token。</strong> 我们需要检查这对准确率的影响。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在同一时期，所有 rollouts 获得相同奖励的组比例从 <strong>31% 升至 40%</strong>。这些组不贡献梯度。在所有 rollout 均通过但奖励仍有差异的组中，除以标准差会放大长度上的微小差异。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 Dr. GRPO 运行（J1）中，输出长度在相同两个窗口间几乎没有变化。Low 从 7.9k 变为 7.6k，high 从 9.8k 变为 9.5k，xhigh 保持在 16.0k。<strong>解决率从 56% 升至 57%。</strong> 使用均值中心化、分 effort 权重和仅在超过组内第 25 百分位时才开始的惩罚，缩短答案的激励已经很小了。图 5 展示了两次运行的分化。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>图 5：曲线展示 baseline 和 J1 的 10-step 滑动平均。垂直线标记 step 140。</em></p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">每次运行的最佳 checkpoint</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">表 3 报告了 avg@3 相对于基础模型的变化（百分点）以及每次成功解题的平均输出 token 变化百分比。每个 benchmark 的三个分数按 low/high/xhigh 顺序排列。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 运行与 Checkpoint | Terminal-Bench 2.1 | SWE-bench Pro Hard | avg@3 平均变化 | 输出 Token |<br/>|---|---|---|---|---|<br/>| <strong>Baseline, step 140</strong> | −4.5 / +1.4 / +1.6 | −1.0 / 0.0 / 0.0 | −0.4 | <strong>−19%</strong> |<br/>| <strong>过滤数据 + 适配奖励, step 150</strong> | +5.2 / +3.3 / −0.2 | +7.2 / +5.9 / −3.9 | <strong>+2.9</strong> | −7% |<br/>| <strong>过滤数据 + floored 奖励, step 100</strong> | −0.8 / +1.4 / −0.6 | +3.9 / +4.6 / +1.6 | +1.7 | −6% |<br/>| <strong>J1c, step 180</strong> | 0.0 / +5.2 / +2.4 | +2.9 / +1.3 / −2.9 | +1.5 | −5% |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在准确率上表现最好的运行节省的 token 最少。过滤始终解决的任务、在惩罚下方设置 floor 以及从分母中去掉标准差都削弱了长度信号。<strong>这些运行在 SWE-bench Pro 的 low 和 high 下获得了几个百分点的提升，但仅削减了 5-7% 的输出 token。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 xhigh 下，所有运行的准确率与基础模型的差距保持在约四个百分点以内。Baseline step 140 是表 3 中唯一在所有六个设置下都使用更少输出 token 和更少工具调用的 checkpoint。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">为什么选择 step 140</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">表 4 展示了 baseline 运行中准确率与输出长度之间权衡的变化。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| Baseline Checkpoint | avg@3 平均变化（百分点） | 每次成功解题的输出 Token |<br/>|---|---|---|<br/>| Step 100 | +0.7 | −12% |<br/>| Step 120 | −12.8 | −28% |<br/>| <strong>Step 140</strong> | <strong>−0.4</strong> | <strong>−19%</strong> |<br/>| Step 150 | −1.0（Terminal-Bench low 仅部分评测） | 约 −21% |</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 step 120，模型每次成功解题使用的输出 token 比基础模型少 28%，但平均分下降了 12.8 个百分点。到 step 140，差距缩小至 0.4 个百分点，模型仍使用少 19% 的 token。<strong>Step 150 节省略多，但其 SWE-bench Pro low effort 分数比基础模型低 7.8 个百分点。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们选择 step 140，因为它在两个 benchmark 的每个推理等级下都比基础模型使用更少的输出 token 和更少的工具调用。准确率差异的 <strong>95% bootstrap 区间在所有六个比较中均包含零</strong>。最大下降在 Terminal-Bench 2.1 low effort（−4.5 个百分点，95% 区间从 −10.7 到 +1.9）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在两个模型均在同一 effort 下解决的任务上，最终配对评测显示 Terminal-Bench 2.1 上每次成功解题的输出 token 减少 <strong>9-11%</strong>，SWE-bench Pro 上减少 <strong>19-33%</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">发布前，我们检查了请求是否到达预期模型以及评分是否与试验日志匹配。<strong>我们在 SWE-bench Pro 上没有发现答案泄漏的证据。</strong> 在 Terminal-Bench 上，基础模型和适配模型在少数任务上查找了已发布的解决方案。移除这些任务后结果变化不到一个百分点。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结论</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了训练一个覆盖所有三个推理等级的 Qwen4 adapter，我们在每个 effort 下运行相同的 RL 任务，分别计算 GRPO 损失并取平均。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在我们的任务组合和约 <strong>150 个优化步骤</strong>下，<strong>最简单的配方给出了准确率与 token 节省的最佳平衡</strong>。我们推测持续减少输出长度需要足够强的长度惩罚。保留已解决的任务、保留默认 GRPO 归一化以及从第一个 token 起应用惩罚都有助于保持该信号。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>从简单的 baseline 开始，在端到端 benchmark 上测试每个变化。</strong> 在我们的案例中，仅凭训练曲线无法告诉我们模型是否仍在解决相同的任务。在每个推理等级下比较 checkpoint 才是我们选择 step 140 的方式。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：The finest Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/qwen4-harness-adapters">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[66分] 为 vLLM 适配 Molmo 3：分割与无文本指向推理的工程实战</title>
     <link>https://huggingface.co/blog/allenai/molmo3-vllm</link>
     <guid isPermaLink="true">https://huggingface.co/blog/allenai/molmo3-vllm</guid>
@@ -1027,94 +1141,6 @@ Then follow the README to integrate Phonon into my stack and report the model si
 <p style="margin:0 0 13px 0;line-height:1.75;">想要为你的产品调优的版本？开放权重是一个起点。Gradium 也与企业构建小型模型用于各自产品：内置你的语音、通过描述设计或经说话者同意克隆的语音；在你的文本和词汇上调优质量；你发布的产品所用语言；以及匹配你硬件的大小和速度——从微控制器到汽车座舱计算机。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">这是他们与 <strong>FORVIA</strong>（Phonon 在汽车领域的指定合作伙伴）的合作方式。共同微调 Phonon 并为汽车用例构建定制模型，从座舱助手、导航提示到品牌签名语音。<strong>语音完全在车内运行</strong>，因此在隧道、地下停车场或无信号的乡村道路上都能正常工作，车内对话始终留在车内。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Phonon gets smaller: open-sourcing three Text-to-Speech models from 12 MB to 22 MB · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/phonon-small">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[75分] 蜂群、独奏、消息板与知识仓库：什么时候让蜂群交流才有用？</title>
-    <link>https://huggingface.co/blog/training-swarms-part-2</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/training-swarms-part-2</guid>
-    <pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">75 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Hugging Face 系列博客第二部分，围绕「多智能体通信到底值不值」给出了等预算评估阶梯框架与笔记本端可复现实验，干货密度不错但实验规模偏小（4B模型、60题），信号强度有限</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>等预算评估阶梯：</strong> 把通信团队与独立投票放在同一token预算下比较，是衡量多智能体通信收益的关键方法论——只有超过pass@n的margin才算真正有增益</li><li style="margin:6px 0;line-height:1.65;"><strong>事实转发协议远优于普通黑板：</strong> HiddenBench上fact-forwarding达95.9%（超pass@n约31个百分点），而普通blackboard仅36.9%，说明通信协议设计比通信本身更关键</li><li style="margin:6px 0;line-height:1.65;"><strong>笔记本可复现实验的局限与启发：</strong> Qwen3-4B在split evidence下可见黑板比独立投票多解10题（+16.7pp），但隐藏黑板后得分从29降到17，证明「读消息」这一环节本身就是增益来源</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文是 Hugging Face 关于从零构建 Agent 蜂群的系列博客第二部分。在第一部分中，四个小型智能体各自接收一个数字，训练帮助它们共享数字并返回排序列表。这证明了小模型可以学会沟通，但任务 somewhat contrived——没有任何单个智能体能看到所有四个数字，因此不存在用于衡量团队表现的单智能体基线。这就引出了系列一直在追问的核心问题：<strong>当智能体之间通信时，它真的有帮助吗？还是我们只是花了更多的算力？</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在第一部分中，每个智能体持有其他智能体所需的信息。这里我们要问的是：什么时候值得在通信上花费 token？在相同的生成预算下，共享信息是否带来更好的答案？在相同的答案质量下，是否能更快到达目标？我们先从第一个问题开始，在一台笔记本电脑上进行实验——用同样的问题分别测试线索分散在各智能体和每个线索对所有人都可见两种情况。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">我们对多智能体系统的期望是什么？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们希望智能体能共同解决更困难的任务，或者更快地解决相同的任务。示意图展示了在使用相同模型的各种设置下的可能表现：向上意味着解决了更多任务，向左意味着回答时间更短。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在这个示意图中，团队通过共享有用线索向上移动，通过并行工作向左移动。在实践中，节省的时间必须超过协调所花费的时间。我们有执行任务的单智能体、较慢的串行独奏、改进但更慢的四智能体独立投票，以及改进且更快的通信团队。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>衡量通信增加了什么，需要将团队与相同 token 预算下的独立智能体进行比较。衡量速度，则需要比较每种设置达到相同解决率所需的时间。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">蜂群的基线是什么？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们将使用来自论文《Recursive Collective Intelligence: Emergence on an Equal-Budget Ladder in Multi-Agent LLM Systems》的评估阶梯。该阶梯测试通信智能体在相同成本下何时能胜过独立尝试。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们比较三种将相同 token 预算花在同一问题上的方式：串行独奏将一个智能体获得全部预算；独立投票将其分配给四个智能体并取最常见的答案；通信团队在投票前增加了一个消息板。以下是每个问题使用 4,096 个生成 token 时的情况：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 系统 | 用 4,096 个 token 买到什么 |<br/>|------|--------------------------|<br/>| <strong>串行独奏（Solo）</strong> | 给一个求解器全部配额来解决问题并提交答案。 |<br/>| <strong>独立投票（maj@4）</strong> | 给四个副本各最多 1,024 个 token。保持它们的工作私密，取最频繁的最终答案，并预先设定平局规则。 |<br/>| <strong>通信团队（Team@4）</strong> | 给同样的四个副本相同的总配额。它们可以花一些来写消息、阅读其他人发送的内容，然后在相同的投票规则下提交答案。 |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">假设四个智能体独立回答某个问题，给出答案 B, A, A, A，而正确答案是 B。一个智能体自己答对了，但多数投票选择了 A。如果智能体能交流，选择 B 的智能体可以分享其答案背后的证据。如果另外两个转向 B，团队就答对了。<strong>我们想要衡量的是：共享证据多久能导致比独立尝试投票更好的答案。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 指标 | 如何解读 |<br/>|------|---------|<br/>| <strong>Solo accuracy (pass@1)</strong> | 一次独立尝试答对的问题比例。 |<br/>| <strong>Majority vote (Maj@n)</strong> | 最频繁的独立答案答对的问题比例。 |<br/>| <strong>pass@n</strong> | n 次独立尝试中至少有一次正确的问题比例。如果四个中只有一个答对，pass@4 将该问题计为成功。 |<br/>| <strong>Matched budget</strong> | 蜂群生成的 token 能买到多少次独立尝试。该数字设定投票和 pass@n 基线。 |<br/>| <strong>Margin</strong> | 蜂群准确率减去匹配预算下的 pass@n。<strong>正 margin 意味着蜂群解决了更大比例的问题。</strong> |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">评估阶梯在每个级别提高标准。在第 1 级，蜂群胜过一次普通的独立尝试。在第 2 级，它胜过与其 token 等量的独立尝试投票。在第 3 级，它胜过相同成本的 pass@n。<strong>pass@n 只要独立组中任何一个答案正确就给予信任。能跨过这个门槛的团队不仅仅是在从独立答案中挑选好的——它在做更多事情。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">例如，一个生成与六次普通独奏尝试等量 token 的团队面临 maj@6 和 pass@6。在我们的实际示例中，串行独奏在单次尝试中获得整个团队的生成上限。我们从四个独立答案计算 pass@4，以了解正确答案可用的频率。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Select@4 是使用四次独立尝试的另一种方式。</strong> 单独的模型调用读取四个答案并选择一个。pass@4 告诉我们完美的选择器在相同答案上多久能成功一次。笔记本实验使用独立投票。Select@4 是未来运行的有用基线，特别是当答案差异太大而无法投票时。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">智能体如何通信？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们将使用 HiddenBench 来探索四个智能体如何做出决策。它们都收到指向一个看似错误答案的线索，每个智能体从不同的私有证据开始。在一个疏散地点问题中，共享上下文协议让智能体用评论分享事实。一个智能体报告说三个智能体独立选择了 Lunar Base。<strong>即使拥有所有事实的智能体也跟随了这个引导，四个全部答错。</strong> 当加入事实转发时，一个智能体传递了关于已清理着陆平台的线索，四个在那次运行中全部答对了。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">下图显示了每种通信协议的准确率 margin。每种协议面临自己的 pass@n 参考，因为每种消耗不同数量的完成 token。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在这些决策中，<strong>普通的黑板（智能体发送消息的地方）得分为 36.9%。</strong> 这足以击败独立投票。多个智能体投票给相同的诱饵是一个令人惊讶的容易对手。在事实转发协议中，智能体被告知事实是分散的，并被要求传递自己的证据。<strong>它们得分为 95.9%，比独立 pass@n 高出约 31 个百分点</strong>，同时花费相当于 6.2 次独立尝试的 token。普通黑板花费了 8.6。作为另一个比较点，在相同预算下获得所有事实的单个智能体得分为 94.2%。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 协议 | 准确率 | nB | Margin | 级别 |<br/>|------|--------|-----|--------|------|<br/>| <strong>辩论：成员交换答案和理由</strong> | | | | |<br/>| 黑板 | 0.369 | 8.6 | −0.331 | 2 |<br/>| 辩论，2轮 | 0.688 | 8.8 | −0.015 | 2 |<br/>| 辩论，3轮+提示 | 0.841 | 11.1 | +0.109 | 3 |<br/>| <strong>证据：成员传递事实</strong> | | | | |<br/>| 共享上下文 | 0.881 | 7.9 | +0.190 | 3 |<br/>| 事实转发 | 0.959 | 6.2 | +0.310 | 3 |<br/>| 共享上下文+转发 | 0.972 | 6.0 | +0.328 | 3 |<br/>| <strong>全信息智能体，等预算</strong> | 0.942 | | | |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>仅事实的黑板在软件中强制执行规则。</strong> 智能体可以将一行证据复制到共享板上。如果它添加了自己的推荐，宿主会拒绝该帖子。智能体可能仍然花费 token 私下争论 Lunar Base。黑板将该争论排除在其他三个智能体的上下文之外，否则每个智能体可能花费更多 token 跟随相同的错误引导。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">当一个智能体能解决问题时会发生什么变化？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果你给多个智能体相同的困难科学问题，相同的线索就不那么有用了。<strong>在 He et al. 的测试中，跨六个基准测试，当所有智能体看到相同信息时，辩论、共享黑板和协调器智能体对 Qwen3.5-9B 的得分都等于或低于 token 匹配投票。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 DocSweep 中，每个智能体都可以打开相同的文档，但答案所需的事实分散在比一个智能体在其限制内能阅读的更多文档中。团队将不同文档分配给不同的阅读者，然后将他们的发现组合成一个答案。<strong>它在匹配的生成预算下超过了 pass@n。</strong> 换句话说，即使我们使用答案键在任何独立运行产生正确答案时选择正确响应，团队答对了更多问题。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">He et al. 还在自己小组对话的回合上训练了一个 9B 模型。一代之后，独奏智能体得分相同。然而，在两代都能独自解决的问题上，<strong>经过训练的当事实分散时团队提高了 17.7 个百分点。</strong> 它更善于利用其他智能体。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果你在等待答案，准确率只是决策的一半。在 General Reasoning 的初步 Avalon-M1 报告中，一个处理 AIME 2026 的智能体被允许思考与最多八名雇员的组织相同数量的输出 token。<strong>两者都达到 96.7%。</strong> General Reasoning 通过重放运行来估计延迟，沿最长依赖工作链考虑 token 和工具时间。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">普通 Solo 运行大约五分钟完成但得分较低。串行独奏使用组织的 token 预算约需 32 分钟。组织在约十分钟内达到相同分数。要看多少加速来自通信，我们还需要与并行运行的独立智能体比较，并包括选择结果所需的时间。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们可以对同一个蜂群提出两个问题。<strong>给每个设置相同的生成预算，看哪个产生更好的答案。然后给每个设置相同的截止时间，看它达到什么质量。</strong> 第二个比较也适用于按量表评分的任务。如果我们通过代码通过的测试分数来评估代码，我们可以比较串行独奏、Select@4 和 Team@4 各自达到相同分数所需的时间。对于派生延迟，计算最长依赖工作链，包括最终选择步骤。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">即使每个智能体从相同信息开始，它们在工作时也可以发现不同的东西。<strong>如果一个智能体尝试了一个改变并测量了改进，其他智能体可以在自己的解决方案中测试它。失败的实验可以让队友免于重复。</strong> 在可以自动评分每个提交的任务上，我们将独立智能体的最佳结果与多个小团队的最佳结果进行比较，使用相同数量的智能体和相同的截止时间。简而言之，这告诉我们共享是否在相同时间改善结果。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">实践：笔记本上的蜂群</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为了正确理解这一点，让我们在你的笔记本上运行一个小蜂群并评估它。你将使用一个本地模型来比较串行独奏、独立投票和 Team@4（在投票前分享线索）。从一个问题开始，然后检查智能体发布的线索，看看阅读它们是否改变了团队的答案。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">1. 设置并运行一个问题</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">首先安装 uv 和 llama.cpp。在 macOS 上，使用 Homebrew。</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>brew install uv llama.cpp</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 Linux 上，按照 uv 安装指南和 llama.cpp 安装指南操作。在 Windows 上，按照 uv 指南并使用 Winget 安装 llama.cpp。参见 llama.cpp Windows 安装指南。打开新终端并确保 uv 和 llama-server 在你的 PATH 上。练习直接调用 llama-server 来启动本地模型。</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>winget install llama.cpp</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">安装 Hugging Face CLI，然后从公共 Hugging Face bucket 拉取脚本和记录的结果。你可以无需登录下载它们。这些命令在 macOS、Linux 或 Windows PowerShell 终端上都能工作。</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>uv tool install --upgrade huggingface_hub
-hf buckets sync hf://buckets/burtenshaw/training-swarms/part-02 ./swarm-evaluation
-cd swarm-evaluation</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">运行快速检查。首次使用时它会下载固定的 2.50 GB 模型和基准测试。脚本启动本地模型服务器并在运行完成后关闭它。</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>uv run exercise.py --quick</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">脚本在 64-token 上限下将一次开发问题运行两次，一次使用分散线索，一次使用共享线索。终端打印结果。查看 swarm-results/dev/summary.json 获取分数，swarm-results/dev/records.jsonl 获取线索和答案。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">2. 检查智能体分享的内容</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">从练习文件夹运行 messageboard.py 来打印两种情况的共享线索、个人答案和最终投票。</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>uv run messageboard.py</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">从独立投票开始。如果它选择了错误答案但四个智能体中有一个答对了，pass@4 为 True。然后比较 swarm 与 hidden_board。两者都花费 token 选择要发布的线索，但只有 swarm 能在投票前阅读板。<strong>阅读板是否改变了答案？</strong></p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">3. 运行完整的 60 个问题</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">要在所有 60 个保留问题上运行两种预算，去掉 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">--quick</code> 标志。这在我们的 64 GB M3 Max 上大约需要 40 分钟，不包括初始下载。</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>uv run exercise.py</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">要在不加载模型的情况下探索保存的响应，重新评分从 bucket 拉取的副本。</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>python3 summarize.py results/heldout --output replay.json</code></pre>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">4. 重新创建图表</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">从练习文件夹运行图表脚本，从保存的结果绘制分数热力图和配对区间图。两个 PNG 都写入 figures/。</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>uv run generate_figures.py</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">要绘制你自己的运行结果，使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">uv run generate_figures.py --summary swarm-results/heldout/summary.json</code>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">比较如何工作</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们使用了一个四位的 Qwen3-4B-Instruct-2507 模型。每个智能体有自己的上下文。我们保留 HiddenBench 问题 1-5 用于开发，使用剩余的 60 个作为配对测试。每个系统在同一问题上看到相同的洗牌答案选项。宿主保留答案键用于评分。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">串行独奏使用一个具有完整 token 上限的智能体。在分散证据下，它看到共享线索和分配给一个座位的私有线索，跨问题轮换座位。四智能体设置的每个成员看到其自己座位的线索。<strong>在共享证据下，串行独奏一次看到所有线索，四个智能体中的每一个也是如此。</strong> 我们以 64 和 128 token 上限运行了两个版本。四智能体设置平均分配上限。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">每个求解器可以在选择字母之前私下思考。在通信团队中，智能体必须决定转发哪个事实。<strong>每个智能体最多有四个生成 token 来命名它能看到的线索或传递。</strong> 宿主将原始文本复制到板上，丢弃重复项并拒绝超出该智能体数据包的任何内容。然后每个智能体花费剩余配额进行思考和投票。种子平局规则在各团队间相同。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们还运行了隐藏板控制。我们采用完全相同的转发决策，收取它们的 token，让每个智能体记住它试图发送的内容。我们隐藏了传递的板并再次运行私有推理和投票。<strong>比较这两个团队测试队友通过阅读消息获得了什么。比较可见板与独立投票测试整个交换是否值得其成本。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">通信实现了什么？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">每个条目是在相同 60 个问题中解决的问题数量。图表将串行独奏标记为 Solo。Pass@4 在任何成员选择正确答案时给予独立团队信任。全部 7,200 次模型调用完成，全部 3,120 个最终答案都是有效选项。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>在分散证据下，可见板在较大上限下比投票多解决了 10 个问题。</strong> 它恢复了投票遗漏的 15 个并丢失了投票答对的 5 个。这是 16.7 个百分点的增长，配对 95% 区间从 +3.3 到 +30.0。这表明智能体更可能纳入正确信息并忽视误导性线索。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>在共享证据下，每个板传递了零新事实。然而团队在上限下解决了 29 个问题，比独立投票多 11 个。</strong> 在 128-token 上限下，串行独奏看到所有线索并解决了 24 个问题。板对独立投票的增长为 18.3 分（配对 95% 区间 +6.7 到 +30.0）。<strong>隐藏板将得分从 29 降低到 17。</strong> 这揭示智能体也很可能基于事实更新其上下文。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">可见板在较大上限下的分散事实上与独立 pass@4 持平（各 22），在共享事实上超过它（29 对 21）。在分散线索下，转发可以为智能体提供新信息。在共享线索下，它可以将智能体的注意力拉回到它已经拥有的事实。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">笔记本运行在整个过程中使用了相同的模型权重。<strong>要测试团队是否能学会协调，我们将在微调前后运行 Team@4，使用来自其自己对话的成功轨迹。然后我们将与在相同任务的独奏轨迹上训练的 checkpoint 进行比较。</strong> 这将帮助我们判断在团队经验上训练是否改善了智能体的协作方式。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结论</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 HiddenBench 上，仅事实的板帮助四个智能体在相同生成上限下击败独立投票，即使每个人都从相同的线索开始。<strong>共享可以引入缺失的事实或将被忽视的线索重新带入焦点。</strong> 接下来，我们将测试在成功的团队对话上训练是否改善了新任务上的协调。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk? · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/training-swarms-part-2">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
