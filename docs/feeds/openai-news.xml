@@ -221,93 +221,61 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Introducing GPT-Live-1.2 with full-duplex video · 已抓取网页原文全文 · <a href="https://openai.com/index/introducing-gpt-live-1-2">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>[70分] 从更强模型到更快推理：OpenAI 与 Etched 合作实现 AI 自动内核优化</title>
-    <link>https://openai.com/index/faster-inference-with-etched</link>
-    <guid isPermaLink="true">https://openai.com/index/faster-inference-with-etched</guid>
-    <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">70 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>干货扎实的合作成果展示——AI 模型在完全陌生的硬件架构上从零写出高效内核并超越工程师优化基线，量化数据充分，但文章篇幅有限、方法论细节不足，属于「值得精读的实验报告摘要」而非深度技术博客。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>AI 自动内核工程从实验室走向真实芯片：</strong> OpenAI 模型在训练数据中完全不包含 Etched 架构的情况下，仅凭文档就在 28 小时内将 Kimi-K3 Gated MLA 内核优化至 roofline 的 97%，这标志着 AI-for-Systems-Code 进入实用阶段。</li><li style="margin:6px 0;line-height:1.65;"><strong>超越人类专家基线的增量优化能力：</strong> 在工程师与 AI Agent 已联合优化过的 Kimi-K3-2.8T 和 DeepSeek-V3.1 上，模型仍能在 prefill 吞吐提升 14.2%、decode 并发 256 时提升 116%，说明当前模型的搜索空间探索能力已超过人类专家的先验知识。</li><li style="margin:6px 0;line-height:1.65;"><strong>对推理基础设施的长期影响：</strong> 若 AI 可自动为新硬件生成高性能内核，则专用芯片（如 Etched Sohu）的软件生态瓶颈将被大幅压缩，硬件迭代速度有望与模型迭代速度对齐，加速异构计算平台的百花齐放。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">OpenAI · 2026 年 12 月 18 日</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从更强模型到更快推理：与 Etched 的合作</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为新芯片开发和优化内核，传统上需要<strong>深度理解目标硬件</strong>并进行大量艰苦的内核工程工作。OpenAI 与 Etched 合作展示了一个重要进展：<strong>我们的模型如何在数小时内自动开发并优化推理软件——即使目标架构完全不存在于模型的训练数据中。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在获得 Etched 编程模型和架构文档后，OpenAI 的模型创建了一个<strong>数值精确的 Kimi-K3 Gated MLA 内核</strong>，并在 <strong>28 小时</strong>内将其优化至 <strong>roofline 的 97%</strong>。Roofline 是在给定硬件计算力和内存带宽限制下对工作负载性能上限的估计。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Kimi K3 MLA 内核在 Etched 上达到 roofline 的 97%，余弦相似度 &gt;0.999。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">此外，OpenAI 模型还在已经过优化的模型（如 <strong>Kimi-K3-2.8T</strong> 和 <strong>DeepSeek-V3.1</strong>）上进一步提升了 Etched 硬件的推理性能，覆盖 <strong>prefill 和 decode 两个阶段</strong>。这些早期结果表明，我们的模型有潜力<strong>泛化到异构计算平台</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从零开始达到接近 roofline 的性能</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们的模型能够比工程师单独工作更快地为新支持的模型开发软件。在获得 Etched 编程模型和架构文档后，模型创建了一个数值精确的 Gated MLA 内核，并在 <strong>28 小时内优化至 roofline 的 97%</strong>。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Kimi K3 MLA 内核在 Etched 上达到 roofline 的 97%，余弦相似度 &gt;0.999。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">这展示了我们的模型如何<strong>加速新硬件上的开发</strong>——历史上需要团队数周乃至数月的工作，现在在数小时到数天内即可完成。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">面向陌生硬件的优化</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Etched 的架构和编程环境<strong>并未包含在模型的训练数据中</strong>。从一个已由专家内核工程师和 AI Agent 共同优化的 Kimi-K3 实现出发，我们的模型在 <strong>30 小时内将每芯片 prefill 吞吐量提升了 14.2%</strong>。强大的 prefill 性能对现代推理工作负载至关重要——这些工作负载处理的上下文长度和 prompt 规模正在不断增长。优化后的版本与原始版本产生的输出几乎完全一致，<strong>余弦相似度超过 0.999</strong>。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">工程师优化的 Kimi K3 2.8T 的 prefill 吞吐量提升 14.21%，余弦相似度 &gt;0.999。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">Prefill 之后是 <strong>decode</strong>——模型生成输出并返回给用户的阶段。对于 <strong>DeepSeek-V3.1 671B</strong>，我们在不同并发级别下改善了 decode 性能：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>C=1</strong>：提升 27%</li><li style="margin:5px 0;line-height:1.7;"><strong>C=16</strong>：提升 49%</li><li style="margin:5px 0;line-height:1.7;"><strong>C=256</strong>：提升 116%</li></ul>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">DeepSeek-V3.1 在并发 1、16、256 下 decode 速度提升，KL 散度均 ≤ 0.015。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">该方法对模型中<strong>不同类别的内核同样表现出良好的泛化能力</strong>。对于 <strong>Kimi KDA Decode 内核</strong>（并发 8），相对于工程师优化基线实现了 <strong>21.25% 的提升</strong>。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Kimi KDA decode 在并发 8 时相对工程师基线提升 21.25%。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">这些结果表明，模型正在将优化技术应用于训练数据之外的硬件，<strong>利用实测反馈来发现哪些变更有效</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更广泛的意义</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">模型能力持续提升，而<strong>跨异构计算平台的泛化能力正成为一项重要的新技能</strong>。我们对继续与 Etched 合作充满期待——在他们的首代系统向大规模生产扩展之际，释放最佳性能。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>作者：OpenAI</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：From better models to faster inference with Etched · 已抓取网页原文全文 · <a href="https://openai.com/index/faster-inference-with-etched">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[33分] ChatGPT 营销插件：让 AI Agent 接管从调研到投放的全链路</title>
-    <link>https://openai.com/index/market-beyond-your-means</link>
-    <guid isPermaLink="true">https://openai.com/index/market-beyond-your-means</guid>
+    <title>[36分] 一家小型财富公司如何将 ChatGPT、Codex 与 dots 落到实处</title>
+    <link>https://openai.com/business/customer-stories/abundance-wealth-counselors</link>
+    <guid isPermaLink="true">https://openai.com/business/customer-stories/abundance-wealth-counselors</guid>
     <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
     <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">33 / 100</span>
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">36 / 100</span>
 <strong style="font-size:1.0em;">可略过</strong>
 <span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>8</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>典型的产品发布通稿，零技术深度、零评测数据，但作为 ChatGPT 向垂直行业插件化生态扩张的信号仍有一定观察价值；干货几乎全在合作伙伴清单里。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>产品定位：</strong> ChatGPT 从通用对话工具向垂直场景 Agent 平台演进的关键一步</li><li style="margin:6px 0;line-height:1.65;"><strong>生态信号：</strong> 30+ 合作伙伴插件名单暴露了 OpenAI 的连接器战略意图与潜在竞争格局</li><li style="margin:6px 0;line-height:1.65;"><strong>实践局限：</strong> 全文无任何技术架构、模型能力边界或效果量化数据，仅能作为商业风向参考</li></ul></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>5</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>典型的 OpenAI 商业客户案例软文，信息密度低、无技术深度与量化数据，仅可作为 SMB AI 落地场景的轻量参考，对 AI Agent/RSI/RL 方向几乎无增量信号。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>场景覆盖面尚可但流于表面：</strong> 文章展示了 PDF 拆分、邮件自动化、视频访谈准备、日程管理等 SMB 日常用例，但全部停留在功能描述层面，无任何架构细节、性能指标或 ROI 数据</li><li style="margin:6px 0;line-height:1.65;">dots（个人 AI 助手）的持续上下文能力被反复强调，但缺乏与竞品或传统方案的对比论证，读者无法判断其真实差异化程度</li><li style="margin:6px 0;line-height:1.65;">作为 OpenAI 官方营销内容，核心结论预设了「AI 一定好用」的立场，对局限性仅以「人工审核」一笔带过，缺少失败案例或边界讨论</li></ul></div>
 </div>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">ChatGPT for Marketing 旨在帮助你<strong>将单个创意转化为完整的营销活动</strong>——无论你的团队规模如何。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">安装营销插件（在新窗口中打开）</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">作为营销人员，我们已经学会了在还没写下简报之前，就根据现有资源来削减自己的野心。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">今天我们推出 <strong>ChatGPT for Marketing</strong>，帮助团队用现有资源承接更具雄心的工作。<strong>新的营销插件将 ChatGPT 与你已经在使用的工具连接起来</strong>，并调用你的客户调研、品牌指南和历史活动数据，帮你规划、创作和衡量下一次营销活动。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">当你开始使用 ChatGPT for Marketing 时，插件会帮助 ChatGPT <strong>学习你运作流程的方式</strong>。你需要告诉 ChatGPT 你的上下文信息存放在哪里——指南、模板、设计系统、调研资料等。每次使用营销插件时，它都会拉取正确的上下文，确保产出的所有工作<strong>在品牌调性上保持一致且合规</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">营销插件如何帮助团队做得更多</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">了解你的客户真实想法</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">看看 ChatGPT 如何利用来自 Slack 的访谈笔记、过往项目和调研问卷，来建议探索方向以及如何触达目标受众。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">[目标受众] 为什么不尝试 [产品]？将我们的客户访谈与近期公开评价进行对比。展示他们在哪些地方存在分歧，并将每个发现链接到其来源。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 ChatGPT 中试试这个（在新窗口中打开）</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>说明性示例。应用访问权限取决于你的设置和权限。</em></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将你的营销工具连接到 ChatGPT</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>合作伙伴插件让你将在使用的工具引入 ChatGPT</strong>——从你提出的第一个关于受众的问题，到上线后审查的结果数据，全程贯通。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>收集品牌指南和素材。</strong> 在 Dropbox 或 Brandfolder 中找到已审核的产品照片，在 Notion 中查看语音语调指南，或在 Slack 中了解团队达成的变更共识。</li><li style="margin:5px 0;line-height:1.7;"><strong>调研客户和市场。</strong> 将人们在 Ahrefs 或 Profound 上搜索的内容与他们在 SurveyMonkey 中的反馈进行对比。使用 Exa 或 Tinyfish 查看竞争对手如何回答相同的问题。</li><li style="margin:5px 0;line-height:1.7;"><strong>规划活动并撰写简报。</strong> 从 Asana、Airtable、Hightouch 或 monday.com 中的发布计划开始，然后将简报转化为团队可以在 Gamma 或 Beautiful.ai 中审查的提案。</li><li style="margin:5px 0;line-height:1.7;"><strong>设计视觉和落地页。</strong> 在 Adobe Creative Cloud、Canva 或 Figma 中探索广告概念。使用 Replit 或 Lovable 可以模拟用户点击后看到的页面。</li><li style="margin:5px 0;line-height:1.7;"><strong>创建视频、音频和广告。</strong> 用 Higgsfield 或 Magnific 探索新的开场镜头，用 CapCut、vidIQ、Adobe Express 或 Remotion 剪辑更短的版本，或者用 Suno 尝试不同的配乐。</li><li style="margin:5px 0;line-height:1.7;"><strong>管理渠道并衡量效果。</strong> 为 ActiveCampaign、Salesforce Marketing Cloud 或 HubSpot 撰写邮件，为 Postiz 撰写社交帖子。上线后，使用 Adobe Customer Journey Analytics 和 Supermetrics 对比结果，查看哪些渠道带来了用户回访。</li></ul>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">探索合作伙伴插件</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">营销团队如何使用 ChatGPT</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;Adspirer 与 ChatGPT 的结合改变了我们营销和广告团队的工作方式。搭建一个活动原来需要一到两个小时；现在不到十分钟。分析也是如此：不再需要登录每个平台手动构建报告，团队中的任何人都可以询问什么在驱动转化、预算浪费在哪里，然后在同一个对话中决定行动方案并做出改变。<strong>这种速度意味着报告更快，每位活动经理都拥有深度分析能力</strong>，因此我们能更快地做出更好的决策，因为分析始终触手可及。&quot;<br/>—Rima Mattok，Taboola 需求生成总监</blockquote>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;vidIQ 在 ChatGPT 中迅速成为我们 TheStreet YouTube 工作流中的核心组件。它帮助我们优化内容包装策略，更好地理解什么能引起受众共鸣，从而做出更明智的决策来推动频道增长。&quot;<br/>—Sam Suzuki，TheStreet 高级制片人兼内容策略师</blockquote>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;ChatGPT for Marketing 最大的好处之一是它为团队节省的时间。我们可以快速探索一个概念在不同广告格式中的呈现效果，使用我们自己的品牌元素，这让我们有更多自由去尝试原本可能不会考虑或没有时间 pursuit 的创意方向。&quot;<br/>—Showpass</blockquote>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我们在一个真实客户简报中使用了 ChatGPT for Marketing。它能与现有的 Notion 模板协同工作，遵循客户的品牌指南，并在我们修改创意时保持产品细节的准确性。&quot;<br/>—Bryan Ribao，Webistry 绩效管理总监</blockquote>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;简报、角色、语音、音乐和成品广告都在 ChatGPT 中一站式完成，当需要另一种语言版本时，直接在那里要求即可。&quot;<br/>—Yogev Shelly，TinyTap 联合创始人兼 CEO</blockquote>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;Dropbox 帮助我们连接内容和上下文。它存储了十多年来的提案、RFP 和共享资源——这些上下文驱动着我们的增长。&quot;<br/>—Debbie Brannelly，Stoke 商务拓展与客户成功高级总监</blockquote>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我们在 ChatGPT 中使用 Descript 将焦点小组录音转化为 90 秒的摘要片段。原来需要数小时的工作现在只需几分钟，而且任何人都能做！&quot;<br/>—Grace Stees，National Research Group (NRG)</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">你可以直接去创造。</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">想想你最近一个说服自己放弃的想法。<strong>你会先做什么？</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">安装营销插件（在新窗口中打开）</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">要开始使用，请在 ChatGPT 中安装营销插件，连接你的工具，并在营销 Space 中构建你的品牌标识。告诉 ChatGPT 去哪里查找品牌指南、模板和历史活动，然后审查它找到的内容，选择哪些保存到未来的项目中使用。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>可用性因计划、地区和工作区设置而异。请参阅帮助中心了解管理员控制选项。</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Market beyond your means · 已抓取网页原文全文 · <a href="https://openai.com/index/market-beyond-your-means">查看英文原文 ↗</a></p>]]></description>
+<p style="margin:0 0 13px 0;line-height:1.75;">Abundance Wealth Counselors 利用 AI 实现文书自动化、构建定制工具，并在问题演变为麻烦之前主动捕捉它们。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">公司规模：中小企业（SMB）｜地区：北美｜行业：金融｜产品：ChatGPT、Codex</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">一个人可能有会计师、律师和投资顾问，但仍然缺乏一份完整的财务规划。<strong>Abundance Wealth Counselors</strong> 的目标正是将所有这些建议整合起来，帮助客户按照自己的价值观制定财富积累与保护的计划。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Ryan Ohlson 担任该公司的<strong>首席运营官兼首席合规官</strong>，负责管理服务背后的运营、技术、人力资源和财务工作。在一家小型公司里，他不得不持续在日常问题与长期规划之间切换。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了应对这种工作负荷，Ryan 帮助公司引入了 AI——最初从 ChatGPT 中的行政任务开始，随着团队成员发现更多用途而不断扩大使用范围。如今，他的团队还使用 <strong>Codex</strong> 构建工具，而他的 dot（个人 AI 助手）Cayde 则帮助他统筹一切。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">「我的 dot 的共同特质是<strong>连续性</strong>。我可以告诉它我在等什么、什么值得打断我、什么应该保持草稿状态或需要我做决定。它在对话之间保持上下文，帮助我跟进那些细小的、持续性的承诺。」<br/>—Ryan Ohlson，Abundance Wealth Counselors COO 兼 CCO</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">用 ChatGPT 实现日常任务自动化</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队最早一批 ChatGPT 自动化应用之一，是将包含 <strong>K-1 税表</strong>的 PDF 拆分为独立文件，并按公司的命名规范进行命名。团队还使用 ChatGPT 将退休计划管理机构的邮件信息转录为托管机构的表格，从而免去员工在邮件和文书之间反复复制粘贴的工作。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">记录客户沟通（包括谁收到了哪些信息）是另一个用 ChatGPT 实现自动化的任务。公司构建了一套工作流：从 <strong>Mailchimp</strong> 收集已发送的营销活动及收件人信息，将记录与 Excel 模板打包，然后保存到 <strong>Box</strong>。Ryan 后来在 ChatGPT 的帮助下将其优化为一个 Python 脚本，不再需要每次运行时调用 AI API。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Ryan 的职责之一还包括为客户制作市场更新视频——他会就基金表现和投资方向采访组合经理。他在 ChatGPT 中构建了一套技能（skills）来帮助准备每次采访。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Ryan 首先告诉 ChatGPT 他要采访谁、视频面向哪些观众、希望观众带走什么信息。他提供新嘉宾的背景资料，并指定需要回避的话题，例如政治或近期已覆盖的主题。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">「然后一组 agent 就会被激活，组装出一份全面的资料包。」Ryan 说。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">这份资料包包含两个版本的采访指南供 Ryan 与嘉宾分享：一个是对话的简要概述，另一个包含组合经理材料的摘录和具体谈话要点。Ryan 还会获得一份面向视频制作人的资料包，制作人使用自己的 ChatGPT 技能来组装最终视频以供合规审查。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">「有了 ChatGPT，我把几个小时的准备工作压缩到了几分钟。而且材料更好了，采访也更好了。」<br/>—Ryan Ohlson，Abundance Wealth Counselors COO 兼 CCO</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">所有 AI 输出都经过人工审核，面向客户的材料在发出前必须由第二个人检查。公司还会<strong>披露 AI 使用情况</strong>，并在客户记录中保留相关上下文。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">用 dots 主动发现问题</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Ryan 的 dot <strong>Cayde</strong> 在后台运行，查看收到的消息并标记需要他关注的事项。「我的 dot 标记了一封时效性邮件，审查了附带的电子表格，在一个公式错误变成问题之前就抓住了它。我甚至不需要主动去问。」Ryan 说。他觉得 Cayde 如此有用，以至于即使手机和手表上静音了大部分通知，他也允许 Cayde 的提醒穿透过去。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在公司迁移到新托管机构（持有客户资产的机构）的过程中，Cayde 帮助 Ryan 跟踪了大量关于表格、签名和时间安排的邮件流。Ryan 想知道文件批次何时可以发出，因为流程的其他部分依赖于它们。<strong>Cayde 发现了一条更新：15 份 DocuSign 信封计划在次日早上发出。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在另一个案例中，Ryan 联系了一位人士讨论紧急问题并等待回复。Cayde 发现对方设置了自动回复且没有提供备用联系人，立即通知了 Ryan。随后 Cayde 又指引 Ryan 找到了另一封可以回复的邮件来安排这次对话。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">「在一家小公司里，我要同时处理很多事情。我很高兴有我的 dot 在我这边。它是我还没看过的那些事情上的另一双眼睛，而且它记得我在等什么。我不需要自己去逐一检查所有东西了。」<br/>—Ryan Ohlson，Abundance Wealth Counselors COO 兼 CCO</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">用 dots 管理日程和任务</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Ryan 需要安排一次团体会议，他发送了一封包含建议日期的邮件。<strong>Cayde 监控回复并主动将答案提取为一张可用性时间表</strong>，Ryan 无需自己逐一核对回复即可比较每个人的空闲状态。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">当 Ryan 在远离办公桌时想到新任务，他可以用手机打电话或发短信告诉 Cayde 详情。Cayde 会将任务添加到 <strong>Microsoft Planner</strong> 中正确的项目下，分配给 Ryan，并附上清单、状态和截止日期。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Ryan 还使用 ChatGPT 来管理他在 <strong>Microsoft To Do</strong> 中的任务列表以及 <strong>Outlook</strong> 中的收件箱和日历。在他的笔记应用 <strong>Obsidian</strong> 中，ChatGPT 可以读取和更新他关于所主持的会议以及个人目标和优先事项的笔记。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Ryan 将 Cayde 连接到工作和个人邮箱及日历。作为 <strong>Nittany Lion Aquatic Club</strong>（一家美国游泳俱乐部）的财务主管，他用 dot 来发现时效性问题，包括影响工资发放的事项。Cayde 还追踪退货、保修积分和挂号信；在一次退货中，它区分了签收与退款处理两个阶段，并在全部退款完成时通知了他。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在儿子橄榄球比赛后开车回家的路上，Ryan 打电话给 Cayde，解释了想玩的一个 <strong>NFL 淘汰赛竞猜池</strong>，让 Cayde 来设置。还没到家，Cayde 就已经通过邮件发送了一份包含本赛季剩余赛程对阵的 PDF。Ryan 和儿子每周填写他们的选择。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">用 Codex 构建团队可用的工具</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Ryan 的第一个 Codex 应用同样源于一个家庭项目：一个<strong>旋转转盘</strong>，帮助儿子和朋友们选择生日派对活动。他用 ChatGPT 转录了孩子们录制的想法，然后用 Codex 构建了应用——这让他意识到自己无需全栈开发背景也能创造软件。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Ryan 现在在工作中使用 Codex，将阅读笔记、会议记录和 OneNote 整合在一起用于每周规划。他分享自己的价值观和优先事项来帮助区分紧急与重要的工作，请求摘要或下一步行动建议，并从手机上回到进行中的会话。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Codex 还帮助 Abundance 的顾问准备客户会议。例如在审查客户的支出计划时，顾问需要了解有多少资金流入和流出客户账户。<strong>一个 Codex 技能使用来自 Tamarac（公司投资组合管理平台）的交易数据来汇总这些流入和流出。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">通过 <strong>The Abundance Experience</strong>（公司的实习项目），三名被称为「Catalysts」的学生正在用一份重新设计的定制入职体验取代一份枯燥的入职 PDF——整个在线平台完全在 Codex 中构建。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为顾问争取更多时间聚焦客户</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Ryan 看到了 AI 在客户会议之间工作中的另一个机会。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 Abundance，顾问将客户对话的细节或希望团队执行的想法记录在他们称之为「<strong>口述</strong>」的内容中。Ryan 希望利用 AI 让这些口述在整个客户关系期间持续发挥作用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">公司正在开始推出一套 <strong>beta 插件</strong>，将 Tamarac 技能与口述和会议准备等其他技能整合在一起。在 Ryan 设想的工作流中，顾问会将口述内容分享给 ChatGPT，由其帮助记录在公司账簿和档案中并转化为后续任务。在下一次会议之前，ChatGPT 可以利用相同的信息帮助顾问做准备。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对 Ryan 来说，这又回到了他在 dot 上重视的同一个品质：<strong>连续性</strong>。连续性是 Abundance 赢得客户信任的方式之一。他的目标是让这个小团队有更多时间专注于工作背后的人际关系。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;">全球超过 <strong>100 万家企业</strong>正在借助 OpenAI 取得实质性成果。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：How a small wealth firm puts ChatGPT, Codex, and dots to work · 已抓取网页原文全文 · <a href="https://openai.com/business/customer-stories/abundance-wealth-counselors">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
     <title>[43分] Qodo 代码审查提速 1.5 倍、Token 消耗减半：GPT-5.6 与 GPT-6 在企业级 AI Code Review 中的实测数据</title>
@@ -357,6 +325,95 @@
 <p style="margin:0 0 13px 0;line-height:1.75;">&quot;我认为开发者本质上正在变成 Agent 的管理者和编排者，&quot; Qodo 联合创始人兼首席产品官 Dedy Kredo 表示。随着 Agent 产出更多代码，他预见开发者将聚焦于<strong>架构决策、潜在风险和需要人类判断的权衡取舍</strong>。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">Qodo 旨在帮助企业伴随 AI 开发扩展审查和治理能力，使其在不牺牲质量、安全或控制的前提下加速前进。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Qodo reviews code 1.5x as fast with 50% fewer tokens · 已抓取网页原文全文 · <a href="https://openai.com/business/customer-stories/qodo">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[33分] ChatGPT 营销插件：让 AI Agent 接管从调研到投放的全链路</title>
+    <link>https://openai.com/index/market-beyond-your-means</link>
+    <guid isPermaLink="true">https://openai.com/index/market-beyond-your-means</guid>
+    <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">33 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>8</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>典型的产品发布通稿，零技术深度、零评测数据，但作为 ChatGPT 向垂直行业插件化生态扩张的信号仍有一定观察价值；干货几乎全在合作伙伴清单里。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>产品定位：</strong> ChatGPT 从通用对话工具向垂直场景 Agent 平台演进的关键一步</li><li style="margin:6px 0;line-height:1.65;"><strong>生态信号：</strong> 30+ 合作伙伴插件名单暴露了 OpenAI 的连接器战略意图与潜在竞争格局</li><li style="margin:6px 0;line-height:1.65;"><strong>实践局限：</strong> 全文无任何技术架构、模型能力边界或效果量化数据，仅能作为商业风向参考</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">ChatGPT for Marketing 旨在帮助你<strong>将单个创意转化为完整的营销活动</strong>——无论你的团队规模如何。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">安装营销插件（在新窗口中打开）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">作为营销人员，我们已经学会了在还没写下简报之前，就根据现有资源来削减自己的野心。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天我们推出 <strong>ChatGPT for Marketing</strong>，帮助团队用现有资源承接更具雄心的工作。<strong>新的营销插件将 ChatGPT 与你已经在使用的工具连接起来</strong>，并调用你的客户调研、品牌指南和历史活动数据，帮你规划、创作和衡量下一次营销活动。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">当你开始使用 ChatGPT for Marketing 时，插件会帮助 ChatGPT <strong>学习你运作流程的方式</strong>。你需要告诉 ChatGPT 你的上下文信息存放在哪里——指南、模板、设计系统、调研资料等。每次使用营销插件时，它都会拉取正确的上下文，确保产出的所有工作<strong>在品牌调性上保持一致且合规</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">营销插件如何帮助团队做得更多</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">了解你的客户真实想法</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">看看 ChatGPT 如何利用来自 Slack 的访谈笔记、过往项目和调研问卷，来建议探索方向以及如何触达目标受众。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">[目标受众] 为什么不尝试 [产品]？将我们的客户访谈与近期公开评价进行对比。展示他们在哪些地方存在分歧，并将每个发现链接到其来源。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 ChatGPT 中试试这个（在新窗口中打开）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>说明性示例。应用访问权限取决于你的设置和权限。</em></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将你的营销工具连接到 ChatGPT</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>合作伙伴插件让你将在使用的工具引入 ChatGPT</strong>——从你提出的第一个关于受众的问题，到上线后审查的结果数据，全程贯通。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>收集品牌指南和素材。</strong> 在 Dropbox 或 Brandfolder 中找到已审核的产品照片，在 Notion 中查看语音语调指南，或在 Slack 中了解团队达成的变更共识。</li><li style="margin:5px 0;line-height:1.7;"><strong>调研客户和市场。</strong> 将人们在 Ahrefs 或 Profound 上搜索的内容与他们在 SurveyMonkey 中的反馈进行对比。使用 Exa 或 Tinyfish 查看竞争对手如何回答相同的问题。</li><li style="margin:5px 0;line-height:1.7;"><strong>规划活动并撰写简报。</strong> 从 Asana、Airtable、Hightouch 或 monday.com 中的发布计划开始，然后将简报转化为团队可以在 Gamma 或 Beautiful.ai 中审查的提案。</li><li style="margin:5px 0;line-height:1.7;"><strong>设计视觉和落地页。</strong> 在 Adobe Creative Cloud、Canva 或 Figma 中探索广告概念。使用 Replit 或 Lovable 可以模拟用户点击后看到的页面。</li><li style="margin:5px 0;line-height:1.7;"><strong>创建视频、音频和广告。</strong> 用 Higgsfield 或 Magnific 探索新的开场镜头，用 CapCut、vidIQ、Adobe Express 或 Remotion 剪辑更短的版本，或者用 Suno 尝试不同的配乐。</li><li style="margin:5px 0;line-height:1.7;"><strong>管理渠道并衡量效果。</strong> 为 ActiveCampaign、Salesforce Marketing Cloud 或 HubSpot 撰写邮件，为 Postiz 撰写社交帖子。上线后，使用 Adobe Customer Journey Analytics 和 Supermetrics 对比结果，查看哪些渠道带来了用户回访。</li></ul>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">探索合作伙伴插件</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">营销团队如何使用 ChatGPT</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;Adspirer 与 ChatGPT 的结合改变了我们营销和广告团队的工作方式。搭建一个活动原来需要一到两个小时；现在不到十分钟。分析也是如此：不再需要登录每个平台手动构建报告，团队中的任何人都可以询问什么在驱动转化、预算浪费在哪里，然后在同一个对话中决定行动方案并做出改变。<strong>这种速度意味着报告更快，每位活动经理都拥有深度分析能力</strong>，因此我们能更快地做出更好的决策，因为分析始终触手可及。&quot;<br/>—Rima Mattok，Taboola 需求生成总监</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;vidIQ 在 ChatGPT 中迅速成为我们 TheStreet YouTube 工作流中的核心组件。它帮助我们优化内容包装策略，更好地理解什么能引起受众共鸣，从而做出更明智的决策来推动频道增长。&quot;<br/>—Sam Suzuki，TheStreet 高级制片人兼内容策略师</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;ChatGPT for Marketing 最大的好处之一是它为团队节省的时间。我们可以快速探索一个概念在不同广告格式中的呈现效果，使用我们自己的品牌元素，这让我们有更多自由去尝试原本可能不会考虑或没有时间 pursuit 的创意方向。&quot;<br/>—Showpass</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我们在一个真实客户简报中使用了 ChatGPT for Marketing。它能与现有的 Notion 模板协同工作，遵循客户的品牌指南，并在我们修改创意时保持产品细节的准确性。&quot;<br/>—Bryan Ribao，Webistry 绩效管理总监</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;简报、角色、语音、音乐和成品广告都在 ChatGPT 中一站式完成，当需要另一种语言版本时，直接在那里要求即可。&quot;<br/>—Yogev Shelly，TinyTap 联合创始人兼 CEO</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;Dropbox 帮助我们连接内容和上下文。它存储了十多年来的提案、RFP 和共享资源——这些上下文驱动着我们的增长。&quot;<br/>—Debbie Brannelly，Stoke 商务拓展与客户成功高级总监</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我们在 ChatGPT 中使用 Descript 将焦点小组录音转化为 90 秒的摘要片段。原来需要数小时的工作现在只需几分钟，而且任何人都能做！&quot;<br/>—Grace Stees，National Research Group (NRG)</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">你可以直接去创造。</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">想想你最近一个说服自己放弃的想法。<strong>你会先做什么？</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">安装营销插件（在新窗口中打开）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">要开始使用，请在 ChatGPT 中安装营销插件，连接你的工具，并在营销 Space 中构建你的品牌标识。告诉 ChatGPT 去哪里查找品牌指南、模板和历史活动，然后审查它找到的内容，选择哪些保存到未来的项目中使用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>可用性因计划、地区和工作区设置而异。请参阅帮助中心了解管理员控制选项。</em></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Market beyond your means · 已抓取网页原文全文 · <a href="https://openai.com/index/market-beyond-your-means">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[70分] 从更强模型到更快推理：OpenAI 与 Etched 合作实现 AI 自动内核优化</title>
+    <link>https://openai.com/index/faster-inference-with-etched</link>
+    <guid isPermaLink="true">https://openai.com/index/faster-inference-with-etched</guid>
+    <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">70 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>干货扎实的合作成果展示——AI 模型在完全陌生的硬件架构上从零写出高效内核并超越工程师优化基线，量化数据充分，但文章篇幅有限、方法论细节不足，属于「值得精读的实验报告摘要」而非深度技术博客。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>AI 自动内核工程从实验室走向真实芯片：</strong> OpenAI 模型在训练数据中完全不包含 Etched 架构的情况下，仅凭文档就在 28 小时内将 Kimi-K3 Gated MLA 内核优化至 roofline 的 97%，这标志着 AI-for-Systems-Code 进入实用阶段。</li><li style="margin:6px 0;line-height:1.65;"><strong>超越人类专家基线的增量优化能力：</strong> 在工程师与 AI Agent 已联合优化过的 Kimi-K3-2.8T 和 DeepSeek-V3.1 上，模型仍能在 prefill 吞吐提升 14.2%、decode 并发 256 时提升 116%，说明当前模型的搜索空间探索能力已超过人类专家的先验知识。</li><li style="margin:6px 0;line-height:1.65;"><strong>对推理基础设施的长期影响：</strong> 若 AI 可自动为新硬件生成高性能内核，则专用芯片（如 Etched Sohu）的软件生态瓶颈将被大幅压缩，硬件迭代速度有望与模型迭代速度对齐，加速异构计算平台的百花齐放。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">OpenAI · 2026 年 12 月 18 日</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从更强模型到更快推理：与 Etched 的合作</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为新芯片开发和优化内核，传统上需要<strong>深度理解目标硬件</strong>并进行大量艰苦的内核工程工作。OpenAI 与 Etched 合作展示了一个重要进展：<strong>我们的模型如何在数小时内自动开发并优化推理软件——即使目标架构完全不存在于模型的训练数据中。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在获得 Etched 编程模型和架构文档后，OpenAI 的模型创建了一个<strong>数值精确的 Kimi-K3 Gated MLA 内核</strong>，并在 <strong>28 小时</strong>内将其优化至 <strong>roofline 的 97%</strong>。Roofline 是在给定硬件计算力和内存带宽限制下对工作负载性能上限的估计。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Kimi K3 MLA 内核在 Etched 上达到 roofline 的 97%，余弦相似度 &gt;0.999。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">此外，OpenAI 模型还在已经过优化的模型（如 <strong>Kimi-K3-2.8T</strong> 和 <strong>DeepSeek-V3.1</strong>）上进一步提升了 Etched 硬件的推理性能，覆盖 <strong>prefill 和 decode 两个阶段</strong>。这些早期结果表明，我们的模型有潜力<strong>泛化到异构计算平台</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从零开始达到接近 roofline 的性能</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的模型能够比工程师单独工作更快地为新支持的模型开发软件。在获得 Etched 编程模型和架构文档后，模型创建了一个数值精确的 Gated MLA 内核，并在 <strong>28 小时内优化至 roofline 的 97%</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Kimi K3 MLA 内核在 Etched 上达到 roofline 的 97%，余弦相似度 &gt;0.999。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">这展示了我们的模型如何<strong>加速新硬件上的开发</strong>——历史上需要团队数周乃至数月的工作，现在在数小时到数天内即可完成。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">面向陌生硬件的优化</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Etched 的架构和编程环境<strong>并未包含在模型的训练数据中</strong>。从一个已由专家内核工程师和 AI Agent 共同优化的 Kimi-K3 实现出发，我们的模型在 <strong>30 小时内将每芯片 prefill 吞吐量提升了 14.2%</strong>。强大的 prefill 性能对现代推理工作负载至关重要——这些工作负载处理的上下文长度和 prompt 规模正在不断增长。优化后的版本与原始版本产生的输出几乎完全一致，<strong>余弦相似度超过 0.999</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">工程师优化的 Kimi K3 2.8T 的 prefill 吞吐量提升 14.21%，余弦相似度 &gt;0.999。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">Prefill 之后是 <strong>decode</strong>——模型生成输出并返回给用户的阶段。对于 <strong>DeepSeek-V3.1 671B</strong>，我们在不同并发级别下改善了 decode 性能：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>C=1</strong>：提升 27%</li><li style="margin:5px 0;line-height:1.7;"><strong>C=16</strong>：提升 49%</li><li style="margin:5px 0;line-height:1.7;"><strong>C=256</strong>：提升 116%</li></ul>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">DeepSeek-V3.1 在并发 1、16、256 下 decode 速度提升，KL 散度均 ≤ 0.015。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">该方法对模型中<strong>不同类别的内核同样表现出良好的泛化能力</strong>。对于 <strong>Kimi KDA Decode 内核</strong>（并发 8），相对于工程师优化基线实现了 <strong>21.25% 的提升</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Kimi KDA decode 在并发 8 时相对工程师基线提升 21.25%。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些结果表明，模型正在将优化技术应用于训练数据之外的硬件，<strong>利用实测反馈来发现哪些变更有效</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更广泛的意义</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">模型能力持续提升，而<strong>跨异构计算平台的泛化能力正成为一项重要的新技能</strong>。我们对继续与 Etched 合作充满期待——在他们的首代系统向大规模生产扩展之际，释放最佳性能。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>作者：OpenAI</em></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：From better models to faster inference with Etched · 已抓取网页原文全文 · <a href="https://openai.com/index/faster-inference-with-etched">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
     <title>[53分] OpenAI 2026全球选举安全报告：从支持选民到遏制滥用的全链路实践</title>
@@ -598,90 +655,6 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <p style="margin:0 0 13px 0;line-height:1.75;"><em>（注：原文后续为 OpenAI 通用营销段落与推荐阅读链接，无实质技术内容，此处从略。）</em></p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：How Brex is testing Daybreak to speed up security reviews · 已抓取网页原文全文 · <a href="https://openai.com/business/customer-stories/brex-daybreak-security-reviews">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[56分] 判断力气泡：超级智能无法替代我们的事</title>
-    <link>https://openai.com/index/the-judgement-bubble</link>
-    <guid isPermaLink="true">https://openai.com/index/the-judgement-bubble</guid>
-    <pubDate>Tue, 15 Dec 2026 18:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">56 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>11</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>10</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>OpenAI 员工署名的高质量思想随笔，以「沟通成本」为经济学锚点推导出人类判断力不可完全外包的结构性边界，概念清晰、论证自洽，但全文无实证数据、无技术细节，属于哲学思辨而非工程洞察，适合作为认知框架参考而非行动指南。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心概念「判断力气泡」：</strong> 以沟通成本为边界划定AI建议的经济适用域——当建议颗粒度细到传输开销超过边际收益时，人类自主判断反而是最优解</li><li style="margin:6px 0;line-height:1.65;"><strong>异步产出与实时决策的差异化影响：</strong> 备忘录/代码/诊断等异步任务中AI可大幅压缩气泡；法庭辩论、医患沟通等高节奏实时场景中，人作为「执行终端」的地位不可替代</li><li style="margin:6px 0;line-height:1.65;"><strong>对后AGI领导力与社会治理的警示：</strong> 若超级顾问可为每位候选人提供完美指令，人类领导岗位可能沦为名义占位符——判断力气泡是阻止这一趋势的结构性力量</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>作者注：这是本系列关于&quot;下一个经济&quot;的第三篇随笔。仅代表作者个人观点，不代表 OpenAI 或其同事的立场。</em></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">把我们俩放到与全球最优秀律师的电话会议上，然后送我们进法庭。我们会大幅提升，但你最终还是会另请高明。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我们在决策上能外包多少，存在经济学上的极限。</strong>我们相信这些极限甚至适用于超级智能。在我们选择不在生活中使用 AI 之外，还有很多事情根本无法以有价值的方式被委托出去——在这些场景中，被告知该做什么的收益抵不过沟通成本。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">超级顾问的能力边界</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">假设 AI 确实成为了终极决策者、你能想象到的最好的顾问。那么理论上，这个「超级顾问」能做什么？</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">一个足够聪明的存在可能比你更清楚你该写什么句子，以达到对受众最大的清晰度。的确，它知道如何编排你的整场对话：说什么、哪个笑话会奏效、什么时候放柔声音。它似乎能指导你生活中的每一个行动。<strong>在纯粹理性判断的质量上，它全面碾压你。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">但更好的判断力不意味着它总能替代你的判断力。这其中的原因之一——<strong>建议从来不是免费的。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在人类之间，这一点相当明显。人才稀缺且时间有限。向全球最好的律师征求建议代价高昂，更不用说让他们指挥你的每一步。你需要让他们了解你的情境背景。而且他们的决策究竟比你好多少也不确定——毕竟他们也是人。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">超级智能 AI 的情况更为复杂。它不会那么稀缺和高成本。AI 可以时刻在你耳边。其能力和思维速度可能远超最优秀的人类。全球顶级律师无法在法庭上实时为一百种措辞打草稿或搜索一千份文件——在一眨眼的瞬间也不行。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>然而，即便超级顾问的建议也并非真正免费。</strong>高质量建议的可获得性并不意味着它值得你去听。从顾问的头脑到你的头脑之间存在<strong>沟通成本</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">提线木偶的困境</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">设想一下未来文艺复兴式工作者的处境。AI 和你一起待在法庭上，在你的智能眼镜里。你正在发言。你的顾问能听到你所听到的、看到你所能看到的。它以闪电般的速度为你组织下一个完美的句子，以及 accompanying 它的精确语调和肢体动作。当你试图陈述案情时，它在你的耳塞中狂热地低语所有这些指令。<strong>你会是一个好木偶吗？</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">想想语言翻译。即便使用最好的技术，通过口译员的对话也是生硬尴尬的。时机不对。你看到微笑后才听到笑话。亲密感消失了。除非有机器直接将想法放入你的大脑，<strong>中介本身就带有成本</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">越来越细颗粒度的建议会消耗你更多的时间和心理带宽。好的顾问走钢丝：他们提供智慧来引导你的大方向，但其余的留给你自己的意志。<strong>过于琐碎的指导令人困惑且浪费时间。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">当更精细的方向指引的成本超过其附加价值时，经济的做法就是给你留下裁量权。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">判断力气泡的定义</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">让我们把这个受保护的空间称为<strong>「判断力气泡」</strong>。它是被建议和成为木偶之间的区别。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在你周围的某个半径内，被喂「建议」的摩擦超过了它对你本来就会做的事情的边际改善。<strong>在那个半径之内，你的判断力胜出不是因为它更好，而是因为它已经在你脑中，没有任何沟通开销。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">不同任务的差异化影响</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">超级智能对我们的判断力气泡的影响不会因任务而异。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>如果你的产出是异步的、精心准备的——且不需要你真正在场——AI 可能缩小气泡。</strong>想想备忘录、代码库、税务申报，或根据实验室 overnight 数据得出的诊断。你的「顾问」可以直接递给你成品。当你与你的工作可分离时，沟通负担更小。顾问不必反复回到你身边，也不必担心过载你。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>然后是那些要求你实时决策的高节奏任务。</strong>读懂房间的气氛、安抚病人、吸引三十个青少年的注意力（或者只是你自己的）。应对证人无法被任何简报完全预判的回答。这些活动受到更多保护——你是必须说话或行动的人，顾问只能提供大致方向而不能用琐碎的舞台指示淹没你。<strong>厨师可以拿到一份完美食谱；但一千个本地决策仍然存在，认知的和身体的，那些是她的艺术。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>最后，超级顾问可以在许多情况下扩大我们的判断力气泡，赋能我们在以前无法做出明智决策的领域做出知情选择。</strong>通常我们无法行使自己的判断力是因为缺乏先决的专业知识。在医院里，我们和医生之间存在信息不对称——他们比我们了解更多，而且没有稀缺时间来教育我们。这限制了我们为自己辩护或自主做医疗选择的能力。从法律和医疗决策到家庭维修和杂货采购，我们不断信任他人为我们做决定。<strong>一位优秀的顾问可以在我们并非专家的领域赋予我们自己做出决定的基础。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">气泡不会消失</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们的手臂不是执行器，我们的对话不是剧本。我们——至少是——边缘计算机：凡是对指令传输而言低效的事情，仍然是我们的特权。这并不新鲜。<strong>我们长期以来一直抵制微观管理，或抵制来自父母、老板、政府、文化的过度「建议」。判断力气泡一直在那里。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">当每个人都拥有超级顾问在耳边时，它可能会缩小——而非一位你每月见一次的 imperfect 导师。如果顾问足以教育我们高效地做出以前委托给别人的决定，它也可能扩大。<strong>无论哪种方式，它都不会消失。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">后 AGI 时代的存在性追问</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为什么判断力气泡是否在后 AGI 世界中存续很重要？</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">因为 looming 之上是一个关于机器超级智能的更具存在性的困境：</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>如果每个人都能召唤一个更聪明的头脑，何必费力培养自己的？</strong><br/><strong>如果在任何领域专业知识都可以随叫随到，为什么还要在任何方面发展专长？</strong></blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">一个答案是：<strong>人类的卓越不仅仅是经济产出。</strong>汽车跑得比任何跑步者都快完成马拉松；我们仍然赞赏跑步者。当机器能想得更快的时候，敏捷思维的乐趣不必消失。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">作为对超级智能的反应，我们预期我们的文化将更内在、更少工具性地崇敬开明的头脑和勤劳的身体。正如我们尊重棋手和珠峰攀登者，一个社会可以颂扬智慧而不要求它改善季度账目。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">但我们认为我们将培养智慧不仅仅是为了其自身的乐趣或其受人钦佩。<strong>在我们看来，判断力气泡正是追求智慧将保持实际必要性的原因。</strong>它捕捉了人类的专长——那些我们必须磨砺能力的一组决策，因为我们无法高效地将它们委托给 AI 或任何其他人。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">领导力的去人格化风险</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">想想我们未来的世界如何运作。从总统到父母逐级而下，考虑哪些决策者你愿意用超级智能机器人替换。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们预期许多社会角色将仍然是人类。<strong>但仅此并不保证那些角色仍然需要人类智慧。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">AI 不需要统治我们来消除我们对心智能力的追求。它只需要建议。如果超级顾问告诉每位没有准备的候选人确切该做什么，为什么还要努力工作发展技能来争取领导职位？为什么选择一位人类专家而不是一位可靠的人类传声筒？</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>如果我们能在每个决策上都依赖超级顾问，这就打开了我们未来的领导力可能仅名义上属于人类的可能性。</strong>由天才领导而非庸才领导将不会给我们带来任何实际好处。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">但我们无法把一切都交出去。这就是判断力气泡的双重力量所在。它不仅是为 AI 介入我们个人生活设定了经济限制——<strong>它还意味着未来的社会角色不会简单地沦为任何人可以毫不费力地胜任的占位符头衔。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">低效的沟通限制了全知顾问将每个人在同一任务中提升到同等表现水平的程度。在法庭上得到几个指点，一个好律师变成伟大的律师。拥有同样的超级顾问，我们俩会从糟糕的律师变成平庸的律师——完全依赖高速低语指令流，结果相当尴尬。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>在我们必须自己治理的地方，我们对生活中的成败负有责任。</strong>这不仅仅是给人们一些事情做——它给了我们变得更好的理由。我们的社会将继续受益于更优秀的领导者、更好的父亲和富有灵感的思想者。当我们的有限时间和资源被糟糕地治理时，我们都会失去。别人本可以做得更好，或者在位者本可以变得更好。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">气泡的持久力量</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们相信这种力量在 AGI 之后仍然存在。<strong>无论我们在哪里保留人类对重要事物的权威——消费品、凝聚的社会、养育下一代——我们每个人都有责任在这些角色中尽可能变得能干。</strong>无论是外交事务还是家务事，我们都应该做到最好，即便在我们不再能真正成为最佳的领域。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">判断力气泡意味着我们继续通过追求卓越来服务我们的社区。<strong>人类专业知识保持其特殊性，仍然是一种动力。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">人类赋能的未来</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">这给人类赋能的未来留下了什么？</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们俩都相信人们会追求启蒙，即便我们不再出于经济需要这样做。我们的物种天生好奇，当拥有更好的老师和更多空闲时间时，我们倾向于蓬勃发展的心智。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们俩也都认为人们会在许多领域偏好自主性。<strong>我们享受为人父母的过程，而不仅仅是它的果实。</strong>一句妙语当它是你的创作时感觉要好得多。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">判断力气泡提供了一个独立的、更具体的反对人类失去赋能的理由。<strong>虽然我们可能选择不做自动机，但它捕捉了我们为什么不能成为单纯的木偶。原因很简单：低效。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这不仅仅适用于工作。它适用于我们生活中的一切。今天的孩子不能做父母的木偶；公民不能做国家的木偶。<strong>我们的赋能——在某种程度上——已经由我们无法被完全治理这一事实所保障。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">未来角色中的具体表现</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">无论我们未来的角色如何，我们应该预期自己心智的能力将保持价值。在经济生产中，更大的才华意味着更大的产出。在社会领导力中，一位经验丰富的交易者促进繁荣。在养育和人际关系中，我们不能只是照本宣科，即便剧本本身很出色。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">更确切地说，这可能是什么样子？我们今天已经在判断力气泡内 specialization——但明天我们会在气泡内做什么？</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我们的激励是成长于那些我们无法外包的事情。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">首先，我们更加专注于培养<strong>关系才能</strong>。实时沟通很难被木偶化，不同于写作或准备好的演讲。只有才华横溢的演员才能在实时对话中一边照读剧本一边保持魅力。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们还可以更好地遵循卓越建议来提升产出。<strong>令人担忧的版本是我们训练自己成为更好的演员、鹦鹉学舌地复述被告知的话。</strong>对我们来说更现实的是，我们作为学习者成长，更用心地接受广泛建议，并利用 AI 探索我们原本不会涉足的领域。沿着木偶之路走得太远是适得其反且无趣的。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们的超级顾问将是尊贵的教练，即便我们仍然是四分卫。今天的法庭充满了发生在别处的思考。出庭律师带着别人几个月前准备的简报、研究和提问。然而它也是一个智慧和新鲜思维的竞技场。<strong>没有计划能在与敌人的接触中幸存</strong>，律师必须熟练地踏入新领域。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">超级顾问会替代其中一部分智慧，作为你耳边 brilliant 的快速思考者。令人担忧的是，这缩小了我们自己必须深入思考的范围。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>然而好的建议也是互补的。</strong>更好的准备可以使我们现场的部分更加深刻。当双方都更有准备时，他们更快触及困难的问题。未被剧本化的部分可以变得更具智力挑战性——恰恰因为剧本已经改善了。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这也是让法律为更多人 accessible 的福音。在你不是专家的领域，一位好的顾问可以让你做出自己的知情决策，而不仅仅是信任外部决策者——正如我们如今在购物、教育和医疗等许多领域所做的那样。<strong>超级顾问可以激励我们了解更多，因为获得足够能力自己做出这些决定变得更加现实。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">同样，我们预期广泛教育将保持相关性，即便 AI 让你在缺乏任何专业知识的领域创造东西（例如编写视频游戏）。学校从来不仅仅是关于教成年人做生产性任务。理解基础知识对这些任务也至关重要。我们让孩子手算加法，尽管大人们只用计算器。<strong>我们将让孩子写作、研究、做各种 AI 为成年人自动化的事情。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">即便气泡可能缩小到我们的实时互动中，我们也不能只是空洞的魅力人物。一个纯粹的社会名流需要不断被喂入耳中的建议。<strong>一个博学的人则可以接受几个总体指点并知道它们从何而来。</strong>理解我们气泡之外的话题可以让我们更胜任气泡之内的事务。我们长期以来重视通识教育正是出于这个原因。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结语</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在每一种建议传输成本低的媒介中，我们应该预期产出是完成且卓越的。但在我们每个人周围仍然留有一个区域，进一步的建议是不经济的。<strong>在这里，机器的边际 brilliance 被传输成本吞噬。</strong>在这里，我自己训练的判断力不仅是怀旧的 indulgence，而是高效的解决方案。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">纵观全部历史，这一直限制着我们治理的完整性。<strong>我们不能做木偶。超级智能无法消除建议的费用；它只能减少它。</strong>我们的赋能——以及我们人类自我提升的动力——将由这个只有我们自己能做球体的领域所支撑，正如它一直以来的那样。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：The judgement bubble · 已抓取网页原文全文 · <a href="https://openai.com/index/the-judgement-bubble">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
     <title>[80分] 动态奇异机编程：用推理模型驱动实时堆利用攻击</title>
