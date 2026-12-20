@@ -7,353 +7,339 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/huggingface-daily-papers.xml" rel="self" type="application/rss+xml"/>
   <item>
-    <title>[78分] 评估递归自进化在智能体 Token 效率中的应用</title>
-    <link>https://tldr.takara.ai/p/2612.22689</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.22689</guid>
-    <pubDate>Mon, 14 Dec 2026 16:59:41 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">78 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>20</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>首次系统评估 RSI 对 Agent 工作流 token 成本的影响，实验设计严谨、方向高度契合 RSI 核心议题，但结论偏保守且开放问题较多，尚属有价值的初步探索而非范式突破。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心发现：</strong> RSI 优化的是整个工作流而非单条回复，15 个方法-基准组合中仅 3 个在质量不降的前提下实现了 token 缩减，说明 RSI 对 Agent 效率的提升并非普遍成立</li><li style="margin:6px 0;line-height:1.65;"><strong>关键机制：</strong> AFlow 通过减少重复示范实现 HotpotQA 上 79.7% 的 token 削减，RRSI 通过缩短 checker 回复在 ALFWorld 上削减 22.7%，两者调用次数几乎不变——优化的是单次调用的信息密度而非调用频次</li><li style="margin:6px 0;line-height:1.65;"><strong>迭代修正的动态行为：</strong> AFlow 初始修订未达质量阈值，后续修订在满足约束后进一步压缩 token，暗示 RSI 存在「先保质量再降本」的自然课程；但继承机制与直接编辑的优劣仍为开放问题</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文聚焦一个核心问题：递归自进化（RSI）能否在保持质量接近基线的同时，降低智能体执行完整任务所需的总 token 成本？作者指出，提升 Agent 的 token 效率不能仅靠缩短回复长度，因为总开销取决于智能体如何执行其工作流。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">研究团队将五种代表性方法适配到「模型固定、修订 Agent harness」的设定下，在质量约束条件筛选低成本修订方案。实验覆盖五个代表性基准，并进行独立重复测试。在两次运行中均对候选方案进行测试的 15 个方法-基准组合中，有 3 个组合在平均测试质量持平或更高的前提下实现了更少的 token 使用。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">具体而言，<strong>AFlow 在 HotpotQA 上通过减少重复示范将 token 使用削减了 79.7%</strong>，而 <strong>RRSI 在 ALFWorld 上通过缩短 checker 回复削减了 22.7%</strong>。值得注意的是，两种方法中调用次数变化均很小，表明优化主要来自单次调用效率的提升而非调用频次的降低。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 HotpotQA 上的动态行为也值得关注：AFlow 的初始修订在两次运行中均未达到质量阈值；后续修订在满足质量约束后进一步降低了 token 使用。这揭示了 RSI 迭代过程中「先确保质量、再追求降本」的自然课程模式。至于在等成本条件下，继承机制（inheritance）相比直接编辑是否更优，目前仍是开放问题。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Evaluating Recursive Self-Improvement for Agent Token Efficiency · <a href="https://tldr.takara.ai/p/2612.22689">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[71分] AI自动驾驶实验室闭环实验中微孔板批次效应的检测</title>
-    <link>https://tldr.takara.ai/p/2612.29045</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.29045</guid>
-    <pubDate>Thu, 17 Dec 2026 16:14:58 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">71 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>针对AI驱动科学实验（SDL）中批次效应这一实际痛点，用闭环模拟器跑了27000次实验并系统评估37种诊断方法，实证扎实、结论反直觉（预处理本身就能毁掉信号），对自动化实验室工程实践有直接指导意义；但与LLM/RL后训练等核心AI方向关联度一般，影响面偏窄。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心发现：</strong> 预处理本身就是隐形杀手：逐板中心化（per-plate centering）虽然消除了批次效应，但代价是ART架构在每个批次效应水平（包括零效应）下固定损失19%的发现——因为它同时丢弃了真实的跨周期信号。这意味着常见的数据清洗步骤可能比批次效应本身更具破坏性。</li><li style="margin:6px 0;line-height:1.65;"><strong>诊断策略需要与学习器架构绑定：</strong> 基于排名的诊断在所有管线中都能检测到批次效应，而基于区间的诊断仅对没有显式板项（plate term）的学习器有效。诊断读取的是原始数据还是预处理后数据，直接决定了它能检测到什么——不存在一刀切的监控方案。</li><li style="margin:6px 0;line-height:1.65;"><strong>闭环模拟是SDL质控的关键基础设施：</strong> 论文构建了经湿实验数据校准的闭环模拟器，为选择校正策略和部署在线监控提供了上下文特定的零分布（null distribution），这一思路可推广到其他自动化实验场景中的统计质量控制。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文研究了生命科学领域自动驾驶实验室（Self-Driving Laboratories, SDLs）中多微孔板实验所面临的批次效应问题，系统评估了批次效应对AI驱动闭环实验的影响以及37种候选诊断方法的检测性能。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">许多面向生命科学的SDL在多微孔板上进行实验，存在板间变异（即批次效应）的风险。这些效应会影响基于人工智能的算法自动选择新实验的质量。然而，尽管已有多种常见的板数据预处理技术，该领域目前尚缺乏具有已知错误率的诊断工具来监测闭环实验中的批次效应。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">研究团队构建了一个经已发表湿实验数据校准的<strong>闭环模拟器</strong>，运行了<strong>27,000次实验campaign</strong>，交叉变换批次效应水平、预处理方法和学习器-采集架构（包括BacterAI和ART），并对诊断性能及总遗憾值（相对于基线的遗漏发现数）进行了评分。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">研究的核心发现之一是：<strong>数据预处理方法对模型精度和性能的损害与批次效应本身同等严重</strong>。例如，逐板中心化（per-plate centering）虽然消除了批次效应，但导致ART架构在每一个批次效应量级下——包括零效应水平——都固定损失<strong>19%的发现</strong>，原因是该方法同时丢弃了真实的跨周期信号。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在诊断方法方面，研究揭示了架构依赖性：<strong>基于排名的诊断在所有管线中均能检测到批次效应</strong>；而基于区间的诊断仅在未设置显式板项的学习器中才能追踪目标变量的损失。因此，诊断工具读取的是原始数据还是经过预处理的数据，直接决定了其检测能力。每个诊断的触发点应针对具体架构进行指定，或者需要确定统一的处理方案。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">论文最后指出，闭环模拟器可以为自主生物实验室提供上下文特定的零分布（context-specific null distributions），从而帮助研究者选择合适的校正策略并部署在线监控器。这一方法论为SDL的统计质量控制提供了可复用的框架思路。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Detecting microplate batch effects during closed-loop experiments in AI self-driving laboratories · <a href="https://tldr.takara.ai/p/2612.29045">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[66分] 面向心脏MRI心肌分割的切片感知拓扑先验：从基底部到心尖端的全面评估</title>
-    <link>https://tldr.takara.ai/p/2612.26101</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.26101</guid>
-    <pubDate>Wed, 16 Dec 2026 08:00:15 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">66 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>10</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一项扎实的实证否定性研究，通过全栈逐切片分析揭示拓扑先验在心脏MRI分割中的潜在危害，统计方法严谨、结论清晰，但方向偏医学影像而非核心AI Agent/RSI赛道</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>关键发现：</strong> 拓扑先验的「一刀切」假设存在系统性缺陷——均匀环形先验修复21个切片却破坏了46个（净负效果-25），在47个正确为空的切片中创建了43个假心肌，McNemar检验p=0.003</li><li style="margin:6px 0;line-height:1.65;"><strong>方法论亮点：</strong> 选择性先验通过两条无掩膜规则跳过不适用切片，实现修复10个、破坏0个的纯净改善（p=0.002），且Oracle实验证实危害源于先验本身而非损失函数设计</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发与局限：</strong> Dice指标对拓扑错误几乎不敏感（变化&lt;0.0003），必须引入逐切片Betti精度等拓扑感知指标才能检测此类损害；HCM患者的拓扑异常聚集性（OR=14.4）提示临床异质性需被建模纳入</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">心脏MRI心肌分割中的拓扑先验通常假设每个短轴切片都呈现一个环形结构（Betti数 β₀=1, β₁=1），然而已发表的评估工作要么仅使用心室中部切片，要么手动指定每个切片的拓扑。本研究在完整的ACDC短轴栈上对此进行了全面评估。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">专家标注掩膜在大约十五分之一的切片中违反了环形假设：包括心室之外的空切片、基底部的开放环以及心尖端的实心盘状结构，这些情况在肥厚型心肌病（HCM）患者中高度聚集——30例HCM患者中有17例出现此类异常，而其余120例中仅10例（<strong>优势比OR=14.4</strong>）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">研究将持久同调测试时精炼方法（固定已发表设置）应用于U-Net基线模型，在四种条件下进行实验：无先验、均匀环形先验、基于两条无掩膜规则的选择性先验、以及来自专家掩膜的Oracle先验。分析方案在测试前即已固定。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在测试集（<strong>1076个切片，50名患者</strong>）上，均匀先验修复了21个切片但破坏了46个（净效果-25；McNemar检验 <strong>p=0.003</strong>）：它在47个正确为空的切片中创建了43个假心肌，并在3个心尖HCM切片中打开了假腔。选择性先验修复了10个切片且未破坏任何切片（相对于基线 p=0.002；相对于均匀先验 <strong>p&lt;10⁻⁵</strong>）。Oracle先验修复了33个切片且未破坏任何切片，由此证实危害来源于先验假设本身而非损失函数。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">心肌Dice系数变化不足0.0003，无法检测此类损害；而逐切片Betti精度则能有效捕捉。两个额外训练种子验证了结论的一致性。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">研究结论指出：拓扑先验应当逐切片应用，并在全栈上使用拓扑感知指标进行评估。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Slice-aware topological priors for myocardium segmentation in cardiac MRI: a base-to-apex evaluation · <a href="https://tldr.takara.ai/p/2612.26101">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[80分] 冻结神经世界模型中涌现的有效物理学</title>
-    <link>https://tldr.takara.ai/p/2612.25794</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.25794</guid>
-    <pubDate>Wed, 16 Dec 2026 02:58:32 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">80 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>16</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>用贝叶斯精确推断作「物理定律探测器」来审计世界模型的内部涌现规律，视角独特、实验设计精巧，跨五大架构范式给出可量化的因果证据（如全局混合泄漏在64倍数据下仍持续），对世界模型工程选型有直接指导意义。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心方法论：</strong> 贝叶斯实验室+盲测科学家：作者构建了一个精确贝叶斯推断框架作为「标准物理定律」参照系，再让盲测智能体在世界模型内部探索，通过二者对比揭示模型工程选择如何静默地变成模拟宇宙中的物理法则。这一设计使得「世界模型是否说谎」可被量化检测。</li><li style="margin:6px 0;line-height:1.65;"><strong>关键发现一：</strong> 有限记忆与滑动窗口的隐形代价：有限记忆设定了精度下界，而无状态滑动窗口会通过生成像素将被驱逐的历史信息重新带入——保留的内容与有效预测的内容被解耦，这意味着看似合理的上下文管理策略实际上在暗中改变物理规律。</li><li style="margin:6px 0;line-height:1.65;"><strong>关键发现二：</strong> 损失不平衡与扩散采样尺度引发校准幻觉：不平衡的损失函数和未缩放的扩散过程会产生「沉默的校准幻觉」——在模型内部看似自洽但迁移到真实场景即崩溃。平衡目标或缩放采样器可在不确定性被学习到的情况下修复迁移，但确定性偏差则难以修复。</li><li style="margin:6px 0;line-height:1.65;"><strong>关键发现三：</strong> 全局混合泄漏超光速信号与稀疏因子化管道的因果控制：Transformer的全局注意力机制导致早期信号泄漏到物理传播锥之外，即使在匹配计算量下额外64倍训练数据仍无法消除。而稀疏因子化通道可直接从像素学习物理波速、抑制瞬时捷径，并且在冻结门控替换后能因果性地改写盲测科学家所发现的「光速」——这是极强的因果干预证据。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程/实践启发：</strong> 本文对世界模型架构选型给出明确信号：避免全局注意力（或加因果掩码约束）、使用平衡损失目标、缩放扩散采样器、考虑稀疏因子化结构以保持物理因果性。这些结论对视频生成、机器人仿真等下游应用有直接价值。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果一个 AI 科学家生活在一个冻结的世界模型内部，它会发现什么样的物理定律——它能否判断模拟器在「说谎」？本文跨越循环网络、Transformer 和扩散模型五大范式，将精确贝叶斯实验室与盲测科学家配对实验，揭示了一个核心现象：<strong>世界模型的工程选择会悄然变成其模拟宇宙内部的物理法则。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">首先，有限记忆设定了一个尖锐的精度下界，而无状态的滑动窗口会通过生成的像素将被驱逐的历史信息重新携带进来——这将「什么被保留」与「什么被有效预测」解耦开来。更微妙的是，不平衡的损失函数和未经缩放的扩散过程会滋生沉默的校准幻觉：这些幻觉在模型内部成立，却在真实世界中崩溃。当不确定性被学习到时，平衡目标函数或缩放采样器可以挽救迁移性能；然而确定性偏差则抗拒修复。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">最根本的发现是：<strong>全局混合（global mixing）会将早期信号泄漏到物理传播锥之外</strong>，这一泄漏即使在匹配计算量下增加 64 倍训练数据后仍然持续存在。相比之下，稀疏因子化管道能够直接从像素中学习物理波速、抑制瞬时捷径——并且在冻结门控替换实验下，能够因果性地改写盲测科学家所发现的「光速」。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这一结果为世界模型的架构设计提供了可操作的指导：全局注意力机制在物理仿真场景中引入了不可消除的非因果泄漏，而结构化稀疏连接则能自然地编码物理因果律。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Emergent Effective Physics Inside Frozen Neural World Models · <a href="https://tldr.takara.ai/p/2612.25794">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[80分] DEFECT：面向长上下文 LLM 推理服务的查询校准混合精度 KV Cache 压缩</title>
-    <link>https://tldr.takara.ai/p/2612.22714</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.22714</guid>
-    <pubDate>Mon, 14 Dec 2026 17:14:39 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">80 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>将 RoPE 的二维耦合结构、查询能量加权误差与混合精度分配三者统一到一个压缩框架中，思路精巧且实验数据扎实，属于 KV Cache 量化方向的高质量工程研究，但尚未达到范式级突破。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心创新点：</strong> RoPE 感知的二维码本设计——DEFECT 没有把每个 key 维度独立量化，而是以 pre-RoPE 坐标对（即 RoPE 旋转的最小耦合单元）为粒度做码本学习、精度分配和存储布局，这一设计天然避免了跨维度的量化误差耦合问题</li><li style="margin:6px 0;line-height:1.65;"><strong>查询校准的误差度量：</strong> 离线阶段用查询能量（query energy）对各二维码本的重构误差加权，使得对注意力分数影响大的维度获得更高精度，而非传统启发式或均匀位宽分配，这是精度效率提升的关键来源</li><li style="margin:6px 0;line-height:1.65;"><strong>工程实现与性能数据：</strong> 在 2.13 BPE 下保持与 2.41–4.61 BPE 基线可比的检索/推理精度，KV Cache 存储压缩 7.33×，单卡 A800 上大批次场景端到端加速最高 1.59×；Triton fused decoder 的实现细节使方案具备较强可复现性</li><li style="margin:6px 0;line-height:1.65;"><strong>值得注意的局限：</strong> 校准依赖离线查询分布的代表性，若部署场景查询模式与校准集差异大则精度可能退化；此外论文未展示极低比特（如 &lt;2 BPE）下的表现边界</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文提出 DEFECT，一种面向长上下文 LLM 推理服务的查询校准混合精度 KV Cache 压缩系统。现有低比特 KV Cache 方法通常对 key 施加旋转变换或对每个 key 维度启发式地分配精度，但忽略了两个关键事实：key 的量化误差通过输入查询的分布影响注意力分数，且 RoPE 以固定的二维对耦合 key 维度。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">DEFECT 将 pre-RoPE 坐标对作为码本学习、精度分配、存储布局和融合解码的统一单元。在离线校准阶段，系统为每个 RoPE 坐标对学习候选二维码本，并以<strong>查询能量（query energy）</strong>对各码本的重构误差进行加权。随后，一个全局分配求解器在可配置的目标 key-cache 预算下，跨所有注意力头分配混合精度。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在运行时，DEFECT 以 pair-major 标签带（label band）格式存储压缩数据，并在融合的 <strong>Triton attention decoder</strong> 内部完成 key 重建与注意力计算。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">实验结果表明，当 KV Cache 压缩至 <strong>2.13 bits per element (BPE)</strong> 时，DEFECT 在检索和推理任务上与运行在 <strong>2.41–4.61 BPE</strong> 的压缩基线保持竞争力，同时将实测 KV Cache 存储量相对于 BF16 缓存减少 <strong>7.33×</strong>。在单张 NVIDIA A800 上，端到端测量显示在大批次场景下最高实现 <strong>1.59× 加速</strong>，同时 DEFECT 能够在相同内存预算内支持更长的上下文序列。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">总体而言，DEFECT 为 KV Cache 量化提供了优越的率-质量（rate-quality）前沿，在极低比特条件下仍保持了实用的推理精度与显著的系统效率提升。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：DEFECT: Query-Calibrated Mixed-Precision KV Cache Compression for Long-Context LLM Serving · <a href="https://tldr.takara.ai/p/2612.22714">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[70分] 含背景知识的完全因果结构识别在潜变量存在下是NP-hard的</title>
-    <link>https://tldr.takara.ai/p/2612.24476</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.24476</guid>
-    <pubDate>Tue, 15 Dec 2026 13:36:40 GMT</pubDate>
+    <title>[70分] 随机词元替换将语法错误偏移至高频词</title>
+    <link>https://tldr.takara.ai/p/2612.22587</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.22587</guid>
+    <pubDate>Mon, 14 Dec 2026 16:10:49 GMT</pubDate>
     <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
 <span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">70 / 100</span>
 <strong style="font-size:1.0em;">值得速览</strong>
 <span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>解决了因果发现领域一个长期开放问题——证明含背景知识的完全PAG定向是NP-hard，结论清晰且边界刻画精细，但方向偏纯理论因果推断，与当前AI Agent/大模型主流关联较弱</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心结论：</strong> 不可能性结果的精确含义：即使只有一条背景知识箭头（BK arrowhead），从观测数据+背景知识完全识别PAG中所有不变标记也是NP-hard的。这意味着除非P=NP，不存在既可靠又完备的多项式时间定向规则集。这彻底关闭了此前因果发现社区追求「完备定向规则」的理论幻想。</li><li style="margin:6px 0;line-height:1.65;"><strong>正面贡献：</strong> 新规则能做什么：论文提出了两条新的多项式时间定向规则，与已有规则组合后，在「局部变换兼容的部分混合图」（包含所有PAG）上给出了识别保证。具体地：(1) 仅含尾标记的BK可在任意数量顶点上识别所有不变标记；(2) BK集中在单个顶点时，可识别该顶点处所有不变箭头及涉及该顶点的边上所有不变标记。但一旦BK在两个顶点各指定一个箭头，判断某圆圈是否必为箭头就变成coNP-hard。</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发与局限：</strong> 计算实验表明新规则能在构造样例中恢复额外的箭头和尾标记，但在Fano超图构造的PAG上仍有一个远程不变尾标记无法解析——说明现有规则集的完备性差距虽小但真实存在。对于工程应用者而言，若BK信息有限（仅尾标记或集中在少数顶点），可以信赖当前规则集；若BK复杂度高，则需接受不完美的因果结构输出。</li></ul></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>扎实的小规模实证研究，揭示了一个有趣且实用的发现：随机token替换会让模型语法错误偏向高频词，并给出Bayes最优分析解释机制；但实验规模受限（BabyLM Strict-Small），与实际大模型预训练的关联有待验证</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心发现与机制：</strong> 随机替换增强训练会使模型语法错误系统性地向高频词偏移，根本原因是模型无法识别哪些token被替换了——Bayes最优预测器在不可见损坏位置时会对上下文不太可能的token赋予更低权重，导致整体退化为仅按词频打分</li><li style="margin:6px 0;line-height:1.65;"><strong>实验设计严谨但规模有限：</strong> 在BabyLM Strict-Small（10M词）上训练97M/287M/935M参数模型，用BLiMP最小对测试，替换使BLiMP准确率下降1.9-2.9点，其中词频主导的对下降6.8-9.1点；可训练损坏标记器能消除大部分偏移</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发：</strong> 预训练中使用随机token替换时应当让模型感知损坏位置（如添加特殊标记），否则语法能力会隐性受损；这一发现对数据增强策略和预训练配方设计有直接参考价值</li></ul></div>
 </div>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文研究了在潜变量和选择变量存在的情况下，利用背景知识（Background Knowledge, BK）对最大祖先图（MAG）及其偏祖先图（PAG）进行完全因果结构识别的计算复杂度问题。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">最大祖先图（MAG）用于刻画存在潜变量和选择变量时的因果关系，而偏祖先图（PAG）则代表了可从观测数据中识别的MAG的马尔可夫等价类。背景知识可以通过在PAG中固定额外的标记（尾标记或箭头标记）来进一步消除因果不确定性。此前，尽管社区已提出大量定向规则，但「一个PAG和BK所决定的所有不变标记是否都能在多项式时间内被完全识别」一直是一个长期未解的开放问题。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文通过证明即使BK仅包含<strong>一个箭头标记</strong>，完全识别也是<strong>NP-hard</strong>的，从而解决了这一问题。由此推论：除非 P=NP，否则不存在对一般BK既可靠又完备的多项式时间定向规则集。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在正面结果方面，作者引入了两条新的多项式时间定向规则。这两条规则与已有规则组合后，能在「与局部变换兼容的部分混合图」上提供识别保证——这一类图包含了所有PAG。具体结论如下：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">若BK仅涉及尾标记（tail-only），则无论顶点数量多少，都能识别每一个不变标记；</li><li style="margin:5px 0;line-height:1.7;">若BK集中在单个顶点上，则能识别该图中每一个不变的箭头标记，以及包含该顶点的边上的每一个不变标记。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">然而，作者进一步证明了一个负面边界：一旦BK在两个不同顶点上各指定一个箭头标记，那么判断某个BK顶点处的圆圈是否必须为箭头就是<strong>coNP-hard</strong>的。这精确划定了可行与不可行的分界线。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在计算实验中，新规则在构造样例上成功恢复了额外的箭头和尾标记，但两套规则组合后，在由Fano超图构造的PAG上仍然留下了一个远程不变尾标记未能解析。这表明现有规则集的覆盖范围虽已大幅扩展，但在某些极端结构上仍存在理论上的盲区。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Complete Causal Structure Identification with Background Knowledge is NP-hard in the Presence of Latent Variables · <a href="https://tldr.takara.ai/p/2612.24476">查看英文原文 ↗</a></p>]]></description>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文研究了自回归语言模型预训练中常用的输入损坏增强方法——随机词元替换与掩码——对模型语法能力的差异化影响。作者发现，虽然两种方法在训练数据高度重复时都能降低验证损失，但<strong>只有随机替换会将模型的语法错误系统性地偏移至高频词</strong>，而掩码不会引发这一现象。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这一偏移的根本原因在于：模型无法识别哪些词元被替换了。作者在 <strong>BabyLM Strict-Small</strong>（一个仅含1000万词的语料库）上训练了 <strong>97M、287M 和 935M</strong> 参数的模型，共训练22个epoch，并在 <strong>BLiMP</strong> 最小对上进行语法测试。实验结果表明：在固定学习率下，替换与掩码降低最终验证损失的幅度相近，但<strong>只有替换导致BLiMP准确率下降1.9至2.9个百分点</strong>。进一步细分发现，在词频本身就不利于语法正确句子的最小对上，替换使准确率下降了 <strong>6.8至9.1个百分点</strong>；而在其他最小对上，替换反而使准确率提升了1.4至3.3个百分点。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这一现象并不仅限于高度重复的数据集。它在训练约2个epoch后即出现，并且在10倍大的语料库上同样存在——即便该语料库上没有任何损坏方法能降低验证损失。作者进一步证明：<strong>在每个损坏位置放置可训练的损坏标记器可以消除大部分偏移</strong>，而在随机位置放置同样的标记器则无效。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">从理论角度，作者提供了 <strong>Bayes最优分析</strong>来预测偏移方向：当损坏位置对模型不可见时，最小化损失的预测器会对在上下文中不太可能出现的词元赋予更低权重。随着损坏率趋近于1，该预测器退化为仅按词频对整个句子打分。在实际训练模型中，替换引起的偏移程度确实随损坏率增大而增长。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文的核心结论具有直接的实际意义：<strong>当输入损坏采用随机词元插入/替换时，应当让模型能够识别损坏位置</strong>（例如添加特殊标记），否则模型的语法判断能力将被隐性削弱，表现为对高频词的语法偏好增强。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Random-Token Replacement Shifts Grammatical Errors Toward Frequent Words · <a href="https://tldr.takara.ai/p/2612.22587">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>[64分] LidarCity：基于程序化生成世界的LiDAR仿真方法</title>
-    <link>https://tldr.takara.ai/p/2612.27206</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.27206</guid>
-    <pubDate>Wed, 16 Dec 2026 18:55:19 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">64 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>思路巧妙——用LLM Agent自动调参程序化生成器来造LiDAR仿真场景，避开了端到端生成模型的高训练成本与黑箱问题，在KITTI-360和Waymo上验证了可行性且推理速度快、数据需求极低（不到4%训练数据）；但方向偏自动驾驶仿真而非核心AI Agent/RL领域，影响面相对有限。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>LLM作为「模拟器工程师」的新范式：</strong> 不同于用LLM直接生成LiDAR点云，本文让LLM充当调参Agent去优化程序化生成器的参数，生成器一旦调好即可独立运行无需再调用LLM推理，大幅降低部署成本</li><li style="margin:6px 0;line-height:1.65;"><strong>三阶段流程设计具备工程复用价值：</strong> (1)真实驾驶序列重建为3D场景→(2)从重建中提取高质量资产→(3)LLM自动为每个区域调参程序化生成器；这套pipeline可迁移到其他传感器仿真任务</li><li style="margin:6px 0;line-height:1.65;"><strong>效率与数据优势显著但需关注泛化性：</strong> 不到4%训练数据即达到竞争性结果，推理速度远快于端到端方法；但程序化生成器的天花板可能限制极端场景覆盖能力，摘要未讨论failure mode</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文提出了 <strong>LidarCity</strong>，一种利用前沿大语言模型（LLM）自动构建程序化仿真器来实现 LiDAR 生成的新方法。现有的 LiDAR 生成方案通常依赖端到端生成模型，这些模型需要大规模训练预算、大量调参工作，且失败模式不够清晰。与之不同，LidarCity 使用 LLM Agent 来调节程序化生成器的参数，调好的生成器可以在无需任何额外 LLM 推理的情况下创建新场景。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">该方法的灵感来源于人类构建仿真器的方式：首先，将真实驾驶序列重建为 3D 场景；其次，从这些重建中提取高质量资产；最后，针对每个区域自动调节程序化生成器的参数。为了生成一帧 LiDAR 扫描数据，系统先用调好的程序化模型生成静态场景，再插入带动态属性的动态资产，最后执行光线投射（raycasting）完成仿真。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">作者在 <strong>KITTI-360</strong> 和 <strong>Waymo Open</strong> 数据集上验证了方法的有效性。实验结果表明，该方法在达到竞争性结果的同时，推理速度显著更快，且使用的训练数据不到传统方法的 <strong>4%</strong>。源代码与视频可视化已公开发布。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：LidarCity: LiDAR Simulation in a Procedurally Generated World · <a href="https://tldr.takara.ai/p/2612.27206">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[71分] M³-DETECT：针对医疗多模态大语言模型基准污染的黑盒审计框架</title>
-    <link>https://tldr.takara.ai/p/2612.28670</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.28670</guid>
-    <pubDate>Thu, 17 Dec 2026 13:33:44 GMT</pubDate>
+    <title>[70分] Flow-Lag：面向安全流策略的灵敏度感知原始-对偶优化</title>
+    <link>https://tldr.takara.ai/p/2612.28806</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.28806</guid>
+    <pubDate>Thu, 17 Dec 2026 14:37:38 GMT</pubDate>
     <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">71 / 100</span>
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">70 / 100</span>
 <strong style="font-size:1.0em;">值得速览</strong>
 <span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>提出了一套纯黑盒、三层递进的基准污染检测方法，实验设计严谨（含打乱配对、反向查询等因果验证），在医疗MLLM评测可信度问题上给出了可落地的审计方案；但领域较窄（仅医疗影像报告），且方法能否迁移到通用多模态场景尚待验证。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> 三层递进审计逻辑——从内容恢复→跨提示鲁棒性→图像-报告因果归因，逐层排除「模板相似」「语言习惯」等混淆因素，最终锁定训练数据复用信号</li><li style="margin:6px 0;line-height:1.65;"><strong>实验设计亮点：</strong> 使用打乱配对（shuffled pairing）作为消融对照、临床诱饵查询（clinical-decoy）区分真正的记忆与合理推理，且冻结阈值后零假阳性，说明方法在保守性上做了充分考量</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发与局限：</strong> 代码已开源可复用于其他模态的污染检测，但框架目前仅针对放射学报告场景验证，对自由文本生成、多轮对话等非结构化输出的适用性存疑；此外黑盒审计本质上只能给出统计证据而非确凿证明</li></ul></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>精准识别了流策略安全RL中「代理目标-终端策略失配」这一核心痛点，提出的灵敏度感知乘子自适应机制有理论动机和工程价值，但实验仅在标准安全RL基准上验证，缺少大规模或复杂场景的检验，属于扎实但影响面有限的技术改进。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心问题：</strong> 代理-终端失配削弱安全校正——流策略优化通常沿内部流匹配路径定义代理目标，但最终安全性由终端动作决定；增大拉格朗日乘子可剧烈改变流策略却仅带来有限的代价下降，说明传统原始-对偶方法在流策略上失灵。</li><li style="margin:6px 0;line-height:1.65;"><strong>解法机制：</strong> 灵敏度感知乘子自适应——Flow-Lag将终端代价信息沿流动力学反向传播，量化实际策略更新的安全响应幅度，据此自适应调节乘子大小并校准策略更新步长，使原始-对偶校正直接锚定终端效果而非中间路径。</li><li style="margin:6px 0;line-height:1.65;"><strong>实验与局限：</strong> 基准充分但规模有限——在Safety-Gymnasium导航和速度约束Safe MuJoCo上取得优于流策略基线和传统安全RL的奖励-安全权衡；但未涉及高维操作任务、多约束场景或真实机器人部署，灵敏度估计的计算开销也未详细讨论。</li></ul></div>
 </div>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文提出 <strong>M³-DETECT</strong>，一种面向医疗多模态大语言模型（MLLM）的基准污染黑盒审计框架。基准污染会显著高估模型在医学评测中的表现，而独立评估者通常无法获取模型内部参数或训练语料。仅凭生成的报告本身很难判断是否存在数据泄露——放射学模板、提示词敏感性以及语言熟悉度都可能与训练数据复用产生混淆。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">M³-DETECT 仅使用模型生成的响应文本进行分析，将审计过程组织为三个递进层次。<strong>第一层</strong>测量模型对候选报告中独特内容的恢复程度。<strong>第二层</strong>检验这种恢复能力在不同提示词下是否持续存在，并通过外部标注者验证其临床一致性。<strong>第三层</strong>考察该信号是否遵循图像-报告之间的关联关系，具体通过匹配查询、无图像查询和临床诱饵查询三种条件进行区分。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">实验设计方面，作者采用受控的&quot;正确配对 vs. 打乱配对&quot;对比实验以及反向查询来测试归因有效性。在受控实验中，保留原始图像-报告配对时产生了可重复的归因信号；打乱配对后该信号被抑制；而当查询训练期间所分配的图像时，信号得以恢复。这一结果在多次独立训练运行中保持一致，并可跨模型、跨数据集迁移，但检测的显著性会随暴露强度和模型配置的变化而波动。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在使用冻结阈值的条件下，完整流水线在留出对照组上<strong>未观察到任何假阳性</strong>。代码已开源发布。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：$M^3$-DETECT: Black-Box Auditing of Benchmark Contamination in Medical Multimodal Large Language Models · <a href="https://tldr.takara.ai/p/2612.28670">查看英文原文 ↗</a></p>]]></description>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文聚焦于基于流的强化学习策略在安全约束下的优化难题。流策略（flow-based policies）能够表达丰富的动作分布，近期在强化学习中展现出强劲性能，但为其施加安全约束仍然极具挑战。作者指出，现有流策略优化方法大多在内部流过程上定义代理目标（如流匹配目标或路径空间目标），而非直接优化最终部署的终端策略。这导致了一种「代理-终端失配」：策略通过代理目标进行优化，而安全性却取决于环境中实际执行的终端动作。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">作者进一步证明，这种失配会显著削弱原始-对偶强化学习中的安全校正能力。具体而言，增大拉格朗日乘子可以引起流策略的大幅变化，但代价指标的下降却十分有限——这意味着传统原始-对偶方法在流策略场景下存在根本性的效率问题。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为解决上述问题，本文提出了 <strong>Flow-Lag</strong>，一种灵敏度感知的原始-对偶优化框架。其核心思路是将终端代价信息通过流动力学进行反向传播，从而度量实际策略更新对安全性的真实响应幅度。Flow-Lag 利用该响应信号来自适应地调节拉格朗日乘子并校准策略更新步长，将原始-对偶校正与终端效果直接关联起来。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">实验在 <strong>Safety-Gymnasium</strong> 导航基准和速度约束的 <strong>Safe MuJoCo</strong> 基准上进行评估。结果表明，Flow-Lag 在奖励-安全权衡方面优于具有代表性的流策略基线方法和传统安全强化学习方法。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Flow-Lag: Sensitivity-Aware Primal-Dual Optimization for Safe Flow Policies · <a href="https://tldr.takara.ai/p/2612.28806">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>[71分] 冻结预测器的泛函鞅一致性与摊销不确定性估计</title>
-    <link>https://tldr.takara.ai/p/2612.26212</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.26212</guid>
-    <pubDate>Wed, 16 Dec 2026 09:32:32 GMT</pubDate>
+    <title>[67分] InfraGen：基于度量锚定与形态一致的稀疏街景图像路侧基础设施生成式三维重建</title>
+    <link>https://tldr.takara.ai/p/2612.26194</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.26194</guid>
+    <pubDate>Wed, 16 Dec 2026 09:12:18 GMT</pubDate>
     <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">71 / 100</span>
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">67 / 100</span>
 <strong style="font-size:1.0em;">值得速览</strong>
 <span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇理论扎实且工程价值突出的不确定性量化论文，核心贡献是「一致性修复+摊销协方差估计」组合拳，以约300-500倍的推理成本节省逼近多次rollout的预测重采样效果，对冻结LLM/TabPFN做可靠不确定性估计有直接实用意义；但方向偏统计学基础工具，距Agent/RSI等前沿范式有一定距离。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心问题诊断精准：</strong> 预训练预测器在递归插补时会产生自致漂移（self-induced drift），将随机未来变异与模型自身偏移混淆——这是做序列不确定性量化时的系统性陷阱，论文首次给出显式修复方案</li><li style="margin:6px 0;line-height:1.65;">一致性修复机制（Coherence Repair）：不改变冻结预测器的响应，而是根据候选插补对目标量的影响来重新加权插补分布，保持鞅性质；可扩展到控制一步变化的局部协方差</li><li style="margin:6px 0;line-height:1.65;"><strong>ACE摊销估计是最大亮点：</strong> 用当前响应信息预测有限时域协方差修正，推理时无需未来顺序rollout，仅需当前候选响应即可输出不确定性估计，成本降低约300-500倍</li><li style="margin:6px 0;line-height:1.65;"><strong>工程实践启发：</strong> 对任何冻结大模型做置信度/不确定性输出时，可借鉴此框架避免递归偏差；ACE思路可迁移到需要多次前向传播的场景（如树搜索、多步推理）中做摊销式校准</li></ul></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>工程导向明确的3D重建框架，测试时优化策略设计精巧、实验数据扎实（CD降低约31%、成功率从83.6%提至96.5%），但与AI Agent/RL/RSI等核心方向关联较弱，属于城市数字孪生细分赛道的高质量应用研究</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>测试时优化范式：</strong> 无需重训练生成模型，通过可微多视角渲染将SAM3D-Objects的生成结果与投影对齐+度量锚定两个互补目标联合优化，实现了从单视角稀疏输入到完整几何的重建</li><li style="margin:6px 0;line-height:1.65;"><strong>形态一致性传播机制：</strong> 共识驱动的骨架统一策略可将可靠样本的结构迁移到同类形态实例上，逐实例多视角一致性验证保证传播质量，这一思路对批量场景重建有普适启发</li><li style="margin:6px 0;line-height:1.65;"><strong>实践价值与局限：</strong> 比已知位姿COLMAP快20.2倍且无需LiDAR输入，适合大规模城市基础设施盘点；但实验仅覆盖中国三个城市的WHU-Infra3D数据集，跨域泛化能力和对极端遮挡场景的鲁棒性仍待验证</li></ul></div>
 </div>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文针对预测重采样（predictive resampling）中一个系统性问题展开研究：通用预训练预测器在递归插补未来观测时，会在自身插补下系统性地偏移目标量，将随机未来变异与自致漂移（self-induced drift）混淆。作者提出了一套不修改冻结预测器本身的一致性修复方案，并引入摊销协方差估计（ACE）来高效推断有限时域不确定性。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>一致性修复（Coherence Repair）</strong>的核心思想是：在每个上下文处，度量每个候选插补对目标量的变化，并利用这些变化重新加权插补分布，从而保持泛函鞅性质。该构造可自然扩展到控制一步变化的局部协方差。然而，局部协方差并不能决定整个续接路径上的不确定性——直接估计需要反复进行未来rollout，仅靠当前局部协方差则信息不足。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">为此，作者提出<strong>摊销协方差估计（ACE）</strong>：从当前响应信息预测有限时域协方差修正项。在推理阶段，ACE仅需当前的候选响应和修复即可工作，无需未来顺序rollout，同时保持预测器冻结不变。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">实验覆盖 <strong>TabPFN</strong> 和 <strong>LLM 预测器</strong>两类场景。结果显示：一致性修复大幅降低了自致漂移；ACE在超越局部协方差的基础上改善了未来变异的预测质量。修复过程在提升不确定性质量的同时保持了预测精度。基于ACE的不确定性估计与需要约四次rollout的显式预测重采样效果相当，但每次查询的推理成本降低约 <strong>300–500 倍</strong>，使得对冻结预测器进行重复不确定性量化变得切实可行。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Functional Martingale Coherence and Amortized Uncertainty for Frozen Forecasters · <a href="https://tldr.takara.ai/p/2612.26212">查看英文原文 ↗</a></p>]]></description>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文提出 <strong>InfraGen</strong>，一个面向路侧基础设施的测试时优化（test-time optimization）框架，旨在从稀疏街景图像中恢复具有度量精度和形态一致性的三维模型。传统多视角重建方法在视角稀疏和遮挡条件下几何完整性受限，而单视角3D生成模型虽可从部分观测推断完整形状，但其输出缺乏尺度信息且跨实例形态不一致。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">InfraGen 的核心设计无需重新训练生成模型，也不依赖LiDAR作为重建输入。框架首先为 SAM3D-Objects 的初始化选取可靠的主视角，随后通过可微多视角渲染将生成物体与两个互补优化目标对齐：<strong>视空间投影对齐</strong>（view-space projective alignment）和<strong>度量空间锚定</strong>（metric-space spatial anchoring）。此外，框架引入共识驱动的骨架统一策略，配合逐实例多视角一致性验证，将可靠样本的结构迁移到形态相似的实例上。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在上海、武汉和南京三个城市的 <strong>WHU-Infra3D</strong> 数据集子集上进行实验（涵盖10个基础设施类别共2,846个有效物体）。结果表明，InfraGen 将整体微平均倒角距离（Chamfer Distance）从 <strong>0.1113 m 降至 0.0767 m</strong>（宏平均从 0.1382 m 降至 0.0729 m），重建成功率（CD &lt; 0.5 m）从 <strong>83.59% 提升至 96.49%</strong>（SR@0.1 m 从 51.65% 提升至 79.13%），同时运行速度比已知位姿的COLMAP快 <strong>20.2倍</strong>。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：InfraGen: Metric-Anchored and Morphology-Consistent Generative 3D Reconstruction of Roadside Infrastructure from Sparse Street-view Images · <a href="https://tldr.takara.ai/p/2612.26194">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>[72分] 生成建模中的雅可比能量赤字</title>
-    <link>https://tldr.takara.ai/p/2612.27729</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.27729</guid>
-    <pubDate>Thu, 17 Dec 2026 01:25:55 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">72 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>提出雅可比能量（JE）这一统一量来解释生成模型训练难、采样步数多、引导有效等核心问题，并给出「JE赤字」概念串联扩散模型、GAN与Drifting模型，理论视角新颖且可操作，但实证深度尚待更多独立验证。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>统一解释框架：</strong> JE作为核心度量——作者用雅可比能量的大小来同时解释为何噪声到图像的映射难以学习、为何最优模型需要多步采样、以及为何引导（guidance）有效，将三个看似独立的问题归约为同一个量。</li><li style="margin:6px 0;line-height:1.65;">赤字概念与跨架构验证——神经网络因平滑偏置天然倾向低JE解，而任务要求高JE，二者之差即「JE赤字」；该现象在一步/多步扩散模型、GAN和Drifting模型中均被观察到，说明这是推前式生成模型的共性瓶颈。</li><li style="margin:6px 0;line-height:1.65;"><strong>三条可操作的改进路径：</strong> 选择低JE噪声可修复破损图像；使用更高JE供给的模型可提升生成质量；使用更低JE需求的数据可降低生成难度。此外还可在训练前通过估计潜空间所需的拉伸程度来预测FID优劣，具有显著工程价值。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为什么噪声到图像的生成模型难以训练？为什么最好的模型需要很多采样步数？为什么引导（guidance）如此有效？我们认为这些问题都通过一个统一的量——<strong>雅可比能量（Jacobian Energy, JE）</strong>——联系在一起。JE衡量的是噪声到图像映射的拉伸程度。对于给定的噪声，JE指示了生成的图像有多「典型」（即是否接近训练集分布）。在大量噪声上度量时，模型的JE可以追踪模型的质量。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">当模型训练更长时间、规模更大、采样步数更多或施加引导时，JE都会上升。此外，一个模型的JE还能指示不同生成任务之间的相对难度。这些关联背后的原因是：生成建模本质上要求高JE。将平滑的、通常是单模态的噪声分布转化为多模态的数据分布，需要一个急剧拉伸的映射，使得相邻的噪声可能需要映射到非常不同的图像。实现这一映射的神经网络必须满足这种需求，但由于其<strong>平滑偏置（smoothness bias）</strong>，网络天然倾向于选择低JE的解。换言之，神经网络存在<strong>JE赤字（JE deficit）</strong>——即任务所要求的JE与网络所能提供的JE之间的差距。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这一JE赤字适用于所有推前式（push-forward）生成模型，作者在一步扩散、多步扩散、GAN以及Drifting模型中均观察到了该现象。作者证明可以通过以下三种方式减少JE赤字并改善生成质量：1）<strong>选择低JE的噪声</strong>，从而修复破损图像；2）<strong>使用能提供更高JE的模型</strong>，以生成更好的图像；3）<strong>使用JE需求更低的数据</strong>，使其更容易生成。最后，通过估计潜空间所需的拉伸程度，可以在任何生成器训练之前预测哪些潜空间将产生更好的FID分数。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：The Jacobian Energy Deficit in Generative Modeling · <a href="https://tldr.takara.ai/p/2612.27729">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[72分] FoldGI：将迭代优化折叠进前馈预测与学习精炼，实现快速2D高斯图像表示</title>
-    <link>https://tldr.takara.ai/p/2612.22691</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.22691</guid>
-    <pubDate>Mon, 14 Dec 2026 17:00:31 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">72 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>核心思路——将多步迭代优化「折叠」为一次前馈+少量学习精炼调用，并用LLM长度外推技巧突破训练时调用次数限制——非常巧妙，工程价值高；但方向偏底层图像表示/重建，与AI Agent、RSI等前沿热点距离较远。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;">优化折叠策略（Optimization Folding）：用冻结的多步教师优化器指导单步学生优化器，将重复渲染+梯度计算的多步迭代压缩为一次更新，这是实现亚秒级重建的关键机制</li><li style="margin:6px 0;line-height:1.65;"><strong>前馈锚定网格设计：</strong> 在全规则网格上直接预测高斯几何与颜色参数，规避了不可微分的位置采样问题，使端到端训练更稳定</li><li style="margin:6px 0;line-height:1.65;"><strong>长度外推技巧迁移：</strong> 将调用索引视为token位置，借鉴LLM中的length extrapolation方法，使单一模型在推理时可超越训练时使用的精炼步数持续改进——这一跨领域迁移极具启发性</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发与局限：</strong> 四个基准数据集上MS-SSIM和LPIPS均最优、重建时间大幅缩短，但论文聚焦于2D高斯图像表示这一相对细分的方向，对3D场景或动态内容的扩展未涉及</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文提出 <strong>FoldGI</strong>，一种将迭代优化过程折叠到前馈预测与学习精炼中的方法，能够在不到一秒的时间内实现高质量的2D高斯图像表示。现有的2D高斯显式表示方法虽然渲染速度快，但仍需数秒的逐图迭代优化才能达到高质量重建，这一瓶颈严重制约了其实际应用。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>核心方法：</strong> FoldGI 的设计包含两个阶段。第一阶段是前馈预测：在规则网格上锚定高斯基元，使用全卷积网络直接预测其几何参数和颜色，从而避免了现有方法中不可微分的位置采样操作。第二阶段是学习精炼：由一个共享的更新网络根据渲染反馈联合更新所有高斯参数。在每次调用时，当前渲染产生的图像残差和高斯参数梯度被送入更新网络，预测有界的参数更新量。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>优化折叠策略：</strong> 重复渲染和梯度计算的高开销促使作者设计了优化折叠机制——以冻结的多小步基础优化器作为教师，训练学生优化器在单次更新中复现多步教师优化的效果。这一策略是FoldGI实现速度突破的关键。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>长度外推迁移：</strong> 作者将精炼调用的索引视为token位置，借鉴大语言模型中的长度外推（length extrapolation）技术，使得单一模型能够在推理时持续改进，甚至超越训练时所使用的调用次数，进一步提升了灵活性。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>实验结果：</strong> 在四个基准数据集上的实验表明，FoldGI 在每个数据集上均取得了最优的 <strong>MS-SSIM</strong> 和 <strong>LPIPS</strong> 指标，同时在 <strong>PSNR</strong> 上具有竞争力或更优的表现，且重建时间显著短于现有方法。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：FoldGI: Folding Iterative Optimization into Feedforward Prediction and Learned Refinement for Fast 2D Gaussian Image Representation · <a href="https://tldr.takara.ai/p/2612.22691">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[64分] 稀疏变分高斯过程中的谱逼近与方向逼近</title>
-    <link>https://tldr.takara.ai/p/2612.24419</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.24419</guid>
-    <pubDate>Tue, 15 Dec 2026 12:59:50 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">64 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>10</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>理论功底扎实的高斯过程稀疏近似误差界工作，给出了诱导变量数量的精确刻画与KL散度双边界，但方向偏经典GP理论，与当前LLM/Agent/RL主线关联较弱。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心贡献：</strong> 诱导变量数量的谱-方向分解：将稀疏变分GP的KL散度误差精确分解为谱质量损失L和方向距离d两部分，并证明2×最优反向KL散度严格夹在L+d²与2L+d²之间，两个常数界均被证明是紧致的</li><li style="margin:6px 0;line-height:1.65;"><strong>关键发现：</strong> 数据依赖诱导变量的惊人效率——若允许在观测数据后选择任意线性泛函作为诱导变量，则在协方差预算之外仅需一个额外标量即可达到最优；但若限制为点评估形式，即使均值仅为一阶张量秩也可能需要与观测点数相同的诱导位置数</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发：</strong> 六个互连模型实验表明，贪心选点时纳入响应信息虽增加协方差损失，但一致降低后验散度——这为稀疏GP的主动学习/自适应节点选择提供了可操作的工程指导</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在已知数据的条件下，近似一个高斯过程后验需要多少个诱导变量？在高斯噪声下，单个诱导子空间必须同时捕获一个谱并逼近一个向量。设 $L$ 为该子空间遗漏的谱质量——其中噪声缩放协方差的每个特征值 $\lambda$ 以权重 $\lambda - \log(1+\lambda)$ 进行加权；设 $d$ 为后验均值在后验精度范数下到该子空间的距离。我们证明，两倍的最优反向 Kullback–Leibler 散度严格介于 $L+d^2$ 与 $2L+d^2$ 之间，且两个常数界均是紧致的。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">对于无噪声诱导变量的情形，$d$ 恰好是所有单位精确后验方差的线性查询中预测均值的最大误差。若允许在观测数据后选择任意线性泛函作为诱导变量，则在协方差预算之外仅需一个额外标量即可总是 suffice。然而，当限制为点评估时，即使均值仅为张量秩一，也可能需要与观测位置数量相同的诱导站点数。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在一个双输出 Szegő 过程中，仅改变响应函数即可在固定协方差和容差下给出精确的分离结果。对于窄带上的积分先验方差，联合采样输出可将代价几乎翻倍。在六个互连模型上的实验表明，贪心点选择中使用响应信息虽然在每个案例中都导致更大的协方差损失，但一致地降低了后验散度。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Spectral and Directional Approximation in Sparse Variational Gaussian Processes · <a href="https://tldr.takara.ai/p/2612.24419">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[74分] 评估医学基础模型在基于MRI的阿尔茨海默病分类中的跨队列泛化能力</title>
-    <link>https://tldr.takara.ai/p/2612.28298</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.28298</guid>
-    <pubDate>Thu, 17 Dec 2026 09:57:25 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">74 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>实证设计规范，用线性探针量化了六个医学基础模型特征空间中的队列可分性与跨队列泛化之间的负相关关系，结论有明确的工程指导意义——部署前应先检测特征层面的队列偏移；但问题本身较为聚焦（AD分类+MRI），对AI Agent/RSI等前沿方向的直接启发有限</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心发现：</strong> 特征空间队列可分性越高，跨队列泛化越差：六个医学基础模型在T1加权MRI上平均队列可分性AUC达0.83，意味着模型特征大量编码了队列特异信息而非纯疾病信号。线性混合效应模型显示可分性与外部AUC呈显著负相关（β=-0.21, p&lt;0.001），且校正人口统计学和采集差异后仍成立（β=-0.16, p=0.001）。</li><li style="margin:6px 0;line-height:1.65;"><strong>方法论亮点：</strong> 用「线性探针区分两个队列参与者」作为特征空间偏移的代理指标，简洁但有效。这种探针式诊断可以推广到任何基础模型的部署前检查流程中——如果线性分类器能轻松区分源域和目标域的特征分布，说明下游任务大概率会受偏倚影响。</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发与局限：</strong> 论文提出的「先量化可分性再决定是否额外适配」思路对医学AI落地有直接价值，但研究仅覆盖AD分类和T1-w MRI单一场景，六个基础模型的架构差异是否导致不同的偏移模式未深入分析；此外0.09的平均AUC下降幅度在临床场景中是否构成实质性风险还需结合具体阈值讨论。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">基础模型（Foundation Models, FMs）被训练用于学习可泛化的特征表示，能够在有限标注数据的条件下适配下游任务。然而，这些特征可能编码了特定队列的信息，从而使下游分类器偏向于适配时所使用的队列。本研究考察了在阿尔茨海默病（AD）分类任务中，基础模型特征空间中适配队列与目标队列之间的可分性是否与跨队列泛化性能存在关联。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">研究使用了来自六个痴呆症队列的 <strong>3095例T1加权MRI扫描</strong>，以及六个医学基础模型：<strong>SAM-Med3D、BrainIAC、3DINO、Medical-SAM2、Curia-2 和 nnFoundation</strong>。队列可分性通过线性探针区分两个队列参与者的ROC曲线下面积（AUC）来量化；泛化性能则通过在某一队列上适配、在其他队列上测试AD与认知正常（CN）对照的线性探针AUC来衡量。采用线性混合效应模型量化队列可分性与泛化性能之间的关系。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">实验结果显示，各队列在基础模型特征空间中具有高度可分性（<strong>平均AUC 0.83</strong>），而AD分类的AUC在未见过的外部队列上平均下降了 <strong>0.09</strong>。更高的队列可分性与更低的外部AUC显著相关（<strong>β = -0.21, 95% CI [-0.29, -0.13], p &lt; 0.001</strong>）。这一关联在所有六个基础模型中均成立，且在调整了人口统计学差异和图像采集参数差异后仍然显著（<strong>β = -0.16, p = 0.001</strong>）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">作者据此得出结论：特征层面的队列可分性可以作为一项部署前诊断指标，用于判断基础模型在应用于新临床环境之前是否需要额外的适配处理。这一思路为医学AI模型的跨中心部署提供了简洁实用的质控手段。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Assessing Cross-Cohort Generalization of Medical Foundation Models for MRI-based Alzheimer&#x27;s Disease Classification · <a href="https://tldr.takara.ai/p/2612.28298">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[71分] 数据正则化熵最优传输与指数倾斜联合扩散模型</title>
-    <link>https://tldr.takara.ai/p/2612.24153</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.24153</guid>
-    <pubDate>Tue, 15 Dec 2026 10:12:59 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">71 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>理论贡献扎实——建立了指数倾斜扩散模型与数据正则化熵OT之间的等价关系，并用单一联合扩散模型替代复杂迭代训练方案，在分子去毒、单细胞扰动预测和过渡路径采样三个任务上接近SOTA；但方向偏计算生物学应用，与AI Agent/RSI等核心前沿距离较远。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心数学桥梁：</strong> 指数倾斜扩散模型↔数据正则化熵OT的等价性——任何在联合分布上训练的指数倾斜扩散模型都隐式求解了一个以数据耦合为参考测度的熵正则化最优传输问题，且该解关于偏移边缘分布是最优的，并通过互信息恒等式与经典熵OT计划建立了精确关系。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程简化：</strong> 单一联合扩散模型替代迭代训练——传统Schrödinger Bridge或OT映射需要复杂的多步迭代训练流程，本文仅需标准score matching训练一个联合扩散模型即可达到接近最优的效果，大幅降低计算和工程复杂度。</li><li style="margin:6px 0;line-height:1.65;">跨域适用性与局限——框架在化学/生物学（分子去毒、单细胞扰动预测、过渡路径采样）上验证有效，且数据耦合和代价函数的灵活选择使其具备广泛迁移能力；但实验集中于科学计算领域，尚未展示在生成式AI核心任务（如文本/图像生成对齐）上的表现。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文证明，任何在联合分布上训练的<strong>指数倾斜扩散模型</strong>都隐式求解了一个以数据耦合为参考测度的熵正则化最优传输（OT）问题，作者将其称为「数据正则化」熵OT问题。进一步地，所提出的解关于偏移边缘分布是最优的，并通过一个<strong>互信息恒等式</strong>推导出了该解与经典熵OT计划之间的精确数学关系。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">得益于数据耦合和代价函数选择的灵活性，该框架可便捷地应用于化学与生物学中通常需要高计算量OT或Schrödinger Bridge算法的多个领域。关键的是，仅通过训练<strong>单一联合扩散模型</strong>并使用标准score matching方法，本方案即可避免复杂的迭代训练流程，同时在以下几项具有挑战性的任务上取得接近最优的性能：<strong>分子去毒</strong>（将毒性分子映射为无活性对应物）、<strong>单细胞扰动响应预测</strong>以及分子动力学中的<strong>过渡路径采样</strong>。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：On Data-Regularized Entropic Optimal Transport and Exponentially-Tilted Joint Diffusion Models · <a href="https://tldr.takara.ai/p/2612.24153">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[82分] 算子语言模型：以数值求解器精度构建偏微分方程的世界模型</title>
-    <link>https://tldr.takara.ai/p/2612.22806</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.22806</guid>
-    <pubDate>Mon, 14 Dec 2026 17:57:26 GMT</pubDate>
+    <title>[80分] C-Bench：面向智能体轨迹审计的状态条件化规则合规评测</title>
+    <link>https://tldr.takara.ai/p/2612.25888</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.25888</guid>
+    <pubDate>Wed, 16 Dec 2026 04:47:31 GMT</pubDate>
     <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">82 / 100</span>
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">80 / 100</span>
 <strong style="font-size:1.0em;">必精读</strong>
 <span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>17</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>将JEPA架构与经典数值求解器深度融合，用预测-校正范式实现从自然语言描述到10^-11级精度的PDE求解，在AI for Science方向属于方法论级别的创新，实验覆盖30类方程族并涉及真实流体/生物场景，信号很强。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> JEPA隐空间自组织 + 预测-校正闭环：OLM在无标签条件下学到按方程特征自组织的算子隐空间，该空间同时充当识别器（辨识控制方程）和预测器（快速给出近似解），再由经典求解器以辨识出的方程做校正，将误差从百分之几压到10^-11。</li><li style="margin:6px 0;line-height:1.65;"><strong>贝叶斯解读：</strong> 先验-后验框架的物理含义：算子隐空间作为PDE的先验分布，数值求解器充当后验更新——这一解读不仅赋予方法理论优雅性，也暗示可以扩展到更复杂的概率推断场景（如不确定性量化、多模型融合）。</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发与局限：</strong> 对AI4Science的范式启示是「嵌入方程而非仅描述方程」；但实验以已知30类方程族为主，面对全新未知方程或高度非线性耦合系统时的泛化能力仍需验证，且经典求解器校正步骤的计算开销在大规模场景下可能成为瓶颈。</li></ul></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>精准揭示了当前LLM-as-Judge在智能体轨迹审计中的核心盲区——规则适用性随状态动态变化，对比对设计和三元标签空间的设计有较强原创性，但评测领域相对垂直，尚未触及范式级变革。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>问题定义锐利：</strong> 静态规则假设是现有评测的系统性缺陷：现实世界中授权会过期、订单会发货、退款会完成，同一条规则在不同步骤的适用状态完全不同，正确判定会在「满足→违反→不活跃」之间翻转，而表面动作可能毫无变化。</li><li style="margin:6px 0;line-height:1.65;"><strong>对比对方法设计精巧：</strong> 构造最小对比对（minimal contrast pairs），两条轨迹仅在单一决定性状态上不同，配合pair exact metric——只有当一个judge对同一因果干预的两侧都判对时才得分——能有效暴露judge的表面准确率虚高问题。最佳judge在item level accuracy超80%的情况下，pair exact agreement仅18.6%，差距触目惊心。</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发与局限：</strong> 三元标签空间（满足/违反/不活跃）的设计可直接迁移到实际agent审计系统中；但评测目前覆盖银行、临床、网购、代码四个领域，尚未涉及更复杂的多智能体协作或长程规划场景，且judge本身仍依赖LLM，能否用更小模型或规则引擎替代尚待验证。</li></ul></div>
 </div>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">偏微分方程（PDE）表达了自然界的定律，而这些定律以多种形态抵达我们：文字描述、稀疏测量数据、以及示例解。从这些形态获取PDE的解，通常需要专家或大语言模型（LLM）为每个问题编写专用代码，这是一个代价高昂且容易出错的过程。本文提出<strong>算子语言模型（Operator Language Model, OLM）</strong>——一种PDE的世界模型，能够直接从文字描述、稀疏测量或少量示例中，跨<strong>30个方程族</strong>获取解。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">OLM在<strong>联合嵌入预测架构（JEPA）</strong>下训练，学习到一个<strong>算子隐空间</strong>，该隐空间无需任何标签即可按方程的特征自行组织。由于该空间能够识别每个问题的控制方程，OLM因此以<strong>预测-校正器（predictor-corrector）</strong>的方式运作：它首先返回一个快速预测，随后由经典求解器通过施加已辨识出的方程进行校正，将误差从几个百分点降至低至 <strong>10⁻¹¹</strong> 的量级。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这一方案可以解读为一次<strong>贝叶斯更新</strong>：算子隐空间充当PDE的先验（prior），而数值求解器给出后验（posterior）。由此，OLM以前沿LLM智能体极小 fraction 的时间和成本达到了求解器级别的精度，并且能够在方程随时间变化时仍然正确辨识方程，恢复从未被观测到的耦合场量，以及重建实验流动——从圆柱绕流尾迹到大脑活体小鼠中脑脊液的运动。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这些结果表明，面向物理世界的AI应当<strong>嵌入方程</strong>而非仅仅描述方程，将数值求解器的可靠性与文字描述及测量数据的可及性结合起来。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Operator Language Model: a world model of PDEs with the precision of numerical solvers · <a href="https://tldr.takara.ai/p/2612.22806">查看英文原文 ↗</a></p>]]></description>
+<p style="margin:0 0 13px 0;line-height:1.75;">本论文指出，当前基于规则（rubric）的大语言模型评判方法将规则视为静态的——一旦写好，便以相同的真值条件应用于智能体轨迹的每一个步骤。然而现实策略是动态的：规则的适用性本身是状态的函数。一个授权会过期，一个订单会发货，一笔退款会完成，同一条在某个步骤中合法管辖的规则，在下一步可能悄然激活、失效或超出范围，导致正确判定从「满足」翻转为「违反」再翻转为「不活跃」，而表面动作却毫无变化。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">作者提出 <strong>C-Bench</strong>，将评判评估重新定义为<strong>状态条件化的规则合规</strong>问题。在该框架中，每条规则是一个可审计的谓词，暴露其触发条件、前置条件、作用范围和过期机制；评判者必须逐步解析当前哪些规则处于生效状态，并在<strong>三元标签空间</strong>（满足/违反/不活跃）上给出判定。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">C-Bench 的核心贡献之一是引入了<strong>最小对比对（minimal contrast pairs）</strong>：两条轨迹仅在一个决定性状态上存在差异。与之配套的 <strong>pair exact metric</strong> 只在评判者对同一因果干预的两侧都标注正确时才给予计分，从而严格衡量评判者的真实审计能力。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在银行、临床、网络购物和代码四个领域的实验中，表现最佳的评判者在 item level accuracy 上超过 <strong>80%</strong>——这一数字单独来看似乎表明任务已接近解决——但在对比对子集上，pair exact agreement 平均仅为 <strong>18.6%</strong>。这一巨大落差说明，item level accuracy 严重高估了评判者的审计能力，动态的、状态条件化的规则合规仍是智能体评测中一个开放性的难题。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">代码与数据已公开发布于 GitHub。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：C-Bench: State-Conditional Rubric Compliance for Agent Trajectory Auditing · <a href="https://tldr.takara.ai/p/2612.25888">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[76分] 面向精神科诊断的证据瓶颈智能体：度量并限制驱动决策的信息</title>
+    <link>https://tldr.takara.ai/p/2612.23655</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.23655</guid>
+    <pubDate>Tue, 15 Dec 2026 03:31:37 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">76 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>提出安慰剂对照审计方法量化患者叙述中各类信息对诊断决策的影响，并设计证据瓶颈智能体架构限制决策模型的信息输入，实验设计严谨、指标清晰，但领域偏临床NLP，与AI Agent自进化/RL后训练主线关联度中等。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>安慰剂对照审计方法论：</strong> 对每条目标编辑配对控制编辑以消除编辑本身效应，从而在同一量尺上比较症状描述、自我标签、情绪表达等不同信息类型对诊断的影响力——这套实验范式可迁移到其他LLM决策审计场景</li><li style="margin:6px 0;line-height:1.65;"><strong>关键发现：</strong> 患者自报诊断名称是最强非临床影响因素（错误自标签log-odds偏移达1.62–3.60），而情绪表达在控制编辑后影响甚微；症状内容比持续时间更关键</li><li style="margin:6px 0;line-height:1.65;"><strong>证据瓶颈架构设计：</strong> 逐句提取分类笔记→溯源链接→仅将证据记录喂给决策模型，将错误自标签影响压至0.00–0.18 log-odds，同时提升时间敏感性和准确率——「限制读什么」优于「告诉模型忽略什么」</li><li style="margin:6px 0;line-height:1.65;"><strong>工程/实践启发：</strong> 该架构本质是信息检索+结构化中间表示的pipeline，可推广到任何LLM决策需可解释性的场景；局限在于笔记提取依赖上游模型质量，且精神科诊断之外的泛化性尚待验证</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文研究大语言模型在精神科诊断中的决策依据问题。指出一项核心矛盾：准确率无法揭示诊断究竟建立在什么之上——患者叙述中混合了临床证据（症状及其时间进程）、自我报告的诊断标签、情绪表达和无关细节，模型可能被非临床因素误导。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>方法一：安慰剂对照审计。</strong> 作者设计了一种审计范式，对每种信息类型进行定向编辑（如删除自报诊断名称），同时配对一次&quot;控制编辑&quot;以消除编辑行为本身带来的效应变化，从而在同一量尺上精确度量各类信息的影响力。在十个模型上的实验表明：<strong>患者自报的诊断名称是最强的非临床影响因素</strong>，其影响力常常超过单条诊断标准；情绪表达在控制编辑后影响甚微；症状内容的报告比持续时间更关键。指令提示、诊断标准列表以及现有诊断智能体均无法消除自标签的影响，因为它们的决策模型仍然读取完整叙述。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>方法二：证据瓶颈智能体（Evidence-Bottleneck Agent）。</strong> 该架构逐句提取分类笔记（typed notes），将每条笔记链接至原文来源，然后仅将结构化证据记录提供给决策模型——从信息流层面限制模型&quot;看到什么&quot;。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>实验结果：</strong> 在 MentalBench、LingxiDiag 和 E-DAIC 三个基准上，该智能体有效降低了自报诊断和无关句子的影响。在 MentalBench 上对四种读者模型的测试显示，错误自标签的影响力从 <strong>1.62–3.60 log-odds 降至 0.00–0.18 log-odds</strong>，同时时间进程敏感性和准确率均有提升。两名精神科医生判定超过 <strong>91%</strong> 的笔记准确，且其标准判断与自身一致。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">核心结论：限制决策模型的信息输入比指示其忽略某些信息更有效；结构化证据记录使临床医生能够审查每项诊断的具体依据。代码已公开发布。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Evidence-Bottleneck Agent for Psychiatric Diagnosis: Measuring and Restricting What Moves the Decision · <a href="https://tldr.takara.ai/p/2612.23655">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[83分] 更多智能体，更大回声：为何LLM多智能体系统会忽略只有一个智能体知道的信息</title>
+    <link>https://tldr.takara.ai/p/2612.24280</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.24280</guid>
+    <pubDate>Tue, 15 Dec 2026 11:35:58 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">83 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>精准识别了多智能体系统中「隐藏剖面陷阱」的机制根源——共享事实在通信中被重复放大权重，并提出极低开销的去重方案（8字节指纹+仅转发接收方缺失信息），实验提升幅度惊人（30%→94%，21%→97%），兼具理论洞察与工程可落地性。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心问题诊断：</strong> 多智能体「回声效应」机制——当正确信息分散在各智能体、而共享信息指向错误答案时，系统因重复通信导致共享事实权重不断膨胀，增加智能体数量反而降低准确率，这是社会心理学中「隐藏剖面陷阱」在LLM系统中的翻版</li><li style="margin:6px 0;line-height:1.65;"><strong>解决方案精巧且实用：</strong> 引入反向通道（back-channel），让每个智能体广播所持信息的8字节指纹，仅转发某些接收方尚缺的信息，确保每条事实在决策过程中只到达一次；无需训练、可即插即用地适配任何文本或隐空间通信协议</li><li style="margin:6px 0;line-height:1.65;"><strong>实验数据极具说服力：</strong> 在Gemma模型上准确率从30.0%提升至93.8%，Qwen3.6-Plus从20.7%提升至96.6%，且使用更少token；17个Gemma智能体场景下仍保持91%以上，而默认协议降至10.2%</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发：</strong> 当前多智能体框架（如AutoGen、CrewAI）的通信设计可能存在类似的回声放大问题，信息去重应成为多Agent系统设计的基本原语；该方案对orchestrator-worker架构和隐空间通信同样有效</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">当有利于正确答案的事实分散在各个智能体之间，而它们共同持有的事实却指向错误方向时，LLM多智能体系统会追随共享事实，并且增加智能体数量会使情况恶化。社会心理学将人类群体中的这种失败模式称为「隐藏剖面陷阱」（hidden-profile trap）。本文将该决策过程视为对智能体间消息的真值发现（truth discovery），并将失败根源追溯至「回声效应」——一种由系统自身制造的信源依赖性：智能体将消息花费在接收方已经持有的内容上，每增加一个智能体就会将每个共享事实多重复一次，因此随着系统规模增长，共享事实的权重不断膨胀。脚本化协作者（scripted confederates）实验证实：重复共享事实会降低准确率，而重复隐藏事实则会提高准确率。现有补救措施仅从发送方角度决定说什么，无法看到谁持有什么信息。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们引入了一种反向通道（back-channel），使各智能体的信息持有状态可见化，从而确保每条事实在决策中只到达一次：智能体广播其所持事实的<strong>8字节指纹</strong>，并仅转发某些接收方所缺失的内容。该方法无需训练，可即插即用地接入任何协议——无论是文本通信还是隐空间通信。在四个模型上的实验表明：使用Gemma时准确率从<strong>30.0%提升至93.8%</strong>，超过全部十个基线方法；使用Qwen3.6-Plus时从<strong>20.7%提升至96.6%</strong>，且使用的token更少。在17个Gemma智能体的场景中，该方法仍保持<strong>91%以上</strong>的准确率，而默认协议则降至10.2%。该陷阱及其解决方案可迁移至编排器-工作者系统、隐空间通信以及真实网络文档场景。代码与数据已公开。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：More Agents, More Echo: Why LLM Multi-Agent Systems Overlook What Only One Agent Knows · <a href="https://tldr.takara.ai/p/2612.24280">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[47分] PromptRoute：通过简单提示词在统一模型中路由不同图像定制任务</title>
+    <link>https://tldr.takara.ai/p/2612.26844</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.26844</guid>
+    <pubDate>Wed, 16 Dec 2026 15:52:09 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">47 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>7</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>思路简洁有趣——用自然语言提示词区分多参考主体生成与风格迁移任务，验证了统一模型中两类任务无冲突，但摘要极短、缺乏量化实验细节和技术深度，属于轻量级探索性工作。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心发现：</strong> 多任务无冲突：论文验证了在统一扩散模型中同时学习多参考主体驱动图像生成（multi-reference subject-driven generation）与内容保持风格迁移（content-preserving style transfer）不会产生冲突，这是一个有价值的实证结论。</li><li style="margin:6px 0;line-height:1.65;"><strong>方法极简但有效：</strong> 通过训练和推理时附加不同的自然语言提示词（如「Compose the pictures」vs 风格迁移指令）即可实现任务路由，无需额外的任务标识符或架构改动，体现了 prompt-as-router 的工程简洁性。</li><li style="margin:6px 0;line-height:1.65;"><strong>摘要信息严重不足：</strong> 从给出的摘要来看，缺少基线模型名称、量化指标（FID/CLIP Score等）、数据集规模与对比实验，无法判断方法在多大规模上验证、是否超越专用模型，技术深度有限。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们探讨一个核心问题：在统一模型中同时学习多参考主体驱动的图像生成与内容保持风格迁移（给定内容参考图和风格参考图）时，是否存在任务间的冲突？结论是——不存在冲突。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的 <strong>PromptRoute</strong> 方案非常简洁：在训练和推理阶段，对于多参考主体生成任务，附加提示词「Compose the pictures」；对于内容保持风格迁移任务，附加提示词「Style Transfer the style of Figure 2 to Figure 1, and keep the content and characteristics of Figure 1.」。正是这些简单的自然语言提示词实现了对不同任务的区分，消除了模型在混合训练中的混淆。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">该方法的核心启示在于：统一多任务图像生成模型中，任务路由不必依赖复杂的架构设计（如额外的任务嵌入或分支网络），仅通过语义明确的文本提示即可有效引导模型执行对应任务。这与 LLM 领域中通过 prompt 进行任务切换的思路一脉相承，为扩散模型的多任务统一提供了轻量级的可行路径。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：PromptRoute: Routing Different Image Customization Tasks in a Unified Model via Simple Prompts · <a href="https://tldr.takara.ai/p/2612.26844">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[43分] ITSM场景下SLA违规与工单解决时间的预测：多任务学习与时间分箱方法</title>
+    <link>https://tldr.takara.ai/p/2612.28790</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.28790</guid>
+    <pubDate>Thu, 17 Dec 2026 14:30:54 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">43 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>11</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>6</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇偏工程应用的小论文，将已有的MMoTE多任务框架适配到ITSM工单预测场景，方法本身无太大创新，但「将回归问题转化为分类」的思路和双嵌入架构的工程组合有一定实践参考价值；与AI Agent/RL/RSI等核心方向关联度低。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>方法组合而非原创：</strong> MMoTE+Dual Embedding Architecture属于已有模块的工程拼装，时间分箱（time binning）将连续回归转为三分类是本文最核心的策略转换，但这一技巧在工业界已较为常见</li><li style="margin:6px 0;line-height:1.65;"><strong>实验数据有限但结论务实：</strong> 仅用两个内部ITSM数据集验证，SLA违规预测Weighted F1达0.77-0.78尚可，但精确解决时间回归效果不佳（作者也承认），三分类方案F1为0.70-0.73说明粗粒度分箱是更稳健的折中</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发与局限：</strong> 对运维自动化场景有落地参考意义——异构数据（文本+类别+数值）的多任务联合预测、语义与结构化特征融合；但缺乏公开数据集对比、无消融实验细节、模型复杂度与推理开销未报告</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">ITSM工单包含文本、类别和数值等异构信息。本研究利用真实数据，探索对SLA（服务等级协议）违规及工单解决时间的预测方法。我们将MMoTE多任务模型适配到该应用场景，并结合双嵌入架构（Dual Embedding Architecture），进而研究时间分箱策略对时间预测的影响。最终在其ITSM平台的两个真实数据集上对所提方案进行了评估。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">实验结果表明，模型在SLA违规预测任务上取得了<strong>Weighted F1分别为0.77和0.78</strong>的成绩。精确的解决时间回归仍然较为困难，而将解决时间重新表述为三分类问题则能提供更稳定的结果——在最终架构对比中达到<strong>Weighted F1分别为0.73和0.70</strong>。总体而言，实验结果展示了将语义特征与结构化特征结合、面向运维相关预测目标进行ITSM工单预测的潜力。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Prediction of SLA Violation and Resolution Time in ITSM: Multi-Task Learning and Time Binning · <a href="https://tldr.takara.ai/p/2612.28790">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[63分] 勒让德流匹配：不规则时间序列的紧凑生成建模</title>
+    <link>https://tldr.takara.ai/p/2612.26460</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.26460</guid>
+    <pubDate>Wed, 16 Dec 2026 12:19:06 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">63 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>11</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>将扩散/流匹配模型从原始序列空间转移到截断勒让德系数空间，思路优雅且工程上极为紧凑（仅需训练一个小MLP），对缺失数据鲁棒性突出；但适用范围受限于较平滑的序列，与当前主流AI Agent/RL方向关联度一般。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> 用固定最小二乘投影将时间窗口映射到截断勒让德系数空间，唯一可训练组件是系数上的小MLP速度场，无需自编码器，大幅降低计算开销</li><li style="margin:6px 0;line-height:1.65;"><strong>缺失数据鲁棒性是关键亮点：</strong> 通过轻量训练增强策略，在30-50%上下文缺失时预测仍稳健，甚至超越全观测下更强的基线方法</li><li style="margin:6px 0;line-height:1.65;"><strong>适用边界与局限：</strong> 截断误差决定了方法仅适用于相对平滑的时间序列，对高频/剧烈跳变场景可能失效；统一配方同时服务预测与生成是实用优势</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文提出<strong>勒让德流匹配（Legendre Flow Matching, LFM）</strong>，一种面向时间序列的紧凑生成建模方法。现有的扩散模型和基于流的生成模型通常直接在原始序列上操作，需要昂贵的序列架构，且要求数据在规则网格上完全观测。LFM 的核心思路是：将时间序列窗口的分布建模转移到截断勒让德展开的系数空间中。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">该投影是一个固定的最小二乘映射——无需自编码器——因此唯一需要训练的组件是一个作用在系数上的小型 MLP 速度场。所得到的坐标具有可解释性，且连续时间基底的特性使得部分观测的上下文仅通过投影本身即可纳入模型；配合一种轻量训练增强策略，预测结果对<strong>30-50% 的上下文缺失</strong>保持鲁棒。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">同一套建模方案同时服务于预测与生成任务，其适用范围由截断误差界定，主要面向相对平滑的时间序列。在涵盖从平滑区间到适用边界的标准预测基准上，LFM 取得了具有竞争力甚至最优的概率预测精度，其生成样本的下游预测价值与真实数据相当；在大量上下文缺失的情况下，LFM 的表现甚至超越了在全观测条件下更强的基线方法。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Legendre Flow Matching: Compact Generative Modeling of Irregular Time Series · <a href="https://tldr.takara.ai/p/2612.26460">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[70分] SuperDose：在神经世界模型中以样本高效方式学习机理生理模型的治疗策略</title>
+    <link>https://tldr.takara.ai/p/2612.27897</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.27897</guid>
+    <pubDate>Thu, 17 Dec 2026 04:44:37 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">70 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>将 Model-Based RL 的世界模型思路创造性地应用于机理生理模拟器（梯度不可用的场景），实验设计严谨、量化充分，但属于已有范式的跨领域迁移而非根本性突破</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> 用神经网络拟合生理模拟器的状态转移，再通过反传32步rollout训练给药策略，绕开机理模型无法求梯度的瓶颈</li><li style="margin:6px 0;line-height:1.65;"><strong>关键数据：</strong> 相比直接通过机理模型做无模型RL训练，世界模型方式节省最多8.9倍仿真次数；在胰岛素泵规则（梯度几乎处处为零）下仍能匹配手动松弛模拟器的训练效果</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发与局限：</strong> 世界模型一旦拟合可复用于多种下游任务且精度达0.04 mmol/L，但对训练数据未覆盖的虚拟成人患者会出现rollout发散——泛化边界取决于状态-干预空间的覆盖度</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">机理生理模型可以作为虚拟患者来学习治疗策略，但无模型的强化学习方法可能需要数千万步仿真。本文研究了将神经世界模型拟合到模拟器状态转移是否能降低这一计算开销，尤其是在模拟器不提供可用梯度的情况下。SuperDose 通过拟合一个世界模型来预测生理状态在下一个控制步的变化，并通过对所学模型进行32步 rollout 反传治疗目标来训练给药策略。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们在已发表的钾稳态模型以及配备胰岛素泵规则的 UVA/Padova 1型糖尿病模拟器上评估了 SuperDose。实验结果显示：世界模型训练达到了与直接通过机理模型训练相同的治疗评分，同时所需仿真次数减少了最多 <strong>8.9倍</strong>。在胰岛素泵规则下——其精确梯度几乎处处为零——SuperDose 的表现与通过手动松弛后的模拟器进行训练相当。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">学习到的策略能将钾维持在正常范围内（与调优后的给药规则一致），并使血糖在目标范围内的时间占比达到 <strong>83.5%</strong>，相比之下调优后的 PID 控制器为 77.5%。此外，仅用一百万次设计仿真拟合一次世界模型后，该模型便能以 <strong>0.04 mmol/L</strong> 以内的精度复现已发表实验，并支持无需进一步机理仿真的额外应用——不过对于部分未参与训练的虚拟糖尿病成人患者，rollout 出现了发散现象。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">结论：神经世界模型可以大幅减少学习治疗策略所需的机理模型仿真量，即使在模拟器不提供可用梯度的情况下也是如此。但其可靠性取决于训练数据对相关状态和干预措施的充分覆盖。这些发现适用于模拟生理系统，尚未确立临床治疗效果。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：SuperDose: Sample-Efficient Treatment Learning Inside a Neural World Model for Mechanistic Physiological Models · <a href="https://tldr.takara.ai/p/2612.27897">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[59分] UTRMAR：融合连续引导与局部控制用于5&#x27;UTR从头设计</title>
+    <link>https://tldr.takara.ai/p/2612.22580</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.22580</guid>
+    <pubDate>Mon, 14 Dec 2026 16:07:16 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">59 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>10</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>在计算生物学序列设计中将masked AR与连续扩散去噪结合的思路有新意，且提出了免训练的soft estimate引导机制实用性强，但本质是离散/连续生成范式融合在UTR场景的应用，对AI Agent/RSI方向关联度有限</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心方法创新：</strong> AR+连续去噪的混合架构——masked autoregressive提供双向上下文填充能力，同时每个被选位置通过短连续轨迹精炼后再映射回离散分布，兼顾了连续扩散的可引导性与离散token的有效性</li><li style="margin:6px 0;line-height:1.65;">免训练引导机制设计巧妙——对未解析位置构造soft estimate，使冻结的序列级预测器无需反复补全完整序列即可直接引导局部token选择，大幅降低引导计算开销并缓解模式坍塌</li><li style="margin:6px 0;line-height:1.65;">实验验证与局限——在Human25-100和FiveSpecies两个数据集上验证了MRL/TE优化效果，同时保持序列自然性与多样性；但应用场景较窄（仅限5&#x27;UTR设计），对更广泛的AI Agent或大模型推理方向启发有限</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>UTRMAR：融合连续引导与局部控制用于5&#x27;UTR从头设计</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">从头设计5&#x27;非翻译区（5&#x27;UTR）旨在优化平均核糖体负载（MRL）和翻译效率（TE）等性质，同时保持生物序列的自然性。然而，现有生成方法在可控序列设计方面存在局限。传统自回归模型以固定的从左到右顺序生成序列，限制了其利用双向上下文或支持填充（infilling）及基序约束生成的能力。离散扩散模型虽能实现迭代式双向精炼，但其类别采样过程使得基于梯度的引导十分困难；而连续扩散模型更易于引导，却无法自然生成有效的离散token。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文提出了UTR掩码自回归模型（<strong>UTRMAR</strong>），将掩码自回归生成与局部连续去噪相结合。<strong>UTRMAR</strong> 利用双向上下文逐步填充被掩码的位置，并对每个选定的核苷酸通过一段短连续轨迹进行精炼，随后将其映射回类别分布。为在部分生成过程中实现高效的免训练引导，<strong>UTRMAR</strong> 进一步对未解析位置构造软估计（soft estimates），使冻结的序列级预测器能够直接引导局部token选择，而无需反复补全完整序列。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 <strong>Human25-100</strong> 和 <strong>FiveSpecies</strong> 数据集上针对MRL和TE优化的实验表明，<strong>UTRMAR</strong> 在持续提升功能奖励的同时，保持了序列的自然性、多样性、新颖性和结构稳定性，并显著缓解了引导式离散基线方法中观察到的模式坍塌现象。代码与预训练模型已公开发布。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：UTRMAR: Bridging Continuous Guidance and Local Control for 5&#x27;UTR Design · <a href="https://tldr.takara.ai/p/2612.22580">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[49分] 基于贝叶斯推断的品味表达建模</title>
+    <link>https://tldr.takara.ai/p/2612.24262</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.24262</guid>
+    <pubDate>Tue, 15 Dec 2026 11:26:44 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">49 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>9</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇将高斯过程与随机选择函数结合的贝叶斯建模论文，理论推导扎实但与人机协作中AI Agent/LLM方向关联度低，属于决策论与偏好学习的小众领域</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心方法：</strong> 用随机效用表示构建SCF（Stochastic Choice Function），基于高斯过程做贝叶斯推断来从强制选择数据中学习个体偏好函数，允许违反传递性公理</li><li style="margin:6px 0;line-height:1.65;"><strong>实验结论：</strong> 声称在多个基准上优于文献中的替代模型包括神经网络方法，但摘要未给出具体数据集规模与量化指标</li><li style="margin:6px 0;line-height:1.65;"><strong>方向局限：</strong> 本文聚焦经典离散选择理论与人类偏好建模，与大模型推理、RL后训练、AI Agent等前沿方向距离较远，对RSI或自进化范式无直接启发</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>建模个体选择行为</strong>是人机交互中的基础问题，有效的协作依赖于理解个体如何在有限备选方案中进行评估与选择。本文开发了一个模型，用于从强制选择数据（即要求个体从每个呈现的选择集中选出唯一一个选项的场景）中学习个体的选择函数。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">作者指出，这一设定自然地导向了<strong>随机选择函数（Stochastic Choice Function, SCF）</strong>，该函数可能违反（随机）传递性。利用SCF的随机效用表示，作者推导了一个基于<strong>高斯过程</strong>的贝叶斯模型来从选择数据中学习此类SCF。实验证明，该模型具有通用性，并且优于文献中提出的替代模型，包括基于神经网络的方法。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Bayesian Inference on Taste Expression · <a href="https://tldr.takara.ai/p/2612.24262">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[65分] 通过控制生成式采样降低多臂老虎机早期遗憾</title>
+    <link>https://tldr.takara.ai/p/2612.28430</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.28430</guid>
+    <pubDate>Thu, 17 Dec 2026 11:28:33 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">65 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>11</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇扎实的bandit+生成模型交叉研究，ARC-GO通过区域自适应控制策略有效降低早期累积遗憾（13-45%），方法论完整且有理论分析支撑，但应用场景偏窄、影响范围有限</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> 区域自适应生成控制——当动作空间过大无法穷举时，训练一个生成器从少量已评估样本中提出新动作。ARC-GO的核心创新在于不是盲目在全空间生成，而是通过比较全空间与已观测高奖励动作邻域区域的得分（结合观测奖励和基于计数的容错配额），动态决定在何处采样。共享的奖励加权模型可在重叠区域间学习，同时保持新鲜探索能力。</li><li style="margin:6px 0;line-height:1.65;"><strong>实验设计与结果：</strong> 在LatentCode、MovieLens slates、TFBind8三个基准上，使用离散流匹配和离散扩散实现策略，热启动+确定性奖励设置下，最终查询时的平均累积遗憾相比无条件生成器降低13-45%（六组模型-基准对比）。同时分析了区域选择变化和未见动作提出频率。</li><li style="margin:6px 0;line-height:1.65;"><strong>理论贡献与实践局限：</strong> 提供了条件有限时域分析，解释局部提案质量何时能补偿搜索范围受限的代价。但实验基于确定性奖励和热启动设定，随机奖励与冷启动场景下的表现未验证；离散流匹配/扩散的实现细节有限，实际工业推荐系统中的可扩展性有待考察。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">当离散动作空间过大、无法在查询预算内穷举时，可以训练一个学习到的生成器从少量已评估样本中提出新动作。然而，在全空间上运行的生成器可能会将查询浪费在低质量提案上。本文引入 <strong>ARC-GO</strong>（Adaptive Region Control for Generative sampling with Online feedback），一种决定在何处进行生成的策略。该策略比较全空间与先前观测到高奖励动作周围区域的表现，通过观测奖励和基于计数的容错配额对每个区域进行评分。一个共享的奖励加权模型可在重叠区域间进行学习，而新鲜探索则确保策略能够持续发现其他位置的有前景动作。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">作者使用 <strong>离散流匹配</strong> 和 <strong>离散扩散</strong> 实现了该策略。在 LatentCode、MovieLens slates 和 TFBind8 上的热启动模拟实验（确定性奖励设置）中，ARC-GO 在最终查询时的平均累积遗憾相对于对应的无条件生成器降低了 <strong>13-45%</strong>（涵盖六组模型-基准对比）。文章还考察了所选区域如何变化以及模型提出未见动作的频率。此外，一个条件有限时域分析从理论上解释了局部提案质量何时能够补偿搜索范围受限所带来的代价。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Controlling Generative Sampling to Reduce Early-Horizon Regret in Bandits · <a href="https://tldr.takara.ai/p/2612.28430">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[63分] FlowQmap：基于流匹配与免训练物理一致性的快速多参数定量MRI重建</title>
+    <link>https://tldr.takara.ai/p/2612.24425</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.24425</guid>
+    <pubDate>Tue, 15 Dec 2026 13:02:29 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">63 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>将Flow Matching引入MRF定量MRI重建，核心贡献在于把图像先验与下游重建任务解耦实现免训练适配不同加速因子，工程思路清晰、实验验证扎实，但与AI Agent/RSI/RL等前沿方向关联度有限，属于医学影像AI领域的优质技术改进。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> 先验-任务解耦设计：用Flow Matching网络学习patch级3D MRF图像先验，训练阶段完全不绑定特定加速因子或前向算子，推理时通过算子分裂方案将先验与非线性Bloch约束、k空间数据一致性融合，实现同一轨迹设计下免重训练适配不同加速倍率。</li><li style="margin:6px 0;line-height:1.65;"><strong>实验验证与性能：</strong> 在体内3D MRF健康脑扫描数据上评估，FlowQmap在定量映射精度上超越已有MRF基线方法，同时相比通用流求解器在重建保真度和运行效率两方面均有显著提升，证明了为MRF物理特性定制生成模型的价值。</li><li style="margin:6px 0;line-height:1.65;"><strong>跨领域启发与局限：</strong> 该「训练时解耦先验、推理时注入物理约束」的范式可迁移到其他逆问题（如CT重建、超分辨率），但论文局限于单一数据集和特定轨迹设计，对更复杂的病理场景和2D/3D混合采样的泛化能力尚待验证。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">磁振指纹成像（MRF）能够从单次高度欠采样采集中实现快速多参数组织映射。然而，其激进 undersampling 会在重建图像中引入严重的混叠伪影。虽然基于学习的图像先验比传统方法能更有效地抑制这类伪影，但现有的任务专用学习框架将前向算子与图像先验耦合在网络权重中，面对不同采集设置时需要代价高昂的重训练。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为解决这一问题，本文提出了 <strong>FlowQmap</strong>——一个基于流匹配（Flow Matching）网络的生成式框架，用于建模 patch 级别的 3D MRF 图像先验，并与下游重建任务完全解耦。重建过程通过一种算子分裂方案来实现，使得在单一轨迹设计下可以免训练地适配不同的加速因子。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在推理阶段，这种任务无关的先验与非线性 Bloch 约束以及受试者特异的 k 空间数据一致性进行整合。<strong>FlowQmap</strong> 在不同加速因子的体内 3D MRF 健康脑扫描数据上进行了评估，在定量映射精度方面超越了已有的 MRF 基线方法。此外，相比通用的基于流的求解器，FlowQmap 在重建保真度和运行效率两方面均表现出显著优势，凸显了为专门的 MRF 物理特性定制生成模型的价值。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：FlowQmap: Flow Matching with Training-Free Physics Consistency for Fast Multi-Parametric Quantitative MRI · <a href="https://tldr.takara.ai/p/2612.24425">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[52分] 诊断透明物体上的静默深度失效</title>
+    <link>https://tldr.takara.ai/p/2612.22514</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.22514</guid>
+    <pubDate>Mon, 14 Dec 2026 15:36:01 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">52 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>8</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇聚焦消费级深度相机在玻璃/透明物体上产生「看似合理实则错误」深度值的系统性诊断工作，提出了 GlassBench 评测协议并量化了失效频率与方向性，实验扎实但选题偏窄、与主流 AI Agent/RL 方向关联度低。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心问题定义：</strong> 静默失效比完全缺失更危险——论文首次系统量化了消费级深度相机在玻璃上返回「自信但错误」深度值的比例，发现 L515 高达 68.6% 的玻璃像素深度值是错误的，且 99.8% 偏远处（即测到了玻璃后表面而非前表面）。</li><li style="margin:6px 0;line-height:1.65;"><strong>评测协议设计：</strong> GlassBench 将像素分为正确、缺失和自信错误三类，并对「自信错误」做方向性与幅度量化，这一分类框架对机器人抓取等依赖深度感知的场景具有直接诊断价值。</li><li style="margin:6px 0;line-height:1.65;"><strong>方法局限与 RGB 辅助方案的失败：</strong> 论文尝试用 RGB 引导的深度补全网络减少错误像素（ClearGrasp D435 上仅消除约 14.6%，TransCG 52 场景测试集上约 28.6%），且以 RGB 为输入的基线实现未能达到预设阈值，作者坦诚记录了这一失败并给出形式化评测规范——这种负结果报告本身对后续研究有参考价值。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">玻璃上的深度相机返回空值反而比返回一个看似合理但实际错误的深度值更容易处理。消费级深度相机在透明物体上多大程度落入后一类？我们引入 <strong>GlassBench</strong>——一套评分体系，能够识别正确像素、缺失像素与「自信错误」像素，并对自信错误的深度值进行量化和语境化分析。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 GlassBench 实验中，来自 3 款 RealSense 相机（数据集 ClearGrasp 和 TransCG）的 <strong>4,510</strong> 张真实图像中，玻璃区域存在不可忽视比例的「自信错误」像素，且其中至少 <strong>99.8%</strong> 的错误方向为偏远——这与相机实际聚焦到玻璃远表面时的测量结果一致。这正是光学师对深度传感器在玻璃上行为的可预期表现；我们仅贡献了该现象的发生频率，以及一种将此类错误与「缺失深度」区分开来的度量方式。例如，在飞行时间（ToF）型 <strong>L515</strong> 相机上，返回的玻璃区域深度值中 <strong>68.6%</strong> 最终被证实为错误。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">一种深度补全网络在其自身测试场景中降低了错误值的比例：基线结果从 ClearGrasp D435 图像中移除了约 <strong>14.6%</strong> 的错误像素，从 TransCG 的 52 场景测试集中移除了约 <strong>28.6%</strong>。我们同时给出了为什么仅凭深度信息不可能带来显著更高性能的动机分析。将 RGB 作为输入用于深度修复能够消除更多错误像素，但我们的基线实现未能达到最初设定的标准；我们以形式化的评测协议规范详细记录了这一失败。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Diagnosing Silent Depth Failures on Transparent Objects · <a href="https://tldr.takara.ai/p/2612.22514">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
