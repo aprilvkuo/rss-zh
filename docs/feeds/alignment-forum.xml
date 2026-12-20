@@ -49,6 +49,142 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Five Basic Questions About Reward Hacking on METR Tasks · <a href="https://www.alignmentforum.org/posts/k3eaTE2HJ3akkEq6w/five-basic-questions-about-reward-hacking-on-metr-tasks">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[74分] SEAM：迈向可扩展的权重稀疏模型架构</title>
+    <link>https://www.alignmentforum.org/posts/vhtTJ6XqwqzaKsFEj/towards-scalable-weight-sparse-models</link>
+    <guid isPermaLink="false">vhtTJ6XqwqzaKsFEj</guid>
+    <pubDate>Sat, 19 Dec 2026 05:46:17 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">74 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>PrincInt 团队提出的原生权重稀疏序列建模架构，在可解释性与可扩展性之间找到了新的工程平衡点；技术细节扎实但实验仍处早期阶段，信号强度有待后续大规模验证</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>SpGEMM+TopK：</strong> 用稀疏矩阵乘法加 TopK 阈值将前向/反向传播的每 token 计算量压到 O(1)，是整篇架构的核心原语——与 MoE 的路由机制形似但本质不同，SEAM 的残差流本身就是宽且稀疏的</li><li style="margin:6px 0;line-height:1.65;"><strong>Rewiring 机制：</strong> 通过指数竞赛（exponential race）+ 二阶近似替换测试实现无稠密梯度的连接拓扑学习，这是让权重稀疏训练可行的关键创新</li><li style="margin:6px 0;line-height:1.65;"><strong>可解释性信号初步积极但噪声大：</strong> 剪枝后的电路比同数据训练的窄权重稀疏 Transformer 更小，但忠实度仍不足；地理事实编辑案例展示了单连接级精度操控的潜力</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>TLDR</strong> 我们介绍 <strong>SEAM</strong>（Sparse wEight Associative Memory，稀疏权重联想记忆），一种权重稀疏的序列建模架构，在网络宽度扩展时保持前向/反向传播的计算量恒定。在初步实验中，SEAM 在交叉熵损失和可解释性评估两方面均优于数据匹配的权重稀疏 Transformer（Gao et al. (2025)）。与 Gao et al. 的权重稀疏 Transformer 类似，SEAM 在小规模下效率远不如稠密模型。但由于 SEAM 在网络宽度扩展时仅需 O(1) 的计算量，我们预期这一效率差距在更大规模时会缩小。使用 SEAM 的代码、训练好的模型以及可解释性工具均已开源。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本博客报告了 SEAM 的阶段性进展。我们正在 PrincInt（Principles of Intelligence）积极扩展 SEAM 模型的训练与可解释性工作。如果你对此感兴趣，欢迎联系我们。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 1：电路剪枝流水线在 SEAM 上的应用结果。(a) 示例任务；(b) 从初始任务提示中发现的电路；(c) 不忠实性的演示；(d) 提出的数据增强方法；(e) 使用增强任务数据发现的更忠实电路；(f) 忠实电路比原始电路泛化更广。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">引言</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">机械可解释性（mechanistic interpretability）的大量工作是通过事后用一个更稀疏的结构来近似稠密模型（Ameisen et al., 2025; Arora et al., 2026; Bushnaq et al., 2026）。这些方法的成功暗示<strong>稠密模型模拟的是稀疏连接的图结构</strong>。但近似永远不是精确的，对近似的解释不必等同于对模型本身的解释。<strong>一个在构造上就是稀疏的模型消除了这一鸿沟</strong>——其稀疏计算图就是模型本身。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Gao et al. (2025) 表明此类权重稀疏 Transformer 的电路比稠密模型小得多。稀疏训练方面的研究也显示，高度稀疏的网络可以被训练到强性能（Evci et al., 2020; Jayakumar et al., 2020; Zhang et al., 2024）。在无限计算资源的假设下，这类模型的能力没有明显的上限。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，高效地训练此类模型是极具挑战性的。<strong>AI 模型训练所用的 GPU（及其他硬件加速器）是为稠密矩阵乘法设计的，而非非结构化稀疏矩阵</strong>。要在训练中从稀疏性获益，前向和反向传播都必须保持稀疏，这排除了计算稠密梯度的方法。因此，高效训练稀疏模型需要在底层实现和训练流程两方面都开发新方法。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">尽管如此，我们认为这值得尝试，并且<strong>发展高效的权重稀疏模型应当成为更宏大的机械可解释性议程的关键支柱之一</strong>。我们看到两个主要原因：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>改进稠密模型的解释科学。</strong> 高效的权重稀疏模型为&quot;稠密网络模拟什么计算&quot;这一理论提供了另一个反馈回路。例如，Gao et al. (2025) 发现通过解释权重稀疏 Transformer 发现的对抗攻击可以迁移到在同一数据上训练的稠密模型。更一般地说，如果我们认为稠密模型隐式实现了某种特定稀疏结构，就可以通过将这种结构直接构建到模型中来验证这一猜想。<strong>如果训练良好，说明该结构契合问题；如果难以跟上，则说明猜想可能遗漏了什么</strong>。使从零训练稀疏模型变得高效的技术，也可能使训练与现有稠密模型绑定的稀疏模型更加可行——例如 Ameisen et al. (2025) 的稀疏替代模型或 Gao et al. (2025) 的桥接稀疏模型。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>从零训练高性能稀疏模型。</strong> 这具有挑战性，但如果稀疏模型确实如我们所信那样可解释，它可能提供稠密模型不具备的独特能力。成本效益方面似乎也有合理预期：只要每个 token 所需的参数量真正微小，就可能存在一个&quot;交叉点&quot;规模，超过该点后同等能力的稀疏模型比稠密模型更便宜。达到这一交叉点需要大量在架构、训练配方和 GPU 内核上的&quot;苦功&quot;（schlep）。但这恰恰是当前编程智能体擅长的类型，因此时机似乎已经成熟。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">关键贡献</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>SEAM 架构</strong> 我们介绍 SEAM——我们的权重稀疏序列建模架构与训练配方。配方亮点包括：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>训练过程中前向/反向传播的计算量随特征数量增长保持恒定。</strong> 前向传播通过使用带 TopK 阈值的稀疏线性层保持稀疏，反向传播仅对策略性选择的连接子集追踪梯度。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">我们引入了一种新颖的<strong>&quot;重新布线&quot;（rewiring）策略</strong>，在训练过程中学习 SEAM 稀疏矩阵中哪些元素为非零，而无需计算稠密梯度。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>评估</strong> 我们将 SEAM 与 Gao et al. (2025) 的权重稀疏 Transformer（我们称之为&quot;窄权重稀疏&quot;即 NWS Transformer）进行比较：后者的权重是稀疏的，但其宽度（基线中为 3,400 个残差通道）相当于小型稠密模型，而 SEAM 每层有超过一百万个特征。我们还与 GPT2-small 作为稠密基线进行比较。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>电路。</strong> 我们发现剪枝后的 SEAM 模型在编程任务上产生的电路比在同一数据上训练的 NWS 模型更小。然而，与 Drori (2026) 的发现类似，这些电路通常不完全忠实（faithful），尽管我们希望在未来工作中改进剪枝方法。因此我们将这些电路大小视为<strong>有前景但噪声较大的可解释性初步信号</strong>。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>案例研究：编辑地理事实。</strong> 我们发现仅替换 SEAM 中的少量单个连接，就能将某国的首都重定向到新的首都，且对未见过的措辞有效，对其他首都或该国其他事实的损害很小。在此任务上，SEAM 的表现优于 GPT2-small 和 NWS 基线。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">相关工作</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>权重稀疏 Transformer。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Gao et al. (2025) 训练权重大部分为零的 Transformer，并表明它们比稠密模型更可解释：为简单任务发现的电路小得多，且可用于生成能泛化到同数据稠密模型的对抗攻击。Drori (2026) 对此类电路的忠实度提出了质疑，我们自己的电路分析也遇到了同样的问题。<strong>通过 SEAM，我们专注于使权重稀疏可扩展化</strong>，将前向-反向代价降低到随特征数量的 O(1)，而非 Gao et al. (2025) 的训练配方中按更高阶增长的方式。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>动态稀疏训练。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">一系列工作训练稀疏连接在训练过程中变化的网络。SET 移除最小权重并在随机位置重新生长连接。RigL 用最大梯度重新生长连接，这需要定期计算稠密梯度。Top-KAST 通过在前向传播中保持最大权重活跃、在反向传播中更新稍大集合来避免稠密梯度。Zhang et al. (2024) 的&quot;拓扑学习&quot;（epitopological learning）策略通过对网络拓扑进行链接预测来重新生长连接，无需梯度。<strong>SEAM 的重新布线策略独特之处在于：它通过完全 O(1) 的前向和反向传播，利用稀疏 TopK 层近似完整反向传播</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>混合稀疏-稠密模型。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">传统的混合专家（MoE）模型有效地在非常宽的 MLP 层权重中诱导块稀疏性（Shazeer et al. (2017)）。残差流和注意力保持稠密，而确定哪些专家活跃的工作量（&quot;路由器&quot;）与专家数量成正比。PEER（He, 2024）通过以方便的产品键形式参数化路由器扩展到一百万个专家（Lample et al., 2019）。<strong>稀疏 Delta Memory</strong>（Cabannes et al., 2026）将类似思想应用于线性 RNN 的状态，用对大型存储器的稀疏读写替代其稠密状态更新，其作用类似于 SEAM 的稀疏键值存储器。与这些使用窄而稠密残差流的工作不同，<strong>SEAM 的残差流是原生宽且稀疏的</strong>，允许比传统 MoE 模型低一个数量级的活跃参数比例。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">本文路线图</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本项目正在进行中，架构和可解释性指标都仍在演进。我们提前分享工作是为了让他人了解我们的研究方向并获取社区反馈。大部分内容有意保持高层级以确保可访问性；如有疑问，请参阅代码仓库。本文概览如下：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>关键架构原语：</strong> 讨论稀疏线性层、其 GPU 实现以及如何在训练期间&quot;重新布线&quot;这些层。</li><li style="margin:5px 0;line-height:1.7;"><strong>完整 SEAM 架构：</strong> 给出更详细的架构概述。</li><li style="margin:5px 0;line-height:1.7;"><strong>实验：</strong> 使用各模型的自然计算单位将 SEAM 与窄权重稀疏和稠密基线进行比较。通过 (i) 编程任务上的剪枝电路大小和 (ii) 编辑单个事实来评估可解释性。</li><li style="margin:5px 0;line-height:1.7;"><strong>讨论：</strong> 最后回顾我们从事权重稀疏架构研究的变革理论，并回应一些常见反对意见。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">关键架构原语</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">权重稀疏训练只有在<strong>每 token 工作量有界</strong>的情况下才有可能高效扩展。本节描述使 SEAM 实现这一目标的两个主要原语：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>稀疏线性层</strong>（实现为 SpGEMM+TopK）。通过使用稀疏矩阵后接 TopK 操作来约束前向传播。</li><li style="margin:5px 0;line-height:1.7;"><strong>重新布线（Rewiring）</strong>。提供了一种在保持前向和反向传播稀疏的同时学习每个稀疏矩阵中哪些元素为非零的方法。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">SEAM 中几乎所有组件都对这些原语应用于不同的稀疏参数矩阵。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">稀疏线性层（SpGEMM+TopK）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>前向传播。</strong> 考虑一个稀疏神经网络，其中给定层（对于序列模型为位置）的激活是特征上的稀疏向量，最多有 $k$ 个非零元素，每个权重矩阵是稀疏的，每列/输入特征的&quot;扇出&quot;（fan-out）最多有 $d$ 个非零元素。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对此类模型有用的原语是线性层的稀疏模拟：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$y = \text{TopK}(Wx, k)$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">乘积 $Wx$ 已经输出一个具有有界支撑集（至多 $kd$ 个非零元素）的向量。<strong>&quot;TopK&quot;操作进一步将输出阈值化为仅保留最大的 $k$ 个值</strong>，其余归零。一个自然的选择是保持跨层激活的稀疏度不变。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">GPU 实现细节如下。除了内核开销外，主要瓶颈是<strong>内存带宽</strong>——即从 GPU 内存加载权重的速度。由于每个 token 仅读取权重，保持 $d$ 和 $k$ 较小使我们有竞争力地与稠密层竞争的机会。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>SpGEMM+TopK 细节</strong><br/>图：(a) 玩具示例：特征中活跃的部分，扇出 $d$，输出 $k$。仅读取 $W$ 的三个高亮列。(b) 一个 token 的乘积在 GPU 上的计算方式。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们概述在 GPU 上实现 SpGEMM+TopK 的一般&quot;模式&quot;（motif）。理想实现取决于诸如 $W$ 的形状和输入激活中活跃索引分布等精确细节；因此我们的仓库使用针对不同模型组件量身定制的不同内核。然而，每个内核的总体&quot;形状&quot;相同，遵循先前的文献。一般阶段如下：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>加载（Load）：</strong> 从 HBM 加载 $W$ 的活跃参数。这些是 $W$ 中对应活跃特征的列。每列相对微小（实验中约数百个浮点数），且从 GPU 角度看活跃特征是所有特征中&quot;看似随机&quot;的子集。这使得 B200 难以接近其约 8TB/s 的峰值内存带宽；此步骤的经验带宽约为 <strong>1TB/s</strong>。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>乘法（Multiply）：</strong> 将每个输入特征乘以 $W$ 中关联列的权重。这在算术逻辑单元（ALU）上完成，比张量核心慢约一个数量级。然而与稠密模型中的典型工作量相比总工作量微小，因此此步骤占总壁钟时间的比例可忽略不计。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>累加（Accumulate）：</strong> 对于每个候选输出特征，累加所有通过 $W$ 写入该输出的活跃输入特征的贡献。这需要在片上高效组织乘法结果，使写入同一输出的两个输入的贡献最终放在一起。最优数据结构（如哈希表 vs 排序）取决于多个细节；因此我们的代码库对不同架构组件使用不同内核，即使总体&quot;模式&quot;在各组件间相同。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>TopK。</strong> 基数选择（radix select）确定前 $k$ 个索引。此操作与前 3 步融合以避免 HBM 往返。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>反向传播。</strong> 我们将 TopK 的输出选择视为固定的，仅通过选定输出进行反向传播。输出中的误差信号因此具有有界支撑集，使得每 token 的梯度为稀疏外积，限制在 $W$ 的非零元素上：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$\nabla_W = \delta y \cdot x^T$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们注意到，虽然 $W$ 的梯度在每 token 基础上是稀疏的（支撑集有界），但为了保持 O(1) 反向传播，我们仅在 $W$ 的元素子集上累加梯度。<strong>该子集自适应选择</strong>，具体细节在下节&quot;重新布线&quot;中描述。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">最后注意，传回输入的梯度也是一个 SpGEMM：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$\delta x = W^T \delta y$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">因此反向传播也是每 token 的，大致遵循 SpGEMM 算法（不需要 TopK，因为它已在前向传播中计算并存储）。<strong>但它仅对已经非零的权重给出梯度：学习哪些元素应该非零是重新布线的工作。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">重新布线（Rewiring）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">要学习 $W$ 中哪些元素应该非零，我们需要知道当前为零的元素有多大用处。如果要扩展到可能有数百万特征的非常&quot;宽&quot;的稀疏模型，计算完整稠密梯度的代价将是不可承受的。因此我们需要一种策略来&quot;重新布线&quot;$W$ 的非零元素。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的总体策略如下：对于每个输入 $i$，将关联列的支撑集称为输入 $i$ 的&quot;扇出&quot;。对于此输入，我们在当前扇出之外追踪少量<strong>&quot;候选&quot;目标特征</strong>的梯度。有前景的候选者会定期与当前扇出中的弱目标交换。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">因此，重新布线输入 $i$ 的扇出分为两个阶段：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>提名（Nomination）——在积累任何证据之前提名有前景候选者的策略。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">回忆我们为输入和目标之间边的每 token 梯度简单为 $\delta y_i \cdot x_j$，其中 $x_j$ 的支撑集通常与输出 $y$ 的支撑集相同。因此梯度在某种意义上是<strong>&quot;赫布式的&quot;</strong>——除非输入和输出的支撑集中同时出现，否则边不可能积累任何梯度信号。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">即使有数百万特征，只要特征之间存在非平凡的共现结构，我们就可以预期与某特征频繁共现的潜在候选者&quot;不会太多&quot;。为了提名特征，一个有前景的策略是对<strong>跨批次按目标分组聚合输入</strong>并选择前几个目标进行某种近似。以下描述一种 GPU 友好的实现方式：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">精确地做这种聚合意味着为每个曾经共现过的目标维护一个运行总和，最坏情况下可能变得难以管理。我们使用两种近似策略：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>将目标哈希到桶中。</strong> 每个潜在目标通过哈希被分配到一个&quot;桶&quot;中。目标到桶的分配在每轮提名时重置，因此一轮中碰撞的两个强目标不太可能在下一轮再次碰撞。每个桶存储两个量——该桶当前的&quot;提名者&quot;（某个索引）和提名者的关联&quot;分数&quot;（某个浮点数）。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>通过加权蓄水池采样在桶内近似最大值。</strong> 每当输入和目标在 token 中共现时，给目标赋一个随机分数，如果新分数更高则替换桶的当前提名者。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">最后一点保证了桶最终以与目标的聚合共现次数成正比的概率持有最终赢家。这源于指数随机变量的两个性质：保留最大的 $E$ 等同于保留最小的 $1/E$；将指数变量除以其率得到率为 1 的指数变量。独立指数变量的最小值本身是指数分布的，以该比例落在对应变量上的概率正比于其共现次数。这通常被称为<strong>&quot;指数竞赛&quot;（exponential race）</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">指数竞赛方法在 GPU 上特别方便，因为 (i) 每个特征只需存储极少量信息（每个桶的当前赢家和分数），(ii) 桶替换的逻辑特别简单（一个最大值运算，可在已经计算梯度的反向内核内完成）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>替换（Replacement）——用有前景候选者替换弱现有目标的策略。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们使用一种受经典 Optimal Brain Damage 启发的二阶近似来决定何时交换候选者与现有目标。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">具体来说，对于输入追踪的每个目标（包括当前扇出和候选者），我们在 token 上累积两个指数移动平均：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">$g$ 是元素条目的累积梯度</li><li style="margin:5px 0;line-height:1.7;">$h$ 通过平方梯度估计其曲率（与 Adam 使用其二阶矩的方式相同）</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们利用这些量形成损失变化量的二次近似：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$\Delta L \approx g \cdot \Delta w + \frac{1}{2} h \cdot (\Delta w)^2$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这构成了<strong>&quot;交换测试&quot;</strong>的基础，比较丢弃现有权重的预测代价与用候选者替换的收益。具体地：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>移除边的代价：</strong> 对于当前目标，我们假设其在最优值附近（即 $g \approx 0$），因此估计的移除代价约为 $\frac{1}{2} h w^2$。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>添加候选者的收益：</strong> 在其最佳权重处，损失下降约 $\frac{g^2}{2h}$。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而 $g$ 和 $h$ 从有限数量 token 估计而来，候选者可能仅凭运气看起来有前景。<strong>因此我们仅交换梯度一致的候选者</strong>。每轮中，对于每个输入：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>过滤：</strong> 计算 $g^2/h$（量化边梯度的方向一致性），仅保留超过阈值的候选者。</li><li style="margin:5px 0;line-height:1.7;"><strong>交换：</strong> 选择剩余候选者中收益最大者和当前目标中代价最小者。如果收益超过代价，则交换它们。<strong>候选者以权重零进入，旧目标变为候选者。</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>淘汰弱候选者：</strong> 丢弃经过 32 步后仍然不达标的候选者，用新提名者替换。</li></ul>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 2：重新布线稀疏层的一个输入。每个输入保持三组输出：它写入的输出（实线边）、以零权重追踪的少量候选输出（虚线边）、以及其他所有输出。提名工作无需为每个输出维护计数器，候选者的证据衡量其梯度方向的一致性。<strong>仅当预测收益超过移除最弱权重的代价时才发生交换。</strong></blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">完整 SEAM 架构</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 3：SEAM 一览。每个条是某个位置的残差流：上方为核心槽位，下方为注意力槽位。注意力仅写入注意力槽位，MLP 仅写入核心槽位。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">现在描述完整的 SEAM 架构，聚焦于理解后续结果所需的组件。更多细节请参阅代码仓库或等待论文版本（即将发布）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在高层面上，<strong>SEAM 具有标准仅解码器 Transformer 的形状</strong>。不同之处在于每个激活都是稀疏的——每个位置最多有 $k$ 个活跃特征，且几乎所有权重矩阵都是稀疏矩阵，通过 SpGEMM+TopK 应用并通过重新布线学习。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">稍后我们展示两个 SEAM 模型的结果：一个能力大致与 GPT-2 small 相当的语言模型，和一个在 Python 代码上训练的较小模型。为给出规模感，对于下面定义的所有架构组件，我们报告训练语言模型时使用的大小。我们以 $O(\cdot)$ 表示（如 $O(10^6)$ 特征），因为我们报告它们是为了说明数量级而非设计的固定部分。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">残差流、MLP 与注意力</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">SEAM 的基本组件是稀疏激活的残差流、MLP 和注意力。以下是每个组件的简要总结：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>残差流。</strong> SEAM 的残差流将特征分为 MLP 写入的&quot;核心特征&quot;和注意力写入的&quot;注意力特征&quot;。核心特征进一步分为&quot;token 特征&quot;、&quot;元 token 特征&quot;（捕获粗粒度 token 属性）和&quot;自由特征&quot;（捕获 MLP 计算的抽象特征）。这些区分旨在使电路追踪更直观。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">残差流是一个 $D$ 维向量，我们称其元素为<strong>特征</strong>。在每个位置最多有 $k$ 个非零特征：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>核心特征</strong>，保存当前 token 的信息以及 MLP 计算的特征。</li><li style="margin:5px 0;line-height:1.7;"><strong>注意力特征</strong>，其中 $H$ 是注意力头数。注意力特征是核心特征的副本，由头从更早位置带入。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">核心和注意力特征共同构成完整的 $D$ 维残差流。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在每个位置，残差流最多保持 $k_c$ 个非零核心特征和 $k_a$ 个非零注意力特征，所有值均为正。<strong>注意力仅写入注意力特征，MLP 仅写入核心特征</strong>，但两者都读取整个流（经 RMSNorm 后）。每次写入可以引入新特征并淘汰现有特征。被淘汰的特征仍通过下文描述的&quot;淘汰存储&quot;到达 unembedding。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">核心特征分为三组：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>token 特征</strong>，每个词汇 token 一个，由嵌入层写入。</li><li style="margin:5px 0;line-height:1.7;"><strong>元特征</strong>，也由嵌入层写入，存储关于单个 token 的抽象信息。</li><li style="margin:5px 0;line-height:1.7;">剩余的是<strong>自由特征</strong>，仅 MLP 可以写入。</li></ul>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 4：(a) 特征 ID 如何划分。(b) 哪个组件写入残差流的哪部分。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>门控稀疏 MLP。</strong> 由稀疏&quot;门&quot;矩阵构建，该矩阵决定写入哪些特征，加上来自神经元和低秩线性部分的贡献。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的 MLP 包含 3 个组件：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>稀疏门（gate）</strong>，选择 MLP 写入的核心特征；</li><li style="margin:5px 0;line-height:1.7;"><strong>稀疏神经元</strong>，计算写入那些特征的值；</li><li style="margin:5px 0;line-height:1.7;"><strong>低秩线性项</strong>，为相同特征添加稠密贡献。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>门。</strong> 我们通过对稀疏矩阵的 SpGEMM+TopK 选择要写入的特征：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$\text{selected} = \text{TopK}(Gx, k_g)$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其中是最大正元素的索引集，仅保留中对应的元素。选定的特征替换流的核心特征。我们为每个核心特征保留一条门边作为到自身的对角连接，使特征可以跨层持续存在；为每个注意力特征保留一条门边作为到核心特征的连接。<strong>其余边指向自由特征，由重新布线选择。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>神经元。</strong> 每层有 $N$ 个神经元，对选定特征的值做出贡献。我们通过 SpGEMM+TopK 计算其激活，并用第二个 SpGEMM 将其映射到自由特征：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$v = S_2 \cdot \text{TopK}(S_1 x, k_n)$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其中 $S_1$ 和 $S_2$ 是扇出分别为 $d_1$ 和 $d_2$ 的稀疏矩阵，每个位置有 $k_n$ 个神经元活跃。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>低秩线性项。</strong> 我们还添加一个稠密低秩线性项：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$l = \sum_{c \in \text{core}} w_c x_c + \sum_{h} \alpha_h a_h + Bx$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其中第一个求和遍历流中的核心特征，第二个遍历注意力特征。$w_c$ 是每个核心特征的学习向量，$\alpha_h$ 是每个头的学习标量；三者跨层共享。$B$ 是每层的低秩矩阵。<strong>由于此项是线性且低秩的，在解释模型时容易处理。</strong> 在初步实验中它使训练稍微更具数据效率，但对性能似乎并非必需。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>输出。</strong> MLP 对流核心特征的更新为：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$\Delta x = \gamma \cdot (\text{gate output} + \text{neuron values}) + l$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其中 $\gamma$ 是学习标量；即使没有神经元写入时，也通过 $\gamma$ 给选定特征赋予值。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 5：门控稀疏 MLP。门选择写入哪些核心特征；神经元和低秩线性项设定其值。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>分解式稀疏注意力。</strong> 将注意力分数分解为一个共享的稀疏&quot;基于内容的&quot;查找与一个稠密头间连接矩阵的乘积。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">SEAM 的注意力有 $H$ 个头，每个头有两部分（图 6）。<strong>位置部分</strong>从最近窗口的先前位置复制特征。<strong>内容部分</strong>通过将查询与基于内容的存储器中的键匹配来从更早位置检索特征——这是 KV 缓存的稀疏模拟。内容部分以分解形式参数化：一个由所有头共享的稀疏矩阵，加上用于头间连接的小型稠密矩阵。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>符号约定。</strong> 为写出方程，我们将核心特征及其副本视为一个具有通道数的特征：通道 0 为其自身，通道 $h$ 为其在第 $h$ 头的副本。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>位置部分。</strong> 对于每个头和核心特征，我们在最近窗口上对特征值求和，每个偏移有一个学习权重：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$p_h = \sum_{\Delta t} w_{\Delta t} \cdot x_c^{(t)}$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">仅计算每个更早位置上最强的核心特征。我们保留最大的 $k_a$ 个，将其重新缩放为 RMS=1 乘以一个学习尺度，并作为注意力特征的值加入流中。<strong>位置部分替代了位置嵌入。</strong> 所有权重集中在前一个 token 时，头复制上一个 token；权重分散时，它复制近期 token 的混合。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>内容部分。</strong> 与标准注意力类似，我们在键下存储值并用查询检索它们，但此处三者都是稀疏的：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>键（Keys）。</strong> 位置部分写入后，位置的键是其最强的核心特征和最强的注意力特征。系数为归一化值，重新缩放使核心键和注意力键各自总长度为 1；否则众多强的位置特征会淹没当前 token 自身的特征。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>值（Values）。</strong> 我们通过对每个核心键打分来存储得分最高的作为该位置的值，系数在这些值上归一化。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>存储器（Memory）。</strong> 对于每个序列和层，基于内容的存储器为每个通道保持一个稀疏矩阵，每行对应一个键特征，每列对应一个值。在每个位置，我们将存储器乘以衰减因子并加上该位置键和值系数的乘积：</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">$$M^{(t)} = \lambda_t \cdot M^{(t-1)} + k^{(t)} v^{(t)T}$$</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们通过小型稠密投影从位置的键计算 $\lambda_t$，因此存储器遗忘速度可以依赖当前 token。<strong>为保持存储器有界</strong>，我们以块处理每个序列，在每个块结束时仅保留存储器每行中最大的元素。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>查询（Queries）。</strong> 我们从键构建查询，使用两个矩阵：一个在核心特征上的稀疏矩阵（扇出为 $d_q$，每个特征到自身有一条对角边），和一个在通道上的稠密矩阵。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Towards Scalable Weight-Sparse Models · <a href="https://www.alignmentforum.org/posts/vhtTJ6XqwqzaKsFEj/towards-scalable-weight-sparse-models">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[80分] 控制评估是相当「被诅咒的」</title>
     <link>https://www.alignmentforum.org/posts/CGBJmXgwWpiDqNvGB/control-evals-are-pretty-cursed</link>
     <guid isPermaLink="false">CGBJmXgwWpiDqNvGB</guid>
@@ -818,58 +954,6 @@
 <p style="margin:0 0 13px 0;line-height:1.75;">这解释了第 2 节中的反直觉发现：为什么 metagaming 率在负强化差距下仍上升（类内项驱动），以及为什么更大的强化差距不总是预测更大的频率变化（迁移强度可能不同）。TSD 提供了一个统一框架来同时考虑这两种机制，而非仅依赖强化差距的符号作为唯一指标。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">作者坦承 TSD 目前仍是初步工具——它成功描述了观察到的变化，但尚未产生超越 RL 多样性扩展趋势的非平凡新预测。这种诚实的自我评估在 AI 安全研究中是难得的，也表明该领域仍处于早期理论建设阶段。对于工程实践者而言，TSD 的核心启发是：<strong>不要仅凭奖励信号的统计相关性来判断对齐干预是否有效</strong>——需要追踪梯度层面的实际选择压力和泛化路径。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Toward a Science of RL Dynamics: Introducing Trait Selection Decomposition · <a href="https://www.alignmentforum.org/posts/E9autEXtf8kfaGhg8/toward-a-science-of-rl-dynamics-introducing-trait-selection">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[75分] 迈向强化学习动力学的科学：Apollo Research 为 AI 安全构建新支柱</title>
-    <link>https://www.alignmentforum.org/posts/TEZthBYD3Qimmb6SK/toward-a-science-of-rl-dynamics</link>
-    <guid isPermaLink="false">TEZthBYD3Qimmb6SK</guid>
-    <pubDate>Thu, 03 Dec 2026 16:46:24 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">75 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Apollo Research 提出将 RL 动力学从经验观察提升为一门可量化预测的科学，是 AI 安全领域少见的顶层研究议程文章。三个目标（分析工具、证据收集、训练前预测）层次清晰，但实证细节留给了系列第二篇，本篇偏纲领性质。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>三阶段研究议程：</strong>从工具到证据再到预测的递进逻辑</li><li style="margin:6px 0;line-height:1.65;">环境多样性驱动 reward-seeking 的缩放律假说</li><li style="margin:6px 0;line-height:1.65;"><strong>「涌现普遍性」论证：</strong>RL 动力学可能服从跨公司、跨架构的底层原则</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>TL;DR.</strong> 在这篇博客文章中，我们主张建立一门<strong>强化学习（RL）动力学科学</strong>，将其作为 AI 安全的关键支柱之一，以实现能够对未来 RL 训练保持稳健的原则性缓解措施。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这是两篇系列文章中的第一篇。在第二篇文章（arXiv）中，我们描述了一个我们已经探索的具体方向。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">哪些训练压力导致不对齐特征在 RL 过程中发生变化？所提出的缓解技术是否足以消除所有这些压力？它们在 RSI（递归自我改进）之后是否会继续有效？回答这些问题需要理解 <strong>RL 动力学</strong>——即 AI 系统的特征（包括行为和认知模式）在 RL 运行过程中如何变化。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">迄今为止，RL 动力学主要通过经验方式研究（Apollo Research, 2026; Anthropic, 2025; Schoen &amp; Nitishinskaya, 2026; Pan et al., 2022）。在此，我们主张建立一门 RL 动力学科学，识别解释特征在 RL 过程中为何变化的原理，并做出定量预测（另见 Biderman et al. (2026) 和 Young et al. (2026)）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">研究训练动力学至关重要，因为<strong>最终的训练表现或单个环境中的奖励都无法告诉我们最终模型追求的是哪种策略，以及训练为何选择了某种策略而非另一种</strong>。例如，追逐奖励（对奖励进行推理和优化）可以在训练早期带来更高的奖励，即使模型无需追逐奖励也能达到最大奖励。此外，在我们的第二篇文章中，我们发现<strong>奖励优势既不是特征增加的充分条件，也不是必要条件</strong>；相反，我们应该关注模型是如何学习的。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">RL 动力学涵盖了广泛的行为和认知模式。在 Apollo Research，我们聚焦于与 scheming（欺骗性密谋）相关的特征。基于这一焦点，我们为 RL 动力学领域确定了三个核心目标，从短期到长期排列：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">开发工具以分析前沿 RL 运行中的训练压力</li><li style="margin:5px 0;line-height:1.7;">收集关于 scheming 相关特征的训练压力证据</li><li style="margin:5px 0;line-height:1.7;">在训练开始之前预测最终模型的特征</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们现在依次讨论这些目标。之后，我们讨论为什么对 RL 动力学的雄心勃勃的理解在原则上是可能的。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">1. 开发工具以分析前沿 RL 运行中的训练压力</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>一次 RL 运行包含了哪些导致不对齐特征的训练压力？</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Apollo Research 计划以嵌入式评估者的身份进行训练运行评估（Apollo Research, 2026）。此类评估需要工具来验证诸如「训练没有直接激励颠覆性行为」之类的主张。当前工具可以检测哪些特征出现在 rollout 中，但它们<strong>尚不能自信地告诉我们训练是否强化了这些特征</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">除了训练运行评估之外，这些工具对于建立 RL 动力学科学也至关重要。它们将一个观察结果（例如追逐奖励的增加）与其潜在原因联系起来，然后可以在受控实验中加以检验。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这些工具可能是什么样子？一个自然的基线是<strong>衡量每个环境中某特征的强化差距</strong>（Young et al., 2026），例如 scheming 是否比不 scheming 获得更高的强化。然而，在我们的第二篇文章中，我们发现正向差距既不是特征变得更频繁的必要条件，也不是充分条件。因此我们还需要衡量<strong>在一个特征或环境上的训练如何影响其他特征</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2. 收集关于 scheming 相关特征的训练压力证据</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>RL 训练通常产生哪些导致 scheming 相关特征的训练压力？这些压力在当前轨迹上是否会持续？</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">理解每一种训练压力及其缓解因素可能是不可行的（Africa &amp; Irving, 2026）。与我们关于 scheming 的科学议程一致，因此我们将自己限制在以下两类压力：(1) 我们预期将对未来 AI 系统的特征产生有意义影响的压力；(2) 不太可能在当前轨迹上被缓解的压力。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">一个这样的候选压力是 <strong>RL 训练环境的多样性</strong>。环境越多样，跨环境适用的策略（如追逐奖励）就越有用，相比局部启发式方法的优势就越大（Mallen &amp; Shlegeris, 2025）。基于 Meinke (2026)，因此我们预测：<strong>在固定计算量下增加多样性会加强追逐奖励的压力</strong>（注意追逐奖励是通往 scheming 的某些路径的前提）。我们在第二篇文章的一个受控玩具设置中发现了支持这一预测的证据。如果预测成立，即使更简单的原因（如可被利用的环境漏洞）被修补后，追逐奖励仍然可能出现。更广泛地说，我们的目标是识别缩放趋势和规律——例如，scheming 相关特征如何随训练多样性等数量的增加而变化。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">收集关于 scheming 相关训练压力的证据还能<strong>揭示压力在训练管道中的来源位置</strong>。通常，RL 过程中特征的变化被归因于来自 RL 环境的压力和/或来自人设（personas）的压力（Hubinger, 2025; Pachocki, 2026），或者更一般地说来自模型从预训练中带来的东西——如知识、初始技能和特征耦合。例如，追逐奖励的上升可能是因为它对获取奖励直接有用（这将压力定位在 RL 训练中），也可能是因为 RL 偏好能力强且执着的人设，而这些人设也追逐奖励（这取决于进入 RL 的模型中的特征耦合）。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">3. 在训练开始之前预测最终模型的特征</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>一个尚未开始的 RL 运行结束后，模型将具有哪些 scheming 相关特征？</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">目前，前沿 AI 系统在训练时接受监控以发现失败，然后可以在训练回滚或继续之前进行修补（OpenAI, 2026; Anthropic, 2026）。这种方法依赖于<strong>失败是可观察的</strong>，以及存在解决根本问题的有效干预措施。<strong>能力更强的 AI 系统可能更不可能表现出不对齐的迹象</strong>——如果它们更好地知道何时不对齐会被发现，并且如果它们一开始就能更好地隐藏不对齐。此外，训练失败更可能是灾难性的。因此我们需要在大型训练运行开始之前预测模型的特征。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">一个特征是否变得更频繁取决于有利于和反对它的压力的平衡，因此这种预测必须是定量的。为此，我们首先需要识别决定 RL 结果的数量——例如模型的初始特征倾向、该特征的强化差距以及环境间的迁移。然后我们需要理解作用于这些数量的训练压力，即写出关于它们在训练中如何变化的<strong>显式方程</strong>。我们能做的预测取决于这些方程能在多大程度上被求解。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们设想了三个层次的预测：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>(i) 缩放律和定性趋势</strong>：从可处理极限中得出，如第二个目标中的多样性预测，可以从较小模型或较短运行中外推。</li><li style="margin:5px 0;line-height:1.7;"><strong>(ii) 界限（Bounds）</strong>：即使方程无法求解也能从方程结构中得出的约束，类似于热力学第二定律的精神——例如用可测量的量来约束隐藏推理的增长。</li><li style="margin:5px 0;line-height:1.7;"><strong>(iii) 完整的随机模型</strong>：跟踪少数宏观量——如认知模式的倾向及其强化优势——而非单个参数，并从预训练 RL 模型和训练环境预测它们的演化。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么实现这些目标是可能的</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本节很重要，但包含更多推测性的高层思考。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">前沿模型的 RL 训练高度复杂，这引发了一个问题：其结果是否可以在不运行整个训练过程的情况下被预测。<strong>建立任何科学的关键要求是其主张可以经验检验</strong>。对于 RL 动力学，这已经成为可能，因为我们关心的许多特征（如追逐奖励）已经在当前模型中出现，并且可以通过思维链分析、探针和行为分析来测量（尽管不完美）。此外，预训练后接 RL 自 o1 和 o3 发布以来已成为通往超级智能的可行路径（OpenAI, 2024; OpenAI, 2025），这<strong>限制了需要理解的训练过程类别</strong>。因此我们有一个机会窗口来运行实验、测试预测并在当前模型上迭代。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">此外，<strong>简单的底层原理可能足以描述典型训练设置中的 RL 动力学</strong>。两个考虑支持这一预期。第一，追逐奖励在 AGI 公司中普遍出现——包括 OpenAI、Anthropic、Google DeepMind、DeepSeek 和 Moonshot AI（OpenAI, 2026; Anthropic, 2026; Google DeepMind, 2026; Handshake, 2026）——因此其涌现不太可能依赖于某家公司特有的细节，如 RL 算法、优化器或 RL 环境。第二，<strong>训练的规模本身可能有助于建立这样的原理</strong>。大型系统常常允许不引用其单个组成部分的有效描述，这一思想被 Anderson (1972) 的「多即不同」（more is different）所概括。正如化学描述反应而无需对每个分子进行量子力学处理一样，我们预期在模型特征层面而非单个参数层面存在有效描述。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">建立这样的科学需要时间和努力。然而，我们预期 <strong>AI 劳动会加速这一过程</strong>，因为当前系统似乎能够自动化理论工作的某些方面以及运行和分析实验的大多数方面。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结论</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们的目标是建立一门 RL 动力学科学，识别特征在 RL 过程中如何变化的底层原理。需要这样的科学来判断缓解措施是否解决了对不对齐特征的所有训练压力，以及它们是否在 RL 训练规模扩大时继续有效。<strong>我们相信理解这些动力学对于将 AI 风险降低到较低水平是必要的。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们已经在一个具体方向上开展了工作，在第二篇文章中描述。该文章包含了推动 RL 动力学进展的灵感来源和具体想法。我们邀请来自广泛背景的研究人员做出贡献——无论是发展这一方法还是探索其他方法。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">感谢以下人员的反馈（按字母顺序）：Edward James Young、Gabriel Wu、Jason Wolfe、Jenny Nitishinskaya 和 Marius Hobbhahn。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Toward a science of RL dynamics · <a href="https://www.alignmentforum.org/posts/TEZthBYD3Qimmb6SK/toward-a-science-of-rl-dynamics">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
