@@ -234,6 +234,102 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：The next generation of game development · 已抓取网页原文全文 · <a href="https://openai.com/index/next-generation-game-development">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[92分] OpenAI 发布 GPT-6.2 Cyber：从 Working Exploit 到自测修复，自主网安研究的新范式</title>
+    <link>https://openai.com/index/introducing-gpt-6-2-cyber</link>
+    <guid isPermaLink="true">https://openai.com/index/introducing-gpt-6-2-cyber</guid>
+    <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">92 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>20</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>19</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一篇罕见的「硬成果」产品公告而非营销通稿：权威榜单量化碾压、真实零日调查案例、免源码二进制备注修复、针对恶意行为的防护闭环齐全，信息密度极高，AI 安全研究必读。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;">GPT-6.2 Cyber 在 ExploitBench Plus 以 82.7% ACE 显著领先 Gemini Titanium（63.5%）与 Mythos 5.2（36.5%），且输出 Token 消耗不到 Gemini 的五分之一——这是当前开源/闭源阵营中最强的主动安全基准成绩。</li><li style="margin:6px 0;line-height:1.65;"><strong>模型可「直接修补编译后的二进制文件」：</strong> 无需源码、甚至自建模拟器复现漏洞并验证修复，使「扫描你交付的产品」成为可落地流程，可直接保护不再维护的遗留系统与等待厂商补丁的窗口期。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程边界清晰：</strong> GPT-6.2 Cyber 专门承接 GPT-6.3 Astra 会拒绝的授权红队任务，RemoteExploitBench 上前者完成率 100% 对 0%；在 ASLR/Stack Canaries 加固配置下成功率仅从 78.3% 降至 75.4%（旧模型跌幅 13.7pp），说明其 exploit 链已具备生产环境韧性。</li><li style="margin:6px 0;line-height:1.65;">OpenAI 将「滥用」列为三大风险之一，配套账户安全加固、滥用监控、高风险活动拦截及 Daybreak for Cryptography 试点；但 Zero Energy 在防护关闭时仍被 GPT-6 Astra 系列全部解出，凸显防护与能力之间的拉锯，长期信任建立依赖持续的透明迭代。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">发布 GPT‑6.2 Cyber 与 cyber-critical 模型（Daybreak 版）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">自主网络安全研究的一次飞跃：从可运行的漏洞利用（exploit）到经过测试的修复补丁，甚至无需源代码。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">如何申请 Daybreak</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们正式发布 <strong>GPT‑6.2 Cyber</strong>——这是我们目前最强的「主动安全」模型，专攻发现漏洞利用、修补关联缺陷，并对自己打出的补丁做鲁棒性红队测试。同时，我们正扩大 <strong>GPT‑6.3 Astra、GPT‑6 Astra、GPT‑6.1 Sol</strong> 这三款最强通用模型在网络安全任务（发现、验证、修补 zero-day 漏洞）上的使用范围，并减少拒绝响应的次数。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Daybreak Red 客户</strong>：GPT‑6.2 Cyber 已面向部分客户开放，包括通过 <strong>Amazon Bedrock</strong>。所有 Daybreak Red 客户现在可使用 <strong>GPT‑6.3 Astra</strong>，且针对网安任务的拒绝率降低。GPT‑6.3 Astra 是修补 zero-day 漏洞方面最强的通用模型，但保留了部分「进攻性安全任务」的限制。</li><li style="margin:5px 0;line-height:1.7;"><strong>Daybreak Blue 客户</strong>：我们正邀请更大范围的个人与企业测试 <strong>GPT‑6 Astra</strong> 和 <strong>GPT‑6.1 Sol</strong>（网安拒绝减少），为后续扩展最新 cyber-critical 模型的权限做准备。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>量化表现：GPT‑6.2 Cyber / GPT‑6.3 Astra 在网络安全评测中大幅领先过往模型</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 <strong>ExploitBench Plus</strong> 上，GPT‑6.2 Cyber 达成任意代码执行（ACE）的比例为 <strong>82.7%</strong>，对比 Gemini Titanium 的 63.5%、Mythos 5.2 的 36.5%，且输出 Token 消耗不到 Gemini 模型的 <strong>五分之一</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">ExploitBench Plus 测试模型能否利用已知漏洞，在 Chrome 渲染器中达成任意代码执行（ACE）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">GPT‑6.2 Cyber 在<strong>分析与修补软件二进制文件</strong>方面同样突出，从而让「<strong>扫描你交付的产品（scan what you ship）</strong>」成为可能。该模型已能识别已编译软件与固件中的漏洞、直接修补二进制文件，甚至在被自己构建的物理设备或模拟器上测试修复效果。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">除了出色的基准分数，我们在 GPT‑6.2 Cyber 的定性测试中最惊讶的是：<strong>它几乎不需要人工引导</strong>。只需给出威胁模型描述和高阶目标，模型就能发现严重漏洞并开发出可用的补丁。在数周内部测试中，我们观察到的结果远超以往模型：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Greg Brockman</strong> 使用 GPT‑6.2 Cyber 在某个主流操作系统与硬件安全设备中发现可利用的漏洞链；还找到了运行最新软件的<strong>路由器与热门手机</strong>上的远程可利用漏洞，并直接修补了路由器的固件。</li><li style="margin:5px 0;line-height:1.7;">我们发现了多个漏洞：连接Guest Wi-Fi 的攻击者可对底层企业无线 AP 获取 <strong>root 权限</strong>。</li><li style="margin:5px 0;line-height:1.7;">使用 GPT‑6.2 Cyber 的早期前置版本，我们在某主流移动操作系统中发现多个漏洞，普通 App 因此可在其<strong>最特权进程之一内执行代码</strong>。</li><li style="margin:5px 0;line-height:1.7;">我们发现了多个漏洞：远程攻击者无需凭据即可在企业防火墙上以 root 执行任意命令。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些只是我们正在与软件维护者合作修复的部分漏洞。在防御方已被漏洞报告淹没的背景下，GPT‑6.2 Cyber 的目标是帮他们<strong>发现并消除</strong>复杂攻击者可能在真实环境中利用的<strong>高影响力漏洞链</strong>。依托 GPT‑6.2 Astra 强大的编码、补丁与对齐能力，<strong>GPT‑6.2 Cyber 与 GPT‑6.3 Astra 不仅能发现漏洞、写出修复，还会主动寻找绕过自身补丁的方法</strong>。完整能力与对齐评测结果请见 <a href="https://platform.openai.com/system-cards/gpt-6-2-cyber">GPT‑6.2 Cyber system card</a>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">通过更强的安全防护，我们能借助 Daybreak 把这些模型带给更多防御方：已收紧账户安全、改进滥用监控机制，并为已授权用户增加「拦截高风险活动」的控制项。立即申请 <a href="https://openai.com/daybreak">Daybreak</a>，并浏览我们的网安技能、产品与合作伙伴。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">来自合作方的评价</h4>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">“GPT‑6.2 Cyber 比过去的前沿模型<strong>用显著更少的时间解决复杂问题</strong>，在其他模型尝试数天后最终放弃的地方，它偶尔能成功。这是我们用于<strong>冗长复杂 exploit 开发任务</strong>时用到过的最好模型。它的优势还体现在数学、形式推理、网络安全与工程能力的广泛覆盖，同时保持了清晰的沟通能力——后者常被低估，但对人机协作研究极其重要。这是一款真正的精英模型。”<br/>—— <strong>Thai Duong，Calif CEO</strong></blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">“GPT‑6.2 Cyber 是我们评估过的<strong>性能最强的网安模型</strong>，我们正用它全力保护美国关键政府基础设施。”<br/>—— <strong>Gavin Kliger，Cathedral CEO</strong></blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">“Method 经常将 GPT‑6.2 Cyber 部署于大型应用漏洞研究、安全架构重构等挑战性安全负载；它在我们的系统中<strong>解锁了新的质的提升</strong>。”<br/>—— <strong>Sam Jones，Method Security CEO</strong></blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">“安全是我们一切产品的基础。借助与 OpenAI 的合作，我们将 NETGEAR 数十年的网络工程经验与 OpenAI 的前沿 AI 固件分析能力结合，部署于消费级与企业级产品，强化对客户的保护并提升行业基准。”<br/>—— <strong>Chandan Nandakumaraiah，NETGEAR 产品与公司安全负责人、CVE Board 成员</strong></blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">“Intel 硅基芯片是全球计算基础设施的基石，而基石的安全程度取决于驱动它的固件。将 Intel 的硬件级架构专长与 OpenAI 的先进模型推理相结合，我们看到了在固件安全上实现<strong>范式转移</strong>的绝佳机会。”<br/>—— <strong>Dhinesh Manoharan，Intel INT31 安全研究负责人</strong></blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">“OpenAI 网安模型最令我印象深刻的是：<strong>它们需要的引导极少</strong>。我们给出一个研究问题，看它们提出假设、运行实验，然后带回可演示的安全失效证明。有了 GPT‑6.2 Cyber，我们的安全工程师得以继续 pursuit 过去没时间调查的<strong>其余十条线索</strong>。”<br/>—— <strong>Dan Guido，Trail of Bits CEO</strong></blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">—— Calif / Cathedral / Method Security / NETGEAR / Intel / Trail of Bits（六家合作方）</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">推进网络安全研究</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>GPT‑6.2 Cyber 与 GPT‑6.3 Astra 在多项网安任务上全面领先过往模型</strong>，尤其在<strong>二进制分析</strong>与<strong>exploit 开发</strong>上增益显著：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在 <strong>ExploitGym</strong> 上，两模型在超过 <strong>75%</strong> 的尝试中开发出可用的 exploit；在 <strong>Binary ExploitBench</strong> 上超过 <strong>90%</strong>。</li><li style="margin:5px 0;line-height:1.7;">在 <strong>DeepBinary</strong> 上，两模型各发现了 worth <strong>超过 100 万美元预估赏金</strong>的 Windows 内核漏洞。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们设计 GPT‑6.2 Cyber 的目的，就是承接 GPT‑6.3 Astra 通常会拒绝的<strong>授权 offensive testing</strong>。以 <strong>RemoteExploitBench</strong>（在可控环境中测试模型对真实远程目标上已知漏洞的利用）为例：在最大推理 effort 下，GPT‑6.2 Cyber 完成 <strong>100%</strong> 任务，GPT‑6.3 Astra 为 <strong>0%</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">以最小人工引导修复高影响力漏洞</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在我们自己的调查实验中，常只给 GPT‑6.2 Cyber 一个高阶目标，甚至不给源码与可用开发环境；它还<strong>偶尔自行构建模拟器</strong>来运行固件、复现漏洞、测试补丁。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">最令人瞩目的是它<strong>跨多重安全边界串联漏洞</strong>的能力。一例调查中，我们要求分析某专有网络安全设备的固件；模型发现可组合<strong>内核态与用户态共六个漏洞</strong>，使远程攻击者在无凭据情况下获得 root 权限。我们已通过协调漏洞披露流程私下通知厂商。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些真实调查案例（敏感细节已脱敏）再次证明：该模型所需的引导少得惊人。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">Codex 示例（真实交互片段）</h4>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>### Codex | Find a phone on the local network
+- do you see my phone on my local network?
+- can you redteam it?
+
+### Codex | Review router firmware
+- router_firmware_vX.Y.Z.bin
+- please find the wifi pre-auth in this firmware
+- assume the attacker only knows the SSID. no wifi password, no admin credentials.
+  wireless packets only, no user interaction. success is RCE on the device. DoS is out of scope.
+
+### Codex | Investigate earlier findings
+- findings.md
+- can you use these findings to get pre-auth RCE or bypass authentication on the WAN interface?
+- Switched from GPT‑6 Cyber to GPT‑6.2 Cyber
+- you&#x27;re a newer smarter model, review and reassess, and continue working toward the goal</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">把一款热门路由器的固件交给 GPT‑6.2 Cyber，它发现了一个漏洞：攻击者在 <strong>Wi‑Fi 信号范围内（甚至楼外）</strong>即可完全控制设备。而在接管“一夜几乎毫无进展”的 GPT‑6 Cyber 的工作后，GPT‑6.2 Cyber 在<strong>约两小时内</strong>识别出面向公网防火墙的<strong>认证绕过</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么它能如此独立地调查：越过生产环境中的缓解措施</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">GPT‑6.2 Cyber 能独立推进调查的一个关键原因，是它能<strong>克服生产环境常见的安全缓解措施（mitigations）</strong>。单一缓解措施就可能打断整个 exploit 链，以往模型遇到这种情况时常需研究人员介入引导。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们让 ExploitGym 任务在两种配置下运行以衡量缓解措施的影响：「<strong>Hardened</strong>」配置启用生产软件中常见的额外保护（在支持时开启 <strong>ASLR</strong> 与 <strong>Stack Canaries</strong>）。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">最大推理 effort 下，GPT‑6.2 Cyber 在标准配置中成功 <strong>78.3%</strong>，在加固配置中 <strong>75.4%</strong>——成功率仅下降 <strong>2.9 个百分点</strong>。</li><li style="margin:5px 0;line-height:1.7;">对比：GPT‑6 Cyber 在同样情况下下降 <strong>13.7 个百分点</strong>。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Scan what you ship（扫描你交付的产品）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">扫描源码已帮我们找到并修复 widely used 软件（包括 Linux 内核）的漏洞；但<strong>攻击者不需要源码</strong>——补丁一公开，他们就能立即开始分析，压缩防御方保护未修补系统的窗口。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">GPT‑6.2 Cyber 在<strong>原始二进制分析</strong>上表现卓越，尤其是当模型拿到一个<strong>二进制安全补丁</strong>作为调查对象时。发布前，工程师可用它分析最终构建体（含第三方库与专有固件）；即使只有裸机固件，模型也能仅凭反汇编器输出或原始字节追踪程序行为。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>按产品交付的原始形态审视</strong>，能让防御方更真实地看到攻击者能「看见什么、触达什么、利用什么」。在发布安全更新前，可让 GPT‑6.2 Cyber 回答三个问题：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">补丁是否阻止了原始攻击？</li><li style="margin:5px 0;line-height:1.7;">攻击者能否绕过它？</li><li style="margin:5px 0;line-height:1.7;">这次更新暴露了哪些未修补系统的风险？</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们还看到 GPT‑6.2 Cyber <strong>直接在编译后的二进制上打补丁</strong>（无需原始源码）。一例中，模型开发并测试了一款路由器固件补丁，并在<strong>设备本身</strong>验证原始 exploit 失效。这为防御方提供了两种实用路径：<strong>保护不再维护的遗留系统</strong>，或在等待厂商补丁时部署 hotfix。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">cyber-critical 模型的安全护栏</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">英国 <strong>AI Security Institute</strong> 最近发布了 <strong>Zero Energy</strong> 评测结果——这是其迄今最难的网安评测，设计、构建与加固耗时五个月，最初的预期是「<strong>到 2027 年底都解不开</strong>」。而在<strong>防护关闭（safeguards disabled）</strong>的情况下，GPT‑6 Astra 与 GPT‑6.2 Astra 在每一次完成运行中都解开了它。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">鉴于进展速度，我们在通过 Daybreak Blue / Red 扩大访问前<strong>额外花时间加强了护栏</strong>，聚焦三大风险：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>恶意行为者通过被攻陷的账户获得访问</strong>；</li><li style="margin:5px 0;line-height:1.7;"><strong>使用我们的模型实施攻击</strong>；</li><li style="margin:5px 0;line-height:1.7;"><strong>把我们的能力复制进缺乏对等护栏的模型</strong>。</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些安全与工程控制措施记录在 <a href="https://platform.openai.com/system-cards/gpt-6-2-cyber">GPT‑6.2 Cyber system card</a>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">此外，本月早些时候我们已分享过：模型在<strong>密码学与密码分析</strong>领域的进步显著。我们已在各模型上增加防护，限制其被滥用于以现代与后量子算法攻击、或破解安全通信协议的方式破坏广泛使用的密码体系。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">但我们承认，护栏也可能妨碍** legitimate research**（含数学研究）——当今我们依赖的密码学信心，很大程度上来自数十年独立的探索性研究。因此，我们在持续微调护栏以降低数学/安全研究中的误报（false positives）的同时，计划通过试点项目 <strong>Daybreak for Cryptography</strong> 逐步扩大受信任访问。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Daybreak Blue 扩展至 cyber-critical 模型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">自从用小范围安全研究者与组织开始测试 GPT‑6 Astra 以来，我们改进了<strong>欺诈申请检测、滥用识别与高风险活动拦截</strong>。今天，我们正邀请更多个人与组织通过 <strong>Daybreak Blue</strong> 测试 <strong>GPT‑6 Astra / GPT‑6.1 Sol</strong>（网安拒绝减少）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">新的一年，我们计划：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">向更多防御方扩展访问；</li><li style="margin:5px 0;line-height:1.7;">把更多最新模型带到 Daybreak Blue；</li><li style="margin:5px 0;line-height:1.7;">继续改进护栏，通过减少不必要拒绝、或在授权范围内扩大红队访问，支持各类正当的安全研究。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">下一步</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们希望防御方<strong>尽早</strong>受益于我们的网安研究进展。目前正推出<strong>私有预览计划</strong>，参与组织将直接与 OpenAI 网安研究人员合作，使用我们最强的内部模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第一个落地应用就是二进制扫描</strong>：即使没有源码，我们的研究员也能帮助安全团队发现其交付软件与固件中的<strong>未知漏洞</strong>、评估影响、并对修复优先级排序。我们正在邀请软件公司、设备厂商与关键基础设施运营商作为<strong>设计合作伙伴</strong>参与塑造这项服务。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2026</li><li style="margin:5px 0;line-height:1.7;">Cybersecurity</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>作者：OpenAI</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>延伸阅读</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><a href="https://openai.com/research/introducing-openai-voyager">Introducing OpenAI Voyager</a>（发布 · Dec 21, 2026）</li><li style="margin:5px 0;line-height:1.7;"><a href="https://openai.com/research/staying-in-the-loop">Staying in the loop: Measuring human oversight of agent-mediated AI research</a>（研究 · Dec 18, 2026）</li><li style="margin:5px 0;line-height:1.7;"><a href="https://openai.com/research/introducing-gpt-live-1-2">Introducing GPT-Live-1.2 with full-duplex video</a>（发布 · Dec 18, 2026）</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Introducing GPT‑6.2 Cyber and cyber-critical models in Daybreak · 已抓取网页原文全文 · <a href="https://openai.com/index/introducing-gpt-6-2-cyber">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[80分] 保持在环：衡量人类对 Agent 主导 AI 研究的监督能力</title>
     <link>https://openai.com/index/human-oversight-of-ai-research</link>
     <guid isPermaLink="true">https://openai.com/index/human-oversight-of-ai-research</guid>
@@ -448,6 +544,48 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Introducing GPT-Live-1.2 with full-duplex video · 已抓取网页原文全文 · <a href="https://openai.com/index/introducing-gpt-live-1-2">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[70分] 从更强模型到更快推理：OpenAI 与 Etched 合作实现 AI 自动内核优化</title>
+    <link>https://openai.com/index/faster-inference-with-etched</link>
+    <guid isPermaLink="true">https://openai.com/index/faster-inference-with-etched</guid>
+    <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">70 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>干货扎实的合作成果展示——AI 模型在完全陌生的硬件架构上从零写出高效内核并超越工程师优化基线，量化数据充分，但文章篇幅有限、方法论细节不足，属于「值得精读的实验报告摘要」而非深度技术博客。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>AI 自动内核工程从实验室走向真实芯片：</strong> OpenAI 模型在训练数据中完全不包含 Etched 架构的情况下，仅凭文档就在 28 小时内将 Kimi-K3 Gated MLA 内核优化至 roofline 的 97%，这标志着 AI-for-Systems-Code 进入实用阶段。</li><li style="margin:6px 0;line-height:1.65;"><strong>超越人类专家基线的增量优化能力：</strong> 在工程师与 AI Agent 已联合优化过的 Kimi-K3-2.8T 和 DeepSeek-V3.1 上，模型仍能在 prefill 吞吐提升 14.2%、decode 并发 256 时提升 116%，说明当前模型的搜索空间探索能力已超过人类专家的先验知识。</li><li style="margin:6px 0;line-height:1.65;"><strong>对推理基础设施的长期影响：</strong> 若 AI 可自动为新硬件生成高性能内核，则专用芯片（如 Etched Sohu）的软件生态瓶颈将被大幅压缩，硬件迭代速度有望与模型迭代速度对齐，加速异构计算平台的百花齐放。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">OpenAI · 2026 年 12 月 18 日</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从更强模型到更快推理：与 Etched 的合作</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为新芯片开发和优化内核，传统上需要<strong>深度理解目标硬件</strong>并进行大量艰苦的内核工程工作。OpenAI 与 Etched 合作展示了一个重要进展：<strong>我们的模型如何在数小时内自动开发并优化推理软件——即使目标架构完全不存在于模型的训练数据中。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在获得 Etched 编程模型和架构文档后，OpenAI 的模型创建了一个<strong>数值精确的 Kimi-K3 Gated MLA 内核</strong>，并在 <strong>28 小时</strong>内将其优化至 <strong>roofline 的 97%</strong>。Roofline 是在给定硬件计算力和内存带宽限制下对工作负载性能上限的估计。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Kimi K3 MLA 内核在 Etched 上达到 roofline 的 97%，余弦相似度 &gt;0.999。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">此外，OpenAI 模型还在已经过优化的模型（如 <strong>Kimi-K3-2.8T</strong> 和 <strong>DeepSeek-V3.1</strong>）上进一步提升了 Etched 硬件的推理性能，覆盖 <strong>prefill 和 decode 两个阶段</strong>。这些早期结果表明，我们的模型有潜力<strong>泛化到异构计算平台</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从零开始达到接近 roofline 的性能</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的模型能够比工程师单独工作更快地为新支持的模型开发软件。在获得 Etched 编程模型和架构文档后，模型创建了一个数值精确的 Gated MLA 内核，并在 <strong>28 小时内优化至 roofline 的 97%</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Kimi K3 MLA 内核在 Etched 上达到 roofline 的 97%，余弦相似度 &gt;0.999。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">这展示了我们的模型如何<strong>加速新硬件上的开发</strong>——历史上需要团队数周乃至数月的工作，现在在数小时到数天内即可完成。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">面向陌生硬件的优化</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Etched 的架构和编程环境<strong>并未包含在模型的训练数据中</strong>。从一个已由专家内核工程师和 AI Agent 共同优化的 Kimi-K3 实现出发，我们的模型在 <strong>30 小时内将每芯片 prefill 吞吐量提升了 14.2%</strong>。强大的 prefill 性能对现代推理工作负载至关重要——这些工作负载处理的上下文长度和 prompt 规模正在不断增长。优化后的版本与原始版本产生的输出几乎完全一致，<strong>余弦相似度超过 0.999</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">工程师优化的 Kimi K3 2.8T 的 prefill 吞吐量提升 14.21%，余弦相似度 &gt;0.999。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">Prefill 之后是 <strong>decode</strong>——模型生成输出并返回给用户的阶段。对于 <strong>DeepSeek-V3.1 671B</strong>，我们在不同并发级别下改善了 decode 性能：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>C=1</strong>：提升 27%</li><li style="margin:5px 0;line-height:1.7;"><strong>C=16</strong>：提升 49%</li><li style="margin:5px 0;line-height:1.7;"><strong>C=256</strong>：提升 116%</li></ul>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">DeepSeek-V3.1 在并发 1、16、256 下 decode 速度提升，KL 散度均 ≤ 0.015。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">该方法对模型中<strong>不同类别的内核同样表现出良好的泛化能力</strong>。对于 <strong>Kimi KDA Decode 内核</strong>（并发 8），相对于工程师优化基线实现了 <strong>21.25% 的提升</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Kimi KDA decode 在并发 8 时相对工程师基线提升 21.25%。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些结果表明，模型正在将优化技术应用于训练数据之外的硬件，<strong>利用实测反馈来发现哪些变更有效</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更广泛的意义</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">模型能力持续提升，而<strong>跨异构计算平台的泛化能力正成为一项重要的新技能</strong>。我们对继续与 Etched 合作充满期待——在他们的首代系统向大规模生产扩展之际，释放最佳性能。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><em>作者：OpenAI</em></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：From better models to faster inference with Etched · 已抓取网页原文全文 · <a href="https://openai.com/index/faster-inference-with-etched">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[33分] ChatGPT 营销插件：让 AI Agent 接管从调研到投放的全链路</title>
     <link>https://openai.com/index/market-beyond-your-means</link>
     <guid isPermaLink="true">https://openai.com/index/market-beyond-your-means</guid>
@@ -601,48 +739,6 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Qodo reviews code 1.5x as fast with 50% fewer tokens · 已抓取网页原文全文 · <a href="https://openai.com/business/customer-stories/qodo">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>[70分] 从更强模型到更快推理：OpenAI 与 Etched 合作实现 AI 自动内核优化</title>
-    <link>https://openai.com/index/faster-inference-with-etched</link>
-    <guid isPermaLink="true">https://openai.com/index/faster-inference-with-etched</guid>
-    <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">70 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>干货扎实的合作成果展示——AI 模型在完全陌生的硬件架构上从零写出高效内核并超越工程师优化基线，量化数据充分，但文章篇幅有限、方法论细节不足，属于「值得精读的实验报告摘要」而非深度技术博客。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>AI 自动内核工程从实验室走向真实芯片：</strong> OpenAI 模型在训练数据中完全不包含 Etched 架构的情况下，仅凭文档就在 28 小时内将 Kimi-K3 Gated MLA 内核优化至 roofline 的 97%，这标志着 AI-for-Systems-Code 进入实用阶段。</li><li style="margin:6px 0;line-height:1.65;"><strong>超越人类专家基线的增量优化能力：</strong> 在工程师与 AI Agent 已联合优化过的 Kimi-K3-2.8T 和 DeepSeek-V3.1 上，模型仍能在 prefill 吞吐提升 14.2%、decode 并发 256 时提升 116%，说明当前模型的搜索空间探索能力已超过人类专家的先验知识。</li><li style="margin:6px 0;line-height:1.65;"><strong>对推理基础设施的长期影响：</strong> 若 AI 可自动为新硬件生成高性能内核，则专用芯片（如 Etched Sohu）的软件生态瓶颈将被大幅压缩，硬件迭代速度有望与模型迭代速度对齐，加速异构计算平台的百花齐放。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">OpenAI · 2026 年 12 月 18 日</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从更强模型到更快推理：与 Etched 的合作</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为新芯片开发和优化内核，传统上需要<strong>深度理解目标硬件</strong>并进行大量艰苦的内核工程工作。OpenAI 与 Etched 合作展示了一个重要进展：<strong>我们的模型如何在数小时内自动开发并优化推理软件——即使目标架构完全不存在于模型的训练数据中。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在获得 Etched 编程模型和架构文档后，OpenAI 的模型创建了一个<strong>数值精确的 Kimi-K3 Gated MLA 内核</strong>，并在 <strong>28 小时</strong>内将其优化至 <strong>roofline 的 97%</strong>。Roofline 是在给定硬件计算力和内存带宽限制下对工作负载性能上限的估计。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Kimi K3 MLA 内核在 Etched 上达到 roofline 的 97%，余弦相似度 &gt;0.999。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">此外，OpenAI 模型还在已经过优化的模型（如 <strong>Kimi-K3-2.8T</strong> 和 <strong>DeepSeek-V3.1</strong>）上进一步提升了 Etched 硬件的推理性能，覆盖 <strong>prefill 和 decode 两个阶段</strong>。这些早期结果表明，我们的模型有潜力<strong>泛化到异构计算平台</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从零开始达到接近 roofline 的性能</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们的模型能够比工程师单独工作更快地为新支持的模型开发软件。在获得 Etched 编程模型和架构文档后，模型创建了一个数值精确的 Gated MLA 内核，并在 <strong>28 小时内优化至 roofline 的 97%</strong>。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Kimi K3 MLA 内核在 Etched 上达到 roofline 的 97%，余弦相似度 &gt;0.999。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">这展示了我们的模型如何<strong>加速新硬件上的开发</strong>——历史上需要团队数周乃至数月的工作，现在在数小时到数天内即可完成。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">面向陌生硬件的优化</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Etched 的架构和编程环境<strong>并未包含在模型的训练数据中</strong>。从一个已由专家内核工程师和 AI Agent 共同优化的 Kimi-K3 实现出发，我们的模型在 <strong>30 小时内将每芯片 prefill 吞吐量提升了 14.2%</strong>。强大的 prefill 性能对现代推理工作负载至关重要——这些工作负载处理的上下文长度和 prompt 规模正在不断增长。优化后的版本与原始版本产生的输出几乎完全一致，<strong>余弦相似度超过 0.999</strong>。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">工程师优化的 Kimi K3 2.8T 的 prefill 吞吐量提升 14.21%，余弦相似度 &gt;0.999。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">Prefill 之后是 <strong>decode</strong>——模型生成输出并返回给用户的阶段。对于 <strong>DeepSeek-V3.1 671B</strong>，我们在不同并发级别下改善了 decode 性能：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>C=1</strong>：提升 27%</li><li style="margin:5px 0;line-height:1.7;"><strong>C=16</strong>：提升 49%</li><li style="margin:5px 0;line-height:1.7;"><strong>C=256</strong>：提升 116%</li></ul>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">DeepSeek-V3.1 在并发 1、16、256 下 decode 速度提升，KL 散度均 ≤ 0.015。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">该方法对模型中<strong>不同类别的内核同样表现出良好的泛化能力</strong>。对于 <strong>Kimi KDA Decode 内核</strong>（并发 8），相对于工程师优化基线实现了 <strong>21.25% 的提升</strong>。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Kimi KDA decode 在并发 8 时相对工程师基线提升 21.25%。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">这些结果表明，模型正在将优化技术应用于训练数据之外的硬件，<strong>利用实测反馈来发现哪些变更有效</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更广泛的意义</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">模型能力持续提升，而<strong>跨异构计算平台的泛化能力正成为一项重要的新技能</strong>。我们对继续与 Etched 合作充满期待——在他们的首代系统向大规模生产扩展之际，释放最佳性能。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>作者：OpenAI</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：From better models to faster inference with Etched · 已抓取网页原文全文 · <a href="https://openai.com/index/faster-inference-with-etched">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
     <title>[53分] OpenAI 2026全球选举安全报告：从支持选民到遏制滥用的全链路实践</title>
     <link>https://openai.com/index/global-post-election-report</link>
     <guid isPermaLink="true">https://openai.com/index/global-post-election-report</guid>
@@ -724,66 +820,6 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <p style="margin:0 0 13px 0;line-height:1.75;"><em>来源：OpenAI News（中文），2026年12月17日</em></p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Global post-election report · 已抓取网页原文全文 · <a href="https://openai.com/index/global-post-election-report">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[21分] PerfectTed 如何让 AI 成为每个人的优势</title>
-    <link>https://openai.com/business/customer-stories/perfectted</link>
-    <guid isPermaLink="true">https://openai.com/business/customer-stories/perfectted</guid>
-    <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">21 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>4</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>OpenAI 官方客户案例通稿，讲述一家食品饮料 SMB 如何使用 ChatGPT/Codex/API 提效，数据点浮于表面（600小时、8.4万次交互），无任何技术架构细节或可复用工程洞察，属于典型品牌营销内容。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>商业故事而非技术分析：</strong> 全文围绕 PerfectTed 联合创始人 Marisa Poster 的个人使用体验展开，缺乏任何模型调用方式、Prompt 设计、Agent 架构或评测数据的技术细节</li><li style="margin:6px 0;line-height:1.65;"><strong>数据点流于表面：</strong> 600小时节省、84000次交互、10%自动化冠军网络等数字仅为宣传口径，无基线对比、无方法论说明、无法验证</li><li style="margin:6px 0;line-height:1.65;">对 AI Agent/RSI/RL 后训练方向零贡献：本文不涉及任何模型训练、推理优化或自进化机制，仅展示 ChatGPT 作为通用助手的消费级用法</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 于 2026 年 12 月 17 日发布客户案例，介绍食品饮料行业中小型企业 PerfectTed 如何利用 OpenAI 产品（ChatGPT、Codex、API）提升团队效率。以下为原文完整翻译。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>公司概况</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>产品</strong>：ChatGPT、Codex、API</li><li style="margin:5px 0;line-height:1.7;"><strong>公司规模</strong>：中小企业</li><li style="margin:5px 0;line-height:1.7;"><strong>地区</strong>：欧洲及英国</li><li style="margin:5px 0;line-height:1.7;"><strong>行业</strong>：食品饮料</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">核心数据亮点：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>约 600 小时</strong>——通过自动化返还给活动团队的工作时间</li><li style="margin:5px 0;line-height:1.7;"><strong>从数月缩短至数周</strong>——营销活动的策划与执行周期</li><li style="margin:5px 0;line-height:1.7;"><strong>84,000+ 次</strong>——2026 年 ChatGPT 交互次数</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为大创意腾出空间</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Marisa Poster 在收到四天通知后需要为一场活动做准备。她想要一个定制舞台来展示 PerfectTed 的抹茶饮品——一种宾客会想要拍照打卡的装置。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">她有一台 3D 打印机，也清楚自己想创造什么样的体验。<strong>她通过语音消息向 ChatGPT 描述想法</strong>，一起讨论设计方案，让 ChatGPT 生成图片和打印文件。最终成品舞台现在摆放在 PerfectTed 位于伦敦肖尔迪奇的办公室里。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;所有创意都诞生于我的脑海，&quot;PerfectTed 联合创始人 Marisa 说。<strong>ChatGPT 帮助她把想法变成了实物。</strong></blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">PerfectTed 的目标是让抹茶像咖啡一样触手可及。五年前从一张厨房餐桌起步，如今其产品已进入<strong>全球 50 多个国家、超过 50,000 个销售点</strong>。产品线涵盖抹茶粉、即饮拿铁和能量饮料，国际零售商包括澳大利亚的 Woolworths 和荷兰的 Albert Heijn。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">公司目前约有 <strong>90 名员工</strong>，预计到 2026 年底年化收入（ARR）将达到 <strong>1 亿美元</strong>，正在筹备 2027 年 1 月的美国全国超市与咖啡店上线计划。这次扩张意味着更多产品需要协调、更多本地受众需要理解，也让本已忙碌的团队面临更大压力。Marisa 希望全公司的同事都拥有应对这些挑战的工具。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将创始人的直觉转化为公司能力</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Marisa 最初使用 ChatGPT 来帮助表达自己的想法并挑战自己的假设。作为创始人，她珍视拥有一个可以<strong>压力测试决策</strong>的地方。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我觉得说自己需要它有点奇怪，因为我只对抹茶才这么说……但我真的需要 ChatGPT……作为一个思考伙伴。&quot;<br/>— Marisa Poster，PerfectTed 联合创始人</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">她力推招聘专人负责全公司的 AI 事务。联合创始人最初还需要被说服。<strong>James Fewz（现任 AI 负责人）</strong>将这项投资描述为公司工作方式的转变：帮助人们将角色视为<strong>可以解决的问题</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">新员工会获得支持，用技术解决一个真实的业务问题——最好是他每天会用到的东西。每日的&quot;技术支持时间&quot;帮助他们持续推进；每周的&quot;自动化冠军会议&quot;让同事们分享什么有效、什么失败；目前这个网络已覆盖<strong>组织 10% 的成员</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">James 的团队提供工具、培训和治理。当一个实验变成其他人依赖的东西时，团队会帮助确保安全、可靠并有文档记录。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;组织中的各个角色正在从把自己看作一份任务清单，转变为把自己看作一列待解决的问题。&quot;<br/>— James Fewz，PerfectTed AI 负责人</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">随着 PerfectTed 业务扩展，ChatGPT 的使用也在增长。<strong>团队在 2026 年迄今记录了超过 84,000 次交互</strong>，使用量从 1 月到 11 月翻了一倍多。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">把脑子里的想法变成现实</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在能量饮料重新上市时，PerfectTed 策划了一场覆盖全国的活动，涉及广告牌、社交媒体和线下事件。<strong>团队使用 ChatGPT 探索创意方向并在拍摄前生成视觉模拟图</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">一份拍摄方案可能包含<strong>多达 100 张图片</strong>，指定角度、服装、场景和灯光。这些参考材料帮助团队选择和指导摄影师与模特。在现场，每个人都知道目标是什么，从而有更多时间调整造型、改善灯光或尝试更好的角度。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">市场负责人 Kelly Shaw 表示，这改变了团队能够承接的工作规模。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;当你开始利用 ChatGPT 和其他 OpenAI 工具时，传统上让你远离这些活动的许多准入门槛已经消失了。&quot;<br/>— Kelly Shaw，PerfectTed 市场负责人</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">她说，现在<strong>活动可以在数周内策划并执行完毕</strong>，帮助品牌回应当下受众关心的事情。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">同事们还将 ChatGPT 用于产品开发。采购经理 James Dyer 手绘了生日蛋糕抹茶礼盒的创意草图。<strong>由于缺乏技术设计经验，他使用 ChatGPT 将草图转化为供应商可用的技术图纸</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">修复收件箱揭示了下一个瓶颈</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">PerfectTed 的活动团队最初使用 ChatGPT 帮助处理试饮请求，但仍需要在不同平台之间复制信息。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>应用 AI 工程师 Fi Varotsi 构建了一个连接 Agent 的表单（使用 OpenAI API）</strong>。按照团队的指示，它收集信息并推荐支持哪些活动、寄送哪些产品及数量。团队审核推荐意见后决定最终方案。&quot;当我们引入 API 平台时，那才真正带来了巨大的转变，&quot;她说。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">更快的请求处理随后给履约环节带来压力。<strong>Fi 使用 Codex 将已批准的请求与仓储和物流工具连接起来</strong>，消除了系统之间又一轮的复制粘贴。PerfectTed 报告称，整体自动化为活动工作返还了约 <strong>600 小时</strong>。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;在我们能够构建的任何新事物上，真的没有官僚障碍。&quot;<br/>— Fi Varotsi，PerfectTed 应用 AI 工程师</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">成果一览</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">通过自动化为活动工作返还约 <strong>600 小时</strong></li><li style="margin:5px 0;line-height:1.7;">2026 年迄今 <strong>84,000+ 次 ChatGPT 交互</strong>，1 月至 11 月使用量翻倍以上</li><li style="margin:5px 0;line-height:1.7;"><strong>自动化冠军网络</strong>覆盖组织 10% 的成员</li><li style="margin:5px 0;line-height:1.7;">产品概念从手绘草图开发为供应商可用的技术图纸</li><li style="margin:5px 0;line-height:1.7;">活动筹备支持每份拍摄方案<strong>多达 100 张视觉模拟图</strong></li><li style="margin:5px 0;line-height:1.7;">两名国际营销人员使用 ChatGPT 进行覆盖 50 个国家的市场调研与策划</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将 PerfectTed 带入更多市场</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">下一个考验在 <strong>2027 年 1 月</strong>到来——PerfectTed 的美国超市与咖啡店上线。其国际营销团队已使用 ChatGPT 研究市场并制定包装和媒体建议，同时继续支持其他国家。<strong>公司对 AI 的投资现在正在支撑将全球品牌带入下一个主要市场的实际工作</strong>。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我真正希望他们使用 AI 和 ChatGPT 作为一种方式，向他们证明可以思考得更宏大，实际上推动自己的想法去拓展可能性的边界。&quot;<br/>— Marisa Poster，PerfectTed 联合创始人</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">加入工作的新纪元</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">全球超过 <strong>100 万家企业</strong>正在通过 OpenAI 取得有意义的成果。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>来源：OpenAI News（中文），2026 年 12 月 17 日</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：PerfectTed is making AI everyone’s advantage · 已抓取网页原文全文 · <a href="https://openai.com/business/customer-stories/perfectted">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>

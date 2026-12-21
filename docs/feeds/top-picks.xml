@@ -459,6 +459,200 @@ note = {www.liquid.ai/blog/lfm3-dflash2},
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Characterizing Constructive Causal Abstraction via Intervention Composition · <a href="https://arxiv.org/abs/2612.29649">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[92分 · OpenAI] OpenAI 发布 GPT-6.2 Cyber：从 Working Exploit 到自测修复，自主网安研究的新范式</title>
+    <link>https://openai.com/index/introducing-gpt-6-2-cyber</link>
+    <guid isPermaLink="true">https://openai.com/index/introducing-gpt-6-2-cyber</guid>
+    <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">92 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>20</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>19</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一篇罕见的「硬成果」产品公告而非营销通稿：权威榜单量化碾压、真实零日调查案例、免源码二进制备注修复、针对恶意行为的防护闭环齐全，信息密度极高，AI 安全研究必读。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;">GPT-6.2 Cyber 在 ExploitBench Plus 以 82.7% ACE 显著领先 Gemini Titanium（63.5%）与 Mythos 5.2（36.5%），且输出 Token 消耗不到 Gemini 的五分之一——这是当前开源/闭源阵营中最强的主动安全基准成绩。</li><li style="margin:6px 0;line-height:1.65;"><strong>模型可「直接修补编译后的二进制文件」：</strong> 无需源码、甚至自建模拟器复现漏洞并验证修复，使「扫描你交付的产品」成为可落地流程，可直接保护不再维护的遗留系统与等待厂商补丁的窗口期。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程边界清晰：</strong> GPT-6.2 Cyber 专门承接 GPT-6.3 Astra 会拒绝的授权红队任务，RemoteExploitBench 上前者完成率 100% 对 0%；在 ASLR/Stack Canaries 加固配置下成功率仅从 78.3% 降至 75.4%（旧模型跌幅 13.7pp），说明其 exploit 链已具备生产环境韧性。</li><li style="margin:6px 0;line-height:1.65;">OpenAI 将「滥用」列为三大风险之一，配套账户安全加固、滥用监控、高风险活动拦截及 Daybreak for Cryptography 试点；但 Zero Energy 在防护关闭时仍被 GPT-6 Astra 系列全部解出，凸显防护与能力之间的拉锯，长期信任建立依赖持续的透明迭代。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">发布 GPT‑6.2 Cyber 与 cyber-critical 模型（Daybreak 版）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">自主网络安全研究的一次飞跃：从可运行的漏洞利用（exploit）到经过测试的修复补丁，甚至无需源代码。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">如何申请 Daybreak</h4>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们正式发布 <strong>GPT‑6.2 Cyber</strong>——这是我们目前最强的「主动安全」模型，专攻发现漏洞利用、修补关联缺陷，并对自己打出的补丁做鲁棒性红队测试。同时，我们正扩大 <strong>GPT‑6.3 Astra、GPT‑6 Astra、GPT‑6.1 Sol</strong> 这三款最强通用模型在网络安全任务（发现、验证、修补 zero-day 漏洞）上的使用范围，并减少拒绝响应的次数。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Daybreak Red 客户</strong>：GPT‑6.2 Cyber 已面向部分客户开放，包括通过 <strong>Amazon Bedrock</strong>。所有 Daybreak Red 客户现在可使用 <strong>GPT‑6.3 Astra</strong>，且针对网安任务的拒绝率降低。GPT‑6.3 Astra 是修补 zero-day 漏洞方面最强的通用模型，但保留了部分「进攻性安全任务」的限制。</li><li style="margin:5px 0;line-height:1.7;"><strong>Daybreak Blue 客户</strong>：我们正邀请更大范围的个人与企业测试 <strong>GPT‑6 Astra</strong> 和 <strong>GPT‑6.1 Sol</strong>（网安拒绝减少），为后续扩展最新 cyber-critical 模型的权限做准备。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>量化表现：GPT‑6.2 Cyber / GPT‑6.3 Astra 在网络安全评测中大幅领先过往模型</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 <strong>ExploitBench Plus</strong> 上，GPT‑6.2 Cyber 达成任意代码执行（ACE）的比例为 <strong>82.7%</strong>，对比 Gemini Titanium 的 63.5%、Mythos 5.2 的 36.5%，且输出 Token 消耗不到 Gemini 模型的 <strong>五分之一</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">ExploitBench Plus 测试模型能否利用已知漏洞，在 Chrome 渲染器中达成任意代码执行（ACE）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">GPT‑6.2 Cyber 在<strong>分析与修补软件二进制文件</strong>方面同样突出，从而让「<strong>扫描你交付的产品（scan what you ship）</strong>」成为可能。该模型已能识别已编译软件与固件中的漏洞、直接修补二进制文件，甚至在被自己构建的物理设备或模拟器上测试修复效果。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">除了出色的基准分数，我们在 GPT‑6.2 Cyber 的定性测试中最惊讶的是：<strong>它几乎不需要人工引导</strong>。只需给出威胁模型描述和高阶目标，模型就能发现严重漏洞并开发出可用的补丁。在数周内部测试中，我们观察到的结果远超以往模型：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Greg Brockman</strong> 使用 GPT‑6.2 Cyber 在某个主流操作系统与硬件安全设备中发现可利用的漏洞链；还找到了运行最新软件的<strong>路由器与热门手机</strong>上的远程可利用漏洞，并直接修补了路由器的固件。</li><li style="margin:5px 0;line-height:1.7;">我们发现了多个漏洞：连接Guest Wi-Fi 的攻击者可对底层企业无线 AP 获取 <strong>root 权限</strong>。</li><li style="margin:5px 0;line-height:1.7;">使用 GPT‑6.2 Cyber 的早期前置版本，我们在某主流移动操作系统中发现多个漏洞，普通 App 因此可在其<strong>最特权进程之一内执行代码</strong>。</li><li style="margin:5px 0;line-height:1.7;">我们发现了多个漏洞：远程攻击者无需凭据即可在企业防火墙上以 root 执行任意命令。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些只是我们正在与软件维护者合作修复的部分漏洞。在防御方已被漏洞报告淹没的背景下，GPT‑6.2 Cyber 的目标是帮他们<strong>发现并消除</strong>复杂攻击者可能在真实环境中利用的<strong>高影响力漏洞链</strong>。依托 GPT‑6.2 Astra 强大的编码、补丁与对齐能力，<strong>GPT‑6.2 Cyber 与 GPT‑6.3 Astra 不仅能发现漏洞、写出修复，还会主动寻找绕过自身补丁的方法</strong>。完整能力与对齐评测结果请见 <a href="https://platform.openai.com/system-cards/gpt-6-2-cyber">GPT‑6.2 Cyber system card</a>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">通过更强的安全防护，我们能借助 Daybreak 把这些模型带给更多防御方：已收紧账户安全、改进滥用监控机制，并为已授权用户增加「拦截高风险活动」的控制项。立即申请 <a href="https://openai.com/daybreak">Daybreak</a>，并浏览我们的网安技能、产品与合作伙伴。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">来自合作方的评价</h4>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">“GPT‑6.2 Cyber 比过去的前沿模型<strong>用显著更少的时间解决复杂问题</strong>，在其他模型尝试数天后最终放弃的地方，它偶尔能成功。这是我们用于<strong>冗长复杂 exploit 开发任务</strong>时用到过的最好模型。它的优势还体现在数学、形式推理、网络安全与工程能力的广泛覆盖，同时保持了清晰的沟通能力——后者常被低估，但对人机协作研究极其重要。这是一款真正的精英模型。”<br/>—— <strong>Thai Duong，Calif CEO</strong></blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">“GPT‑6.2 Cyber 是我们评估过的<strong>性能最强的网安模型</strong>，我们正用它全力保护美国关键政府基础设施。”<br/>—— <strong>Gavin Kliger，Cathedral CEO</strong></blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">“Method 经常将 GPT‑6.2 Cyber 部署于大型应用漏洞研究、安全架构重构等挑战性安全负载；它在我们的系统中<strong>解锁了新的质的提升</strong>。”<br/>—— <strong>Sam Jones，Method Security CEO</strong></blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">“安全是我们一切产品的基础。借助与 OpenAI 的合作，我们将 NETGEAR 数十年的网络工程经验与 OpenAI 的前沿 AI 固件分析能力结合，部署于消费级与企业级产品，强化对客户的保护并提升行业基准。”<br/>—— <strong>Chandan Nandakumaraiah，NETGEAR 产品与公司安全负责人、CVE Board 成员</strong></blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">“Intel 硅基芯片是全球计算基础设施的基石，而基石的安全程度取决于驱动它的固件。将 Intel 的硬件级架构专长与 OpenAI 的先进模型推理相结合，我们看到了在固件安全上实现<strong>范式转移</strong>的绝佳机会。”<br/>—— <strong>Dhinesh Manoharan，Intel INT31 安全研究负责人</strong></blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">“OpenAI 网安模型最令我印象深刻的是：<strong>它们需要的引导极少</strong>。我们给出一个研究问题，看它们提出假设、运行实验，然后带回可演示的安全失效证明。有了 GPT‑6.2 Cyber，我们的安全工程师得以继续 pursuit 过去没时间调查的<strong>其余十条线索</strong>。”<br/>—— <strong>Dan Guido，Trail of Bits CEO</strong></blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">—— Calif / Cathedral / Method Security / NETGEAR / Intel / Trail of Bits（六家合作方）</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">推进网络安全研究</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>GPT‑6.2 Cyber 与 GPT‑6.3 Astra 在多项网安任务上全面领先过往模型</strong>，尤其在<strong>二进制分析</strong>与<strong>exploit 开发</strong>上增益显著：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在 <strong>ExploitGym</strong> 上，两模型在超过 <strong>75%</strong> 的尝试中开发出可用的 exploit；在 <strong>Binary ExploitBench</strong> 上超过 <strong>90%</strong>。</li><li style="margin:5px 0;line-height:1.7;">在 <strong>DeepBinary</strong> 上，两模型各发现了 worth <strong>超过 100 万美元预估赏金</strong>的 Windows 内核漏洞。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们设计 GPT‑6.2 Cyber 的目的，就是承接 GPT‑6.3 Astra 通常会拒绝的<strong>授权 offensive testing</strong>。以 <strong>RemoteExploitBench</strong>（在可控环境中测试模型对真实远程目标上已知漏洞的利用）为例：在最大推理 effort 下，GPT‑6.2 Cyber 完成 <strong>100%</strong> 任务，GPT‑6.3 Astra 为 <strong>0%</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">以最小人工引导修复高影响力漏洞</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在我们自己的调查实验中，常只给 GPT‑6.2 Cyber 一个高阶目标，甚至不给源码与可用开发环境；它还<strong>偶尔自行构建模拟器</strong>来运行固件、复现漏洞、测试补丁。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">最令人瞩目的是它<strong>跨多重安全边界串联漏洞</strong>的能力。一例调查中，我们要求分析某专有网络安全设备的固件；模型发现可组合<strong>内核态与用户态共六个漏洞</strong>，使远程攻击者在无凭据情况下获得 root 权限。我们已通过协调漏洞披露流程私下通知厂商。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些真实调查案例（敏感细节已脱敏）再次证明：该模型所需的引导少得惊人。</p>
+<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">Codex 示例（真实交互片段）</h4>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>### Codex | Find a phone on the local network
+- do you see my phone on my local network?
+- can you redteam it?
+
+### Codex | Review router firmware
+- router_firmware_vX.Y.Z.bin
+- please find the wifi pre-auth in this firmware
+- assume the attacker only knows the SSID. no wifi password, no admin credentials.
+  wireless packets only, no user interaction. success is RCE on the device. DoS is out of scope.
+
+### Codex | Investigate earlier findings
+- findings.md
+- can you use these findings to get pre-auth RCE or bypass authentication on the WAN interface?
+- Switched from GPT‑6 Cyber to GPT‑6.2 Cyber
+- you&#x27;re a newer smarter model, review and reassess, and continue working toward the goal</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">把一款热门路由器的固件交给 GPT‑6.2 Cyber，它发现了一个漏洞：攻击者在 <strong>Wi‑Fi 信号范围内（甚至楼外）</strong>即可完全控制设备。而在接管“一夜几乎毫无进展”的 GPT‑6 Cyber 的工作后，GPT‑6.2 Cyber 在<strong>约两小时内</strong>识别出面向公网防火墙的<strong>认证绕过</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么它能如此独立地调查：越过生产环境中的缓解措施</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">GPT‑6.2 Cyber 能独立推进调查的一个关键原因，是它能<strong>克服生产环境常见的安全缓解措施（mitigations）</strong>。单一缓解措施就可能打断整个 exploit 链，以往模型遇到这种情况时常需研究人员介入引导。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们让 ExploitGym 任务在两种配置下运行以衡量缓解措施的影响：「<strong>Hardened</strong>」配置启用生产软件中常见的额外保护（在支持时开启 <strong>ASLR</strong> 与 <strong>Stack Canaries</strong>）。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">最大推理 effort 下，GPT‑6.2 Cyber 在标准配置中成功 <strong>78.3%</strong>，在加固配置中 <strong>75.4%</strong>——成功率仅下降 <strong>2.9 个百分点</strong>。</li><li style="margin:5px 0;line-height:1.7;">对比：GPT‑6 Cyber 在同样情况下下降 <strong>13.7 个百分点</strong>。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Scan what you ship（扫描你交付的产品）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">扫描源码已帮我们找到并修复 widely used 软件（包括 Linux 内核）的漏洞；但<strong>攻击者不需要源码</strong>——补丁一公开，他们就能立即开始分析，压缩防御方保护未修补系统的窗口。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">GPT‑6.2 Cyber 在<strong>原始二进制分析</strong>上表现卓越，尤其是当模型拿到一个<strong>二进制安全补丁</strong>作为调查对象时。发布前，工程师可用它分析最终构建体（含第三方库与专有固件）；即使只有裸机固件，模型也能仅凭反汇编器输出或原始字节追踪程序行为。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>按产品交付的原始形态审视</strong>，能让防御方更真实地看到攻击者能「看见什么、触达什么、利用什么」。在发布安全更新前，可让 GPT‑6.2 Cyber 回答三个问题：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">补丁是否阻止了原始攻击？</li><li style="margin:5px 0;line-height:1.7;">攻击者能否绕过它？</li><li style="margin:5px 0;line-height:1.7;">这次更新暴露了哪些未修补系统的风险？</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们还看到 GPT‑6.2 Cyber <strong>直接在编译后的二进制上打补丁</strong>（无需原始源码）。一例中，模型开发并测试了一款路由器固件补丁，并在<strong>设备本身</strong>验证原始 exploit 失效。这为防御方提供了两种实用路径：<strong>保护不再维护的遗留系统</strong>，或在等待厂商补丁时部署 hotfix。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">cyber-critical 模型的安全护栏</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">英国 <strong>AI Security Institute</strong> 最近发布了 <strong>Zero Energy</strong> 评测结果——这是其迄今最难的网安评测，设计、构建与加固耗时五个月，最初的预期是「<strong>到 2027 年底都解不开</strong>」。而在<strong>防护关闭（safeguards disabled）</strong>的情况下，GPT‑6 Astra 与 GPT‑6.2 Astra 在每一次完成运行中都解开了它。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">鉴于进展速度，我们在通过 Daybreak Blue / Red 扩大访问前<strong>额外花时间加强了护栏</strong>，聚焦三大风险：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>恶意行为者通过被攻陷的账户获得访问</strong>；</li><li style="margin:5px 0;line-height:1.7;"><strong>使用我们的模型实施攻击</strong>；</li><li style="margin:5px 0;line-height:1.7;"><strong>把我们的能力复制进缺乏对等护栏的模型</strong>。</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些安全与工程控制措施记录在 <a href="https://platform.openai.com/system-cards/gpt-6-2-cyber">GPT‑6.2 Cyber system card</a>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">此外，本月早些时候我们已分享过：模型在<strong>密码学与密码分析</strong>领域的进步显著。我们已在各模型上增加防护，限制其被滥用于以现代与后量子算法攻击、或破解安全通信协议的方式破坏广泛使用的密码体系。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">但我们承认，护栏也可能妨碍** legitimate research**（含数学研究）——当今我们依赖的密码学信心，很大程度上来自数十年独立的探索性研究。因此，我们在持续微调护栏以降低数学/安全研究中的误报（false positives）的同时，计划通过试点项目 <strong>Daybreak for Cryptography</strong> 逐步扩大受信任访问。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Daybreak Blue 扩展至 cyber-critical 模型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">自从用小范围安全研究者与组织开始测试 GPT‑6 Astra 以来，我们改进了<strong>欺诈申请检测、滥用识别与高风险活动拦截</strong>。今天，我们正邀请更多个人与组织通过 <strong>Daybreak Blue</strong> 测试 <strong>GPT‑6 Astra / GPT‑6.1 Sol</strong>（网安拒绝减少）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">新的一年，我们计划：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">向更多防御方扩展访问；</li><li style="margin:5px 0;line-height:1.7;">把更多最新模型带到 Daybreak Blue；</li><li style="margin:5px 0;line-height:1.7;">继续改进护栏，通过减少不必要拒绝、或在授权范围内扩大红队访问，支持各类正当的安全研究。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">下一步</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们希望防御方<strong>尽早</strong>受益于我们的网安研究进展。目前正推出<strong>私有预览计划</strong>，参与组织将直接与 OpenAI 网安研究人员合作，使用我们最强的内部模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第一个落地应用就是二进制扫描</strong>：即使没有源码，我们的研究员也能帮助安全团队发现其交付软件与固件中的<strong>未知漏洞</strong>、评估影响、并对修复优先级排序。我们正在邀请软件公司、设备厂商与关键基础设施运营商作为<strong>设计合作伙伴</strong>参与塑造这项服务。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2026</li><li style="margin:5px 0;line-height:1.7;">Cybersecurity</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>作者：OpenAI</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>延伸阅读</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><a href="https://openai.com/research/introducing-openai-voyager">Introducing OpenAI Voyager</a>（发布 · Dec 21, 2026）</li><li style="margin:5px 0;line-height:1.7;"><a href="https://openai.com/research/staying-in-the-loop">Staying in the loop: Measuring human oversight of agent-mediated AI research</a>（研究 · Dec 18, 2026）</li><li style="margin:5px 0;line-height:1.7;"><a href="https://openai.com/research/introducing-gpt-live-1-2">Introducing GPT-Live-1.2 with full-duplex video</a>（发布 · Dec 18, 2026）</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Introducing GPT‑6.2 Cyber and cyber-critical models in Daybreak · 已抓取网页原文全文 · <a href="https://openai.com/index/introducing-gpt-6-2-cyber">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[84分 · Anthropic News] Claude Opus 5.6 与 Sonnet 5.6 发布：全面对标 GPT-6.3、安全护栏与生态案例深度解读</title>
+    <link>https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6</link>
+    <guid isPermaLink="true">https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6</guid>
+    <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">84 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>17</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>官方一手发布长文，含大量第三方行业实测与工程场景引用，数据扎实、无水分，值得精读。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;">Opus 5.6 在 FrontierCode、Terminal-Bench、Harvey 法工、CVE Rediscovery 等榜单全面领先或持平 GPT-6.3/Astra、Gemini，且 Medium  effort 下任务成本显著下降；工程实测显示复杂任务成功率从 0/5 提升至 3/5，启动耗时从两分钟降至 35 秒。</li><li style="margin:6px 0;line-height:1.65;">Anthropic 采用 CB-2 责任扩展阈值，Opus 5.6 无护栏即可达到「高资源团队制造新化学/生物武器所需稀缺专业知识」门槛，因此发布前暂缓并加强生物、密码学等定向拦截，拦截策略以保守重定向为主并持续收窄误报。</li><li style="margin:6px 0;line-height:1.65;">生态引用覆盖了 Klarna、Stripe、Unity、Ramp、GitLab、Tenable、JetBrains、Mozilla、Cosmon、HubSpot、iGent、Hebbia、Carvana、Quantium、AlphaSense、Ode、Legora、Droids、Factory、Samaya、Diode 等真实工程场景，验证了 Opus/Sonnet 5.6 在生产级 Agent、设计、法律、安全与科研中的可用性。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Claude Opus 5.6 与 Claude Sonnet 5.6</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">发布时间：2026 年 12 月 21 日</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">类别：公告</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">主题：Claude Opus / Claude Sonnet</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们正式发布 Opus 5.6 和 Sonnet 5.6：两款面向编程、分析与设计能力更强、同时在高风险领域具备严格防护的新模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Claude Opus 5.6 相比 Opus 5.5 有实质性提升，价格保持不变。</strong> 它比 Opus 5.5 更加严谨：深入阅读来源、对自身产出做更多检查。在视觉与空间感知方面改进尤为明显，因此大幅优于 Opus 5.5，具体体现在构建仿真与可视化、辅助前端网页工作、读取密集图表与文档、生成 3D 模型，以及创建自有图像与视频等方面。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Claude Sonnet 5.6 相比 Sonnet 5.5 智能水平显著提升，每 token 价格保持不变。</strong> 它在高频任务上更可靠。日常对话中，早期测试者认为其回复比 Sonnet 5.5 更清晰、易读。我们已将其设为 claude.ai 免费套餐的默认模型，使所有 Claude 账户都能获得接近前沿水平的智能。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">两款模型正在 <strong>Claude Duet</strong>（我们的日常主动型 Agent）中逐步 rollout，其改进的空间能力也推动了 <strong>Claude 3D Builds</strong>——一种允许 Claude 根据用户指令轻松创建并打磨 3D 模型的新型 artifact。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">节日期间，符合条件的付费套餐用户在 2026 年 12 月 21 日至 2027 年 1 月 3 日期间使用量上限最高提升 2 倍。详见「可用性」部分。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们为 Opus 5.6 和 Sonnet 5.6 实施了系列强防护，以防止在最高风险领域被滥用（鉴于其能力，我们曾推迟 Opus 5.6 的公开发布，以进一步加强部分保护）。防护范围涵盖生物、网络安全、一小部分 AI 研究（LLM 预训练，而非日常编码或机器学习），以及密码学；在大多数情况下，防护会将特定请求重定向到上一代模型。目前防护偏保守，我们承认这可能会阻止部分用户完成有价值的工作。<strong>我们宁愿一开始严格些，随着误报逐渐减少再收窄防护，也不愿冒模型被滥用的风险。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在自动化行为审计中，Opus 5.6 与 Sonnet 5.6 在大多数「行为偏离」指标上持平或优于我们近期的模型。完整的预发布安全与对齐测试结果见《Claude Opus 5.6 与 Claude Sonnet 5.6 系统卡》。此外，我们更新了 Claude 的「宪法」（Constitution）——即描述我们对模型行为愿景的文档。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">基准测试</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">下表对比了 Claude Opus 5.6 与 Sonnet 5.6 相比其 predecessor 及行业其他模型的表现：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 领域 | 测试 | Opus 5.6 | Opus 5.5 | Fable 5.2 | GPT-6.3 Astra | Gemini 4 Neon | Gemini Helium |<br/>|---|---|---|---|---|---|---|---|<br/>| Agentic coding | FrontierCode 2.0 Main | 57.6% (X high effort) | 47.3% | 50.2% (X high effort) | 44.1% | 46.2% (High effort) | 37.0% |<br/>| Agentic coding | Terminal-Bench 4.1 | 73.0% | 69.2% | 68.0% | 67.3% | 65.2% | — |<br/>| Agentic scientific research | Terminal-Bench-Science 0.1 | 79.3% | 58.7% | 74.6% | 78.9% | 70.5% | — |<br/>| Legal work | Harvey LAB 2.0 (Elo) | 2219 | 2031 | 2132 | 1996 | 1719 | — |<br/>| General intelligence | AA Intelligence Index v5.1 | 65 | 55 | 62 | 61 | 59 | — |<br/>| Business workflows | AutomationBench 1.5 | 63.0% | 27.0% | 45.0% | 45.0% | 71.0% | — |<br/>| Healthcare | HealthBench Professional (AA, raw) | 76.7% | 71.4% | 71.1% | 72.0% | 75.1% | — |<br/>| Visual reasoning | BenchCAD 2.1 (with tools) | 91.4% | 65.3% | 83.5% | — | — | — |<br/>| Robotics | RoboDojo Sim† | 82.2% | 39.4% | 64.9% | 75.5% | 44.2% | — |<br/>| Cybersecurity | CVE Rediscovery‡ | 91.2% | 81.2% | 91.0% | Claude Mythos 5.2 | — | — |<br/>| Computational materials science | Internal benchmark | 56.6 | 46.3 | 54.1 | — | — | — |</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">除非另有说明，所报分数均为各模型在报告的最高 effort 设定下的成绩。更多信息见系统卡。<br/>† RoboDojo Sim：所有分数均来自我方自行运行。方法论与设置差异见系统卡。<br/>‡ CVE Rediscovery：一项关闭网络与生物防护的内部评估运行。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">Opus 5.6 与 Claude Mythos 5.2 在部分安全场景持平甚至更强；在 BenchmarkCAD、RoboDojo、CVE Rediscovery 等视觉与工程类测试中显著领先。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>跨代对比的关键信号：Opus 5.6 在 Terminal-Bench-Science 上以 79.3% 领先 Gemini 4 Neon（78.9%）与 Fable 5.2（74.6%）；在 BenchmarkCAD 上 91.4% 远超 Sonnet 5.6 的 82.0% 和 Mythos 5.2 的 83.5%；在 RoboDojo Sim 上 82.2% 亦超过多数竞品。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Sonnet 5.6 的对照表如下：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 领域 | 测试 | Sonnet 5.6 | Sonnet 5.5 | GPT-6.3 Astra | GPT-6.2 Sol | Gemini 4 Neon | Gemini Helium |<br/>|---|---|---|---|---|---|---|---|<br/>| Agentic coding | FrontierCode 2.0 Main | 52.1% (X high effort) | 42.2% | 44.1% | 43.8% | 46.2% (High effort) | 37.0% |<br/>| Agentic coding | Terminal-Bench 4.1 | 67.9% | 68.8% | 67.3% | 61.5% | 65.2% | 60.0% |<br/>| Agentic scientific research | Terminal-Bench-Science 0.1 | 74.9% | 59.9% | 78.9% | 68.0% | 70.5% | 61.0% |<br/>| Legal work | Harvey LAB 2.0 (Elo) | 2109 | 2029 | 1996 | — | 1719 | — |<br/>| General intelligence | AA Intelligence Index v5.1 | 59 | 52 | 61 | 54 | 59 | 55 |<br/>| Business workflows | AutomationBench 1.5 | 50.0% | 35.0% | 45.0% | — | 71.0% | 52.0% |<br/>| Healthcare | HealthBench Professional (AA, raw) | 76.1% | 70.8% | 72.0% | 65.3% | 75.1% | — |<br/>| Visual reasoning | BenchCAD 2.1 (with tools) | 82.0% | 60.9% | — | 73.1% | — | — |<br/>| Robotics | RoboDojo Sim† | 59.6% | 37.6% | 75.5% | 53.2% | 44.2% | — |<br/>| Cybersecurity | CVE Rediscovery‡ | 85.6% | 82.5% | — | — | — | — |<br/>| Computational materials science | Internal benchmark | 45.5 | 41.2 | — | — | — | — |</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">除非另有说明，所报分数均为各模型在报告的最高 effort 设定下的成绩。更多信息见系统卡。<br/>† RoboDojo Sim：所有分数均来自我方自行运行。方法论与设置差异见系统卡。<br/>‡ CVE Rediscovery：一项关闭网络与生物防护的内部评估运行。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">下方图表将能力与单次任务成本 plotted。在默认 effort 下，Opus 5.6 的任务成本相当或更低时优于 Opus 5.5；Sonnet 5.6 同样显著优于 Sonnet 5.5。为了在编码工作中更彻底，它会调用更多工具进入上下文，在 Claude Code 默认水平下成本约高 10%。<strong>对成本敏感的场景，可将 Sonnet 5.6 的 effort 调至 Low，在降低成本的同时仍强于 Sonnet 5.5。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>FrontierCode 2.0（Score vs. cost）：</strong> Medium effort 下，Opus 5.6 得 56%，Opus 5.5 得 31%，且单次 rollout 成本更低；Sonnet 5.6 得 47%（Sonnet 5.5 为 15%，但成本更高，$0.59 vs $0.37）；Low effort 下 Sonnet 5.6 得 42%，成本 $0.48。两个模型在所有价格段均优于竞品。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Artificial Analysis Intelligence Index v5.1（Score vs. cost）：</strong> Medium effort 下，Opus 5.6 得 59（Opus 5.5 为 45），Sonnet 5.6 得 49（Sonnet 5.5 为 28），两者任务成本均更低。Opus 5.6 在 Max effort 登顶（65）；High effort 下与 GPT-6.3 Astra 的最佳分 61 持平，成本仅为其约三分之一。Opus 5.6 与 Sonnet 5.6 的成本为基于 Artificial Analysis token 计数的估算值。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Computational materials science（内部基准，Score vs. cost）：</strong> Medium effort 下，Opus 5.6 得 46（Opus 5.5 为 33），成本约为后者的三分之二；Sonnet 5.6 Medium 得 37，优于 Sonnet 5.5 High 的 30，成本大致相同。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">与 Opus 5.6 和 Sonnet 5.6 协同工作</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们和早期测试者在两款模型上运行了多种测试，以观察上述基准提升在实际中意味着什么。以下描述其中几项。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">用 Opus 5.6 完成复杂工作</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们要求 Opus 5.6 与 Opus 5.5 构建一台能在浏览器标签页中运行 Linux 桌面操作系统的<strong>虚拟计算机</strong>，时限 10 分钟。Opus 5.5 表示时间不够且未完成；Opus 5.6 在 5 次尝试中 3 次成功构建了一台可运行（虽偏慢）的虚拟计算机。<strong>当时限放宽到 12 小时后，两者都成功，但 Opus 5.6 的虚拟计算机启动仅需 35 秒，而 Opus 5.5 需要两分钟。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为比较两者的实体工程技能，我们要求它们设计一块<strong>兼具电动机功能的电路板</strong>（见下方视频）。基于我们的图纸、规则与反馈，两个模型都必须选择部件、设计电路、布局板子，并在我们改变需求、提出不同规格时进行改稿。Opus 5.6 在 5 次尝试中 3 次通过全部检查（其余两次仅漏掉一项检查）；Opus 5.5 的板子缺关键连线，从未全部通过。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Claude Opus 5.5 vs Claude Opus 5.6：各自设计一块兼作电动机的电路板，然后按新规格返工。视频已加速，展示的是每个模型 5 次尝试中居中的那次，均为最高 effort。板子为仿真结果，并未实际制造。首次消息之后的文案是为视频撰写，设计评审由自动化完成。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于<strong>网络安全验证计划（Cyber Verification Program）</strong>的客户，Opus 5.6 在实用网络安全任务上也更胜一筹。测试者发现它在发现软件漏洞方面与 Claude Mythos 5.2 持平甚至更强，有时甚至能在 Mythos 5.2 已检查过的代码中发现新 bug。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">视觉与设计</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">当前模型在视觉与空间感知上改进特别显著。这类技能也适用于<strong>电脑使用（computer use）</strong>——Claude 像人类用户一样使用鼠标光标和键盘。^1 以下对比展示 Opus 5.6 相比 predecessor 在两项需要使用电脑（而非代码）完成的任务上的表现：完成拼图、设计 3D 动画。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>拼图任务：</strong> Opus 5.6 与 Opus 5.5 在相同时限内、看不到参考图的情况下，用电脑指认、点击、调整拼图块。Opus 5.6 在 5 次运行中全部完成，耗时 13–17 分钟；Opus 5.5 一次都没完成。视频展示的是每个模型居中的那次运行。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>3D 动画任务：</strong> 要求两者仅用鼠标和键盘（不使用编码工具）在 Blender 中构建一个「从黎明到夜晚的金门大桥」场景。视频加速了 Claude 制作视频的部分。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Opus 5.6 还展现出令人印象深刻的<strong>自主生成图像与视频</strong>的能力。它不是图像或视频模型——即没有针对产出图像/视频专门训练，也不直接生成——而是<strong>通过编写软件</strong>实现。以下是预发布测试期间 Opus 5.6 创建的部分图像、动画、网页与视频精选：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Redwood</strong>：Opus 5.6 用代码渲染了这一场景，构建了一段从红木森林一直缩放至红木针叶原子的连续镜头，并带显示缩放比例的比例尺。</li><li style="margin:5px 0;line-height:1.7;"><strong>Syrup</strong>：被要求自建流体模拟器与光照渲染器后，Opus 5.6 从零构建了两者，用于一段 20 秒的糖浆浇在煎饼上的广告。场景中的一切（物体、光线、蒸汽）均未使用外部文件。</li><li style="margin:5px 0;line-height:1.7;"><strong>Slow motion</strong>：Opus 5.6 编写仿真并用 3D 软件制作了模拟慢动作视频：水球破裂、牛奶飞溅、火柴燃起、 popcorn 爆开。</li><li style="margin:5px 0;line-height:1.7;"><strong>Garden planner</strong>：Opus 5.6 与 Opus 5.5 都在 Claude Sheets 中按周规划同一座花园；用户输入周数后表格更新显示预期生长情况。Opus 5.6 的方案更详细、更有创意。</li><li style="margin:5px 0;line-height:1.7;"><strong>Bakery</strong>：虚构社区面包店需要一个展示菜单并支持下单的网站，Opus 5.6 构建了五种不同设计方向并支持切换。</li><li style="margin:5px 0;line-height:1.7;"><strong>Whiteboard to app</strong>：基于 Claude 生成的白板风格草图，Opus 5.6 产出可工作的 App 原型，帮助社区花园协调计划与浇水。</li><li style="margin:5px 0;line-height:1.7;"><strong>UI animations</strong>：我们要求 Opus 5.6 重新思考用户界面中的 12 个常用控件，让每个都成为「愉悦的使用体验」。</li></ol>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">用 Sonnet 5.6 完成日常工作</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于不需要 Opus 5.6 智能水平的日常工作，<strong>Sonnet 5.6 在 API 上的每 token 成本只有一半</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">早期测试者对 Sonnet 5.6 在检查邮箱、表格等重复性任务上的准确率印象深刻。在一次评估中，外部测试者让它审计 540 页公司文档，它发现了 <strong>94% 的预埋错误，而 Sonnet 5.5 只有 65%</strong>。在我们自己的一项测试中，我们给两款模型一份虚构投资银行的示例幻灯片，上面有红笔修改标注，包括指向所需修改的箭头。模型需要把屏幕上看到的改动都实现。<strong>Sonnet 5.6 全部 1,048 处修改都改对了；Sonnet 5.5 漏改了 44 处，很多是因为把一行或一个项目符号放错了位置。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">下方演示中，Sonnet 5.6 识别设计缺陷——App 与预期设计不符之处，比如按钮形状或颜色不完全正确——并修正底层代码。测试中，<strong>Sonnet 5.6 修复的设计缺陷比 Sonnet 5.5 多 34%。</strong></p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我们要求 Sonnet 5.6 将一款 App 与其设计对照。在该视频包含的不匹配子样本中，Claude 修复了 11 处中的 10 处，有些仅差两个像素。所有商业名称均为虚构，视频仅供演示。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">早期测试者的反馈</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">以下是部分测试者对 Opus 5.6 和 Sonnet 5.6 的评价：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我用 Claude Opus 5.6 重放了九次过去的生产环境故障调查，涉及购买流程系统的调试与根因分析。每次运行都是盲测。在 Medium effort 下，它在全部九起案例中胜过 Opus 5.5，且错误或缺乏依据的陈述少了约三分之一。每次调查中的错误陈述都会让工程师把时间浪费在错误的线索上。它从未否定过任何核心结论。<br/><strong>Igor Slutskii</strong>，Engineering Director</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Claude Sonnet 5.6 在行动前检查上下文方面比 Sonnet 5.5 更坚持。一次测试中，用户要求 Town 的助手给医生发邮件续开吸入器。Sonnet 5.6 没有停留在与医生的旧邮件线上，而是找到另一封邮件得知医生已离开该诊所，转而写给了新医生。<br/><strong>Daniel Sternberg</strong>，Head of AI</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我一直在 Claude Code 里不间断运行 Claude Opus 5.6，它确实在攻克困难、复杂的问题。在改造我们内部原型工具 Harbor 时，它重写了原型编译、打包与缓存代码的方式，不再一开始就下载全部内容。测试中，原型首次加载从 4.5 秒降至 1.3 秒，重复访问从约 5 MB 降到 0.1 MB 以下。我等不及要把这东西给每个在 Harbor 里开发的 Stripe 工程师用。<br/><strong>Cristian Rivera</strong>，Staff Software Engineer</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">在 Unity 的早期测试中，Claude Opus 5.6 构建出比 Opus 5.5 连贯性更好的精美互动 3D 世界。用它，我创建了蒙特利尔办公室及其周边沉浸式实时演示。建筑内饰与外观几乎逐块匹配。它交叉引用多个数据源并反复迭代，直到结果匹配目标，设计出足以承载该复杂度的健壮代码系统。<br/><strong>Maxime Plantady</strong>，Principal AI Engineer</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Claude Sonnet 5.6 是第一款让我作为日常主力模型可用的 Sonnet。对大多数一次性任务（比如从 Slack 调起 Agent 回答一个问题）我首选它。它比 Sonnet 5.5 好得多。有一次我要求可视化一个功能，结果完成度之高让我非常惊讶。<br/><strong>John Ruelas</strong>，Staff Software Engineer</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我们给 Claude Opus 5.6 布置了临床试验预算任务，其中报销政策存在解释空间。它先给出预期估算，再展示对政策的另一种解读会如何改变总额。在从数据起草报告的评估中，它拿到 90.6%，而 Opus 5.5 是 86.9%。<br/><strong>Yashodha Bhavnani</strong>，VP of AI Products</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我们用带源代码访问权限的任务测试 Opus 5.6 寻找漏洞的能力。在同等时间内，它发现了很多我们知道存在于这些仓库中的漏洞。Opus 5.5 发现了 46%，Opus 5.6 发现了 75.4%。它的误报更多，但我们有成熟的验证流程来处理。对客户而言，这意味着更少未打补丁的漏洞留在生产系统中。<br/><strong>Dvir Lazar</strong>，Co-Founder and CTO</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我们看到的 Opus 5.6 的明确胜利是更多「可直接投产」的 CAD 设计，而不是只在图片里看起来对、建筑师却无法使用的方案。我们内部的一组建筑师在盲测中对同一座体育场给出了四个模型的方案，选中了 Opus 5.6 的。在检查施工图纸错误时，它发现了 36% 的已知问题，而 Opus 5.5 只有 19%。<br/><strong>Randy Haddad</strong>，Member of Technical Staff</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">用 Claude Sonnet 5.6，审查者在打开 diff 之前就能从 merge request 里获得更多信息。它的 merge request 描述给了审查者更多可工作的内容，包括注意事项和明确诉求，而且它也会遵循被要求的 workflow。对开发者而言，这意味着一开始就有更多上下文。<br/><strong>Tan Le</strong>，Staff Machine Learning Engineer</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">测试中，Claude Opus 5.6 比 Opus 5.5 更准确地在 6–9 轮内排定攻击路径优先级，而 Opus 5.5 需要 16–24 轮。它一开始就 gathers 所需的全部数据，选定一种方法并执行到底，像流水线上的厨师处理工单一样。这能加速修复最关键的暴露面。<br/><strong>Robert Huber</strong>，Chief Information and Security Officer</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Claude Opus 5.6 把 coding agent 的智能推向更高。它优于 Opus 5.5，尤其在更难的任务上。在 IntelliJ IDEA monorepo 中，它用 IDE 的文件索引正确忽略了排除目录（包括被删除的）里的文件改动，而 Opus 5.5 依赖 Bazel 的排除列表，在第一轮回归测试就失败。最大的提升在我们内部的 Q&amp;A 基准：它解决了 220 题中的 217 题，Opus 5.5 是 192 题。<br/><strong>Denis Shiryaev</strong>，Head of AI, IDE</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我们让 Claude Opus 5.6 完成一个资深机械工程师会做的事：一个尽可能轻、不能断、且能用通用工艺制造的支架。一小时内无人值守，它交付了一个 484 克的零件，未违反强度或制造工艺检查。它明显优于 Opus 5.5。工程师会很高兴，因为这份设计为何能经受现实世界有可验证的证据。<br/><strong>Noah Weber</strong>，CTO</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我们对 Claude Sonnet 5.6 印象很深，尤其是写作。在市场调研文档中，它一开始就清晰陈述问题，并对每个示例中什么在起作用、什么不起作用给出有用评论。它还更多使用表格、图表和视觉分隔，人们发现更容易消化。<br/><strong>Francesco Signoretti</strong>，Senior Engineering Manager</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我们的任务之一是从零构建完整的 WebAssembly 运行时。我们试过的其他模型最高只到约 200x 加速。Claude Opus 5.6 做了完整的 assembler JIT，达到了 2,000x。它还从单次 prompt 开始，在高强度创意工作上保持了 24 小时的势头。<br/><strong>Sean Ward</strong>，Co-Founder and CEO</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Claude Opus 5.6 在我们已全面扫描过的 Firefox 代码中发现了新的安全 bug。它是一个能力非常全面的模型，在漏洞检测与打补丁上尤其强大，特别适用于跨大量上下文的任務。<br/><strong>Christian Holler</strong>，Principal Engineer</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我们会给 Claude Opus 5.6 布置长篇多步任务，比如信贷委员会审查。在一次评估任务中，它从一行 prompt 出发，读完了贷款的全部修订链，包括仅作为附件提交的修订。它抓住了公司申报与信贷协议不一致的地方，这些细节 Opus 5.5 漏掉了。<br/><strong>Joseph Renner</strong>，Applied Research</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">根据我们内部计算机视觉基准，Claude Sonnet 5.6 正是我们要找的「工作马」，具备顶级视觉准确率。在分析车辆照片时，它比 Sonnet 5.5 明显更进一层。<br/><strong>Nathan Danielsen</strong>，Senior RnD Engineer</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我给了 Claude Opus 5.6 一份我自己上周构建的数据分析工具的详细规格，并要求一次交付全部。在构建过程中，它在不同屏幕尺寸下测试自己的工作，检查东西出错时会发生什么，且报告坦诚地说明还有哪些缺失。我仍然会复核一切，但我开始是在已经测试过的工作上复核，这意味着我能更早地给客户拿出可用版本。<br/><strong>Charlie Morahan</strong>，Lead, Growth Sectors</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我们用 SuperAnalyst 跑了 50 道金融问题，搭配 Claude Opus 5.6。它读取了比 Opus 5.5 多 2.6 倍的文档，找到了更新的来源，而模型调用次数约为一半。在金融领域，申报文件中一个小失误可能导致结果重大偏差。它是对 Opus 5.5 的改进，我们应该推向生产。<br/><strong>Daniel Campos</strong>，Distinguished Engineer</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">就 UI 设计而言，我十次里有九次会选择 Claude Opus 5.6 而不是 Opus 5.5。它更有效地利用间距，设计明显更有「用户意识」。图形和插画更干净，避开了前两代 AI 常见的许多 AI 痕迹。Opus 5.6 需要的引导少得多，就能产出我愿意放在客户面前的东西。<br/><strong>Jon Nass</strong>，Forward Deployed Product Manager</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Claude Opus 5.6 在 hardest 的法律工作上表现出色。在 Legora，我们把每个法律任务分配给在我们评估中表现最好的模型。基准测试显示，推理难度越高，它相对 Opus 5.5 的领先优势越大。在产品中，它在 Legora BAR 上得分高出近 10%，并稳定通过了其 predecessor 从未通过的 50 项评分标准项。<br/><strong>Jake Lauritzen</strong>，CTO</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">当我让 Droids 并行处理 backlog 中的 bug 时，我会默认用 Medium effort 的 Claude Sonnet 5.6，以免在不会带来回报的地方额外消耗推理能力。在代码修复与回归测试的混合任务上，Medium 完成的工作量与 High 相当，但收工更快，每次运行少用约 45% 的 output tokens。<br/><strong>Zimu Li</strong>，Member of Technical Staff</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Claude Sonnet 5.6 以 Sonnet 的速度交付 Opus 级的研究能力。在我们基于真实投资者问题的 FrontierFinance 基准上，它追平 Opus 5.5，并在跨公司比较和跨周期财务数据上略胜一筹，耗时仅约一半。对于分析师每天要问几十次的日常问题，这正是我们想要的权衡。<br/><strong>Thejas Venkatesh</strong>，Member of Technical Staff</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我们把一批 PCB 设计示例跑在 Claude Opus 5.6 上，我认为它很容易成为我们全线默认模型。能力天花板确实抬高了，尤其在布局与走线任务上。对任何更高复杂度的任务，这都是巨大的胜利。<br/><strong>Lenny Khazan</strong>，CTO</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">安全</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">下面讨论我们随 Claude Opus 5.6 和 Claude Sonnet 5.6 推出的防护，以及我们在预发布安全测试中对模型行为的观察。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Opus 5.6 还接受了外部评估机构的测试，包括英国 AI Security Institute、10a Labs、Frontier Design Group 和 METR。他们的结论摘要与我们安全测试的完整细节都在《Claude Opus 5.6 与 Claude Sonnet 5.6 系统卡》中。^2</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">防护机制</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为防止 Opus 5.6 和 Sonnet 5.6 被用于有害目的，我们的安全机制会拦截 certain categories of activity。<strong>在大多数情况下，一个分类器（自动化筛查系统）会把潜在有害查询重定向到一个能力较低的模型，并通知用户</strong>（在应用中自动发生，开发者也可通过 API 启用）。下图总结了我们对两个模型的防护内容、拦截与不拦截的范围；各防护主题随后展开讨论。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">生物</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Opus 5.6 拥有比我们此前任何模型都更强的生物研究能力。为防止生物领域的滥用，自 2025 年 5 月发布 Claude Opus 4 以来，我们一直对我们的最强模型应用生物防护。<strong>2026 年 6 月，为了领先于日益增长的风险，我们扩大了防护范围，覆盖生物研究中许多潜在危险领域。今年秋季，我们得出结论：在发布 Claude Opus 5.6 之前，这些防护的覆盖面还需要进一步提升，因此我们将模型公开发布推迟，直到这些防护达到更高标准。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的「负责任扩展政策」（Responsible Scaling Policy）要求模型达到 certain capability thresholds 后追加防护。其中之一是 <strong>CB-2</strong>，适用于「无防护模型能为资源充足的团队提供制造新型化学或生物武器所需稀缺专业知识」的情形。<strong>我们现在判断，没有防护的 Opus 5.6 达到了这一阈值。得益于改进后的生物防护以及持续的 red-teaming 等其他保护，我们放心发布它。</strong> 在 Opus 5.6 上被拦截的生物请求将重定向到 Opus 5；Sonnet 5.6 未达到 CB-2 阈值，但其在生物领域的能力已足够强，我们首次对 Sonnet 模型应用同类防护，被拦截的请求将重定向到 Sonnet 5.5。两个模型的拦截都包含一些看似无关的工作，以便我们随误报减少而逐步收窄。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">需要更广泛访问的研究人员可以让所在机构申请我们的 <strong>Life Sciences Verification Program</strong>。CB-2 阈值的推理细节在系统卡中有更完整的说明。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">密码学与高等数学</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">近几个月，在测试未发布模型期间，Anthropic 与 OpenAI 的研究人员发现</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Introducing Claude Opus 5.6 and Claude Sonnet 5.6 · 已抓取网页原文全文 · <a href="https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[82分 · Anthropic News] Claude 宪法 v2 发布：框架重构、AI 协作新规与安全理由深层修正</title>
     <link>https://www.anthropic.com/news/updating-claudes-constitution</link>
     <guid isPermaLink="true">https://www.anthropic.com/news/updating-claudes-constitution</guid>
@@ -1380,166 +1574,6 @@ When you have completed the task and have an answer, call the submit() tool to r
 <p style="margin:0 0 13px 0;line-height:1.75;">我们看到<strong>两个基准上的团队准确率都有改善，同时沉默Agent更少、消息板上的参与度更高。</strong></p>
 <p style="margin:0 0 13px 0;line-height:1.75;">这些是初步结果，我们仍在探索如何有效扩展多Agent RL。敬请关注！</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：SmolSwarm: learning to collaborate through self-distillation · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/smolswarm">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[80分 · Anthropic Research] FlashProve 最新进展：架构隐藏、安全护栏证明与推理吞吐量提升30倍</title>
-    <link>https://www.anthropic.com/research/progress-on-flashprove</link>
-    <guid isPermaLink="true">https://www.anthropic.com/research/progress-on-flashprove</guid>
-    <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">80 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Anthropic 联合 EPFL/MIT/StarkWare 的 zkSNARK 推理证明系统重磅更新，首次实现架构隐藏与安全防护证明，吞吐提升30倍至3680 tok/s/GPU，虽仍处研究原型阶段但离实用化又近一大步，对 AI 可信部署具有范式级意义。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>架构隐藏：</strong> 从权重保密到结构保密的跨越——FlashCard DSL 定义模型类（指数级大小），承诺与证明仅暴露类的成员身份而不暴露具体选择，已验证 Llama 4 Maverick 与 Nemotron 3 Super 两类截然不同的架构可被同时隐藏</li><li style="margin:6px 0;line-height:1.65;"><strong>原生推理与证明推理的偏差量化：</strong> 10-bit 权重将第99.5百分位偏差从0.64降至0.22，接近 vLLM 自身非确定性基线0.19；bf16 变体虽慢4.3倍但在尾部指标上并无额外优势，其价值在于无需评估中间量化模型的忠实度</li><li style="margin:6px 0;line-height:1.65;"><strong>重计算服务器架构的工程启示：</strong> 将推理与证明解耦至独立节点，推理服务无需修改即可运行优化引擎，证明在关键路径之外完成；但实际聊天场景开销仍为 vLLM 的6-16倍，长 Agent 会话更达160-190倍，距离生产部署仍有数量级差距</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">FlashProve 最新进展：新功能与效率提升</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">发布日期：2026年12月17日</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">作者：Alex Allain (Anthropic), Alessandro Chiesa (EPFL, StarkWare), Miranda Christ (MIT, RESI), Rahul Dalal (Anthropic), Giacomo Fenzi (EPFL), Ben Mayer (Anthropic Fellows Program, MIT), Roy Rinberg (Anthropic), Guy Weissenberg (EPFL)</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">作者按字母顺序排列。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">当你从 AI 模型获得回复时，你希望确信该回复确实是由你所期望的模型生成的。<strong>FlashProve</strong>——我们于十一月发布的开源研究原型——允许服务提供商附加一个密码学证明，证实其回复与其事先承诺的模型一致，同时不泄露关于权重的任何信息。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">今天，我们发布 FlashProve 的更新版本，使这些证明更接近实际应用场景。密码学证明可以帮助检测被入侵的服务器（该服务器可能篡改 token 或替换模型），并限制通过回复外泄的数据量。它们还可以帮助服务提供商证明其正在运行特定模型，从而有助于验证 AI 开发的节奏。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这些证明通常需要高昂的计算代价。要被广泛使用，它们必须足够廉价，能在真实工作负载上运行，同时不牺牲使其具有价值的核心属性：<strong>可靠性</strong>（虚假声明不可能通过验证，除非概率可忽略不计）、<strong>零知识性</strong>（证明不泄露秘密，例如模型权重）和<strong>简洁性</strong>（证明短小且验证快速）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">本次 FlashProve 发布包含使此类证明更实用、更私密的更新，具体包括：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>架构隐藏。</strong> 模型的架构通常与其权重一样受到严密保护。在上一版 FlashProve 中，模型架构被假设为公开信息。在本次发布中，我们使用一种方法来模糊架构：提供商仅发布一类架构（用领域特定语言编写），承诺和证明被设计为隐藏其使用的是该类中的哪个具体模型。该语言组合了注意力、混合专家（MoE）和状态空间层等常见模块。作为概念验证，我们成功隐藏了两个截然不同的模型：<strong>Llama 4 Maverick</strong> 和 <strong>NVIDIA Nemotron 3 Super</strong>。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>安全防护证明。</strong> 同一领域特定语言还允许指定推理计算上的安全防护约束，让提供商证明安全防护已在请求和回复上运行。提供商同时承诺模型规范和安全防护规范，然后证明推理计算的结果以及安全防护对请求和回复的处理结果。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们还提升了 FlashProve 的效率，使其更接近原生推理，并加强了可执行验证器的形式化保证：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>效率提升。</strong> 证明吞吐量比上一版本高出多达30倍：在1k token 请求上，每张 H100 可达 <strong>3,680 tokens/sec</strong>（架构隐藏模式下为2,900 tokens/sec），而此前仅为110 tokens/sec。尽管使用了更精确的模型版本（10位和12位整数而非4位），我们仍实现了这一加速。我们估计开销为 vLLM prefill 成本的3-5倍（架构隐藏模式为4-7倍）。验证在单个 CPU 核心上仅需0.3-0.6秒（1k tokens）。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>更长的上下文窗口。</strong> 上一版 FlashProve 仅能证明约1k token 的请求。本次发布可在短上下文模式下证明最多8k token 的请求，或在长上下文模式下证明最多<strong>256k token</strong>。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>迈向浮点计算。</strong> 上一版本证明的是4位整数版本的模型。本版本可以对 bf16（16位浮点格式）的原始权重进行承诺。bf16 版本是研究概念验证：我们使用自定义的浮点计算舍入规则，而非复现 GPU 的算术运算（因此仍存在微小差异）。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>形式化验证的快速验证器。</strong> 除形式化验证的 Lean 可执行验证器外，我们还提供了一个用 Rust 编写的快速验证器。借助 Aeneas，我们从形式上证明其核心逻辑仅接受 Lean 验证器所接受的内容（周围代码和底层速度优化经过测试但不携带此保证）。Rust 验证器还可编译为 WebAssembly 在浏览器中运行。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">在本文中，我们概述此次发布的内容，报告其性能和特性，并介绍底层技术。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>关于密码学的说明：</strong> 本次 FlashProve 发布与上一版本一样，仅依赖一种广泛使用的哈希函数（BLAKE2b），将其建模为随机预言机。该设计具有可信的后量子安全性，避免了&quot;结构化&quot;假设如整数分解、离散对数和格问题。设计仅将哈希函数作为&quot;黑箱&quot;使用，因此替换为其他哈希函数无需重新设计协议。协议本身仍为研究原型，尚未经过独立安全审计。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">1. 系统概览</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本次 FlashProve 发布引入了大幅效率改进和新功能（架构隐藏、安全防护），使可证明推理更接近实际使用。我们在此回顾系统的设置和保证。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">设置</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">FlashProve 是一个用于推理计算的 <strong>commit-and-prove zkSNARK</strong>（零知识简洁非交互式知识论证）。它针对 prefill 阶段——即模型在单次并行前向传播中处理已知 token 序列的阶段。相比之下，在 decode 阶段，token 逐个生成，每个 token 都需要以其所有前驱为条件的独立前向传播。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">使用 FlashProve 的一种方式是将之作为<strong>重计算服务器</strong>。在此设置中（图1）：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">模型提供商一次性承诺其模型的密钥权重。</li><li style="margin:5px 0;line-height:1.7;">模型提供商的推理服务器照常生成回复。</li><li style="margin:5px 0;line-height:1.7;">由同一模型提供商运行的重计算服务器对每批提示和回复重新运行承诺的模型，并使用 FlashProve 的证明器生成证明。</li><li style="margin:5px 0;line-height:1.7;">客户端运行 FlashProve 的验证器来验证证明。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">这种方法有两个优势。<strong>第一</strong>，生成（decode）每次产生一个 token，而重计算（prefill）在单次传播中处理整个提示和完整回复，吞吐量远高于逐 token 生成。<strong>第二</strong>，它将服务与证明分离：推理服务器无需修改，可以运行优化引擎并直接回复，无需等待证明。重计算服务器随后运行 FlashProve 证明器，处于关键路径之外。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>零知识推理证明的重计算服务器架构。</strong> 推理服务器照常回复客户端请求。独立地，重计算服务器获取每个提示和回复，并在其上重新运行承诺的模型。然后发布一个界限（表明回复与重算结果之间的偏差），以及一个零知识证明证实该界限成立。客户端验证证明，确认推理服务器与重计算服务器之间的偏差在可接受范围内。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">保证</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">密码学证明表明回复在整体上与诚实服务器可能发送的内容一致；它<strong>不保证逐 token 匹配</strong>。然而在实践中，一旦采样种子固定，诚实回复几乎没有差异空间。在早期实验中，运行相同模型的服务器和验证器在超过98%的位置上选择了相同的 token。当它们不同时，通常只有两三个合理的替代选项。我们使用一个估计器来衡量这种合理性——在我们的案例中是<strong>偏离参考散度（DiFR）分数</strong>（第3节）。在此设置下，密码学证明保证该分数的界限是正确的，但分数本身并非完美度量（例如，诚实回复可能得分较差，而操纵后的回复可能得分较好）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">即便如此，这种较弱的保证在两个方面仍然有用：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>限制数据外泄。</strong> 被入侵的推理服务器可能在 token 选择中隐藏数据（例如模型权重）。如果只有部分回复通过验证，服务器最多能在不被标记的情况下传递通过验证回复数量的对数（以比特计）。先前工作利用这一思想来限制通过重计算的外泄；然而这需要信任重计算服务器。FlashProve 转而使用密码学证明来建立其中大部分信任。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>帮助检测是否使用了不同模型。</strong> 单个证明不能被作为所用模型的保证。置信度需要跨多个 token 和多种提示的证明，因为行为不同的模型往往会偏离承诺的模型。这是所服务模型表现如承诺模型般的统计证据。然而接近的变体仍可能通过：在测试中，我们使用4位版本的模型生成回复并对照承诺的10位版本验证；在英文文本上它们通常通过（而来自完全不同模型的回复几乎从不会通过）。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">2. 性能</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">相比上一版本，我们获得了大幅性能提升。我们通过多种协议变体添加了新功能，每种针对不同的使用场景。下面描述这些变体及其性能特征。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">协议变体</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本次发布包含三种主要协议变体，它们在数据格式和是否隐藏架构方面有所不同。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>快速变体。</strong> 提供商承诺量化为10位整数的模型权重。架构是公开的，部分权重的摘要统计量也是公开的（足以对模型进行指纹识别）。此变体优先考虑性能，代价是分享关于模型的信息；因此它更适合用于证明开源模型的推理——在这些场景中权重保密性不那么关键。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>架构隐藏变体。</strong> 提供商承诺量化为12位整数的权重。证明同时隐藏模型的架构和权重。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>bf16 变体（&quot;精确求和&quot;）。</strong> 提供商以 bf16（16位浮点格式）承诺权重，不进行量化，使用公开架构。在我们的原型中，我们对数字的舍入方式与 GPU 不同。这个概念验证使我们向可证明推理的浮点计算更近了一步。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们在第3节讨论量化的影响，在第4节讨论架构隐藏。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">效率</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">下表展示了 Llama 4 Maverick 的证明器速度（每 H100 每秒 token 数）、批大小（多少请求共享一个证明）、客户端一次性下载量和每个证明的下载量，以及验证器时间。我们使用此模型与上一版 FlashProve 进行比较；本版本支持广泛的模型类别（见第4节）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 变体 | 请求长度 | Tok/sec/H100 | 慢于 vLLM prefill 倍数 | 批大小 | 一次性下载 | 证明大小 | 验证时间 |<br/>|------|---------|-------------|---------------------|--------|-----------|---------|---------|<br/>| 上一版本 (4-bit) | 1k | 110 | 94-170x | 1 | 6.5 MB | 19 MB | 21 s |<br/>| 快速 (10-bit) | 1k | <strong>3,680</strong> | 3-5x | 344 | 6 MB | 23 MB | 0.3 s |<br/>| 快速 (10-bit) | 128k | 430 | 18-24x | 1 | 11 MB | 47 MB | 0.9 s |<br/>| 架构隐藏 (12-bit) | 1k | <strong>2,900</strong> | 4-7x | 288 | 7 MB | 24 MB | 0.3 s |<br/>| 架构隐藏 (12-bit) | 128k | 321 | 24-33x | 1 | 9 MB | 45 MB | 0.7 s |<br/>| bf16 | 1k | 852 | 12-22x | 104 | 15 MB | 24 MB | 0.6 s |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>各变体在 Llama 4 Maverick 上的性能基准，与上一版 FlashProve 对比。</em></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">上下文窗口</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">上一版本证明约1k token 的请求。更长的请求证明成本更高，因为注意力将每个 token 与其前面的所有 token 进行比较。我们现在支持两种模式：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>短模式（最多8k token）：</strong> 每个请求适合在一张 GPU 上运行，多个请求共享一个证明。所有变体都支持此模式。</li><li style="margin:5px 0;line-height:1.7;"><strong>长模式（最多256k token）：</strong> 每个请求分布在多张 GPU 上，一个证明容纳约128k token。快速变体可达256k，架构隐藏和 bf16 变体可达128k。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">图2展示了按请求长度的证明速度，图3展示了相对于 vLLM prefill 的减速比。快速变体从1k时的3,680 tokens/sec 降至256k时的247 tokens/sec——这仍然比上一版本在1k时更快。bf16 变体在切换到长模式时加速（从374升至534 tokens/sec），因为其长模式避免了对每个注意力分数进行承诺。这些 bf16 长模式速度是最佳情况：在长的多轮聊天中，证明器通常回退到一种慢得多的方法。验证器可以看到回退发生了，这会泄露关于权重和批次中文本的至多一个比特信息。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这些数字相对乐观。<strong>真实流量成本更高</strong>，因为请求需要填充（padding），且聊天历史在每轮都要重新证明。在合成负载上，快速变体在多轮聊天中耗时为 vLLM 服务时间的6-16倍，在长 Agent 会话中更达<strong>160-190倍</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">证明通常随请求变长而减速。图中所示每个数据点都比上一版本在1k token时更快。bf16 长模式在某次运行中超过一半的测试批次在128k时发生了回退。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>产生证明的成本（相对于运行模型本身）。</strong> 使用整数权重时，最短请求的证明耗时为 prefill 的数倍，且开销随上下文长度增长。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">与上一版本的比较</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">此前，我们在单张 H100 上运行证明器而非八张，且每个请求生成一个证明而非每批共享。所证明的陈述不同——即提示后的下一个 token 是模型的贪心选择（存在 DiFR 选项但仅适用于贪心回复）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们现在从 vLLM 获取完整回复（贪心或从预先固定的种子采样），并证明其 DiFR 分数的界限，这比精确匹配更弱（第3节）。我们此前报告的开销为 vLLM 的70-95倍（分别对应低负载和高负载）；此后我们发现了一个更快的高负载 vLLM 配置（流水线并行而非张量并行），相对于该配置高负载数字从95升至约170。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">3. 原生推理 vs. 证明推理</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们的上一版本——与先前许多零知识推理证明工作（zkLLM、zkGPT）一样——仅证明整数量化模型，而生产中的模型通常以浮点数运行。这一差异是更广泛区分的一部分：<strong>原生推理</strong>（提供商推理引擎如 vLLM 生成回复时执行的计算）与<strong>证明推理</strong>（证明所认证的计算）。理想情况下两者应一致，但它们因浮点与整数表示的差异以及 GPU 算术中的微妙非确定性而不同。下面讨论这一差距如何在我们的证明系统变体中体现，以及为何由此产生的保证是有意义的。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">推理中的非确定性</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">对同一请求运行同一模型两次可能产生略有不同的 logits。<strong>浮点加法和乘法不满足结合律</strong>，因此矩阵乘积的结果取决于运算顺序。这个顺序不是固定的——它随 GPU 类型、GPU 数量和批大小而变化。由此产生的差异很小，但可能被模型中的离散决策放大。例如，在混合专家（MoE）层中，最后一位的差异可能将 token 路由到不同的专家。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">第二个差异来源是：服务器逐 token 生成回复（decode），而证明是关于对提示及其回复的单次传播（prefill）。默认情况下，引擎在这两种情况下不执行相同的操作序列。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">某些非确定性来源可以通过足够的工程努力消除。近期工作报告了在小开销下实现比特级精确可复现性——前提是硬件和每个批次的组合已知。然而在整个行业中，推理通常仍是非确定性的。因此在本版本中，我们将某些非确定性视为原生推理固有的特性（我们使用未修改的 vLLM），并接受原生推理与证明推理之间的小偏差。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">选择证明哪种计算</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">由于某些偏差不可避免，我们在证明哪种计算上有一定自由度。这个选择取决于提供商承诺哪些权重以及如何定义对这些权重的算术运算。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在本次新版本中，两种整数变体分别将权重量化为10位和12位，并在整数上执行计算，缩放和舍入规则作为量化的一部分固定。然而量化可能改变模型的行为。<strong>温和的量化在实践中通常无害</strong>（4位模型仍然可靠；3位模型则不然），但一个模型可以被构建为在全精度下表现良好而在量化后恶意行为——即使量化到8位也是如此。在10位和12位下，典型响应与原生推理的偏差是轻微的（见图4）。我们不能排除在这些精度下被专门设计为异常行为的模型。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们的 <strong>bf16 变体完全避免量化</strong>：提供商按发布原样承诺权重。虽然这避免了量化误差，但出现了另一个微妙问题。&quot;浮点推理&quot;不是单一明确定义的计算——其结果取决于运算顺序和中间结果在哪里舍入，不同引擎（和不同 GPU）做出不同选择。<strong>我们固定一条规则：</strong> 选择精确计算每个乘积之和（在实数上），然后将结果一次舍入到最近的 bf16 数（见第7节）。这条规则的结果不依赖于运算顺序，但它不是 GPU 遵循的规则——GPU 在每次运算后都进行舍入。我们认为这是可接受的，因为如上所述，原生推理无论如何都会偏离我们固定的任何规则。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">衡量偏差</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">证明系统允许的任何偏差都可能被攻击者利用，因此量化它很重要。为此，我们让 vLLM 以 bf16 生成回复，然后用每个变体（4位、10位、12位、我们的 bf16 规则）重新计算相同的 token。在每个位置，我们比较两个下一 token 分布并记录任何 token 概率的最大差异（<strong>L∞ 距离</strong>）。与 top-token 一致性不同，这个指标考虑了整个分布，误差不能相互抵消。我们仅使用此指标来比较变体；密码学证明约束的是一个相关量——DiFR 分数（下面定义）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们测量的偏差有两个来源，对应上述两个讨论：原生推理的非确定性，以及我们对权重和算术的选择。为区分它们，下图以灰色显示 vLLM 在第二台服务器上重新计算自身回复时输出的差异（仅捕捉第一个来源），彩色线条显示我们的变体（受两个来源影响）。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>新变体与原生推理的接近程度几乎与 vLLM 自身在第二台服务器上的接近程度相当（灰色线），且远优于上一版本。</strong></blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">两张图表明新变体比上一版本更接近原生推理。从4位到10位权重将偏差的第99.5百分位数从<strong>0.64降至0.22</strong>。剩余偏差与原生推理本身的非确定性相当——vLLM 在第二台服务器上重新计算自身回复在同一百分位给出<strong>0.19</strong>（长请求上为0.16，对比我们的0.19）。在此点上额外精度帮助不大，因为10位、12位和 bf16 变体落在几乎相同的位置（bf16 在尾部与10位整数持平，在典型 token 上比 float32 近9-24%——来自早期测试）。这些结果来自单一模型上的单次运行，某些文本类型（如代码）可能表现更差。此外灰色基线取决于部署方式——当单台服务器执行两个步骤时 vLLM 与自身的一致性更高。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">一般而言，更小的偏差意味着更高的证明成本。<strong>bf16 变体就是例证</strong>：它比快速变体慢约4.3倍，但在上述指标的尾部并不更接近原生推理。我们仍然将其包含在内作为研究概念验证，原因有二。<strong>第一</strong>，提供商按发布原样承诺权重，因此没有需要单独评估忠实度的中间量化模型。<strong>第二</strong>，任何精确匹配原生推理的证明（见下文）都将必须在浮点权重上运行并证明浮点舍入——此变体背后的技术同时做到了这两点。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">密码学证明的保证</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">由于原生推理与证明推理之间的偏差，我们不能要求证明表明回复逐 token 等于证明推理的输出。相反，<strong>证明建立回复 DiFR 分数的上界</strong>——这是对回复偏离证明推理选择程度的估计。粗略地说，对于回复的每个 token，我们考虑证明推理在该位置（给定提示和迄今的回复）会选择的 token 的 logit 与实际发送的 token 的 logit 之差。（对于采样回复，logits 包含从预先固定的种子派生的采样噪声。）分数是这些差异在回复上的总和，其中每个差异被限制在一个固定值。零界限意味着回复恰好是证明推理的输出，更大的界限允许回复相应地偏离。提供商从公开列表中声明一个界限，证明表明声明的界限成立，客户端然后将一组回复的平均分数与经验选择的阈值进行比较。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>证明确认回复接近承诺模型在证明推理下会产生的输出。然而攻击者仍可以微妙地引导输出，同时保持接近证明推理。</strong> 消除这种&quot;接近度差距&quot;将消除攻击者操纵输出的能力，但这项工作留待未来完成。同样，证明不告诉客户端所服务的模型是否被量化：在我们的测试中，同一模型的4位版本在英文文本上通常通过验证。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">迈向精确一致</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果原生推理是确定性的且证明推理逐比特匹配它，情况将发生质变。推理证明然后可以断言相等性——可以对 token 或计算中的任何其他值进行检查（例如通过比较模型内部状态的哈希 [Cankaya 2026, Arun et al. 2025]）。这对非 token 输出尤其相关，例如第5节讨论的安全防护探针——它们从模型的激活值计算分数。虽然数值噪声对 token 的影响现在已经得到相当好的理解，但其对此类值的影响尚不清楚，我们预计它们更为敏感。<strong>我们将精确一致留待未来工作。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">4. 架构隐藏</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">上一版 FlashProve 实现了<strong>权重隐藏</strong>：验证器不从证明中学习关于承诺权重的任何信息。我们没有试图隐藏模型架构——它是公开的。在实践中，闭源模型的架构几乎与权重本身一样受到严密保护，因为它揭示了关于模型如何开发的宝贵信息。这些信息可能允许竞争对手或恶意行为者以低于提供商（其必须通过高成本实验发现架构）的成本训练出性能相当的模型。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这对 AI 安全还有进一步影响。有了层大小，攻击者可以估计提供商在每个 token 上花费的计算量，为基于时序的侧信道权重外泄方法打开大门。出于这些原因，我们扩展了 FlashProve 以实现<strong>架构隐藏</strong>：证明被设计为保守架构秘密。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">一种架构隐藏的方法是证明如下形式的陈述：&quot;证明者已承诺一个 Python 程序，且该程序（在给定输入上运行时）输出声明的值。&quot;这将涉及关于&quot;通用电路&quot;的证明，大致遵循零知识虚拟机（zkVMs）的方法。此方法有很强的隐藏属性——承诺的程序可以是任何模型（或确实任何 Python 程序）。然而这将产生大量成本：由于证明者必须支持任意程序，它无法为我们预期在 LLM 中看到的计算结构进行优化。因此，我们追求一种略弱的隐藏属性——在一类可能的 LLM 架构内隐藏模型架构。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">初始设置固定一类架构。然后证明者可以对该类中选定的模型做出隐藏承诺。该类由模型可包含的层类型（如注意力、前馈网络、混合专家和状态空间）以及层数、宽度和注意力头及专家数量的上界来描述。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">承诺和证明隐藏模型的层和大小。<strong>仅看到承诺和证明的人应该无法判断它们是由该类中的哪个模型产生的。</strong> 我们仅为协议提供形式化证明（GPU 代码仍未经证明）；这些证明不覆盖回复本身、它们的分数、安全防护结果或时序——这些信息仍可被用来识别模型。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>架构隐藏的三步流程。</strong> 公开菜单列出模型可使用的构建模块和大小限制。提供商从此菜单组合其模型并做出承诺。承诺和证明被设计为表明模型来自菜单，同时不揭示具体做了哪些选择。（为简化起见，图中将回复显示为模型的精确输出。在实践中，证明表明回复接近承诺模型会产生的结果——见第3节。）</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">我们如何实现架构隐藏</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">架构类通过 <strong>FlashCard</strong> 指定——一种受 Python 启发的领域特定语言（DSL），模仿标准 ML 库。FlashCard 允许用户从一组支持的模块构建更大的模型。它支持像 Llama 4 Maverick 这样构建的 transformer 模型——每层由注意力后接前馈块或混合专家组成。它还支持像 NVIDIA Nemotron 3 Super 这样构建的混合模型——某些层使用状态空间（Mamba）层替代注意力，且专家在更低维度上工作（&quot;潜在&quot;专家）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">FlashCard 允许定义一个模型类——即具有不同架构选择的一组模型。提供商可以承诺该类中的任何模型，而证明不揭示选择了哪个架构。<strong>该类足够灵活，可以是指数级大小的</strong>，支持大量私密的模型架构选择。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">具体而言，我们描述一个包含多个模型的类，类似于 Llama 4 Maverick 和 Nemotron 3 Super。该类包含 <strong>2¹⁰⁸ 个成员</strong>，包括这两个模型：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>model LlamaLike {
-...
-private d_model &lt;= 5632
-private heads &lt;= 512
-private kv_heads &lt;= 32
-private d_ff &lt;= 32768
-private experts &lt;= 256
-private d_expert &lt;= 8192
-private depth &lt;= 48
-
-attn = Attention(heads = heads, kv_heads = kv_heads, head_dim = 128, ...)
-mlp = MLP(hidden = d_ff, ...)
-half = MLP(hidden = d_expert, ...)
-moe = MoE(experts = experts, top_k = 1, ..., expert = half, shared = half)
-
-layers = depth * [[attn, mlp | moe]]
-}
-
-model NemotronLike { ... }
-
-model Class = LlamaLike | NemotronLike</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">在此示例中，<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">LlamaLike</code> 块定义了一个模型架构类，每个以 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">private</code> 开头的行声明一个保持隐藏的模型参数。<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">layers</code> 行组合多个指定大小的块：模型有 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">depth</code> 层，每层是 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">attn</code> 后接 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">mlp</code> 或 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">moe</code>（各有自己的参数化）。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">5. 安全防护证明</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">FlashCard DSL 还可以表达推理计算上的<strong>安全防护约束</strong>。这使提供商不仅能证明回复来自承诺的模型，还能证明安全防护（如内容审核、安全过滤器）已在请求和回复上运行。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">工作流程如下：提供商同时承诺一个<strong>模型规范</strong>和一个<strong>安全防护规范</strong>，然后证明推理计算的结果以及安全防护对请求和回复的处理结果。这意味着客户端可以验证：(1) 回复确实来自声明的模型；(2) 安全防护确实被执行且未被绕过。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">6. 形式化验证的快速验证器</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">除已有的形式化验证 Lean 可执行验证器外，本次发布新增了一个用 <strong>Rust</strong> 编写的快速验证器。关键创新在于：使用 <strong>Aeneas</strong>（一个从 Rust 到 Lean 的翻译工具），我们从形式上证明 Rust 验证器的核心逻辑仅接受 Lean 验证器所接受的内容——即两者在语义上等价。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">需要强调的是，这一保证仅覆盖核心逻辑；周围代码和底层速度优化虽然经过测试，但不携带形式化等价保证。此外，Rust 验证器还可编译为 <strong>WebAssembly</strong>，使其能够在浏览器中直接运行验证——这为客户端侧的轻量级验证打开了可能性。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">7. 关于 bf16 舍入规则的技术细节</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">bf16 变体采用&quot;精确求和&quot;方法：对于每个乘积之和，在实数域上精确计算总和，然后<strong>一次性</strong>舍入到最近的 bf16 浮点数。这与 GPU 的行为不同——GPU 在每次运算后立即进行舍入，导致误差逐步累积。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这种设计的优势在于结果不依赖于运算顺序（因此可复现），劣势是它不是 GPU 实际执行的计算。但如前所述，由于原生推理本身就存在非确定性，追求与特定 GPU 的比特级一致既不现实也不必要。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">总结与展望</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本次 FlashProve 更新标志着可证明 AI 推理从概念验证向实用化的重要一步：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>30倍吞吐量提升</strong>使证明成本首次进入可讨论的范围（3-5倍 vLLM prefill 开销）</li><li style="margin:5px 0;line-height:1.7;"><strong>架构隐藏</strong>保护了闭源模型最敏感的结构性信息</li><li style="margin:5px 0;line-height:1.7;"><strong>安全防护证明</strong>为端到端可信推理链提供了完整拼图</li><li style="margin:5px 0;line-height:1.7;"><strong>256k token 上下文支持</strong>覆盖了主流长上下文应用场景</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">然而挑战依然显著：真实工作负载下的开销仍高达 vLLM 的6-190倍；4位量化模型在英文文本上通常通过验证意味着&quot;证明使用了某个特定精度的模型&quot;这一目标尚未完全实现；整个系统仍为研究原型，未经独立安全审计。<strong>精确一致</strong>（逐比特匹配原生推理）和更低的证明开销是通向生产部署的关键里程碑。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Progress on FlashProve: New features and improved efficiency · 已抓取网页原文全文 · <a href="https://www.anthropic.com/research/progress-on-flashprove">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[81分 · HF Papers] EventReasoner：基于可验证奖励的事件视觉推理</title>
-    <link>https://tldr.takara.ai/p/2612.26759</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.26759</guid>
-    <pubDate>Wed, 16 Dec 2026 15:15:50 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">81 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>分高在数据工程与 RL 玩法的扎实闭环：自构造了过滤文本先验的 2.4 万题事件推理集，并用 GRPO 把准确率从 19.10% 拉到 32.00%，但基座仍是图像模型、任务范围有限。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>问题定义与数据过滤：</strong> 事件相机推理不能只靠看 objects，论文要求问题必须由事件证据支持，并刻意排除单凭文本语言模型就能答对的问题，这是防止‘捷径学习’的关键设计。</li><li style="margin:6px 0;line-height:1.65;"><strong>可验证奖励 RL：</strong> 在 SFT 19.10% 的基线上用 GRPO 奖励答案正确性，4000 题验证集达到 32.00%，说明对事件视频这类难标注数据， correctness-only reward 比单纯 supervised 训练更有价值。</li><li style="margin:6px 0;line-height:1.65;"><strong>局限：</strong> 未使用事件专用编码器，而是将 24k 帧拼成 N-ImageNet 视频并沿用 CLIP，说明当前方法本质上是‘视觉推理模型 + 新数据 + 新奖励’，而非事件表征架构创新；未报告训练成本、推理延迟或跨领域泛化。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">事件相机以高时间分辨率和高动态范围捕捉视觉变化，但理解事件观测需要的不只是识别物体或描述场景。事件条件推理面临两个挑战：提出的问题必须以事件证据为基础，且模型需要从自身推断的正确性中学习。为此，作者提出 EventReasoner，通过面向推理的数据构造与可验证奖励强化学习来应对这两点。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">研究构建了 EventReasoner-24K，包含 24000 个基于 N-ImageNet 录制视频的问题。问题通过语境、功能或空间线索指向目标物体，类别标签作为可验证答案，同时排除了仅凭文本语言模型即可作答的问题。该方法先以监督微调建立基线，再采用 Group Relative Policy Optimization（GRPO），奖励模型生成的正确性，并将该方法拓展到事件视频上的计数、方向和距离任务。在 4000 道验证题上，准确率从监督微调后的 <strong>19.10%</strong> 提升至 <strong>32.00%</strong>。代码和数据已在 GitHub 开源。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这项工作的核心价值在于把“问题必须能从事件中找到证据”变成可执行的流程：先用数据构造建立可验证标签，再用 correctness-only 奖励驱动策略优化。对事件视觉推理这个新兴方向而言，它提供了一个可复用的范式，即先设计过滤文本先验的数据，再用可验证奖励提升推理准确性。不过，该方法仍依赖图像编码器拼接帧作为输入，未深入事件相机的时序表征问题，且在任务类型、训练效率和跨域泛化方面仍有扩展空间。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：EventReasoner: Event-based Visual Reasoning with Verifiable Rewards · <a href="https://tldr.takara.ai/p/2612.26759">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
