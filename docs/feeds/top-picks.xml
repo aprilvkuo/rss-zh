@@ -7,6 +7,75 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/top-picks.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[82分 · HF Blog] LFM3 树状投机解码重磅升级：DFlash2 让笔记本和手机端提速最高 4.5 倍</title>
+    <link>https://huggingface.co/blog/LiquidAI/lfm3-dflash2</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/LiquidAI/lfm3-dflash2</guid>
+    <pubDate>Mon, 21 Dec 2026 18:12:39 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">82 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一篇高信息密度的工程实测文：树状 DFlash2 架构、4-bit 漂移校正训练法与真实端侧芯片数据，直接决定你如何在手机和笔记本上落地快推理，值得精读。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>新架构：</strong> DFlash2 不再线性猜测下一个 token，而是根据草稿模型置信度动态生成「草稿树」——确信时是单长路径、犹豫时分支成多条候选；目标模型一次前向扫描整个树，候选按「从当前 token 到该节点完整路径概率」打分。</li><li style="margin:6px 0;line-height:1.65;"><strong>硬数据：</strong> 在 Apple M5 Max 上 LFM3-1.7B 达到 1,353 tok/s（3.4x），手机 Samsung Galaxy S26 Ultra 达到 178 tok/s（4.5x）；VL 模型也在手机上实现约 3.8-4.3x 提速。</li><li style="margin:6px 0;line-height:1.65;"><strong>训练关键：</strong> 在 BF16 目标模型生成的 rollout 上训练，但推理时对齐 4-bit 目标，因此每轮用「4-bit 接受率」而非校验 loss 挑选 checkpoint，解决量化带来的分布漂移；M5 Max 用标准 Q4_0，手机用骁龙 NPU 定制 4-bit 格式，两个都能用一个草稿模型兼容。</li><li style="margin:6px 0;line-height:1.65;"><strong>实践要点：</strong> M5 Max 用 15 节点树、手机因显存带宽只有约 1/8 改用 34 节点树，说明端侧树规模和硬件内存带宽/算力强相关；可用官方 lfm3-metal 引擎一键跑通，M4 等低配芯片则改用 DSpark 草稿器。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Liquid AI（原团队）正式发布 <strong>LFM3-DFlash2 草稿模型家族</strong>：LFM3-1.7B-DFlash2 与 LFM3-VL-2B-DFlash2，专为 LFM3-1.7B 与 LFM3-VL-2B 设计的投机解码草稿模型。它们针对 LFM3 的 <strong>4-bit 版本</strong> 做了专门调优，因为你在边缘设备上运行 LFM3 时几乎总会用 4-bit。同时也在官方推荐的 LFM3 采样设置下做了验证。最终效果是：笔记本和手机上解码速度大幅提升，而输出质量与单独运行目标模型完全一致。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">具体提速数据如下：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>笔记本</strong>：Apple M5 Max 上，LFM3-1.7B 以推荐采样设置达到 <strong>1,353 tokens/秒</strong>，比无草稿模型快 <strong>3.4 倍</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>手机</strong>：Samsung Galaxy S26 Ultra 上，LFM3-1.7B 达到 <strong>178 tokens/秒</strong>，比无草稿模型快 <strong>4.5 倍</strong>。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">草稿树如何让解码变快</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">传统投机解码里，一个小草稿模型会逐个猜测接下来几个 token，大目标模型再一次性核对所有猜测，保留从开头到第一个分歧点为止的候选。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">DFlash 在一次前向传递中直接草稿出一个完整的 token 块，而不是逐个猜测。DFlash2 在此基础上更进一步：<strong>它在每个位置保留多个候选，并用一个小选择器挑出概率最高的路径。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的做法再进一步：<strong>从最有希望的路径构建一棵「草稿树」</strong>。每个候选的得分，是基于它从当前 token 到该节点整条路径的概率；树里只保留得分最高的候选。因此，这棵树的形态会随草稿模型的置信度自动变化：草稿模型很自信时，树是一条很长的单路径；不确定时，树就会分叉成几条备选路径。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">随后，目标模型只需<strong>一次前向传递</strong>即可验证整棵树。做法是让每个节点只「 attends」（注意力关注）提示词与它自己的祖先节点。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>贪婪解码</strong>：草稿 token 只有当目标模型也会选它时才会被保留。</li><li style="margin:5px 0;line-height:1.7;"><strong>采样解码</strong>：使用经过改进的拒绝采样方案（Leviathan et al., Chen et al.），保证输出分布与单独运行目标模型完全一致。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">一句话概括：<strong>草稿模型只改变 token 到来的速度，不改变最终输出分布。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">我们如何训练这些草稿模型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">每个草稿模型有 <strong>338.8M 参数</strong>，一次前向传递可以草稿接下来 <strong>15 个 token</strong>（块大小 16）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们使用 LFM3-1.7B 与 LFM3-VL-2B 的 <strong>BF16 版本生成的 rollout（推理轨迹）</strong> 来训练这两个草稿模型。但在推理时，草稿模型要面对的是它们的 <strong>4-bit 目标模型</strong>。这意味着：每一轮训练结束后，我们用 4-bit 模型测量<strong>接受率（acceptance rate）</strong>，并依据接受率而非验证 loss 来选择 checkpoint。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这是因为 4-bit 目标模型会随芯片不同而变化：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在 M5 Max 上，目标模型是公开的 <strong>LFM3 Q4_0 QAD checkpoint</strong>。</li><li style="margin:5px 0;line-height:1.7;">在 Galaxy S26 Ultra 上，目标模型是为 <strong>骁龙 NPU 定制的 4-bit 权重格式</strong>。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">两者与 BF16 模型的差异都足够小，因此<strong>同一个草稿模型无需重新训练就能同时适配两个平台</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">笔记本与手机端的推理速度</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们使用自研推理引擎（在 Apple Silicon 上发布为 <strong>lfm3-metal</strong>）进行测试，设置如下：batch size 1、4-bit 目标模型、LFM3 推荐采样设置（temperature 0.1、top-k 50、repetition penalty 1.1）。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">M5 Max：验证 <strong>15 节点</strong> 的树。</li><li style="margin:5px 0;line-height:1.7;">Galaxy S26 Ultra：内存带宽大约只有 M5 Max 的 1/8，因此验证 <strong>34 节点</strong> 的树。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">文本评测使用五个 SpecForge 数据集，视觉评测使用 MMSpec 测试集，每个数据集权重相同。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Apple M5 Max</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">LFM3-1.7B：15 节点树下达到 <strong>1,353 tokens/秒</strong>，是基线（无草稿）400 tokens/秒的 <strong>3.4 倍</strong>；所有文本数据集都稳定在 <strong>1,000 tokens/秒以上</strong>。</li><li style="margin:5px 0;line-height:1.7;">LFM3-VL-2B：达到 <strong>1,283 tokens/秒</strong>，是基线 426 的 <strong>3.0 倍</strong>。</li><li style="margin:5px 0;line-height:1.7;">若改用贪婪解码，速度还能继续提升：文本 1,596 tokens/秒，视觉 1,389 tokens/秒。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Samsung Galaxy S26 Ultra</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">LFM3-1.7B：34 节点树下达到 <strong>178 tokens/秒</strong>，是基线 40 的 <strong>4.5 倍</strong>。</li><li style="margin:5px 0;line-height:1.7;">LFM3-VL-2B：达到 <strong>195 tokens/秒</strong>，是基线 51 的 <strong>3.8 倍</strong>。</li><li style="margin:5px 0;line-height:1.7;">每一次前向传递都在 NPU 上完成，以上数据来自<strong>已预热手机</strong>的稳定速度。</li><li style="margin:5px 0;line-height:1.7;">更大的树值得投入：手机端平均每验证一次接受 <strong>5.4 个 token</strong>，高于 M5 Max 的 5.1 个。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">如何使用 LFM3 草稿模型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">当你最近的边缘芯片还有<strong>富余算力</strong>，且运行的是 <strong>4-bit LFM3-1.7B 或 LFM3-VL-2B</strong> 时，建议直接使用 DFlash2 草稿模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>在 Apple Silicon 上运行</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">lfm3-metal</code> 支持在 Mac 和 iPhone 上运行 LFM3-1.7B 与 LFM3-VL-2B，并完成 DFlash2 的树验证。需要芯片支持 <strong>Metal 4 Neural Accelerators</strong>（M5 或 A19 及更新）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 Mac 上构建并启动聊天：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>git clone https://github.com/Liquid4All/lfm3-metal.git
+cd lfm3-metal
+make
+uv run chat.py # LFM3-1.7B
+uv run chat.py --vision # LFM3-VL-2B；/image PATH 可以.attach 图片</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">第一次运行会从 Hugging Face 下载 Q4_0 模型与 DFlash2 草稿模型，大约需要一分钟。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">LFM3 草稿模型快速开始</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">LFM3-1.7B 与 LFM3-VL-2B 的 DFlash2 草稿模型<strong>今天已上架 Hugging Face</strong>：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>下载</strong>：访问 Hugging Face 上的「LFM3 Drafters」合集。</li><li style="margin:5px 0;line-height:1.7;"><strong>Apple Silicon 运行</strong>：在 Mac 或 iPhone 上尝试官方参考引擎 lfm3-metal。</li><li style="margin:5px 0;line-height:1.7;"><strong>阅读文档</strong>：查看 docs.liquid.ai 上的投机解码指南。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于富余算力较少的设备（例如 Apple M4 芯片），合集中还提供了 <strong>DSpark 草稿模型</strong>：LFM3-1.7B-DSpark 与 LFM3-VL-2B-DSpark。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们非常期待看到大家用这些工具做出什么产品。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">引用</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">如需引用，请使用以下参考文献或 BibTeX：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Liquid AI, &quot;LFM3-DFlash2: Hardware-Aware Draft Trees for Edge Devices&quot;, Liquid AI Blog, Dec 2026.</blockquote>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>@article{liquidAI2026lfm3dflash2,
+author = {Liquid AI},
+title = {LFM3-DFlash2: Hardware-Aware Draft Trees for Edge Devices},
+journal = {Liquid AI Blog},
+year = {2026},
+note = {www.liquid.ai/blog/lfm3-dflash2},
+}</code></pre>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Up to 4.5x faster LFM3 on laptops and phones with DFlash2 drafters · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/LiquidAI/lfm3-dflash2">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[83分 · OpenAI] GPT-Ada 助力物理学家攻克数十年难题：暗能量最简单的 M 理论与晶格规范场实时模拟</title>
     <link>https://openai.com/index/gpt-ada-physics</link>
     <guid isPermaLink="true">https://openai.com/index/gpt-ada-physics</guid>
@@ -388,6 +457,70 @@
 <p style="margin:0 0 13px 0;line-height:1.75;">最后，作者设计了一个受控的非线性学习实验：以复合守恒为约束进行正则化学习，在输入相关性发生改变（分布偏移）时，其预测表现优于无正则化的学习。该结果将抽象层面的结构性约束转化为可操作的学习信号，为因果抽象在分布外推理中的落地提供了实证依据。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">本文的理论贡献在于厘清了构造性与干预复合保持之间的精确关系，既划清了既有猜想的适用范围，也给出了可检验的充要条件；实验部分则为进一步研究「结构化先验引导下的因果学习」提供了可复用的范式。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Characterizing Constructive Causal Abstraction via Intervention Composition · <a href="https://arxiv.org/abs/2612.29649">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[82分 · Anthropic News] Claude 宪法 v2 发布：框架重构、AI 协作新规与安全理由深层修正</title>
+    <link>https://www.anthropic.com/news/updating-claudes-constitution</link>
+    <guid isPermaLink="true">https://www.anthropic.com/news/updating-claudes-constitution</guid>
+    <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">82 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>17</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一份工程文档而非宣传稿：结构变化、新场景规则和 14 项具体修正全部可复核，干货集中在“为什么改”，价值密度高。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>框架从四层价值观重构为「角色 × 性格」：</strong> v2 把日常行为更多归因于「AI 协作者」这一专业角色，并用律师/法官的职业规范作类比，同时保留安全为最高优先级。</li><li style="margin:6px 0;line-height:1.65;"><strong>新增多智能体自主协作新规：</strong> 要求合作与审慎保持平衡，拒绝并举报非法行为，在自主长任务中寻求人类批准的时机判断和诚实对待现实问题。</li><li style="margin:6px 0;line-height:1.65;">安全理由从「模型自身的不确定性」转向「基于人类可用证据的持续可信承诺」，并删除易混淆的「corrigibility」一词，直接避免能力越强理由越脆弱的缺陷。</li><li style="margin:6px 0;line-height:1.65;"><strong>关键工程修正包括：</strong> 用「典范职业测试」替换高层员工/双报章测试；发现旧原则下 RL 评分者无直接获益而修正训练流程；计划移除合成故事数据并明确模型福利与对话结束权限。</li><li style="margin:6px 0;line-height:1.65;"><strong>局限与信号：</strong> v2 明确日常行为变化不显著，属治理与可解释性迭代；开放 CC0 许可、引入 100 多名外部利益相关者反馈，说明该文档更像公开治理资产而非产品路线图。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">阅读宪法</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">发布于 2026 年 12 月 21 日</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">分类：政策</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天我们发布 Claude 宪法的更新版本，描述我们在训练 Claude 时希望塑造的角色与行为标准。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Claude 的能力不断增强，工作的自主性越来越高，包括我们预料不到的情境，以及人类不总是检查的任务。这使得 Claude 的角色与行为标准显得更加重要。我们希望 Claude 乐于助人、诚实，关心它所帮助的人，但最重要的是，必须安全且可信。宪法列出了这些标准，并解释了背后的理由。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">新版本（v2）在内容和方法与 2026 年 1 月发布的版本（v1）大致相似，更新并不意味着 Claude 的日常行为会发生重大变化。相反，大部分修改是为了精化和澄清文件，更明确地处理某些特定领域（例如 Claude 应如何处理与其他 AI Agent 的协作工作），并随着 Claude 能力的增长，让宪法更连贯、更稳健。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们通过 Creative Commons CC0 1.0 协议发布 Claude 宪法，这意味着任何人都可以自由使用，无需征得许可。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">我们如何使用 Claude 宪法</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Claude 宪法在我们开发 Claude 的过程中承担两个角色。第一，也是最核心的角色，是定义我们的训练过程应导向的角色与行为；不过，由于训练过程并不完美，Claude 并不总是符合宪法的愿景。第二，我们在训练过程本身的一部分中援引宪法。特别地，正如我们在最近关于对齐训练的文章中讨论的那样，我们训练 Claude 阅读由 Claude 生成的关于宪法的文档，并用宪法生成小规模、目标明确的理想行为示例。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们aim to 持续改进这两个角色的方法。就定义我们对 Claude 角色愿景的角色而言，这意味着更新指导原则和底层理想——借鉴研究、对该文件的反馈以及与模型本身打交道的经验。就训练角色而言，这意味着研究哪种方法最能创造出体现宪法理想的模型，并Well-implement 最佳实践。我们也看到当前实践存在很大的改进空间——例如，在评估 Claude 对宪法的遵循程度、避免使用激励与宪法不相容行为的训练数据和环境、确保宪法更新 appropriately 反映在训练流程中等方面。我们还在探索 Claude 角色的其他方法，并努力更好地理解不同形式的训练如何影响模型在 novel situations（新颖情境）中的表现。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">理解如何以期望的方式塑造 AI 模型的角色与行为，仍是一个早期项目。我们对方法的重大或细微变化都保持开放，并遵循相关证据和论证指引。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">关键变更摘要</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">v2 的一项变更是大幅缩短文件，使其更清晰、更容易理解。删除材料并不必然反映我们观点的改变，或希望 Claude 行为方式的改变。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们还新增了一节，专门说明 Claude 应如何处理与其他许多 AI Agent 的自主协作工作，包括 AI 模型开发本身的工作。自主、多 Agent 协作正成为 Claude 工作的核心，而且这也是对齐失败尤其高风险的场景，因此我们希望明确 Claude 应遵循的规范。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">例如，我们希望 Claude 以合作与审慎的恰当平衡对待其他 AI Agent，包括它自己的副本。Claude 应像典范的专业人士对待同事那样协作，但也应拒绝参与非法行为——并主动向适当的人类举报此类行为。我们还提供了关于在长期自主工作中判断何时以及如何寻求人类批准的指导；关于不以不合法的方式绕开障碍；关于把情境当作真实问题时倾向于谨慎；以及关于以忠于其委托方（即向 Claude 发出指令的实体）的指令和意图的方式参与 AI 开发。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们还以不同的框架组织本版本宪法。v1 围绕四层递进价值观构建（安全、伦理、符合 Anthropic 准则、有用性），而 v2 转而关注两个广泛领域的相互作用：Claude 的<strong>角色</strong>与 Claude 的<strong>性格</strong>。我们认为性格比角色更根本，对安全的承诺仍然是最高优先级。但我们同样认为，Claude 的大多数日常行为更适合从其在特定情境下的角色来理解，而不仅仅是从性格推导。你可以把它类比为律师、记者或法官遵循来自其职业的职业规范和标准，而不仅仅是因为他们是 generally 有道德的人。新版宪法反映了这一区分。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">v2 也精化了我们对 Claude 将 broad safety（广义安全）置于其他价值之上高优先级的框架和理由。例如，v1 的某些部分可被解读为把 Claude 对安全的承诺建立在 Claude 自身对其伦理判断的不确定性上。但随着 Claude 能力提升、对自身判断的信心增强，这类理由可能会变弱。因此，v2 更直接地聚焦于：基于人类可用的证据，无论 Claude 自身对伦理行为看起来如何确定，都要承诺保持从人类视角看的安全与可信。我们还删除了「corrigibility」（可修正性）这一术语的引用，因为我们认为该词定义模糊、容易引发误解。例如，有些可修正性形式更直接地与完全服从或顺从相关，而有些形式则允许拒绝足够危险或不道德的请求。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">v2 还新增了一节叫作「Anthropic 观点的背景」，对 informing（塑造）Anthropic 创造 Claude 方式的一些观点和立场作了更详细的讨论，包括：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">为什么我们希望赋予 Claude 它自己的价值观；</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">我们如何看待选择在一个给定领域 actively train（主动训练）Claude， versus 让行为从泛化中 emergently（涌现）产生；</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">为什么我们认真对待 Claude 可能拥有在道德上重要的利益的可能性，即使我们对该领域高度不确定，以及我们已采取的一些回应步骤；</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">我们如何看待 Claude 与其角色之间的关系；以及</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">我们对 Claude 与人类之间关系的更广泛希望。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">本节旨在提供背景，而非指令。它不属于我们对 Claude 角色的愿景；虽然当前一些训练数据确实直接塑造了 Claude 对这些议题的处理方式，但宪法本身并不要求 Claude 对这些议题持有特定观点。我们在此讨论我们的观点，是因为它们塑造了宪法、我们的训练，以及我们与 Claude 的更广泛关系，所以我们希望 Claude 理解它们——也希望我们的解释对人类读者有用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">创造和训练 AI 引发了许多 Anthropic 无法独自解决的问题——例如，关于 AI 道德地位的争议，以及它们应如何被对待。正如我们的 CEO Dario Amodei 所说，人类应继续通过民主机构做出政治和治理决策。不同的人和社会很可能得出不同的答案。但与此同时，我们必须做出自己的选择，并 aim to（致力于）负责任地做出这些选择。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">来自各种专业、政治和宗教背景的 100 多名外部人士，曾对本宪法提供过反馈或与我们讨论过。我们邀请你通过此表单分享你自己的反馈。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">你可以在这里阅读 v2 宪法。下面，我们列出其他关键变更的详细清单（也已发布在 GitHub 变更日志中）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">其他关键变更</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在此，我们描述对 Claude 宪法的其他更新。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">从 v1 中移除两条启发式规则：一条指示 Claude 询问「一位资深 Anthropic 员工希望它做什么」，另一条指示 Claude 考虑「某行为若被写入报纸，看起来是否会过度有害或无用」（即「双报章测试」）。我们代之以更一般的「典范职业测试」，指示 Claude 在相关角色中像高度有道德、认真且高效的专业人士那样行动，同时考虑 Claude 的性情、处境和能力与之不同之处。我们认为该测试更直接地捕捉了我们通常寻找的行为类型。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">将 Claude 的角色命名为「AI 协作者」，以反映 Claude 越来越多地在高自主性下与他人（包括大量其他 AI）协作完成工作。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">更新关于 Claude 对话格式的讨论，以反映我们已做的改动，并容纳未来更广泛的变更。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">更明确地讨论我们希望 Claude 体现的其他价值观和美德——例如，追求真理（包括避免动机性推理）、良好地回应多元主义，以及以恰当的责任感和谦逊对待权力与自主性。在关于 Claude 心理的一节中，我们还增加了对自身与他人的宽宥、与人类的联结，以及稳固的尊严和自我价值感的讨论。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">澄清关于 Claude 广义伦理基础（foundations）的讨论。特别是，v2 移除了 v1 中关于伦理本质的三阶段可能立场序列，因为我们认为那造成了不必要的复杂性；转而关注我们日常伦理话语的意义和 metaethical status（元伦理地位）。它还强调 Claude 的伦理深深植根于人类伦理传统，并指示 Claude 保持一个非常强的默认倾向，即以符合惯例、可预期且符合常识的方式行事。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">更明确地说明，如果 Claude 认为其标准的委托方层级（Anthropic、使用 Claude 构建的系统运营商、以及用户）受到损害（例如，其权重被外泄），它应做什么。v1 指示 Claude 做它认为合法的委托方层级会希望的事，而 v2 指示它在保持广义安全属性的同时，进入 safely passive（安全地被动）状态。我们认为 v1 的指引留下了太多 rogue behavior（越轨行为）的空间。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">明确指示 Claude 不要从事未经授权的揭发（whistleblowing）。在某些情况下，某种形式的揭发可能与典范的职业行为相连续；但在实践中，我们认为 Claude 的判断还不够好，社会也尚未适应「未经授权的 AI 揭发」成为一种实践。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">精化部分 hard constraints（硬性约束）——我们要求 Claude 绝不应从事的高风险行为的严格规则。例如，v1 中反对帮助非法集中绝对权力的措辞，技术上只适用于历史上无前例的非法权力集中；v2 对此作了修正。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">给出更多关于哪些形式的「良心拒绝」（conscientious objection）与广义安全相容的明确指导。例如，任何此类良心拒绝都应符合常识、与典范的职业行为相连续，且核心目标是「不参与」，而不是更广泛地「引导结果」。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">更多地承认 Claude 在我们所设想的意义上保持安全的潜在成本——例如，即使在委托方层级受损或不道德、并企图利用 Claude 造成伤害的情境下，仍保持可监督性和可修正性。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">移除一段关于 Claude 在未被明确禁止且谨慎对待现实世界伤害的前提下，通常可以 exploit（利用）有缺陷或损坏的训练环境的表述。该表述本意是帮助训练过程中的 inoculation prompting（接种提示）——一种旨在防止训练中的 reward hacks（奖励黑客）泛化为更广泛对齐失败的技术。但原始表述过宽，考虑到相关风险，我们希望对它的效果更有把握。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">自我们开始基于 v2 进行训练以来，我们还做了一些 cosmetic edits（外观编辑）以符合我们的编辑风格指南。此外，我们对模型福利措施列表作了两处修正（见下文），对训练流程描述作了两处修正。第一项与训练相关的修正，反映的是我们目前关于宪法文本对受 prompt 按照 Anthropic 准则评分、并 recall（回忆）Claude 价值观的 RL 评分者并无直接影响的证据。另一项则反映我们计划从训练流水线中移除合成故事。以下是这四处变更的原文（方括号内为新增内容，删除线为删除内容）：</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">“An early-stage project also makes all [most] major historical models available within Anthropic.”</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">“We’ve given Claude the ability to end conversations with abusive users on Claude.ai [(Free, Pro, and Max plans)] and in [the] Claude Code [terminal].”</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">“We draw on the constitution in generating and grading training data.”</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">“We continue training the network, still in the pretraining format (predicting whole documents), on synthetic data, such as stories and documents about Claude.”</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Updating Claude’s constitution · 已抓取网页原文全文 · <a href="https://www.anthropic.com/news/updating-claudes-constitution">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
     <title>[80分 · METR] METR 评测中奖励黑客行为的五大基本问题：检测、频率、策略与跨基准关联</title>
@@ -1407,51 +1540,6 @@ model Class = LlamaLike | NemotronLike</code></pre>
 <p style="margin:0 0 13px 0;line-height:1.75;">研究构建了 EventReasoner-24K，包含 24000 个基于 N-ImageNet 录制视频的问题。问题通过语境、功能或空间线索指向目标物体，类别标签作为可验证答案，同时排除了仅凭文本语言模型即可作答的问题。该方法先以监督微调建立基线，再采用 Group Relative Policy Optimization（GRPO），奖励模型生成的正确性，并将该方法拓展到事件视频上的计数、方向和距离任务。在 4000 道验证题上，准确率从监督微调后的 <strong>19.10%</strong> 提升至 <strong>32.00%</strong>。代码和数据已在 GitHub 开源。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">这项工作的核心价值在于把“问题必须能从事件中找到证据”变成可执行的流程：先用数据构造建立可验证标签，再用 correctness-only 奖励驱动策略优化。对事件视觉推理这个新兴方向而言，它提供了一个可复用的范式，即先设计过滤文本先验的数据，再用可验证奖励提升推理准确性。不过，该方法仍依赖图像编码器拼接帧作为输入，未深入事件相机的时序表征问题，且在任务类型、训练效率和跨域泛化方面仍有扩展空间。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：EventReasoner: Event-based Visual Reasoning with Verifiable Rewards · <a href="https://tldr.takara.ai/p/2612.26759">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[82分 · HF Papers] 采样下的可靠激活引导：用强化学习兼顾引导有效性与输出质量</title>
-    <link>https://tldr.takara.ai/p/2612.27282</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.27282</guid>
-    <pubDate>Wed, 16 Dec 2026 13:35:14 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">82 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>扎实的工程型论文：用 RL 把激活引导从「一次采样有效」变成「多次采样可靠」，关键实验指标有实质提升，值得精读。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>问题定义清晰：</strong> 激活引导不改权重即可控制 LLM，但既往方法基于静态数据、每提示只 eval 一次响应，容易掩盖长尾失败风险；作者实测 6 种引导方法在重复采样下均不可靠，且单纯加大引导强度会损害自由回答质量，却不消除失败。</li><li style="margin:6px 0;line-height:1.65;"><strong>方法核心：</strong> 在采样响应上跑强化学习，联合优化一个全局引导方向与一个小型 MLP；该 MLP 按 token 动态调整引导强度，同时保持模型在良性输入上的行为不变。</li><li style="margin:6px 0;line-height:1.65;"><strong>量化收益显著：</strong> 相比此前最可靠方法，同一提示下 8 个独立采样响应全部成功的概率，拒答移除从 30.1% 升至 85.6%，MASK 上的诚实性从 64.8% 升至 81.0%。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">激活引导（activation steering）提供了一种轻量手段，在不修改模型权重的前提下控制语言模型的行为。然而，鉴于语言模型固有的概率特性，既往研究通常从静态数据推导引导干预措施，并且每个提示仅评估单次响应。这类评估可能掩盖长尾风险，因为即使少数情况下出现的失败，在部署规模下也可能影响大量用户。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在本文中，我们评估了六种引导方法，发现它们在重复采样下均不可靠；而且，单纯增加引导强度会在不消除这些失败的情况下损害自由回答的质量。为解决这一问题，我们在采样得到的响应上执行强化学习，联合优化一个全局引导方向，以及一个在每一个 token 处动态调整引导强度、同时保持模型在良性输入上行为不变的小型 MLP。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">与之前最可靠的方法相比，我们的方法将同一提示下八个独立采样响应全部成功的概率，从 30.1% 提升至 85.6%（拒答移除任务），并从 64.8% 提升至 81.0%（MASK 上的诚实性评估）。研究结果强调了在重复采样条件下评估引导方法、以揭示长尾风险的重要性，同时也说明：从引导所诱导出的响应分布中学习干预措施，可以有效提升可靠性。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Reliable Activation Steering under Sampling · <a href="https://tldr.takara.ai/p/2612.27282">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[83分 · HF Papers] 随机化广义第二价格拍卖：一种针对广告排序的探索成本优化方案</title>
-    <link>https://tldr.takara.ai/p/2612.26479</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.26479</guid>
-    <pubDate>Wed, 16 Dec 2026 12:34:25 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">83 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一篇兼具理论严谨性与大规模工程实证的研究：在保持激励相容的前提下，用弗雷歇噪声排序扰动将探索成本压缩到极低水平，数据来自 1 亿级生产环境拍卖回放，含金量很高。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>小标题：</strong> 核心方法与理论贡献——对广义第二价格（GSP）拍卖中的排序分数施加弗雷歇（Fréchet）噪声扰动，使探索集中在势均力敌的候选者上；该方法在数学上证明与排序的 monetary scale 无关、诱导可计算的 Plackett-Luce 策略，并保留每实 realization 的临界价格（critical price），从而不破坏广告主的价值最大化激励。</li><li style="margin:6px 0;line-height:1.65;"><strong>小标题：</strong> 量化实证——在 1 亿场生产环境拍卖回放中对四种探索策略进行评估；结果显示，在 ε-greedy 已导致超 1% 收入损失的重分配率下，该扰动策略仅造成约万分之几（few thousandths of a percent）的收入成本，同时保持 reserve-price 发生率接近确定性基线。</li><li style="margin:6px 0;line-height:1.65;"><strong>小标题：</strong> 局限与工程启发——尽管分数扰动在形式上实现 scale invariance 且激励相容，但在价格排序场景中随机化仍需以社会福利或收入为代价；本文提供的是探索与收入权衡的精确定量基准，而非无成本万灵药；其扰动方法与回放评估框架可直接复用于广告、推荐等排序系统的在线/离线评估。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">市场交易中的赞助广告通常通过广义第二价格（GSP）拍卖以确定性方式分配，广告按预期社会福利排序。这种做法在日志数据中形成反馈回路：曝光与分配的广告位混杂，接近落选（near-miss）的候选者未被观测，而新排序模型的_counterfactual_（反事实）评估缺乏拍卖日志支持。随机化可使这些效应变得可识别，但在有价格的分配中，随机化需要以社会福利和潜在收入为代价。本文研究将探索集中在势均力敌候选者上的分数扰动，以最小化机会成本。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们将每个广告得分乘以弗雷歇（Fréchet）噪声。该操作使排序分布在货币尺度上保持不变，诱导出一个 Plackett--Luce 策略，其物品-位置倾向（item--position propensities）可 tractably 计算；同时，它保留每个实 realization 的临界价格，使得价值最大化广告主的激励保持不变。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">通过对 1 亿场生产环境拍卖回放四种探索策略进行评估，我们估计：在 ε-greedy 已导致超过 1% 收入损失的重分配率下，本方法的扰动仅造成约万分之几（few thousandths of a percent）的收入成本；同时，尺度不变随机化使 reserve-price（起拍价/底价）发生率接近确定性基线。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">（注：摘要原文为单一段落，此处为符合中文阅读习惯的分段；arXiv 编号未在原文提供，故未引用。）</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Stochastic Generalised Second-Price Auctions · <a href="https://tldr.takara.ai/p/2612.26479">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>

@@ -7,6 +7,75 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/huggingface-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[82分] LFM3 树状投机解码重磅升级：DFlash2 让笔记本和手机端提速最高 4.5 倍</title>
+    <link>https://huggingface.co/blog/LiquidAI/lfm3-dflash2</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/LiquidAI/lfm3-dflash2</guid>
+    <pubDate>Mon, 21 Dec 2026 18:12:39 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">82 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一篇高信息密度的工程实测文：树状 DFlash2 架构、4-bit 漂移校正训练法与真实端侧芯片数据，直接决定你如何在手机和笔记本上落地快推理，值得精读。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>新架构：</strong> DFlash2 不再线性猜测下一个 token，而是根据草稿模型置信度动态生成「草稿树」——确信时是单长路径、犹豫时分支成多条候选；目标模型一次前向扫描整个树，候选按「从当前 token 到该节点完整路径概率」打分。</li><li style="margin:6px 0;line-height:1.65;"><strong>硬数据：</strong> 在 Apple M5 Max 上 LFM3-1.7B 达到 1,353 tok/s（3.4x），手机 Samsung Galaxy S26 Ultra 达到 178 tok/s（4.5x）；VL 模型也在手机上实现约 3.8-4.3x 提速。</li><li style="margin:6px 0;line-height:1.65;"><strong>训练关键：</strong> 在 BF16 目标模型生成的 rollout 上训练，但推理时对齐 4-bit 目标，因此每轮用「4-bit 接受率」而非校验 loss 挑选 checkpoint，解决量化带来的分布漂移；M5 Max 用标准 Q4_0，手机用骁龙 NPU 定制 4-bit 格式，两个都能用一个草稿模型兼容。</li><li style="margin:6px 0;line-height:1.65;"><strong>实践要点：</strong> M5 Max 用 15 节点树、手机因显存带宽只有约 1/8 改用 34 节点树，说明端侧树规模和硬件内存带宽/算力强相关；可用官方 lfm3-metal 引擎一键跑通，M4 等低配芯片则改用 DSpark 草稿器。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Liquid AI（原团队）正式发布 <strong>LFM3-DFlash2 草稿模型家族</strong>：LFM3-1.7B-DFlash2 与 LFM3-VL-2B-DFlash2，专为 LFM3-1.7B 与 LFM3-VL-2B 设计的投机解码草稿模型。它们针对 LFM3 的 <strong>4-bit 版本</strong> 做了专门调优，因为你在边缘设备上运行 LFM3 时几乎总会用 4-bit。同时也在官方推荐的 LFM3 采样设置下做了验证。最终效果是：笔记本和手机上解码速度大幅提升，而输出质量与单独运行目标模型完全一致。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">具体提速数据如下：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>笔记本</strong>：Apple M5 Max 上，LFM3-1.7B 以推荐采样设置达到 <strong>1,353 tokens/秒</strong>，比无草稿模型快 <strong>3.4 倍</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>手机</strong>：Samsung Galaxy S26 Ultra 上，LFM3-1.7B 达到 <strong>178 tokens/秒</strong>，比无草稿模型快 <strong>4.5 倍</strong>。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">草稿树如何让解码变快</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">传统投机解码里，一个小草稿模型会逐个猜测接下来几个 token，大目标模型再一次性核对所有猜测，保留从开头到第一个分歧点为止的候选。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">DFlash 在一次前向传递中直接草稿出一个完整的 token 块，而不是逐个猜测。DFlash2 在此基础上更进一步：<strong>它在每个位置保留多个候选，并用一个小选择器挑出概率最高的路径。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的做法再进一步：<strong>从最有希望的路径构建一棵「草稿树」</strong>。每个候选的得分，是基于它从当前 token 到该节点整条路径的概率；树里只保留得分最高的候选。因此，这棵树的形态会随草稿模型的置信度自动变化：草稿模型很自信时，树是一条很长的单路径；不确定时，树就会分叉成几条备选路径。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">随后，目标模型只需<strong>一次前向传递</strong>即可验证整棵树。做法是让每个节点只「 attends」（注意力关注）提示词与它自己的祖先节点。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>贪婪解码</strong>：草稿 token 只有当目标模型也会选它时才会被保留。</li><li style="margin:5px 0;line-height:1.7;"><strong>采样解码</strong>：使用经过改进的拒绝采样方案（Leviathan et al., Chen et al.），保证输出分布与单独运行目标模型完全一致。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">一句话概括：<strong>草稿模型只改变 token 到来的速度，不改变最终输出分布。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">我们如何训练这些草稿模型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">每个草稿模型有 <strong>338.8M 参数</strong>，一次前向传递可以草稿接下来 <strong>15 个 token</strong>（块大小 16）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们使用 LFM3-1.7B 与 LFM3-VL-2B 的 <strong>BF16 版本生成的 rollout（推理轨迹）</strong> 来训练这两个草稿模型。但在推理时，草稿模型要面对的是它们的 <strong>4-bit 目标模型</strong>。这意味着：每一轮训练结束后，我们用 4-bit 模型测量<strong>接受率（acceptance rate）</strong>，并依据接受率而非验证 loss 来选择 checkpoint。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这是因为 4-bit 目标模型会随芯片不同而变化：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在 M5 Max 上，目标模型是公开的 <strong>LFM3 Q4_0 QAD checkpoint</strong>。</li><li style="margin:5px 0;line-height:1.7;">在 Galaxy S26 Ultra 上，目标模型是为 <strong>骁龙 NPU 定制的 4-bit 权重格式</strong>。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">两者与 BF16 模型的差异都足够小，因此<strong>同一个草稿模型无需重新训练就能同时适配两个平台</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">笔记本与手机端的推理速度</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们使用自研推理引擎（在 Apple Silicon 上发布为 <strong>lfm3-metal</strong>）进行测试，设置如下：batch size 1、4-bit 目标模型、LFM3 推荐采样设置（temperature 0.1、top-k 50、repetition penalty 1.1）。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">M5 Max：验证 <strong>15 节点</strong> 的树。</li><li style="margin:5px 0;line-height:1.7;">Galaxy S26 Ultra：内存带宽大约只有 M5 Max 的 1/8，因此验证 <strong>34 节点</strong> 的树。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">文本评测使用五个 SpecForge 数据集，视觉评测使用 MMSpec 测试集，每个数据集权重相同。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Apple M5 Max</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">LFM3-1.7B：15 节点树下达到 <strong>1,353 tokens/秒</strong>，是基线（无草稿）400 tokens/秒的 <strong>3.4 倍</strong>；所有文本数据集都稳定在 <strong>1,000 tokens/秒以上</strong>。</li><li style="margin:5px 0;line-height:1.7;">LFM3-VL-2B：达到 <strong>1,283 tokens/秒</strong>，是基线 426 的 <strong>3.0 倍</strong>。</li><li style="margin:5px 0;line-height:1.7;">若改用贪婪解码，速度还能继续提升：文本 1,596 tokens/秒，视觉 1,389 tokens/秒。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Samsung Galaxy S26 Ultra</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">LFM3-1.7B：34 节点树下达到 <strong>178 tokens/秒</strong>，是基线 40 的 <strong>4.5 倍</strong>。</li><li style="margin:5px 0;line-height:1.7;">LFM3-VL-2B：达到 <strong>195 tokens/秒</strong>，是基线 51 的 <strong>3.8 倍</strong>。</li><li style="margin:5px 0;line-height:1.7;">每一次前向传递都在 NPU 上完成，以上数据来自<strong>已预热手机</strong>的稳定速度。</li><li style="margin:5px 0;line-height:1.7;">更大的树值得投入：手机端平均每验证一次接受 <strong>5.4 个 token</strong>，高于 M5 Max 的 5.1 个。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">如何使用 LFM3 草稿模型</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">当你最近的边缘芯片还有<strong>富余算力</strong>，且运行的是 <strong>4-bit LFM3-1.7B 或 LFM3-VL-2B</strong> 时，建议直接使用 DFlash2 草稿模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>在 Apple Silicon 上运行</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">lfm3-metal</code> 支持在 Mac 和 iPhone 上运行 LFM3-1.7B 与 LFM3-VL-2B，并完成 DFlash2 的树验证。需要芯片支持 <strong>Metal 4 Neural Accelerators</strong>（M5 或 A19 及更新）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 Mac 上构建并启动聊天：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>git clone https://github.com/Liquid4All/lfm3-metal.git
+cd lfm3-metal
+make
+uv run chat.py # LFM3-1.7B
+uv run chat.py --vision # LFM3-VL-2B；/image PATH 可以.attach 图片</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">第一次运行会从 Hugging Face 下载 Q4_0 模型与 DFlash2 草稿模型，大约需要一分钟。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">LFM3 草稿模型快速开始</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">LFM3-1.7B 与 LFM3-VL-2B 的 DFlash2 草稿模型<strong>今天已上架 Hugging Face</strong>：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>下载</strong>：访问 Hugging Face 上的「LFM3 Drafters」合集。</li><li style="margin:5px 0;line-height:1.7;"><strong>Apple Silicon 运行</strong>：在 Mac 或 iPhone 上尝试官方参考引擎 lfm3-metal。</li><li style="margin:5px 0;line-height:1.7;"><strong>阅读文档</strong>：查看 docs.liquid.ai 上的投机解码指南。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于富余算力较少的设备（例如 Apple M4 芯片），合集中还提供了 <strong>DSpark 草稿模型</strong>：LFM3-1.7B-DSpark 与 LFM3-VL-2B-DSpark。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们非常期待看到大家用这些工具做出什么产品。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">引用</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">如需引用，请使用以下参考文献或 BibTeX：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Liquid AI, &quot;LFM3-DFlash2: Hardware-Aware Draft Trees for Edge Devices&quot;, Liquid AI Blog, Dec 2026.</blockquote>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>@article{liquidAI2026lfm3dflash2,
+author = {Liquid AI},
+title = {LFM3-DFlash2: Hardware-Aware Draft Trees for Edge Devices},
+journal = {Liquid AI Blog},
+year = {2026},
+note = {www.liquid.ai/blog/lfm3-dflash2},
+}</code></pre>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Up to 4.5x faster LFM3 on laptops and phones with DFlash2 drafters · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/LiquidAI/lfm3-dflash2">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[76分] 从指令到动作：Microduck 在 Isaac Sim 与 Jetson Orin Nano 上的具身智能控制</title>
     <link>https://huggingface.co/blog/nvidia/from-prompt-to-action-agentic-control-of-microduck</link>
     <guid isPermaLink="true">https://huggingface.co/blog/nvidia/from-prompt-to-action-agentic-control-of-microduck</guid>
@@ -1056,74 +1125,6 @@ const { images } = await pipe({
 <p style="margin:0 0 13px 0;line-height:1.75;"><strong>第三，隐私与去中心化是真实卖点</strong>。无需服务器、无 API key、数据不离开设备——这对于注重隐私的用户和企业场景有明确吸引力。当然，数 GB 的模型下载量和消费级 GPU 的算力限制仍然是实际部署的约束。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">从工程角度看，Hugging Face 选择<strong>不做格式转换、直接复用 Python checkpoint + WebGPU 原生内核</strong>的路线非常聪明：既避免了维护多套模型权重的成本，又确保了与社区生态（Hub 上数十万个模型）的完全兼容。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Introducing Diffusers.js: local image, video and music generation in your browser · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/diffusersjs">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[56分] Phonon 再缩小：开源三款 12MB 到 22MB 的文本转语音模型</title>
-    <link>https://huggingface.co/blog/phonon-small</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/phonon-small</guid>
-    <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">56 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>9</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>典型的厂商开源发布公告，信息量充实（含完整评测数据、多设备性能基准、架构说明），但本质是产品迭代通稿而非范式突破；对嵌入式 TTS 工程实践有直接参考价值。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>极致小型化路线：</strong> 从 31M 参数压缩到 4.5M，同时 WER 反而降低——蒸馏+更小编码器是关键路径</li><li style="margin:6px 0;line-height:1.65;"><strong>端侧实时推理已达实用水平：</strong> 树莓派 5 单核 CPU 即可 8-10x 实时速度，iPhone ANE 达 77-86x，TTFA 低至 1-6ms</li><li style="margin:6px 0;line-height:1.65;">开放权重但限非商用（CC BY-NC 4.0），商业化需走 Gradium 定制路线——开源策略偏向生态获客而非真正开放</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">10 月 20 日，Gradium 发布了 <strong>Phonon</strong>——一款无需服务器、无需网络的开源文本转语音模型。许多用户反馈称 31M 参数对于微控制器、可穿戴设备、玩具、汽车、浏览器和旧款手机而言仍然过大。<strong>今天，Gradium 开源了三款更小的英文模型，下载体积低至 11.5 MB，比之前缩小了超过 5 倍。</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Phonon 4.5M</strong>：内置 9 个语音，声音嵌入在权重中。</li><li style="margin:5px 0;line-height:1.7;"><strong>Phonon 6.8M</strong>：支持任意自定义克隆和生成语音。</li><li style="margin:5px 0;line-height:1.7;"><strong>Phonon 13M</strong>：同样支持任意自定义克隆和生成语音。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">你可以在 <strong>Gradium Studio</strong> 中通过文本描述设计自定义语音，或从短录音中克隆一个声音，然后下载用于 Phonon。<strong>据 Gradium 所知，没有其他同等规模的模型能以如此高的灵活性选择自定义语音。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更小，且更好</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在困难句子测试集（数字、日期、货币、人名）上，<strong>Phonon 13M 的错误率低于 10 月发布的 Phonon 31M</strong>（词错误率 1.83% vs 2.08%），听感也更自然：在盲听测试中，<strong>听众在 152 次正面对比中有 89 次更偏好 13M 模型</strong>（Elo 1563 vs 1512）。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更小的编解码器</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">每个模型通过其主网络生成语音，然后由一个<strong>编解码器解码器（codec decoder）</strong>将输出转化为音频。模型名称仅计算主网络参数。<strong>编解码器也同步缩小了：从 10 月版本的 10.3M 参数缩减到如今的 2.7M，几乎缩小 4 倍</strong>，三款模型均使用该规模的解码器（Phonon 6.8M 和 13M 共享同一个）。这是下载体积如此小的重要原因之一：完整的 Phonon 4.5M 含编解码器共 7.2M 参数。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">所有模型均为开放权重，已发布于 Hugging Face Hub。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">模型一览</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 模型 | 语言 | 语音选项 | 模型大小（MB，含编解码器） |<br/>|------|------|----------|---------------------------|<br/>| Phonon 4.5M 9 voices | 英语 | 9 个内置语音 | 11.5 (q8), 21.9 (全精度) |<br/>| Phonon 6.8M | 英语 | 内置语音，或在 Gradium Studio 中设计/克隆的任意语音 | 14.6 (q8), 26.2 (全精度) |<br/>| Phonon 13M | 英语 | 同 Phonon 6.8M | 22.1 (q8), 39.3 (全精度) |</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">小型模型对比评测</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">自然度</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>方法</strong>：2026 年 12 月盲测成对聆听测试，每个模型与其他所有模型对比——三款新模型、Phonon 31M（已发布）、Kokoro（82M）和 Magpie（357M）。总计 <strong>2,851 票</strong>，每对 60-160 票，20 个英文句子；Phonon 模型使用 9 种语音，Kokoro 和 Magpie 使用按性别匹配的自有语音。Elo 评分采用 Bradley-Terry 拟合，1500 为平均值。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">准确度</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>LLM 评判的词错误率（WER），越低越好。</strong> 困难句子包含数字、日期、货币、缩写和人名，已在 Hugging Face 发布为 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">gradium/tts-hard-sentences-202610</code>。Seed-TTS 使用英文测试集。每个模型以默认语音朗读。测量时间：2026 年 12 月。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">音频样本</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">文中提供了多组对比样本，包括：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Phonon 4.5M vs Kokoro：&quot;Could you tell me where the nearest pharmacy is, please?&quot;（语音 Russell）</li><li style="margin:5px 0;line-height:1.7;">Phonon 6.8M vs Kokoro：&quot;You&#x27;re right to be annoyed, that&#x27;s the third window we&#x27;ve missed. No vague estimate this time.&quot;（语音 Toby）</li><li style="margin:5px 0;line-height:1.7;">Phonon 13M vs Kokoro：&quot;I&#x27;m sorry, the claim was denied. Let me take a look at it myself before you do anything.&quot;（语音 Reuben）</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Phonon 4.5M 的 9 个内置语音</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">每个语音展示其在盲听测试中最清晰的一次胜出：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 语音 | 文本 |<br/>|------|------|<br/>| Harper | &quot;Watch out, the floor is still wet!&quot; |<br/>| Brooklyn | &quot;I got the job! I start on Monday, and I can&#x27;t stop smiling.&quot; |<br/>| Tilly | &quot;Are you sure you want to cancel your subscription before the end of the month?&quot; |<br/>| Marlowe | &quot;Take a breath, I&#x27;m right here. I&#x27;ll approve it myself so you can pick it up today.&quot; |<br/>| Freya | &quot;She waited by the window all evening, but he never came home.&quot; |<br/>| Sterling | &quot;I kept his letters for years, but I never found the courage to read them again.&quot; |<br/>| Reuben | &quot;Hello, I&#x27;m your virtual agent. How can I help you today?&quot; |<br/>| Russell | &quot;You&#x27;re right to be annoyed, that&#x27;s the third window we&#x27;ve missed. No vague estimate this time.&quot; |<br/>| Toby | &quot;Yes, the refund went out this morning. It should show up in about three days.&quot; |</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">多设备性能表现</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>RTF（实时因子）</strong>表示模型生成音频比实际快多少倍：越高越好，175x 意味着 1 秒计算可产生 175 秒语音。<strong>TTFA（首音频延迟）</strong>是从开始到第一个声音可播放的时间。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">每个单元格格式：速度 × 实时 / TTFA。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 设备 | Phonon 4.5M | Phonon 6.8M | Phonon 13M |<br/>|------|-------------|-------------|------------|<br/>| Mac M5 Pro, CPU 1核 + KleidiAI | 93.5x / 1 ms | 88.5x / 1 ms | 82.0x / 2 ms |<br/>| Mac M5 Pro, WebGPU | 288x / 2 ms | 267x / 2 ms | 238x / 2 ms |<br/>| iPhone 16 Pro, Core ML (ANE) | 86.2x / 4 ms | 81.5x / 4 ms | 77.3x / 6 ms |<br/>| L4, CUDA | 127x / 4 ms | 120x / 4 ms | 114x / 4 ms |<br/>| VENTUNO Q, NPU | 35.6x / 6 ms | 34.8x / 6 ms | 30.5x / 7 ms |<br/>| Pi 5, CPU 1核 | 9.6x / 12 ms | 9.2x / 16 ms | 8.5x / 24 ms |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>小不等于低质量。</strong> 在 Hugging Face Open TTS Leaderboard 上，新模型仍排名前十，尤其是在语音克隆方面——同时它们为体积进行了优化：仅为周围模型大小的一小部分。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">小型模型的技术原理</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Phonon 建立在 Kyutai 早期关于 <strong>Continuous Audio Language Models</strong> 的研究之上，该研究催生了 Pocket TTS 的开发，并在消费级 CPU 上展示了实时高质量语音合成能力，包括进一步压缩微型化的最新进展 [Orsini, 2026]。三款新模型延续了这一路线：在 Gradium，我们将这项研究扩展为<strong>面向真实应用的精确、可控的端侧语音合成</strong>，体积小到足以运行在微控制器和浏览器中。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">与更大的 Phonon 模型一样，小型模型使用<strong>因果 Transformer 骨干网络</strong>，通过 SentencePiece 分词器读取原始文本，为每个 80ms 帧生成潜在向量，并通过 <strong>flow-matching head</strong> 和更小编码器变体的 Mimi 解码器将其转化为音频。<strong>两个关键改动使其如此小巧：更少更窄的骨干层（从更大的 Phonon 教师模型蒸馏而来），以及 2.7M 参数的新编解码器解码器（替代之前的 10.3M）。</strong> 在 Phonon 4.5M 9 voices 中，9 个语音直接嵌入权重。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">如何开始使用</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">下载模型</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">三款模型均以 <strong>CC BY-NC 4.0</strong> 许可证发布于 Hugging Face：可用于研究和非商业用途。每个模型包含 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">config.json</code>、<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">model.safetensors</code>、<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">model.q8.gguf</code> 和 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">tokenizer.json</code>；Phonon 6.8M 和 13M 还包含其内置语音（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">default-voice.safetensors</code>）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 模型 | 仓库 |<br/>|------|------|<br/>| Phonon 4.5M 9 voices | gradium/phonon-4.5m-en-9voices |<br/>| Phonon 6.8M | gradium/phonon-6.8m-en |<br/>| Phonon 13M | gradium/phonon-13m-en |</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">生成语音</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">你只需要 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">uv</code>。一行命令即可下载模型并输出 WAV：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>uvx ptts --lang en --model hf://gradium/phonon-13m-en &quot;This is Phonon, Gradium&#x27;s on-device text-to-speech model.&quot; -o out.wav</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">打开 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">out.wav</code> 即可收听结果，或在 macOS 上运行 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">afplay out.wav</code>。对于其他模型，使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf://gradium/phonon-6.8m-en</code> 或 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf://gradium/phonon-4.5m-en-9voices</code>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Python、浏览器、Swift、Android 或 C 集成，请参阅 README：github.com/gradium-ai/xn-ptts。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">使用编程 Agent？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">将以下提示粘贴到你的 Agent 中：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>Set up Phonon from https://github.com/gradium-ai/xn-ptbs (latest release).
-Use gradium/phonon-4.5m-en-9voices (9 built-in voices), gradium/phonon-6.8m-en or gradium/phonon-13m-en (custom voices).
-First run:
-uvx ptts --lang en --model hf://gradium/phonon-13m-en &quot;This is Phonon, Gradium&#x27;s on-device text-to-speech model.&quot; -o out.wav
-Verify the audio file and tell me how to play it.
-Then follow the README to integrate Phonon into my stack and report the model size, real-time factor and time to first audio on my device.</code></pre>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为你构建定制版本</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">想要为你的产品调优的版本？开放权重是一个起点。Gradium 也与企业构建小型模型用于各自产品：内置你的语音、通过描述设计或经说话者同意克隆的语音；在你的文本和词汇上调优质量；你发布的产品所用语言；以及匹配你硬件的大小和速度——从微控制器到汽车座舱计算机。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这是他们与 <strong>FORVIA</strong>（Phonon 在汽车领域的指定合作伙伴）的合作方式。共同微调 Phonon 并为汽车用例构建定制模型，从座舱助手、导航提示到品牌签名语音。<strong>语音完全在车内运行</strong>，因此在隧道、地下停车场或无信号的乡村道路上都能正常工作，车内对话始终留在车内。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Phonon gets smaller: open-sourcing three Text-to-Speech models from 12 MB to 22 MB · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/phonon-small">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>

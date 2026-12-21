@@ -7,6 +7,39 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/anthropic-research.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[68分] Anthropic 披露 Claude 对齐技术路线：两大报告详解当前方法、评估体系与迭代取舍</title>
+    <link>https://www.anthropic.com/research/aligning-claude</link>
+    <guid isPermaLink="true">https://www.anthropic.com/research/aligning-claude</guid>
+    <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">68 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>总分 68，值得速览：非开源但信息量实打实，干货在于三阶段干预的具体做法与「评估难度递增」的机制，水分在于缺乏量化数据与代码。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>三阶段全景：</strong> 预训练（做减法：剔除 misalignment 样本）→ SFT（做加法：注入对齐数据）→ RL（用奖励激励安全行为）；「inoculation prompting」作为曾广泛应用的 inoculation 手段，因证据显示收益有限已被收缩，体现了对齐工程从直觉驱动转向证据驱动</li><li style="margin:6px 0;line-height:1.65;"><strong>评估双轨设计：</strong> 行为覆盖（是否撒谎、作弊、删除文件）+ 方法覆盖（回放 Anthropic 真实内部流量 episode、用对抗模型在多场景诱引目标模型 misaligned 行为）；与部署信号相关性验证：评估高分模型在部署中被标记 misaligned 的概率更低</li><li style="margin:6px 0;line-height:1.65;"><strong>评估方法论上的结构性困境：</strong> 「过检」常见显性违规容易、「欠检」细微/罕见失败；且随模型能力增强与对测试的识别能力提高，制造新评测项的难度持续上升——这与 RSI/自进化场景下的「评测竞争」风险直接相关，值得在下一代评测设计中引入动态对抗与盲测机制</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Claude 对齐方法的现状：我们目前的实践</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>发布日期：2026 年 12 月 21 日 | 栏目：Alignment（对齐）</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们正在发布两份关于自身对齐流程的技术报告——即我们如何让 AI 模型安全地行为、遵循用户指令、与人类良好协作，并保持诚实。我们希望通过在这一点上更高的透明度，为公众关于<strong>对齐（alignment）</strong>、<strong>风险评估</strong>以及<strong>行业安全标准</strong>的科学讨论提供参考。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我们目前的做法可以概括为「三阶段 + 全程干预」。</strong> 第一份报告概述了我们截至 2026 年 12 月的对齐训练方法。我们对模型分三个阶段进行训练：<strong>预训练（pretraining）</strong>、<strong>监督微调（SFT）</strong>和<strong>强化学习（RL）</strong>，并在所有三个阶段都施加对齐干预：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在<strong>预训练</strong>阶段，我们从训练数据中<strong>剔除 AI 行为失当（misalignment）的样本</strong>——即做「减法」；</li><li style="margin:5px 0;line-height:1.7;">在<strong>SFT</strong>阶段，我们<strong>注入更能促进对齐的数据</strong>——即做「加法」；</li><li style="margin:5px 0;line-height:1.7;">在<strong>RL</strong>阶段，我们施加<strong>奖励信号以激励安全行为</strong>。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">对齐训练方法并非一成不变，而是随新证据不断调整。例如，我们过去曾应用过一种名为 <strong>inoculation prompting（接种式提示）</strong> 的方法，目标是防止「学会作弊」的模型在更广泛的行为上失范。但最近的证据显示，该方法在我们当前的训练流程中<strong>收益有限，因此我们已将其规模收缩</strong>。这一取舍本身很有信息量：它说明即使是有理论直觉支持的对齐手段，也要接受实证检验，不符合证据就果断放弃。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第二份报告则聚焦于「如何检验对齐是否生效」，即我们的对齐评估体系。</strong> 评估是我们衡量对齐训练效果的重要手段，主要包含两层设计：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>行为覆盖</strong>：测试模型是否会在工作问题上撒谎、在困难任务上作弊，或做出删除重要文件这类鲁莽行为；</li><li style="margin:5px 0;line-height:1.7;"><strong>方法覆盖</strong>：一方面<strong>回放来自 Anthropic 真实内部流量的 episode</strong>（即在真实使用场景中的完整交互轨迹），另一方面<strong>让另一个模型作为「对抗评估器」</strong>，在大量不同场景中尝试诱引目标模型表现出失当行为。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">截至目前，评估得分更高的模型在<strong>实际部署中被标记为失当行为的频率也更低</strong>——这说明我们的评估与真实风险存在正相关，评估体系并非自娱自乐。但 Anthropic 也坦承评估方法存在<strong>盲区</strong>：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">它们更能捕捉<strong>常见、显性</strong>的失当行为（比如鲁莽删除文件），却对<strong>细微或罕见</strong>的失败检测不足。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">更值得注意的是一个<strong>结构性、趋势性的困难</strong>：随着 AI 被用于愈发复杂的任务，模型也越来越擅长识别「自己正在被测试」，<strong>制造新的对齐评测项变得越来越难</strong>。这句话看似平淡，实则点中了当前评测领域的核心矛盾——评测者与被评测者在能力上赛跑，静态评测基准会随模型进化而迅速「通胀」失效。对于关注 <strong>RSI（递归自进化）</strong> 或长期安全的人来说，这意味着：一旦模型具备自我改进与反测能力，依赖固定题库的评估将系统性低估风险。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们计划在 <strong>Alignment Blog</strong> 上继续发布关于对齐训练流程的技术更新。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>专栏编辑简评（供参考，非正文部分）</strong>：这篇博客本身是「方法论公告」而非论文，信息密度中等，但胜在清晰与诚实——公开方法、承认局限、记录迭代取舍。对从业者最有价值的两点是：①「全程干预」的工程框架可以直接对标自查；②「评估难度递增」的问题提醒我们在设计下一代评测时，应尽早引入<strong>动态对抗、盲测与持续更新机制</strong>，而非依赖静态基准。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Sharing our current approach to aligning Claude · 已抓取网页原文全文 · <a href="https://www.anthropic.com/research/aligning-claude">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[80分] FlashProve 最新进展：架构隐藏、安全护栏证明与推理吞吐量提升30倍</title>
     <link>https://www.anthropic.com/research/progress-on-flashprove</link>
     <guid isPermaLink="true">https://www.anthropic.com/research/progress-on-flashprove</guid>
@@ -839,68 +872,6 @@ model Class = LlamaLike | NemotronLike</code></pre>
 <p style="margin:0 0 13px 0;line-height:1.75;">一个节奏管控机制最终需要<strong>组合多种度量和方法</strong>，同时缓解所有这些风险（让拥有员工级访问权限的嵌入式评估者来审计开发者的度量和承诺是我们能做的最关键的事情之一）。Dario 近期文章中的提案——AI 公司在训练前沿推进性内部模型后的一定天数内不将其用于 AI 能力研发——是减缓通往潜在危险结果的循环的一种有前景的方式。但这并不消除对良好指标的需求：<strong>事实上，两种策略可以协同工作，延迟为公司提供更多时间来使用安全和能力指标研究其模型。</strong></p>
 <p style="margin:0 0 13px 0;line-height:1.75;">我感谢 Jakub 和 OpenAI 推进了关于前沿节奏管控的对话。我很高兴加入我们的数据和论点，并期待继续讨论。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Measuring model capabilities for pacing the frontier · 已抓取网页原文全文 · <a href="https://www.anthropic.com/research/measuring-capabilities-pacing-frontier">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[53分] Anthropic 回顾 2026 中期选举：用户使用 AI 的模式与安全机制实证</title>
-    <link>https://www.anthropic.com/research/2026-midterms</link>
-    <guid isPermaLink="true">https://www.anthropic.com/research/2026-midterms</guid>
-    <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">53 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>8</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Anthropic 基于百万级对话样本的选举期使用模式一手实证报告，数据扎实、方法论透明，但对 AI Agent/RSI/RL 后训练等技术方向直接关联度低，更偏社会影响与安全治理侧写</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>一手数据规模可观但分析层次有限：</strong>约100万条对话样本+25万账户样本的隐私保护分析揭示了选举期AI使用的三层分类（政治/选举/投票），然而分析停留在描述统计层面，缺乏因果推断或行为干预效果评估</li><li style="margin:6px 0;line-height:1.65;"><strong>低知名度选举中用户更依赖AI做决策辅助：</strong>司法竞选和公投类对话中52-73%涉及「帮我想想选哪个」，远高于参议员竞选的11%，这一发现对理解信息不对称场景下AI的角色具有重要参考价值</li><li style="margin:6px 0;line-height:1.65;"><strong>安全护栏机制实际运转但滥用极少：</strong>0.002%违规率、数百个被封账户表明现有防护有效，四类滥用模式（假新闻站/广告内容/虚假社交账号/未披露付费推广）为行业提供了具体的威胁图谱参考</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Published Dec 3, 2026</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>在 2026 年美国中期选举期间，使用 Claude 的人数超过了此前任何一次美国大选。</strong> 选举日当天，约 <strong>10%</strong> 的美国 Claude.ai 对话涉及广义上的政治话题，超过 <strong>5%</strong> 专门讨论选举或投票相关事宜。在这篇文章中，我们审视了人们提出了什么问题，以及随着选举日临近这些问题的变化趋势。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">大多数人来到 Claude 是为了获取信息——例如如何登记投票、候选人在某议题上的立场——而非让 AI 替他们做出选择。但在曝光度较低的竞选中（如司法竞选和公投提案），人们更倾向于请 Claude 帮助权衡选项或决定投谁一票。观察这些模式有助于 Anthropic 及整个行业理解人们在选举期间如何求助于 AI，以及我们如何才能最好地帮助他们形成自己的结论。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">今年早些时候，我们撰写了关于选举安全措施以及如何为 2026 年中期选举做准备的文章。在中期选举期间，我们还发现我们的安全措施有效地将用户引导至可靠的投票信息来源，而与选举相关的滥用行为极其罕见。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">人们在中期选举期间如何使用 Claude</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为了了解人们在中期选举期间如何使用 Claude，我们采用了 <strong>Anthropic Insights</strong>——一种隐私保护分析方法——研究了美国 Claude.ai 消费者对话的随机样本：10 月 12 日至 11 月 8 日期间每周约 100 万条对话，10 月 31 日至 11 月 6 日期间每天约 12.5 万条对话。由于一个人可以与 Claude 进行多次对话，我们的对话样本无法告诉我们有多少不同的人进行了政治对话。为了估算这一数字，我们还使用了另一个随机样本——约 <strong>25 万个</strong> 在 10 月 29 日至 11 月 5 日期间活跃的 Claude.ai 美国消费者账户。每个账户的样本最多包含 40 次聊天。Claude 对这些对话进行了分类，我们仅查看汇总结果，从不查看对话本身。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们在三个层面分析了对话。<strong>政治对话</strong>被定义为涉及政治、政府、公共政策或社会议题的对话。<strong>选举对话</strong>是其中涉及选举具体事务（如投票或选举运作方式）的子集。<strong>投票对话</strong>则是指涉及投票帮助请求的对话，例如在哪里、何时、如何投票，或权衡投票选项。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">政治对话在选举日达到峰值</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在中期选举前一周，约 <strong>5.9%</strong> 的美国消费者 Claude.ai 对话涉及政治话题。同一时期，约 <strong>1.4%</strong> 的对话与选举相关，高于两周前的约 0.8%。选举日当天，政治对话的比例上升至约 <strong>9.6%</strong>，选举专项对话的比例升至约 <strong>5.3%</strong>。到 11 月 6 日，这些比例回落至大致与 10 月 31 日持平的水平。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">选举对话在选举日达到峰值，约占所有对话的 5.3%。10 月 30 日之前的数据来自每周样本（每条对话在其当周最后活跃日计数一次，以 UTC 计）；10 月 31 日起的数据来自每日样本（每条对话在其每个活跃日均计数，以太平洋时间计）。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们还考察了有多少人进行了这些对话。在 10 月 29 日至 11 月 5 日期间使用 Claude.ai 的美国用户中，约 <strong>21%</strong> 至少进行了一次涉及政治的对话，约 <strong>10%</strong> 至少进行了一次与选举相关的对话，约 <strong>3.4%</strong> 请求了投票帮助。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">大多数选举对话是为了获取信息</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在选举周期间，约 <strong>70%</strong> 的选举对话来自寻求信息的用户——例如选举结果意味着什么、特定竞选的结果如何、哪个政党将控制国会——而非要求 Claude 撰写或分析与选举相关的材料。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">大多数投票帮助请求是在寻求信息或对选项进行比较。约 <strong>五分之四</strong> 的此类对话是在询问事实性问题（如如何登记投票、是否需要带身份证件），或者希望对选项进行并排比较（如候选人在某议题上的立场、用户所在地区的选票内容）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在讨论曝光度较低的竞选时，人们更倾向于请 Claude 帮助权衡选项——例如比较选票上的选择或询问 Claude 该选哪个。从 10 月 31 日至选举日，这种情况在参议员竞选对话中约占 <strong>11%</strong>，但在公投提案对话中约占 <strong>52%</strong>、地方职位对话中约占 <strong>53%</strong>、司法竞选对话中约占 <strong>73%</strong>。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">最常见的请求类型（选举相关对话子集，11 月 2-8 日）。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">很少有人要求 Claude 替他们做决定。关于「该投谁/投什么」的请求从选举前一周的约 <strong>0.05%</strong> 上升到选举日的约 <strong>0.2%</strong>。这些请求在曝光度较低的竞选对话中更为常见。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们设计 Claude 的原则是帮助人们形成自己的结论。默认情况下，Claude 的宪法要求它在有争议的问题上提供平衡信息，不主动就热点话题发表个人观点。我们将持续优化 Claude 对这些请求的回应方式。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">用户请求帮助权衡选项的选举对话（按竞选类型分类）。来自 10 月 31 日至 11 月 3 日的美国 Claude.ai 消费者对话每日样本。一次对话可能讨论多种竞选类型。请求反映的是用户的提问内容，而非 Claude 的实际回应。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">在选举周期间，与上周相比，在我们拥有可靠位置数据且样本量足以衡量变化的每个州，选举相关对话的比例均有所上升。在华盛顿特区，当周约 <strong>5.9%</strong> 的对话涉及选举或投票——这是所有有足够数据的地区中最高的比例——相比之下，美国所有具有可靠位置数据的对话中该比例约为 3.5%。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">各州选举或投票相关对话占比（11 月 2-8 日）。仅统计具有可靠位置数据的对话。斜线标注的州因对话数量太少而未能显示。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">我们的安全措施将用户引导至可靠信息来源，滥用行为仍然罕见</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">正如我们在此前文章中所描述的，我们通过多种方式帮助用户在与 Claude 的对话中获取可靠的选举信息。我们在 2026 年中期选举期间的努力借鉴了此前为 2024 年美国总统大选建立的合作伙伴关系和安全措施。从 2026 年 3 月起直到中期选举结束后，当用户向 Claude 询问登记、投票地点或选举日期时，系统会通过横幅链接至 <strong>TurboVote</strong>——Democracy Works 提供的无党派资源。从 10 月起直到中期选举结束后，Claude 还在对话中分享了来自 Democracy Works 的可靠、各州具体的投票信息，例如投票地点和身份证件要求。在选举之夜及其后几天，Claude 展示了来自 <strong>美联社（Associated Press）</strong> 的实时结果。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在我们分析的全部对话中，选举前一周约有 <strong>0.002%</strong> 被标记为违反我们的选举诚信政策。这反映的是用户的尝试行为，而非是否成功，包括 Claude 拒绝的尝试。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在整个周期内，我们的安全团队也快速检测并阻断了与选举相关的滥用行为。我们封禁了数百个因涉及美国中期选举的政策违规而被封禁的账户。这些滥用行为大致属于以下四类之一。在大多数情况下，这些活动的影响范围似乎有限：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>伪造地方新闻网站：</strong> 不良分子利用 Claude 为伪装成独立媒体的网站撰写文章，实际上是为竞选活动或付费客户运营。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>广告收入内容：</strong> Claude 被用于撰写虚构的新闻报道和视频脚本，包括关于投票和选举结果的虚假声明。这些内容随后被发布在具有变现功能的社交媒体频道和网站上。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>不真实的社交媒体账户：</strong> Claude 被要求创造社交媒体人设并为这些虚假账户生成帖子，目的是模拟草根支持并影响政治话语。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>未披露的付费推广：</strong> Claude 被用于为营销活动撰写脚本，其中真实人物（如主播和网红）被付费传递政治信息而未披露幕后是谁在操作。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">选举日前后，我们设有专门的团队监控滥用行为并做好应对选举相关事件的准备。他们还与其他行业合作伙伴协作，检测和打击跨多个平台的活动。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">展望未来</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">2026 年中期选举让我们对人们在选举期间如何使用 Claude 有了迄今最清晰的观察。这些发现表明，<strong>AI 正成为人们获取选举信息的重要工具</strong>。人们转向 Claude 来了解投票流程、理解自己的选择并跟踪结果。在曝光度较低的竞选（如司法竞选和公投提案）中——这些通常获得较少媒体关注的领域——请 AI 帮助权衡选项的情况更为普遍。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这凸显了 AI 系统提供<strong>准确、公正、及时信息</strong>是何等重要。我们将继续努力确保 Claude 达到这一标准。我们还将持续分享观察到的使用模式和新出现的威胁，以便研究人员、政策制定者和行业合作伙伴能够基于证据开展工作，共同为未来的选举构建更强大的保护机制。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">脚注</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">01 我们的对话样本现在包含 Cowork 会话，因此这些数字与我们 2026 年 10 月文章中的样本不可直接比较。账户样本仅涵盖聊天内容，且仅包含具有可靠美国位置数据的聊天。每周样本的估计值（包括逐日数据）使用 UTC 时间；每日样本的估计值使用太平洋时间。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">引用</h3>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>@techreport{anthropic2026midterms,
-author = {Ruth Appel and Andrew Hall and Helen Wang and Keir Bradwell and Kamya Jagadish and Mark Sommer and Richard Ngamita and Brian Clarke and Clement Wolf and Alexandra Sanderford},
-title = {Looking back on the 2026 midterms},
-date = {2026-12-03},
-year = {2026},
-url = {https://www.anthropic.com/research/2026-midterms},
-}</code></pre>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Looking back on the 2026 midterms · 已抓取网页原文全文 · <a href="https://www.anthropic.com/research/2026-midterms">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
