@@ -71,6 +71,66 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Updating Claude’s constitution · 已抓取网页原文全文 · <a href="https://www.anthropic.com/news/updating-claudes-constitution">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[90分] 给AI自我加速踩刹车：Anthropic 14天模型使用等待期的 pilot 全记录</title>
+    <link>https://www.anthropic.com/news/piloting-a-speed-limit</link>
+    <guid isPermaLink="true">https://www.anthropic.com/news/piloting-a-speed-limit</guid>
+    <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">90 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>18</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>稀缺的一手工程实证：Anthropic 把 &#x27;控制 AI 研发速度&#x27; 的政策变成了可量化的内部实验，0.3% vs 12% 的数据让这篇政策稿拥有硬科学般的密度；干货运足，几乎没有水分。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>测算逻辑：</strong> Anthropic 用「任务主要目标」而非任务主体来划分安全与能力工作——目标为「让未来前沿模型更强/更易训练」算能力研究，目标与主要效果为「防害/让模型按意图行为」算安全工作；据此把等待期精准对准 compute multiplier 搜索、加速训练、RL 环境构建、以及「指使其他模型做这些事」四类工作。</li><li style="margin:6px 0;line-height:1.65;"><strong>量化成效：</strong> 等待期内模型 8 的算力使用仅 0.3%（95% CI 0.1%–1.1%）落入被暂停的能力研究方向，对比模型 7 同期约 12%（95% CI 11%–14%），降幅约 98%；违规多为政策边界不清导致的无意识越界，通过 24 小时内裁决 95%+ 的咨询与 AI 代理巡检闭环纠偏。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程边界与制度遗产：</strong> 「成果隔离」在代理网络中无法可靠追踪从而被放弃；作者建议未来按「工作发生的数据隔间」划线——训练隔间内采用更宽、更简单的等待定义，自主研究则不受限；并提议让内部研究员红队测试该政策以找出漏洞，供立法参考。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">11 月 30 日，我们宣布了一个迈向「AI 自我改进速度限制」的小步骤。作为试点，我们采用 14 天等待期：在此期间，新一代前沿模型可以用于安全工作，但不能用于能力研究。如今首个等待期已经完成，我们愿意分享其中的经验教训。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这项试点是我们更大范围努力的一部分——在 AI 越来越多地承担自身研发工作时，让人类保持在决策循环中。<strong>模型在 AI 研发上越强大，就越能更快地构建更好的模型，从而形成一种被称为递归自我改进（RSI）的反馈循环。</strong>如果不受约束，这一过程可能以人类无法及时验证其安全性的速度，催生出能力不断攀升的模型；久而久之，AI 甚至可以在完全脱离人类参与或理解的情况下构建新模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>模型迭代越快，我们捕捉问题的窗口就越小。</strong>一个缺陷可能在一代又一代之间悄然传递，留下既更强大、也更难纠正和控制的系统。等待期人为地创造了缓冲空间，让监督得以在 AI 研发提速时跟进。哪怕只是短暂的延迟，也能让我们在新模型被用来改进下一代之前，先花时间研究它。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，落实这种延迟并不简单。能力研究与安全工作往往难以区分，因为它们涉及相似的任务和团队。如果对新模型的访问限制过宽，反而可能拖慢等待期本意为其争取时间的安全工作。因此，在本次试点中，我们设计了一套区分两类工作的政策，并配套了落地流程。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">等待期实现了其核心目标。初步结果显示，在新模型的使用中，<strong>只有 0.3% 直接流入了我们本打算暂停的能力研究类型</strong>；相比之下，上一代前沿模型在使用的前 14 天里，这一比例约为 12%。我们将持续改进做法，并希望我们的经验能帮助其他考虑类似等待期的 AI 开发者，以及考虑将其写入法律的政策制定者。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">决策</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">12 月 3 日，我们完成了新模型的训练，暂称其为 Model 8。我们承诺：任何「推进能力边界」的模型都必须经历等待期，但一开始我们并不确定 Model 8 是否达标。在大多数早期评测中，它的整体能力与 Model 7（在我们 12 月风险更新中描述的_internal_模型）并无明显差异。然而，它在机器学习研究上略胜一筹，在编写 kernels（在 AI 芯片上运行模型的代码）上则大幅领先。鉴于这两项技能都关乎新模型的构建，我们在不确定中选择了克制，启动了 14 天等待期。[注1]</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">hindsight 证明这是正确的决定。后续测试提供了更多证据，表明 Model 8 确实在 AI 研究的某些领域推进了边界。但早期的结果常常混杂不清——我们的就是如此——任何未来的监管都必须明确：哪些模型会触发等待期。[注2]</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将等待期转化为内部政策</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">试点政策的核心是：延缓对 RSI 贡献最大的能力工作，同时不拖慢关键的安全工作。为了区分两者，我们以每项任务的主要目标为判断标准：如果目标是让未来前沿模型更擅长解决更难的问题，或更快、更便宜地训练，我们将其视为能力研究；如果目标与主要效果是防止伤害、让模型按意图行事，则视为安全工作。<strong>边界有时并不清晰，因为一些安全工作会以外溢的方式提升能力。</strong>例如，教模型何时自主行动、何时向人类求助，会让它更安全，也会让它更好用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Model 8 通过安全与对齐审查后，被广泛开放给员工用于安全工作；而能力研究则需等待或使用其他模型。实践中，该政策主要延缓了四类能力工作：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>计算乘数（CM）研究。</strong>CM 是指算法与方法上的改进，使我们在同等算力下训练或运行更强大的模型。若新算法能以一半算力达到同等能力，效果约等于算力翻倍。此类增益在代际间累积，是 RSI 的重要推手。新模型不能用于寻找 CM——无论是自动化搜索、优化训练数据、开展实验，还是发展新理论与算法。</li><li style="margin:5px 0;line-height:1.7;"><strong>加速训练。</strong>新模型不能用于编写让训练更快或支持更大规模的 kernels 与优化；但它仍可修复可靠性问题、改进对既有模型的服务。</li><li style="margin:5px 0;line-height:1.7;"><strong>能力导向的环境与数据。</strong>新模型不能用于构建强化学习（RL）环境、让现有环境更难，或设计主要服务于能力推进的数据集。其核心目标为对齐、模型行为、可解释性、安全护栏或安全的环境则被允许。</li><li style="margin:5px 0;line-height:1.7;"><strong>指使其他模型做上述工作。</strong>例如，不能用新模型去管理另一模型对计算乘数的搜索。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">其他工作默认允许，包括数学与科学研究、修复安全问题、构建产品，以及评测 Model 8 本身。我们还允许了一些擦边工作，例如：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>修复奖励欺骗（reward hacks）。</strong>新模型可以修复现有 RL 环境中「奖励作弊而非完成任务」的缺陷。这对提升对齐至关重要，但有时会间接让未来模型更强。</li><li style="margin:5px 0;line-height:1.7;"><strong>代码审查。</strong>新模型可以审查代码（包括研究代码），这能发现 bug 与安全问题，但也会间接造福研究。新模型被禁止提出旨在让未来模型更强能力的变更。</li><li style="margin:5px 0;line-height:1.7;"><strong>理解模型工作机制。</strong>新模型可以开展可解释性研究——观察模型生成响应时的内部过程。这有助于检查安全性，但更深入的理解也能反哺模型改进。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">政策落地</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们主要依靠员工自觉遵循政策，以 AI 代理和自动化监控作为第二道检查。如今 AI 代理已协助我们大量研究工作，这反而让政策一致落地更容易：公司各处的代理读的是同一套规则，会拿分配给它们的任务逐条对照，并在任务违反政策时提醒研究者换用其他模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了执行并帮助人们理解政策适用范围，我们还做了：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>要求承诺。</strong>员工若要在关键内部研究工具上启用新模型开展项目，必须先签署保证：不会将被暂停的工作交给新模型。</li><li style="margin:5px 0;line-height:1.7;"><strong>裁决模糊案例。</strong>员工与代理可就政策提问，一个小团队在 24 小时内回复了 95% 以上的咨询，并对模糊案例做出裁定。</li><li style="margin:5px 0;line-height:1.7;"><strong>寻找违规行为。</strong>同一团队用 AI 代理群搜索任何偏离政策的工作，并对可疑问题展开调查。发现的违规（如下文所述，大多是轻微且无意的）会要求负责人停止工作，或将其迁移到其他模型。</li><li style="margin:5px 0;line-height:1.7;"><strong>修订政策。</strong>我们根据问题不断迭代。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">并非每个案例都清晰明了，有些需要大量 deliberation。一个挑战来自那些同时推进安全与能力的「灰色地带」工作。对此，我们权衡「加速 RSI 的幅度」与「延迟它会给安全带来的损失」。当能力增益只是间接副作用时，我们通常允许有用的安全工作：例如，Model 8 可以对齐训练中的模型行为打分，但不能判断「哪些训练改动会让它更强」。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的方法本就不是为了拦住一个执意钻空子的人，但它确实在很大程度上阻止了 Model 8 被用于能力研究，同时让安全工作得以继续。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">试点结果</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">等待期在工程上是可实现的：主要需要一份书面政策、一个小团队负责解释，以及 AI 代理负责合规检查。如我们所料，最大的代价就是等待本身——它打断了正常运营，许多研究员因此两周没能用上能提速工作的模型。我们认为这种方法在 Anthropic 及其他机构都可以复制。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">据估算，等待期内 Model 8 的算力使用只有 0.3% 落入能力工作；而 Model 7 在前 14 天里是 12%，降幅约 98%。[注3] 该估算未计入被允许的工作（如科学研究），其成果日后可能被用于训练（详见下文）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们发现的大多数违规轻微且无意识。部分源于初始政策的空白：例如，起初并不明确 Model 8 能否用于训练环境的模拟器。一个团队曾短暂使用，规则澄清后便换回其他模型。其他违规则是疏忽——当员工把代理迁移到 Model 8 时，一些进行中的能力工作也一起被带走了，于是我们加了一条提醒：让这类工作留在其他模型上。还有一名研究员起初用 Model 8 构建计算乘数的自动化搜索，虽未意识到政策适用，但在得知后停了下来。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">尽管有些困难，等待期大体达到了预期，也指明了下次如何改进。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">经验教训</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这一流程提出了几个难题。其一是如何处理被允许工作（如数学与科学研究）的产出——它们本也可用于提升能力。这些领域的成果很有价值，不会直接拔高未来前沿模型的能力，但可以被用来训练新模型，从而间接加快进度。作为折中，我们允许 Model 8 从事数学与科学研究，但<strong>不让其成果进入训练数据</strong>。然而这很难落实：因为 AI 代理可以读取并基于彼此的结果继续工作，要可靠地追踪「哪些成果来自 Model 8」几乎不可能。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">等待期结束时的初步检查没有在训练数据中发现本应隔离的成果，但可能有遗漏，且我们无法保证长期隔绝。[注4] 由于尚无法可靠执行这条规则，等待期结束后我们连同其他「Model 8 工作产出」的限制一起解除，后续模型可以基于这些成果训练。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于未来的等待期，我们正在考虑按「工作发生在何处」来划线，以区分「可能用于能力型模型训练的工作」与「纯粹出于研究的工作」。我们早已将团队分置于数字隔间，以限制谁能看到敏感工作。在聚焦模型训练的隔间里，我们可以采用更宽、更简单的「等待清单」定义（例如绝大多数能力相关的数据生成），从而减少人工裁量；而在其他隔间，纯研究则不受这些限制。我们的安全政策将禁止把敏感训练工作转移到另一隔间以规避等待期。细节仍在敲定。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们还考虑让内部研究员「红队测试」该政策——专门寻找不违规却能推进 AI 研发能力的途径。找出任何漏洞，既能帮助我们改进做法，也能为政策制定者写出更严谨的法律提供线索。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">另一个难题是：如何判断哪些模型值得等待期。决定必然基于早期评测，而早期评测可能低估模型。评测若更贴近真实科研，这类判断会容易得多。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结论</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们将这次试点视为一次概念验证。它证明：一家前沿实验室可以在不破坏安全与安保工作的前提下，推迟新一代模型在「最能加速 AI 发展」的研究中的使用。这得益于员工努力遵循政策的精神，也得益于我们把政策范围收窄——只按任务的主要目的与效果来判断，并允许那些可能间接帮助能力的安全工作（例如提升模型对「恰当且对齐行为」的判断）。我们认为这是正确的取舍：<strong>等待期最有价值的时刻，正是用它来让未来模型更安全的时候。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这是一次小小的初试：一个模型、14 天、我们自己制定并解释规则。等待期更长、或能力跃升更大时，灰色地带的影响会更显著。随着经验积累与形势变化，我们可能会调整做法——比如在训练隔间内设定更严的规则，或延长未来模型的等待期。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这次试点展示了等待期在现实中如何运作，也加强了我们谨慎的乐观：要求此类延迟的立法是可行且有效的。立法落地仍有一系列悬而未决的问题，其中最大的是：哪些模型应被纳入等待期（我们的试点覆盖「比 predecessor 更强」的模型，但立法需要一个标准化的度量方式），以及允许使用与禁止使用的边界该如何划定。为了帮助 AI 实验室、政策制定者与评测机构汲取我们的经验，我们公开了一份脱敏的内部政策版本。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">注释</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注1</strong>：我们自 12 月 3 日起计算 14 天。内部政策于 12 月 4 日生效。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注2</strong>：把等待期的「能力门槛」设得过低也有代价：若一个模型只是对齐更好、能力并无实质提升，却要求开发者等待才能用于 AI 研发，这会打击人们切换到对齐更优模型的积极性。我们本希望企业停用存在对齐问题的模型，因此等待期可能需要搭配其他激励措施共同使用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注3</strong>：我们用 0.3%（95% CI: 0.1%–1.1%）估计 Model 8，用 12%（95% CI: 11%–14%）估计 Model 7。估算法是用一个代理对随机抽取的 transcript 与研究工作进行分类（在用了更多算力的项目上多取样）。这覆盖了我们几乎所有的研究任务，以及除两类 transcript 之外的全部 transcript：（1）主 AI 研发平台之外的工具；（2）非 AI 研发的受限访问项目。两项估算也都剔除了用于持续评测各模型与训练新版本的算力（政策允许此类使用），因为训练与评测的比重随时间漂移，会让两代模型更难比较。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注4</strong>：我们用一个代理追踪每个数据集与训练环境的来源，确认新模型是否参与其中。范围覆盖新的合成预训练数据、新的微调数据集，以及近期一轮测试中的训练环境。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Piloting a speed limit on AI self-improvement · 已抓取网页原文全文 · <a href="https://www.anthropic.com/news/piloting-a-speed-limit">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[84分] Claude Opus 5.6 与 Sonnet 5.6 发布：全面对标 GPT-6.3、安全护栏与生态案例深度解读</title>
     <link>https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6</link>
     <guid isPermaLink="true">https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6</guid>
@@ -630,38 +690,6 @@
 <p style="margin:0 0 13px 0;line-height:1.75;"><strong>关键数字速览：</strong></p>
 <p style="margin:0 0 13px 0;line-height:1.75;">| 指标 | 数据 |<br/>|------|------|<br/>| IPO 发行总股数 | 11.27 亿股（含超额配售 1.47 亿股） |<br/>| 发行价 | $83.00/股 |<br/>| IPO 募资总额（含老股） | ~$935 亿 |<br/>| Anthropic 实际所得 | ~$916 亿 |<br/>| 同步私募配售（N 类股） | 3.13 亿股，~$260 亿 |<br/>| <strong>合计总募资</strong> | <strong>~$1,195 亿</strong> |<br/>| 股票代码 | ANT（纳斯达克） |<br/>| 上市日期 | 2026 年 11 月 19 日 |</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Anthropic announces closing of initial public offering, including full exercise of underwriters’ option to purchase additional shares, and closing of concurrent private placement · 已抓取网页原文全文 · <a href="https://www.anthropic.com/news/ipo-close">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[42分] Anthropic 确定 IPO 定价：每股 83 美元，股票代码 ANT，即将登陆纳斯达克</title>
-    <link>https://www.anthropic.com/news/anthropic-prices-initial-public-offering</link>
-    <guid isPermaLink="true">https://www.anthropic.com/news/anthropic-prices-initial-public-offering</guid>
-    <pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">42 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>16</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>纯官方 IPO 定价公告，零技术内容、零分析深度，但 Anthropic 上市本身是 AI 行业里程碑事件，信号强度极高。作为新闻值得关注，作为技术阅读则无干货可言。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>IPO 核心参数速览：</strong>Anthropic 以每股 83 美元定价，发售约 9.8 亿股 A 类普通股，承销商 Goldman Sachs 与 Morgan Stanley 联合主承，另附 1.47 亿股超额配售权，总融资规模初步估算约 813 亿美元（含超额配售），若属实将成为 AI 领域最大规模 IPO。</li><li style="margin:6px 0;line-height:1.65;"><strong>对 AI 行业的信号意义：</strong>Anthropic 作为 Claude 系列大模型与 AI Agent 安全研究的头部公司选择上市，标志着生成式 AI 赛道从一级市场风险投资驱动正式进入公开资本市场定价阶段，后续 OpenAI、Mistral 等公司的资本路径将受到直接影响。</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发有限但战略判断价值存在：</strong>本文无任何技术架构或产品层面信息，但ipo估值与市场规模数据可作为判断 Anthropic 研发投入持续性、人才竞争力及与竞品资源差距的参考锚点。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Anthropic 确定首次公开募股定价</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">发布日期：2026 年 11 月 18 日</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">类别：公告</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">主题：融资、金融服务</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;">今日，<strong>Anthropic, PBC</strong> 确定了其 <strong>A 类普通股首次公开募股（IPO）</strong> 的发行价格，为<strong>每股 83.00 美元</strong>。本次发行共涉及 <strong>9.8 亿股 A 类普通股</strong>，其中约 9.56 亿股由 Anthropic 出售，约 2365 万股由特定出售股东出售。Anthropic 不会从出售股东的股份出售中获得任何收益。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">该股票预计将于 <strong>2026 年 11 月 19 日</strong>在<strong>纳斯达克全球精选市场（Nasdaq Global Select Market）</strong>开始交易，股票代码为 <strong>&quot;ANT&quot;</strong>。本次发行预计于 <strong>2026 年 11 月 20 日</strong>完成交割，须满足惯常的交割条件。此外，Anthropic 已授予承销商一项 <strong>30 天的超额配售选择权</strong>，可额外购买最多 <strong>1.47 亿股 A 类普通股</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">与本次证券相关的注册声明已于 2026 年 11 月 18 日获得美国证券交易委员会（SEC）宣布生效。本次发行仅通过招股说明书方式进行。最终招股说明书的副本可在可获得时从以下渠道获取：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Goldman Sachs &amp; Co. LLC</strong>，收件人：Prospectus Department, 200 West Street, New York, NY 10282；电话：(866) 471-2526；邮箱：prospectus-ny@ny.email.gs.com</li><li style="margin:5px 0;line-height:1.7;"><strong>Morgan Stanley &amp; Co. LLC</strong>，收件人：Prospectus Department, 180 Varick Street, 2nd Floor, New York, NY 10014；邮箱：prospectus@morganstanley.com</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">今日的公告不构成出售或招揽购买这些证券的要约，在任何州或司法管辖区，凡在此类要约、招揽或出售行为在相关州或司法管辖区的证券法注册或资格认定之前属于违法行为的情况下，均不得进行这些证券的任何出售。</blockquote>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注：本文为 Anthropic 官方 IPO 定价公告原文翻译，不含任何技术解读或投资分析。</strong></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Anthropic prices initial public offering · 已抓取网页原文全文 · <a href="https://www.anthropic.com/news/anthropic-prices-initial-public-offering">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>

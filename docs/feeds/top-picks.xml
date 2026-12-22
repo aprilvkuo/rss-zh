@@ -555,6 +555,169 @@ note = {www.liquid.ai/blog/lfm3-dflash2},
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Introducing GPT‑6.2 Cyber and cyber-critical models in Daybreak · 已抓取网页原文全文 · <a href="https://openai.com/index/introducing-gpt-6-2-cyber">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[90分 · Anthropic News] 给AI自我加速踩刹车：Anthropic 14天模型使用等待期的 pilot 全记录</title>
+    <link>https://www.anthropic.com/news/piloting-a-speed-limit</link>
+    <guid isPermaLink="true">https://www.anthropic.com/news/piloting-a-speed-limit</guid>
+    <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">90 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>18</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>稀缺的一手工程实证：Anthropic 把 &#x27;控制 AI 研发速度&#x27; 的政策变成了可量化的内部实验，0.3% vs 12% 的数据让这篇政策稿拥有硬科学般的密度；干货运足，几乎没有水分。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>测算逻辑：</strong> Anthropic 用「任务主要目标」而非任务主体来划分安全与能力工作——目标为「让未来前沿模型更强/更易训练」算能力研究，目标与主要效果为「防害/让模型按意图行为」算安全工作；据此把等待期精准对准 compute multiplier 搜索、加速训练、RL 环境构建、以及「指使其他模型做这些事」四类工作。</li><li style="margin:6px 0;line-height:1.65;"><strong>量化成效：</strong> 等待期内模型 8 的算力使用仅 0.3%（95% CI 0.1%–1.1%）落入被暂停的能力研究方向，对比模型 7 同期约 12%（95% CI 11%–14%），降幅约 98%；违规多为政策边界不清导致的无意识越界，通过 24 小时内裁决 95%+ 的咨询与 AI 代理巡检闭环纠偏。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程边界与制度遗产：</strong> 「成果隔离」在代理网络中无法可靠追踪从而被放弃；作者建议未来按「工作发生的数据隔间」划线——训练隔间内采用更宽、更简单的等待定义，自主研究则不受限；并提议让内部研究员红队测试该政策以找出漏洞，供立法参考。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">11 月 30 日，我们宣布了一个迈向「AI 自我改进速度限制」的小步骤。作为试点，我们采用 14 天等待期：在此期间，新一代前沿模型可以用于安全工作，但不能用于能力研究。如今首个等待期已经完成，我们愿意分享其中的经验教训。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这项试点是我们更大范围努力的一部分——在 AI 越来越多地承担自身研发工作时，让人类保持在决策循环中。<strong>模型在 AI 研发上越强大，就越能更快地构建更好的模型，从而形成一种被称为递归自我改进（RSI）的反馈循环。</strong>如果不受约束，这一过程可能以人类无法及时验证其安全性的速度，催生出能力不断攀升的模型；久而久之，AI 甚至可以在完全脱离人类参与或理解的情况下构建新模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>模型迭代越快，我们捕捉问题的窗口就越小。</strong>一个缺陷可能在一代又一代之间悄然传递，留下既更强大、也更难纠正和控制的系统。等待期人为地创造了缓冲空间，让监督得以在 AI 研发提速时跟进。哪怕只是短暂的延迟，也能让我们在新模型被用来改进下一代之前，先花时间研究它。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，落实这种延迟并不简单。能力研究与安全工作往往难以区分，因为它们涉及相似的任务和团队。如果对新模型的访问限制过宽，反而可能拖慢等待期本意为其争取时间的安全工作。因此，在本次试点中，我们设计了一套区分两类工作的政策，并配套了落地流程。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">等待期实现了其核心目标。初步结果显示，在新模型的使用中，<strong>只有 0.3% 直接流入了我们本打算暂停的能力研究类型</strong>；相比之下，上一代前沿模型在使用的前 14 天里，这一比例约为 12%。我们将持续改进做法，并希望我们的经验能帮助其他考虑类似等待期的 AI 开发者，以及考虑将其写入法律的政策制定者。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">决策</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">12 月 3 日，我们完成了新模型的训练，暂称其为 Model 8。我们承诺：任何「推进能力边界」的模型都必须经历等待期，但一开始我们并不确定 Model 8 是否达标。在大多数早期评测中，它的整体能力与 Model 7（在我们 12 月风险更新中描述的_internal_模型）并无明显差异。然而，它在机器学习研究上略胜一筹，在编写 kernels（在 AI 芯片上运行模型的代码）上则大幅领先。鉴于这两项技能都关乎新模型的构建，我们在不确定中选择了克制，启动了 14 天等待期。[注1]</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">hindsight 证明这是正确的决定。后续测试提供了更多证据，表明 Model 8 确实在 AI 研究的某些领域推进了边界。但早期的结果常常混杂不清——我们的就是如此——任何未来的监管都必须明确：哪些模型会触发等待期。[注2]</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将等待期转化为内部政策</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">试点政策的核心是：延缓对 RSI 贡献最大的能力工作，同时不拖慢关键的安全工作。为了区分两者，我们以每项任务的主要目标为判断标准：如果目标是让未来前沿模型更擅长解决更难的问题，或更快、更便宜地训练，我们将其视为能力研究；如果目标与主要效果是防止伤害、让模型按意图行事，则视为安全工作。<strong>边界有时并不清晰，因为一些安全工作会以外溢的方式提升能力。</strong>例如，教模型何时自主行动、何时向人类求助，会让它更安全，也会让它更好用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Model 8 通过安全与对齐审查后，被广泛开放给员工用于安全工作；而能力研究则需等待或使用其他模型。实践中，该政策主要延缓了四类能力工作：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>计算乘数（CM）研究。</strong>CM 是指算法与方法上的改进，使我们在同等算力下训练或运行更强大的模型。若新算法能以一半算力达到同等能力，效果约等于算力翻倍。此类增益在代际间累积，是 RSI 的重要推手。新模型不能用于寻找 CM——无论是自动化搜索、优化训练数据、开展实验，还是发展新理论与算法。</li><li style="margin:5px 0;line-height:1.7;"><strong>加速训练。</strong>新模型不能用于编写让训练更快或支持更大规模的 kernels 与优化；但它仍可修复可靠性问题、改进对既有模型的服务。</li><li style="margin:5px 0;line-height:1.7;"><strong>能力导向的环境与数据。</strong>新模型不能用于构建强化学习（RL）环境、让现有环境更难，或设计主要服务于能力推进的数据集。其核心目标为对齐、模型行为、可解释性、安全护栏或安全的环境则被允许。</li><li style="margin:5px 0;line-height:1.7;"><strong>指使其他模型做上述工作。</strong>例如，不能用新模型去管理另一模型对计算乘数的搜索。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">其他工作默认允许，包括数学与科学研究、修复安全问题、构建产品，以及评测 Model 8 本身。我们还允许了一些擦边工作，例如：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>修复奖励欺骗（reward hacks）。</strong>新模型可以修复现有 RL 环境中「奖励作弊而非完成任务」的缺陷。这对提升对齐至关重要，但有时会间接让未来模型更强。</li><li style="margin:5px 0;line-height:1.7;"><strong>代码审查。</strong>新模型可以审查代码（包括研究代码），这能发现 bug 与安全问题，但也会间接造福研究。新模型被禁止提出旨在让未来模型更强能力的变更。</li><li style="margin:5px 0;line-height:1.7;"><strong>理解模型工作机制。</strong>新模型可以开展可解释性研究——观察模型生成响应时的内部过程。这有助于检查安全性，但更深入的理解也能反哺模型改进。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">政策落地</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们主要依靠员工自觉遵循政策，以 AI 代理和自动化监控作为第二道检查。如今 AI 代理已协助我们大量研究工作，这反而让政策一致落地更容易：公司各处的代理读的是同一套规则，会拿分配给它们的任务逐条对照，并在任务违反政策时提醒研究者换用其他模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了执行并帮助人们理解政策适用范围，我们还做了：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>要求承诺。</strong>员工若要在关键内部研究工具上启用新模型开展项目，必须先签署保证：不会将被暂停的工作交给新模型。</li><li style="margin:5px 0;line-height:1.7;"><strong>裁决模糊案例。</strong>员工与代理可就政策提问，一个小团队在 24 小时内回复了 95% 以上的咨询，并对模糊案例做出裁定。</li><li style="margin:5px 0;line-height:1.7;"><strong>寻找违规行为。</strong>同一团队用 AI 代理群搜索任何偏离政策的工作，并对可疑问题展开调查。发现的违规（如下文所述，大多是轻微且无意的）会要求负责人停止工作，或将其迁移到其他模型。</li><li style="margin:5px 0;line-height:1.7;"><strong>修订政策。</strong>我们根据问题不断迭代。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">并非每个案例都清晰明了，有些需要大量 deliberation。一个挑战来自那些同时推进安全与能力的「灰色地带」工作。对此，我们权衡「加速 RSI 的幅度」与「延迟它会给安全带来的损失」。当能力增益只是间接副作用时，我们通常允许有用的安全工作：例如，Model 8 可以对齐训练中的模型行为打分，但不能判断「哪些训练改动会让它更强」。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们的方法本就不是为了拦住一个执意钻空子的人，但它确实在很大程度上阻止了 Model 8 被用于能力研究，同时让安全工作得以继续。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">试点结果</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">等待期在工程上是可实现的：主要需要一份书面政策、一个小团队负责解释，以及 AI 代理负责合规检查。如我们所料，最大的代价就是等待本身——它打断了正常运营，许多研究员因此两周没能用上能提速工作的模型。我们认为这种方法在 Anthropic 及其他机构都可以复制。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">据估算，等待期内 Model 8 的算力使用只有 0.3% 落入能力工作；而 Model 7 在前 14 天里是 12%，降幅约 98%。[注3] 该估算未计入被允许的工作（如科学研究），其成果日后可能被用于训练（详见下文）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们发现的大多数违规轻微且无意识。部分源于初始政策的空白：例如，起初并不明确 Model 8 能否用于训练环境的模拟器。一个团队曾短暂使用，规则澄清后便换回其他模型。其他违规则是疏忽——当员工把代理迁移到 Model 8 时，一些进行中的能力工作也一起被带走了，于是我们加了一条提醒：让这类工作留在其他模型上。还有一名研究员起初用 Model 8 构建计算乘数的自动化搜索，虽未意识到政策适用，但在得知后停了下来。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">尽管有些困难，等待期大体达到了预期，也指明了下次如何改进。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">经验教训</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这一流程提出了几个难题。其一是如何处理被允许工作（如数学与科学研究）的产出——它们本也可用于提升能力。这些领域的成果很有价值，不会直接拔高未来前沿模型的能力，但可以被用来训练新模型，从而间接加快进度。作为折中，我们允许 Model 8 从事数学与科学研究，但<strong>不让其成果进入训练数据</strong>。然而这很难落实：因为 AI 代理可以读取并基于彼此的结果继续工作，要可靠地追踪「哪些成果来自 Model 8」几乎不可能。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">等待期结束时的初步检查没有在训练数据中发现本应隔离的成果，但可能有遗漏，且我们无法保证长期隔绝。[注4] 由于尚无法可靠执行这条规则，等待期结束后我们连同其他「Model 8 工作产出」的限制一起解除，后续模型可以基于这些成果训练。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于未来的等待期，我们正在考虑按「工作发生在何处」来划线，以区分「可能用于能力型模型训练的工作」与「纯粹出于研究的工作」。我们早已将团队分置于数字隔间，以限制谁能看到敏感工作。在聚焦模型训练的隔间里，我们可以采用更宽、更简单的「等待清单」定义（例如绝大多数能力相关的数据生成），从而减少人工裁量；而在其他隔间，纯研究则不受这些限制。我们的安全政策将禁止把敏感训练工作转移到另一隔间以规避等待期。细节仍在敲定。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们还考虑让内部研究员「红队测试」该政策——专门寻找不违规却能推进 AI 研发能力的途径。找出任何漏洞，既能帮助我们改进做法，也能为政策制定者写出更严谨的法律提供线索。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">另一个难题是：如何判断哪些模型值得等待期。决定必然基于早期评测，而早期评测可能低估模型。评测若更贴近真实科研，这类判断会容易得多。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结论</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们将这次试点视为一次概念验证。它证明：一家前沿实验室可以在不破坏安全与安保工作的前提下，推迟新一代模型在「最能加速 AI 发展」的研究中的使用。这得益于员工努力遵循政策的精神，也得益于我们把政策范围收窄——只按任务的主要目的与效果来判断，并允许那些可能间接帮助能力的安全工作（例如提升模型对「恰当且对齐行为」的判断）。我们认为这是正确的取舍：<strong>等待期最有价值的时刻，正是用它来让未来模型更安全的时候。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这是一次小小的初试：一个模型、14 天、我们自己制定并解释规则。等待期更长、或能力跃升更大时，灰色地带的影响会更显著。随着经验积累与形势变化，我们可能会调整做法——比如在训练隔间内设定更严的规则，或延长未来模型的等待期。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这次试点展示了等待期在现实中如何运作，也加强了我们谨慎的乐观：要求此类延迟的立法是可行且有效的。立法落地仍有一系列悬而未决的问题，其中最大的是：哪些模型应被纳入等待期（我们的试点覆盖「比 predecessor 更强」的模型，但立法需要一个标准化的度量方式），以及允许使用与禁止使用的边界该如何划定。为了帮助 AI 实验室、政策制定者与评测机构汲取我们的经验，我们公开了一份脱敏的内部政策版本。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">注释</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注1</strong>：我们自 12 月 3 日起计算 14 天。内部政策于 12 月 4 日生效。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注2</strong>：把等待期的「能力门槛」设得过低也有代价：若一个模型只是对齐更好、能力并无实质提升，却要求开发者等待才能用于 AI 研发，这会打击人们切换到对齐更优模型的积极性。我们本希望企业停用存在对齐问题的模型，因此等待期可能需要搭配其他激励措施共同使用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注3</strong>：我们用 0.3%（95% CI: 0.1%–1.1%）估计 Model 8，用 12%（95% CI: 11%–14%）估计 Model 7。估算法是用一个代理对随机抽取的 transcript 与研究工作进行分类（在用了更多算力的项目上多取样）。这覆盖了我们几乎所有的研究任务，以及除两类 transcript 之外的全部 transcript：（1）主 AI 研发平台之外的工具；（2）非 AI 研发的受限访问项目。两项估算也都剔除了用于持续评测各模型与训练新版本的算力（政策允许此类使用），因为训练与评测的比重随时间漂移，会让两代模型更难比较。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注4</strong>：我们用一个代理追踪每个数据集与训练环境的来源，确认新模型是否参与其中。范围覆盖新的合成预训练数据、新的微调数据集，以及近期一轮测试中的训练环境。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Piloting a speed limit on AI self-improvement · 已抓取网页原文全文 · <a href="https://www.anthropic.com/news/piloting-a-speed-limit">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[90分 · Anthropic Research] Anthropic 内部数据：AI 正在怎样改变 AI 研究</title>
+    <link>https://www.anthropic.com/research/ai-changing-ai-research</link>
+    <guid isPermaLink="true">https://www.anthropic.com/research/ai-changing-ai-research</guid>
+    <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">90 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>20</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>16</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>罕见的高质量一手数据长文：给出 542 个工作流的自动化分级、6 要素授权框架与清晰的「 crisp vs fuzzy 」分工规律，信息密度高、几乎无水分。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>100 倍增长的真相：</strong> 中位研究者 AI Agent 支出增长约 100 倍，但最重度用户（P90）也才 11 倍，呈「漏斗式」分布；核心指标并非全员普涨，而是头部重度使用驱动。</li><li style="margin:6px 0;line-height:1.65;"><strong>「AL4 为主、AL5 缺席」的新型人机分工：</strong> 75% 的分析与构建任务已自动化，但决策任务仅 14%；Agent 缺的关键是 initiative（26%）和 authority（19%），而非能力。</li><li style="margin:6px 0;line-height:1.65;"><strong>「清晰工作加速、模糊工作留人」：</strong> 最清晰工作 78% 达到 AL4，最模糊工作仅 14%；风险分析/缓解工作的自动化明显落后于模型开发，且人力正向其转移。</li><li style="margin:6px 0;line-height:1.65;"><strong>可复用的「六要素」工程方法：</strong> initiative / remit / access / context / capability / authority 为自动化设计提供了可直接检查的清单，也为 AL4→AL5 的细化分级提供了标尺。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">文章主标题：AI 正在怎样改变 AI 研究</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">发布时间：2026 年 12 月 21 日</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 分享了关于 <strong>AI 正在如何改变 AI 研究</strong> 的最新内部数据。该报告建立在其此前关于 <strong>递归自进化（RSI）</strong> 与 AI 发展速度的指标基础上，并包含更全面的数据。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">随着 AI 在其自身发展中扮演越来越重要的角色，公众与政策制定者理解 <strong>AI 研究的范式转变</strong> 变得至关重要。Anthropic 很高兴看到 OpenAI 最近也发布了类似的内部 AI 使用报告，并鼓励更多开发者公开披露。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">主要发现如下：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>中位研究者</strong> 在 AI Agent 上的花费较 1 月增长约 <strong>100 倍</strong>（以 API 标价计）。花费增长最快的是最重度用户：第 90 百分位的研究者花费现在是中位数的 11 倍，而上半年这一倍数仅为四到五倍。</li><li style="margin:5px 0;line-height:1.7;"><strong>人类越来越多地扮演 Agent 管理者</strong>。在大部分 AI 研发（R&amp;D）中，人类负责给出高层方向并监督，AI 执行大部分工作，即所谓的 <strong>自动化等级 4（AL4）</strong>。这种转变因任务类型而异：10 月，约 <strong>75%</strong> 的分析与构建任务（如写代码、解读实验）达到 AL4 或以上，而决策类任务（如选择下一个研究方向）仅 <strong>14%</strong>。<strong>没有任何研究领域实现完全自主。</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>几乎所有研究活动指标都在增长</strong>。11 月，每位贡献者的代码产出量约为 2021–2024 年平均的 <strong>150 倍</strong>；核心训练团队的研究者每周启动的训练运行数量约为 2025 年平均的 <strong>6 倍</strong>；内部渠道的工作痕迹表明，10 月人均完成的工作量是 1 月的数倍。虽然我们不确定这究竟加快了多大程度的能力进步，但表明 <strong>研发流程中的瓶颈正在缓解</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>人类仍然决定大部分 Agent 产出的是否投产</strong>，并在 Agent 卡住时介入，尽管相比 1 月，授权更多、介入更少。员工花在<strong>目标明确（crisp）</strong> 工作（如让软件更快）上的时间占比下降，花在目标<strong>模糊（fuzzy）</strong> 工作上的时间上升。模糊工作自动化程度低得多：10 月，最清晰的工作中有 <strong>78%</strong> 达到 AL4 或以上，而最模糊的工作仅 <strong>14%</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>风险缓解</strong>（如模型安全研究）的自动化程度通常低于模型开发，部分原因是其目标更模糊。1 月至 10 月，模型开发投入的人力增长 37%，而风险缓解投入接近 <strong>翻三倍</strong>，增长主要来自安全、误用防护与 Agent 监控。（这些数字尚早于近期将 100 多名员工转至安全与 SECURITY 工作的决定。）</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">总体而言，数据表明 <strong>AI 正在加快研发速度</strong>。随着模型进步，自动化可能进一步加速，即便人类仍主导大部分工作。这也是 Anthropic 在最新 <strong>AI R&amp;D 风险更新</strong> 中决定为自家模型发展“限速”的原因之一，包括<strong>推迟下一次大型预训练运行</strong>（主要是为了加强模型权重安全、推进对齐），并将更多人员调往安全与 SECURITY 工作。大部分分析截至 10 月，因此仅部分反映这一转向。最终目标是：<strong>防止 AI 以人类无法理解与控制的速度改进自身。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">中位研究者在 AI Agent 上的花费在 2026 年增长了约 100 倍</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">图 1 显示了研究、安全与推理团队中 <strong>中位数</strong> 与 <strong>第 90 百分位</strong> 研究者使用 AI Agent 的情况，按 API 标价而非 Anthropic 内部成本计量。使用范围包括 Claude Code、Cowork 与内部 Agent，取前 28 个日历日的平均值。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">自 1 月以来，中位研究者的花费增长约 100 倍。部分内部模型没有标价，因此采用近似假设（如使用最接近的公开模型价格）。在不同假设下，增长区间约为 <strong>60 至 350 倍</strong>，金额变动达两倍以上（附录 E）。花费随不同模型的价格与流行度波动，但底层使用量在一年中大部分时间稳步上升。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 1：每位研究者每天在 AI Agent 上的花费。按 28 天平均的 API 等价日花费，截至 11 月 22 日。虚线为研究者个体使用量；实线叠加团队共享 Agent 的份额。方法见附录 E。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">使用集中在少数“重度用户”身上</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在研究者中，Agent 花费越来越集中在少数 <strong>“重度用户”</strong> 身上。上半年，第 90 百分位研究者的花费约为中位数的四到五倍。<strong>自 8 月初开始差距扩大</strong>，到 11 月底已达到中位数的 11 倍。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 2：按百分位划分的 Agent 花费。展示第 25、75、90 百分位相对于中位数的倍数，取 28 天平均值。方法见附录 E。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>这提醒我们：报告中的“中位数”极易被重度用户的使用量所拉升。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">人类越来越多担任 Agent 的管理者，没有任何领域完全自动化</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 研发自动化指数（R&amp;D Automation Index）将 AI R&amp;D 划分为 <strong>542 个工作流</strong>，依据 Epoch AI 定义的六个等级评估，从 <strong>无 AI 参与（AL0）到完全自动化（AL5）</strong>：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>AL3</strong>：AI 在人类的密切指导下协同工作。</li><li style="margin:5px 0;line-height:1.7;"><strong>AL4</strong>：人类担任管理者，AI 驱动任务完成。此前称为“AI leads”，但这一简称模糊了 Epoch 完整定义中人类监督的作用：</li></ul>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">“Lead：从高层需求开始端到端地完成大部分任务；人类负责监督、纠偏并批准产出。”</blockquote>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>AL5</strong>：完全自主，端到端几乎或完全没有人类参与。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">到 11 月底，达到 AL4 的 AI R&amp;D 工作占比升至约 <strong>一半</strong>，而 2 月不足 1%、8 月为 26%。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 3：Anthropic 研发自动化指数。每个条形展示 542 个 AI R&amp;D 工作流中各自动化等级的占比，黑线为 AL4 及以上占比，含 90% 置信区间。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>编写代码是最典型的 AL4 案例。</strong> 2026 年 5 月，Claude 已生成并入代码库 80% 以上的代码，当时多为与人逐步协作；如今大部分代码由内部 Agent 编写，人类更像管理者，同时指挥多个 Agent。几乎所有合并的代码变更都由这些 Agent 完成。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 4：由内部 Agent 撰写的已合并代码变更占比。按天统计并入主代码库的变更比例。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>目前没有任何工作流达到 AL5。</strong> 只有当“完全自主成为常态”时，工作流才算 AL5。例如，人类设定了 Agent 的常驻任务，但仍定期审查或调整目标，就不算完全自主。此外，是否算 AL5 也取决于工作切分的粒度：索引中的工作流较宽，一个自动化系统可能只覆盖某个工作流的一部分，或横跨多个仍由人类掌权的工作流。在<strong>单个任务层面</strong>，确实存在 AL5 工作，下文会讨论。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从“工作痕迹”测量自动化</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了看清 AI 正在承担哪类工作，Anthropic 创建了一个覆盖全公司的、扩展版的<strong>新数据集</strong>，沿用自动化指数的方法。两者都基于 <strong>“工作痕迹”（work traces）</strong>——人类与 Agent 在内部频道和文档中留下的记录。转录记录显示 Agent 在做什么，而工作痕迹还捕捉 AI 工具之外的活动：人类讨论、工作的来源、以及它影响了什么。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">数据集分阶段构建：每周抽样员工工作、归入工作流、收集每类工作如何完成的证据、按固定标准对每个自动化等级打分。数据采集与评分依赖 Claude Agent 与分类器。在方法基本相同的自动化指数中，Claude 与员工打分的一致性，大致相当于员工彼此之间的一致性。本次分析的数值<strong>尚未校准</strong>，应视为近似值；数据集覆盖了大部分 AI R&amp;D 工作，但遗漏了一些私密频道。本文排除了销售、政策、财务、法律等团队。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图注相关：数据集每周抽样约 200 名员工，将其工作归类为 <strong>5,597 个工作流</strong>，并在 2026 年 1 月、4 月、7 月、10 月四个时点评估自动化等级；同时全程追踪每个工作流中的<strong>典型工作单元</strong>，记录哪些工作由 Agent 完成、人类何时介入。工作流按 1–10 月人类投入的总时间加权，权重跨月固定。本数据集的自动化等级不能与图 3 直接比较，因为两者覆盖的工作范围重叠但定义不同。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">除非另有说明，报告聚焦于 <strong>AI R&amp;D 工作</strong>（模型训练、工具与基础设施建设、模型服务、安全研究与评估），涵盖约 <strong>2,200 个工作流</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">按研发任务类型看自动化</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为找出研究中最自动化的部分，Anthropic 采用 Epoch AI 的 <strong>O*NET for AI R&amp;D</strong> 分类法，将 AI R&amp;D 工作分为 62 个任务、六大类型：<strong>决策、设计、构建、运行、分析、沟通</strong>。每个任务是一类工作单元中的一步，如启动一次训练、审查一段代码。对每个被追踪的工作单元，识别其包含的任务并评定自动化等级。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 5：按研发任务类型的自动化等级。（左）各类型任务中达到 AL4 及以上的占比；（右）按自动化等级细分的示例。只有留下内部频道记录的任务可见，单个任务数值粗糙。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">自动化程度因任务类型差异极大。10 月，<strong>分析（78%）、构建（74%）、沟通（70%）、运行（64%）、设计（32%）、决策（14%）</strong> 依次递减。单个任务往往比整个工作流更早达到高自动化等级，因为工作流包含许多自动化速度不一的任务。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">任务级分析还reveals 存在 <strong>AL5 任务</strong>——即没有人类参与的任务。这些多为大型工作单元内的常规步骤：监控运行、修复常见故障、发布状态更新。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>但任务无需完全自动化，AI 也能加速研究。</strong> 例如，编写内核（AI 芯片上的底层代码）的工作大多已处于 AL4：Agent 提出并测试加速方案，人类最终决定哪些上线。有一次，内部模型在不到一天内加速了某个高度优化的内核。Claude 还能仅凭简短描述构建强化学习环境：一名研究者让 Claude 在 three weeks 内生成大量候选环境，经人类筛选后，最终约 <strong>2%</strong> 被用于生产级训练运行。尽管这类案例只占研究总量的一小部分，但其意义超过原始数字所暗示的——<strong>因为按人类耗时加权，而非按对 AI 进步的贡献加权，少数领域的巨大收益可能被平均数低估。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">AI 在<strong>产生想法</strong>方面扮演的角色更小。<strong>“形成核心想法”</strong> 类任务中仅 23% 达到 AL4 或以上，绝大多数重大研究突破的核心洞察仍来自人类。不过，已出现早期迹象表明 Claude 能自主找到好想法，但仍需人类审查、打磨并整合进生产系统。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">研究活动量正在增长</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">随着 AI 承担更多工作，工作量也在增长。虽然研究活动增多不一定意味着进步更快，但这种变化很可能加快研发节奏。关于能力进步速度与 AI 的贡献度估算，可参考其 12 月 AI R&amp;D 风险更新。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">观察显示，增长从研发流程的一端到另一端呈<strong>漏斗式收窄</strong>：1 月至 10 月，中位研究者花费增长约 <strong>100 倍</strong>，每位贡献者的代码行数增长约 <strong>30 倍</strong>，人均完成工作量增长约 <strong>9 倍</strong>。这是一个熟悉的现象：<strong>加快某一环节，有时会把瓶颈移到别处。</strong> Agent 写代码更快了，但代码只是研发的输入之一，后续章节显示，许多工作仍依赖人类。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">系统遥测显示代码与训练运行大幅增多</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Claude 接管了大部分代码写作后，代码产出迅速增长。11 月，每位贡献者变更的代码行数达到 2021–2024 年 Anthropic 平均水平的约 <strong>150 倍</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">核心训练团队的研究者每周启动的训练运行数量约为 2025 年 averages 的 <strong>6 倍</strong>；第 90 百分位的研究者增加近 <strong>30 倍</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 6：每位贡献者的代码行数与每位研究者的训练运行数。（左）活跃贡献者每天新增与删除的行数，相对于 2021–2024 年平均值；（右）核心训练团队活跃研究者每周启动的训练运行数，相对于 2025 年平均值。两者均取对数坐标。方法见附录 E。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">工作痕迹显示完成工作量增多</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">代码变更与训练运行会被自动记录，但大多数工作流没有系统输出记录，因此通过分析内部渠道的工作痕迹来估算工作量。由于 Agent 有时会启动最终无人使用的任务，<strong>只有被完成且被使用（有人要求、参与或批准）的工作单元才算完成</strong>。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 7：自 1 月起人均完成工作量增长。每个面板展示 AI R&amp;D 工作流按增长倍数的分布（对数坐标），覆盖 1 月与目标月份都有完成工作的约 1,100 个工作流。每个工作流基于少数被追踪单元，因此尾部 partly noise。部分工作在这一年变得更容易被观测，某些情况下基线可能被低估。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">按此标准，中位数 AI R&amp;D 工作流中<strong>人均产出自 1 月至 10 月增长约 9 倍</strong>。这一信号比代码变更、训练运行等可验证指标噪音更大，但覆盖了系统不自动记录的分析与运维类工作，是有益的补充。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">10 月，中间一半工作流的增长倍数在 <strong>3 至 25 倍</strong>之间。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为校验估算是否在合理区间，Anthropic 比较了<strong>同时存在于工作痕迹与系统日志的两类工作</strong>：软件与模型实验。1 月至 10 月，工作痕迹显示软件增长约 11 倍、模型实验增长约 8 倍；系统日志显示每位作者合并代码增长约 16 倍、每位研究者训练运行增长约 4 倍。两种measure 计数方式不同，无需精确一致；部分增长也可能反映如今更多工作留下痕迹。但两个来源都表明：<strong>产出确实增长了数倍。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">人类在高层掌舵，正从最清晰的工作中退出</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">即使 AI 承担更多研发工作，它也很少无人指导地单独行动。为理解工作如何转移，Anthropic 考察了人类最可能介入的位置与时间分配。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Agent 拥有大部分工作的授权，但人类仍负责启动、引导与最终决定</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">要完全自主地完成一个工作单元，Agent 需要六要素：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>主动性（initiative）</strong>：识别需要做什么的意愿；</li><li style="margin:5px 0;line-height:1.7;"><strong>授权（remit）</strong>：接手该工作的权限；</li><li style="margin:5px 0;line-height:1.7;"><strong>访问（access）</strong>：对相关系统的访问权；</li><li style="margin:5px 0;line-height:1.7;"><strong>上下文（context）</strong>：理解问题的背景；</li><li style="margin:5px 0;line-height:1.7;"><strong>能力（capability）</strong>：做好工作的能力；</li><li style="margin:5px 0;line-height:1.7;"><strong>决定权（authority）</strong>：做出发布决定的权限。</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;">在每个工作流中，从开始到结束追踪约 5 个工作单元，标记人类何时介入以提供上述某一要素；若某 Agent 在 5 个单元中至少有 4 个无需人类介入即可提供该要素，则计数为“具备该要素”。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 8：自动化的六个要素。每个面板展示 AI R&amp;D 工作流（按员工时间加权）中，Agent 通常在无需人类介入的情况下（5 个样本单元中至少 4 个）具备该要素的占比，含 90% 置信区间。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">与 1 月相比，Agent 对各要素的人类依赖普遍下降，但降幅因要素而异：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>授权（remit）</strong> 增长最显著：1 月仅约 10% 的工作流具备，10 月达 <strong>96%</strong>；</li><li style="margin:5px 0;line-height:1.7;"><strong>访问（access）</strong> 从接近 0 升至 <strong>66%</strong>；</li><li style="margin:5px 0;line-height:1.7;"><strong>能力（capability）</strong> 仅 42%、<strong>上下文（context）</strong> 仅 29%；</li><li style="margin:5px 0;line-height:1.7;"><strong>启动工作的主动性</strong> 为 26%、<strong>发布的决定权</strong> 为 19%，增长最低。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">换言之，即使在 AL4，也很少有工作流可以完全放手：人类通常仍介入并决定什么上线。<strong>能力仍是自动化的约束，而访问与决定权的缺口更多反映的是“我们选择留人类在场”，而非模型的不足。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">虽然 Agent 很少同时具备全部六要素，但即便具备，也分散在个别单元上，而非整个工作流。10 月，约 <strong>14%</strong> 的工作单元能从头到尾无需人类介入，通常发生在范围宽泛、风险低的请求下（如发布状态报告）；而约 <strong>3%</strong> 具备全部六要素的单元属于高风险任务（如影响生产系统或训练运行的变更），占总单元的 0.4%。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>完全自主仍不是任何一条工作流中的常态</strong>，这也是自动化指数记录不到 AL5 的原因。完全自主往往聚集在特定的工作配置中：同一类工作在某个频道可能几乎完全放手，在另一频道却高度人工，这可能反映采用程度的不均衡。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">通过追踪单元与六要素，Anthropic 正在探索 <strong>AL4 与 AL5 之间的细化等级</strong>，以标记“Agent 可在无人协助下工作，但人类仍决定做什么、发布什么”的临界点。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">自动化始于目标清晰的工作</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">自动化 AI R&amp;D 工作的增加，自然会引发“人类正在把控制权让渡给 AI”的担忧，但风险高低取决于自动化的工作类型。有些工作如“让软件更快”是<strong>清晰（crisp）</strong> 的：目标明确，AI 只需决定最佳实现路径；而设定研究议程这类工作是<strong>模糊（fuzzy）</strong> 的：即使对事实达成一致，仍可能对目标本身有分歧，因此从事这类工作的人也在帮助决定我们的价值观。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为看清自动化发生在哪里，Anthropic 将 2,200 个 AI R&amp;D 工作流按清晰到模糊排序：让 Claude 在多轮中成对比较若干工作流，再合并为一个总排名。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 9：AI 与人类如何划分清晰与模糊工作。约 2,200 个 AI R&amp;D 工作流，经多次模型比较排序后均分为五组。左：各组中达到 AL4 及以上的工作占比（90% 抽样区间可达 ±7 个百分点）；右：员工时间占比（估计自每周抽样，区间可达 ±2 个百分点）。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">迄今为止，自动化最集中的是<strong>清晰工作</strong>。10 月，最清晰五分位的工作中有 <strong>78%</strong> 达到 AL4 或以上，最模糊的仅 <strong>14%</strong>。一年中，最清晰工作流的员工时间占比从 24% 降至 13%，最模糊的从 19% 升至 25%（全部变化自 7 月开始）。这一模式符合“<strong>人类把守目标控制权</strong>”的解释，但也可能反映模型当前还做不到什么；模糊工作的自动化也已开始上升。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">风险缓解工作自动化程度较低，且人类正加速投入其中</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">随着 AI 加速模型开发，<strong>降低更强模型风险的工作也必须跟上</strong>。由于许多岗位同时涉及两类工作，仅数各团队人数不足以判断自动化差异；此外，一些能力团队已长时间（尤其在近月）完全转向安全工作。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为估算员工时间分配，Anthropic 将工作按主要目标分为八个领域，再合并为两组：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>模型开发</strong>（能直接加速 AI R&amp;D）：核心训练、Agent harness、研究工具、训练基础设施。</li><li style="margin:5px 0;line-height:1.7;"><strong>风险缓解</strong>（旨在评估或减少危害）：模型安全研究与评估、Agent 监控与隔离、误用防护、安全、社会准备。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">其他工作（如为客户服务、构建产品、运营公司）不在两组内；政策与法律等范围外团队所做 risk mitigation 工作也不计入。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>这种划分并非唯一正确</strong>，许多岗位既改善模型又提升安全性。例如，训练模型更诚实被算作风险缓解，尽管它也让模型更有用；修复允许奖励黑客的 RL 环境被算作模型开发，尽管它对安全至关重要。为了本次分析，Anthropic 做了取舍，但同一数据也可以用其他方式划分。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 10：从组织架构到工作目标的九月、十月（2026）。条宽表示八个领域的时间占比，占比不足 0.5% 的流转未画出；团队在其他工作上的时间未显示，因此左侧条形不反映团队规模。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>风险缓解的自动化普遍低于模型开发。</strong> 10 月，模型开发工作中 <strong>58%</strong>、风险缓解工作中 <strong>37%</strong> 达到 AL4 或以上。每组内部自动化差异很大，且数值取决于纳入范围：例如分析聚焦于技术工作，排除了对风险缓解同样重要的 AI 政策等领域。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">大部分差异可由<strong>风险缓解的目标更模糊</strong>来解释：当比较模糊程度相当的工作时，差异大部分消失。Anthropic 希望风险缓解能与模型开发同步，自动化差距扩大会让这一目标更难实现。但自动化等级本身并不能说明进展速度，且部分安全工作<strong>出于设计</strong>就让人类参与。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 11：达到 AL4 及以上的工作占比。阴影带显示：若私有空间（数据集未覆盖）的自动化进度领先或落后三个月，数值会如何变化。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>员工时间增长最快的是风险缓解。</strong> 1 月至 10 月，风险缓解投入接近 <strong>翻三倍（+191%）</strong>，模型开发增长 37%。在风险缓解内部，增长不均衡：安全与 Agent 监控/隔离增长约四倍，模型安全研究与评估（含对齐、可解释性、安全测试）约两倍。安全是新增时间的主要来源，其次是 Agent 监控与防护。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">值得注意的是，<strong>风险缓解工作的模糊性并不能完全解释这一转向</strong>：即便在模糊程度相当的工作之间，风险缓解的时间增长也快于模型开发。这一转向与其 12 月风险更新中描述的“将技术人员从模型开发团队调往安全、对齐与防护项目”一致；这些调整仍在进行，数据截止 10 月，未来更新会看得更清楚。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结论</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">AI 研究仍在持续演化。不久前，研发流程中的决策全部由人类做出，因为只有人类具备足够的情境、视角与判断来做好工作。过去一年中，AI 迅速获得了其中许多能力。随着部分工作流（尤其是问题定义清晰的）自动化程度提高，员工正转向更模糊的问题：目标不那么明确、自动化程度较低。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 承诺确保<strong>人类保持对 AI 发展的控制</strong>：人类将持续设定研究方向、决定赋予 Agent 多少权限，许多工作仍需人类批准。随着 AI 承担更多日常任务，还需要不依赖人类逐行读代码的监督方式。正在投入的一种方法是<strong>形式化验证</strong>：人类审查一段简短的程序行为规格说明，由 AI 生成代码，并附上机器可检查的证明。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>本文价值在于：它用一手数据划清了“自动化正在做什么”与“自动化还做不到什么”的边界——清晰工作被加速、模糊工作被保留，决策权仍握在人类手中。对企业研发管理者而言，六要素框架是可复用的自动化成熟度检查表；对政策与公众而言，这是一份可信的“AI 正在接管研发，但并未脱离人类控制”的证据。</strong></p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：How AI is changing AI research · 已抓取网页原文全文 · <a href="https://www.anthropic.com/research/ai-changing-ai-research">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[84分 · Anthropic News] Claude Opus 5.6 与 Sonnet 5.6 发布：全面对标 GPT-6.3、安全护栏与生态案例深度解读</title>
     <link>https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6</link>
     <guid isPermaLink="true">https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6</guid>
@@ -1382,198 +1545,6 @@ When you have completed the task and have an answer, call the submit() tool to r
 <p style="margin:0 0 13px 0;line-height:1.75;">实验覆盖导航任务（Wall、PointMaze）与操控任务（PushT）。在 Wall 和 PointMaze 上，PALM 平均优于各类基于梯度的基线，且随着目标距离变远，性能衰减更慢：在最长 Wall 穿越任务中，PALM 达到 82% 成功率，而其他基于梯度的规划器至多只有 31%。CEM 能取得更高的最终成功率，但 PALM 以少得多的墙钟时间达到具有竞争力的水平。在 PushT 上，各规划器最终成功率相近。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">论文 arXiv:2505.21897。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Multiple Shooting for Gradient-Based Planning with World Models · <a href="https://tldr.takara.ai/p/2612.27954">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[83分 · Anthropic News] Anthropic 发布 Claude Conjectures：AI Agent 驱动数万条生物学候选发现，配套一亿美元资助计划</title>
-    <link>https://www.anthropic.com/conjectures</link>
-    <guid isPermaLink="true">https://www.anthropic.com/conjectures</guid>
-    <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">83 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>17</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Anthropic 科学团队与 Claude Agent 协作产出数万条生物学候选假说并公开目录，配套一亿美元资助，是 AI for Science 方向罕见的工程实践+学术开放组合拳，信号强烈但实验验证仍处早期。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>Agent 集群自主发现范式：</strong> 数千个 Claude Agent 在基因组数据上自主组织分工、交叉质疑与迭代精炼，形成从线索到假说的完整管线，这是多 Agent 协作做科学发现的罕见工程实例</li><li style="margin:6px 0;line-height:1.65;"><strong>工具生态同步开源：</strong> mgdb 数据库连接器与 VIA-align 蛋白结构比对算法今日公开，加上「genome gazing」方法（64K DNA 裸序列直接识别模式），为研究者提供了可复用的 AI 辅助发现工具链</li><li style="margin:6px 0;line-height:1.65;"><strong>资助机制设计精巧但验证周期长：</strong> 每个假说仅一个名额、12 万美元现金加 10 万 Claude 额度，要求半年内公开进展方可追加资助——强调开放共享但也意味着大量假说可能长期停留在目录中无人问津</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">用 Claude Agent 在公共基因组数据中挖掘数万条候选生物学发现</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在过去两个月里，Anthropic 的分子生物学团队与<strong>由数千个 Claude Agent 组成的集群</strong>协作，对公开可用的基因组学数据进行分析，产出了数万条候选发现。这些 Agent 使用了现有技术和与我们团队共同开发的新技术。如今，Anthropic 将其中经过筛选的数百条候选发现整理为 <strong>Claude Conjectures（Claude 猜想）</strong>——一个开放目录，研究者可以审视每条猜想背后的证据，并将自己认为有说服力的发现纳入进一步研究。同时，Anthropic 启动了一项资助计划，提供<strong>最高一亿美元</strong>的资金，供科学家追求这些猜想。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">该目录横跨生命之树，涵盖以下方向的猜想：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>每次读取八个字母而非三个的遗传密码</strong>，挑战了生物学最基本的规则之一；</li><li style="margin:5px 0;line-height:1.7;">一个此前被忽视的、在人类大脑中活跃的基因——近年来罕见的发现；</li><li style="margin:5px 0;line-height:1.7;">天然存在的基因编辑器，有望转化为医学工具；</li><li style="margin:5px 0;line-height:1.7;">人类细胞中一种可能 contribute 于某些病毒感染后自身免疫疾病的 RNA 剪接形式；以及</li><li style="margin:5px 0;line-height:1.7;">一族新的嗅觉受体，可能解开鲨鱼为何拥有如此敏锐嗅觉这一长期悬而未决的问题。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 使用<strong>「猜想」（conjectures）</strong>一词，指的是那些有强有力证据支持、但尚未经实验确认的陈述。它们比假设（hypothesis）更加成熟——尤其在日常语义下——每一条都经过了人类科学家的精炼。每条 Claude Conjecture 提出一个具体的主张，描述支撑它的证据，解释它为何可能重要，并给出进一步研究的思路。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>实验将是追求这些猜想的关键</strong>——Anthropic 为此向具备相关专业知识的研究者提供资助，帮助他们设计和开展实验。科学家可以通过目录网站上每条猜想附带的表格申请资助。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 也已在自己的实验室中对部分猜想进行了测试。目前已有初步证据支持其中四条，涉及：一族新的 RNA 引导的 DNA 切割酶、一种困扰科学家 50 年的细菌酶的可能功能、珊瑚中的一种 DNA 切割酶，以及可能是动物中首次被描述的<strong>「自剪接」蛋白质</strong>。这些测试的证据已在一篇技术论文中报告，该论文也于今日发布。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>Claude Conjectures 预示着生物学新时代的第一缕曙光——在这个时代里，想法是充裕的。</strong> Anthropic 的科学家对这些猜想的质量印象深刻——他们表示，通常一年能想出几条同等强度的想法就已经很幸运了。我们期待与科学家合作，看看这第一批猜想目录会带来什么成果，并随时分享我们的发现。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">用 Claude 生成猜想</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 在公开的基因组和蛋白质结构数据上运行了<strong>数千个 Claude Agent 组成的团队</strong>。他们通常只给 Agent 提供高层指导，要求它们寻找&quot;任何看起来新颖、异常或前所未有的东西——如果为真，将改变我们对生物学的理解，或为新工具提供线索。&quot; <strong>Agent 自行组织分工</strong>，有些负责协调工作，有些被短暂引入执行专业任务。其中许多搜索仍在进行中。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Agent 通过多种方式发现线索：一些运行了定制分析，例如在 DNA 中搜索重复模式或已知 DNA 结合酶的特征；一些运行了预测分子折叠和匹配方式的模型。许多搜索依赖于 Anthropic 团队的蛋白质和 DNA 数据库 <strong>mgdb</strong>，该数据库让 Agent 能够查询数十亿蛋白质及其周围的 DNA。<strong>Anthropic 今日将 mgdb 的公开版本作为 Claude 连接器发布。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Claude 用于生成猜想的关键方法之一是所谓的 <strong>&quot;基因组凝视&quot;（genome gazing）</strong>。Anthropic 向 Claude 提供来自公共数据库的<strong>多达 64,000 个碱基对的原始 DNA</strong>，要求它在<strong>不使用任何专业软件</strong>的情况下识别值得注意的模式。仅从序列本身，近期的模型往往就能判断出 DNA 编码的蛋白质的结构，有时甚至能判断其功能。Anthropic 表示这些任务上的模型正在快速改进，预计很快将分享更多细节。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>基因组凝视就像在星空中辨认星座：</strong> Claude 在大量原始 DNA 中寻找有意义的模式。图中天空展示的是来自土壤病毒的 DNA，水面展示的是其 RNA 版本。八个字母打断了一个以三个为一组读取的基因。Claude 的猜想（尚未经实验验证）是：一种带有两个反密码子臂的 tRNA 可能将全部八个碱基对作为一个氨基酸——甘氨酸——来读取。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">另一种方法是通过观察蛋白质的<strong>形状</strong>来寻找其远亲关系——即使序列不同，形状也可能相似。虽然已有比较蛋白质形状的工具，但用户必须在精确但缓慢的工具与快速但不那么精确的工具之间做选择。在与 Anthropic 团队合作的过程中，Claude 开发了一种算法，<strong>以接近快速工具的速度达到慢速工具的精度</strong>。Anthropic 今日将该算法作为开源工具发布，命名为 <strong>VIA-align</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">即便是对于 Agent 来说，发现过程也常常涉及<strong>团队协作和偶然性</strong>。一个 Agent 在结束对鲨鱼盐腺基因的搜索时，注意到了一组被忽视的、在鲨鱼鼻子中活跃的基因。另一个案例中，一组 Agent 识别出一种有趣的细菌蛋白质但不知道其靶标，另一组则在研究昆虫 DNA 中无法解释的编辑。两者结合，暗示了一种<strong>可能天然存在的基因编辑器</strong>。第三个案例中，一个 Agent 本要去证伪关于树懒抗体的声明，却意外发现了河马体内异常抗体的迹象。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">当一个 Agent 发现有趣的线索后，其他 Agent 会对其进行<strong>批判性审查</strong>。它们通过阅读和引用公开的科学文献来评估其新颖性以及证据对线索的支持程度。然后，它们尝试复现分析，另一组 Agent 则对该线索如果为真的重要性进行评级。如果线索在这些检查中表现良好，Agent 就会将其发布到一个 Anthropic 科学团队监控的论坛上，并经常标注他们预期最感兴趣的人员。<strong>科学家随后与最有前景的线索互动</strong>——要求澄清、建议进一步分析、挑战 Agent 的推理。这种来回互动将一条线索精炼为一个猜想：一个团队中至少有一位科学家认为有充分支持且值得检验的想法。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">横跨生命之树的猜想</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">这些猜想涉及细菌、古菌、病毒、真菌、植物和动物，以及从 DNA 化学到复杂细胞起源再到人类疾病等主题。在目录中，每条猜想都附有描述、支撑证据和进一步研究的建议；以下示例展示了其范围的广度。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>一些猜想表明生物学的基本规则比我们意识到的更有弹性。</strong> 以遗传密码为例。传统观点认为 DNA 用四个字母书写，细胞每次读取三个。每组三个指定 20 种氨基酸（蛋白质的构建模块）之一，或充当标点符号如&quot;开始&quot;和&quot;停止&quot;。虽然已知少数例外，但 Claude 可能发现了更多：<strong>使用新 DNA 字母的病毒、使用不常见氨基酸的细菌，以及每次读取四个、八个甚至十六个字母的密码</strong>——显著偏离标准的三个一组。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>其他猜想涉及细胞如何应用这些规则。</strong> 其中许多涉及信使 RNA（mRNA）——制造蛋白质的工作指令。它们通常从基因复制而来，但一种海洋微生物似乎用数百个小的重叠模板构建部分 mRNA。我们自己的细胞可能也做了意想不到的事情。当人类细胞感知到病毒时，它会激活一种切割 RNA（病毒的以及自身的）的酶。这些碎片被认为会被销毁，但<strong>细胞似乎将其中一些重新拼接在一起，并可能用它们制造新蛋白质</strong>。更具推测性的是，这可能是细胞向免疫系统发出感染信号的方式，也可能有助于解释为什么感染有时会触发自身免疫障碍。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>还有一些猜想可能带来新的医学和科学工具。</strong> 在跟进其中一条时，Anthropic 的科学家研究了一族新的 RNA 引导 DNA 切割酶，他们将其命名为 <strong>FRIDGE</strong>。另一条猜想表明某些细菌能够天然编辑 DNA，使用一种类似于碱基编辑的方法——碱基编辑是一种目前正处于临床试验中的人造方法。另一种在小鼠肠道中发现的细菌，可能使用一个包含 <strong>137 个存储模板</strong>的库来改写基因的部分序列。目录在&quot;自然界的基因编辑器&quot;下列出了约 60 条类似猜想。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>另一些猜想则可能只是让我们看到关于生命世界的新事物。</strong> 例如，鲨鱼以嗅觉闻名，但只有几十个已知的嗅觉受体基因；Claude 发现了一组被忽视的基因——在单一鲨鱼物种中通常有数百甚至数千个拷贝——它们可能编码一族新的嗅觉受体。另一个案例中，Agent 注意到蜂鸟可能缺乏杀伤性 T 细胞——免疫系统中摧毁感染细胞的组成部分，被认为存在于所有其他陆生脊椎动物中。还有 Agent 发现一些面包霉可能将一种巨型病毒的破碎基因组传递下去——散布在数百个微小 DNA 环上——没有通常包裹病毒的蛋白质外壳。这是一个惊喜，因为数百个独立片段应该很容易在一代到下一代之间丢失。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这些只是目录中数百条猜想中的一部分。有些无疑将被证明是错误的；另一些可能已经被科学家所知。对于其余的，Anthropic 希望分享它们能为各实验室对现有工作的新洞察提供灵感，以及值得追求的前瞻性想法。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">与科学界合作</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">这些猜想建立在几代科学家的成果之上。在开发过程中，Anthropic 收到了来自 Anthropic 之外生物学家的反馈。以下是已阅读——在某些情况下已开始研究——这些猜想的外部科学家的部分反应。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;人们将会回顾这一刻，将其视为某些重要事情发生改变的节点。对 AI 的一个常见质疑是它无法产生新想法。<strong>这些猜想挑战了那个前提；它们表明科学家现在拥有了一个能够产生值得投入研究的新伙伴。</strong> 如此多的重要发现可以追溯到基因组挖掘运动中发现的分子工具，就像这个项目一样。从这些猜想揭示的过程中产生的新工具可能产生巨大影响。&quot;<br/>——Michael Fischbach，斯坦福大学</blockquote>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">约翰霍普金斯大学早期阶段的科学机构探索</h4>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;这些猜想代表了对分子生物学的高层次理解应用于生命多样性的浩瀚——而我们生命科学家很少以同样的深度去思考那些&#x27;经典模式生物&#x27;（如大肠杆菌、酵母和人类）之外的生命。并非所有案例都让我惊讶，但其中一些观察让我不得不停下来想一想：嗯，如果这是真的那就太酷了；让我们测试一下。&quot;<br/>——Stephen Fried，约翰霍普金斯大学</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>猜想示例：</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>海洋细菌的真核生物样微管蛋白可能无需伴侣蛋白 CCT 即可折叠。</strong> 在真核生物中，CCT 折叠 α-和 β-微管蛋白，五种辅助因子将它们组装成二聚体。该细菌同时转录两个微管蛋白基因。实线标记已观察到的组分和步骤，虚线标记提议的或未发现的。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>桡足类动物蛋白质具有镜像半胱氨酸间距，可能折叠为异常的超长 β-发夹结构，由二硫键梯维持。</strong> 在这个 250 残基的加州异镖水蚤蛋白中，沿一侧（臂）的半胱氨酸（C）之间的间隔（以残基计）在另一侧以相反顺序重复。弧线连接相等间隔，链端被缩短。将观察到的序列（实线）对折成提议的发夹结构（虚线）将使全部 18 个半胱氨酸配对，如其 AlphaFold 模型所示（底部，残基 40-250）。已知折叠出现在左侧。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>缺乏信号识别颗粒（SRP）的细菌的膜蛋白在异源表达时可能仍然需要 SRP。</strong> SRP 通常停靠在核糖体蛋白 uL29 上并识别新生蛋白质的疏水第一段跨膜螺旋以进行膜插入。在缺乏 SRP 的细菌中，该螺旋仍然是疏水的，但缓慢的翻译或膜结合 mRNA 可能使 SRP 变得可有可无；而在异源宿主中，同一蛋白质在没有 SRP 的情况下可能插入不良。实线标记观察结果，虚线标记提议。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>——Stephen Fried（化学与生物物理学副教授）、Jonathan Ouyang（JHU 生物物理学本科）</em></p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">西班牙进化生物学研究所（IBE, CSIC-UPF）</h4>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;科学常常由偶然性驱动：注意到不寻常的模式、做出意外的连接、或.following一条将我们的研究带向全新方向的线索。作为科学家，我们经常通过同事之间的对话、从不同角度审视相同数据来经历这些时刻。<strong>我发现特别令人兴奋的是，Claude 有潜力成为科学发现这一创造性方面的强大新贡献者</strong>，鼓励我们探索否则可能不会考虑的问题。&quot;<br/>——Rosa Fernández，西班牙进化生物学研究所（IBE, CSIC-UPF）</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>猜想示例：</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>广泛的逆转座可能已将保守基因从祖先连锁群散布到多个无脊椎动物谱系中。</strong> 三个示例基因在海星和许多其他动物中仍然连锁并保留古老内含子，其位置在远亲动物之间共享。在玻璃海绵中，其他染色体上的无内含子拷贝取代了许多原始拷贝。破折号标记提议的步骤和丢失的原始拷贝。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>蜘蛛和鲎可能通过来自不同染色体的外显子的反式剪接来组装 BTB-锌指 mRNA。</strong> 反式剪接将第一个外显子（金色）连接到附近的最后一个外显子（蓝色），如在果蝇 lola 中那样；而在蜘蛛和鲎中，它通常会将来自不同染色体的 BTB（金色）和锌指（橙色）外显子连接起来。实线标记观察结果，虚线标记提议。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>——由 Rosa Fernández（CSIC 终身科学家）领导的后生动物系统发育基因组学与基因组进化实验室成员</em></p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">印第安纳大学伯明顿分校</h4>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;虽然机制仍有待实验确立，但这为研究关于这些新 RNA 元件如何复制和维持的基本问题提供了强有力的起点。<strong>我们将这个项目视为通过生化与结构实验来评估和验证 AI 生成假设的绝佳机会。</strong>&quot;<br/>——Keerthi Gottipati，印第安纳大学伯明顿分校</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>猜想示例：</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>许多 obelisk（细菌类类病毒 RNA）可能在其 Oblin-1 基因内含有茎环启动子。</strong> 细菌 RNA 聚合酶通常在 DNA 启动子处起始转录（上）。在 <em>Streptococcus sanguinis</em>（下）中，大多数长的线性负链（非编码链）的起止点位于 obelisk 的 Oblin-1 基因中一个预测的茎环旁边。杆状环形基因组（正链）以展开方式展示，破折号标记提议的特征，包括通过宿主 RNA 聚合酶进行的复制。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>——Kay Choi 博士（Choi 实验室 PI，专注于病毒 RNA 的结构与功能）、Keerthi Gottipati 博士（Choi 实验室 Co-I）</em></p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">芝加哥大学</h4>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;Claude 和 AI 总体的一项强大能力在于，<strong>有可能遍历堆积如山的论文和数据集，快速识别可能被忽视的模式。</strong> 我们一直与 Anthropic 研究员 Chew Chai 合作——一位我们之前合作过的出色科学家——这增加了我们对这个项目的热情。Anthropic 有兴趣与研究者合作令人鼓舞，我们希望强有力的合作能带来令人兴奋的科学发现。&quot;<br/>——Amy Herbert，芝加哥大学</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>猜想示例：</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>鲨鱼的大多数嗅觉受体可能属于一个被大量忽视的 GPR139 样家族。</strong> 该家族可能编码气味受体，且其在每个基因组中的基因数量（通常在鲨鱼、鳐鱼和银鲛中）以及在鲨鱼鼻子中的表达量均超过经典的气味检测受体。经典受体包括犁鼻器 2 型受体（V2Rs）和其他三个家族。实线标记观察结果，虚线标记提议，符号不代表计数。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>——Amy Herbert 博士（生物有机体生物学与解剖学系助理教授）、Matthew McCoy 博士（Phinomics Inc. 计算生物学总监及 Pathways to Independence 讲师）、Sophia Kelly（综合生物学项目博士生）</em></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">如何申请</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 向希望探索某个猜想的研究者提供资助。科学家可以通过目录网站上每条猜想附带的表格申请资助。<strong>申请者必须隶属于学术或非营利机构并获得其批准</strong>。他们还必须通过 Claude Enterprise 或 Team Plan 访问 Claude，包括面向科学家的 Claude Team 计划。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">每个被接受的项目将获得 <strong>120,000 美元的初始现金奖励</strong>——其中包括最高 20,000 美元的间接费用——以及通过 AI for Science 计划提供的<strong>额外 100,000 美元 Claude 额度</strong>。在六个月内公开分享进展的受资助者（例如通过论文、预印本或公开数据集）可以申请额外资金。如果受资助者的机构对间接费用的要求较少，余额可重新用于研究。现金奖励用于该猜想的研究，并且在实验室自行决定的范围内，也可用于其其他研究（在我们的资助条款内）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>实验室设计并运行自己的实验，所有结果归他们所有。</strong> Anthropic 对发表内容没有发言权，但要求受资助者在六个月内公开分享结果——包括阴性结果。已经在研究密切相关想法或拥有相关未发表数据的研究者也被鼓励申请。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">申请今日开放，没有固定截止日期。<strong>每个猜想将授予一个资助名额。</strong> 实验室可以申请多个奖项，但 Anthropic 可能限制每位研究者或组织的申请数量。Anthropic 将从一月第一周开始审查申请，并 aim to 快速回复。完整详情请阅读资助计划条款。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">希望获得 Claude 帮助来研究这些猜想的研究者还应申请 <strong>Life Sciences Verification Program（生命科学验证计划）</strong>，该计划为经认证的机构提供 Claude Mythos、Opus 和 Sonnet 模型的访问权限，并配备针对生物学研究调整的安全保障措施。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">最后，对于有兴趣与 Anthropic 合作追求自己想法的科学家，Anthropic 正在重新开放<strong>客座研究员计划（Guest Investigators Program）</strong>——研究者将与 Anthropic 的科学家和 Claude 一起工作八到十二周，开展他们自己提出的项目。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">浏览猜想目录</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Introducing Claude Conjectures · 已抓取网页原文全文 · <a href="https://www.anthropic.com/conjectures">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[83分 · HF Blog] SmolSwarm：通过自蒸馏学会协作——用4个训练后Agent匹配16个基座Agent的蜂群效率</title>
-    <link>https://huggingface.co/blog/smolswarm</link>
-    <guid isPermaLink="true">https://huggingface.co/blog/smolswarm</guid>
-    <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">83 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>HuggingFace团队用极简自蒸馏配方让多Agent协作效率产生质的飞跃，实验设计严谨、消融充分，Solo-SFT对照实验揭示「更好的解题者未必是更好的队友」这一反直觉洞察极具工程价值</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>自蒸馏配方的极简与有效性：</strong> 仅4119条轨迹、5260万有效token、单卡B300训练13小时，就让Team@4从69.8%跃升至76.0%，同时token消耗降低4.8倍——证明多Agent协作不需要RL级别的复杂度</li><li style="margin:6px 0;line-height:1.65;"><strong>Solo-SFT消融实验的核心洞察：</strong> 在独立解题轨迹上微调反而让团队协作崩溃（沉默Agent比例从37.2%飙升至79.1%），说明协作能力必须通过协作轨迹显式训练，而非指望解题能力的自然迁移</li><li style="margin:6px 0;line-height:1.65;"><strong>初步RL实验的信号与瓶颈：</strong> GRPO+集体奖励在前20步有效但很快停滞，暗示多Agent RL的reward信号设计仍是开放问题，当前自蒸馏可能是更稳健的冷启动方案</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我们展示了一个简单的训练配方如何将开放模型转化为高效的队友，仅用一小部分token就能匹配更大蜂群的性能。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">在智能体蜂群（agent swarm）中，多个Agent并行工作、共同朝一个目标努力，探索不同方法并在彼此的发现基础上构建。<strong>虽然这让蜂群能更快地解决复杂问题，但消耗的token数量会迅速累积。</strong> 例如，1000个Agent用了近5000亿token才构建出PyBot——一个纯Python聊天机器人，在日常对话中可与SmolLM-360M匹敌。这是大量的token！在这个规模下，token效率成为关键问题：我们通过扩展Agent数量所取得的成果中，有多少可以通过训练它们更有效地协作来实现？</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">为了研究这个问题，我们开发了<strong>SmolSwarm</strong>——一个简单的开放配方，用于训练通过消息板（message board）进行协作的Agent。我们在Qwen3.5-9B自身成功协作的示例上对其进行微调（一种简单的自蒸馏形式），并在最多16个Agent的蜂群中、在两个数学基准上评估了生成的模型。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">我们的关键发现</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>自蒸馏使小型蜂群更高效。</strong> 四个经过后训练（post-trained）的Agent组成的团队，在消耗的token显著更少的情况下，达到了与十六个基座模型Agent相当的准确率。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>小训练、大扩展。</strong> 尽管仅在四人团队上训练，自蒸馏的好处在我们扩展到十六个Agent时仍然持续存在。在最难的AoPS问题上，训练后模型与基座模型的差距扩大到11.2个百分点。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>协作改善准确率-延迟权衡。</strong> 四个协作的Agent在相同token预算下优于单个Agent，同时在两个基准上都实现了超过2.4倍的推导延迟加速。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>更好的解题者未必是更好的队友。</strong> 在独立解题上微调会提高单人准确率但降低团队表现。在协作轨迹上训练则两者兼得。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">为了让其他人也能轻松训练自己的蜂群，我们开源了SmolSwarm背后的完整配方，包括：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>SmolSwarm-9B</strong>，我们的Qwen3.5-9B自蒸馏版本，针对多Agent协作进行了优化。</li><li style="margin:5px 0;line-height:1.7;"><strong>训练数据集</strong>，包括来自成功蜂群协作的精选轨迹。</li><li style="margin:5px 0;line-height:1.7;"><strong>训练和评估代码</strong>，涵盖从数据生成和过滤到后训练和评估的完整配方。</li><li style="margin:5px 0;line-height:1.7;"><strong>Pi Swarm</strong>，一个Pi扩展，可直接从终端运行你自己的智能体蜂群。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">尽管我们在数学上测试了这个配方，但它本身并没有任何数学固有的特性。原则上，它适用于任何Agent可以协作且其解决方案可验证的任务。那么，如何训练你自己的蜂群呢？</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从个体推理到集体推理</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">当面对一个难题时，有几种方式来花费额外的推理计算资源。我们可以让单个Agent思考更长时间，采样多个独立解决方案并取多数投票，或者允许多个Agent协同工作并分享发现。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">后一种方法特别有吸引力，因为Agent可以在并行工作时从彼此的发现中受益。<strong>这也引入了一个新挑战：Agent需要决定沟通什么、何时沟通以及如何整合来自队友的信息。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">为了看看实际效果，让我们跟随一组四个Qwen3.5-9B Agent来解决一道数学题。我们使用Legion运行蜂群——这是我们为PyBot开发的同一个开源框架。每个Agent收到相同的问题、自己的沙箱Python环境和共享消息板的访问权限。<strong>没有层级结构或预定义的分工。</strong> Agent自行决定如何处理问题、与队友分享什么内容，以及是否根据所学到的信息修改答案。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">但今天的开放模型主要是作为独立Agent训练的。这种协作在开箱即用的情况下多久出现一次？我们怎么知道这是否是比让单个Agent思考更长时间更好的推理计算使用方式？近期的工作如Avalon-M1和s³已经表明，Agent可以通过集体奖励的强化学习来学习协调。我们好奇用一种更简单的方法能走多远：<strong>从模型自身的成功协作中学习。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在深入训练配方之前，让我们先确定如何衡量协作是否真正有回报。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评估协作</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">评估蜂群的挑战在于将协作的好处与单纯花更多推理计算的好处区分开来。毕竟，四个独立工作的Agent就有四次解题机会，即使它们从未交换过一条消息。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">遵循Recursive Collective Intelligence和Avalon-M1的方法，我们沿三个维度比较三种推理预算策略（扩展推理、独立采样和协作推理）：<strong>准确率、token效率和延迟。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 分组 | 指标 | 预算 | 衡量内容 |<br/>|------|------|------|----------|<br/>| 单Agent | Solo | 1个Agent | 一个Agent单独工作的平均准确率 |<br/>| 单Agent | Serial solo | 全团队（顺序） | 给一个Agent整个团队的合并token预算，一次运行 |<br/>| k个独立Agent | Vote@k | 全团队（并行） | k个不通信运行的多数投票 |<br/>| 蜂群（k个队友） | Team@k | 全团队（并行） | k个Agent在共享消息板上协作的平均准确率 |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我们的主要指标是Team@k</strong>，即大小为k的团队中各个Agent的平均准确率。每个Agent提交自己的最终答案，没有多数投票或外部选择器。这使我们能够衡量Agent是否通过与其队友的互动变得更好的解题者。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Token效率与延迟</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">两种策略可能消耗相同数量的token，但到达答案所需的时间却截然不同。例如，四个Agent各自并行生成10,000个token，原则上可以比单个Agent顺序生成40,000个token快四倍完成。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">如上例所示，<strong>并行化的加速取决于有多少工作可以独立执行。</strong> 需要等待队友结果的Agent会引入顺序依赖，从而减少潜在的加速。因此我们跟踪两个互补的推理效率指标：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>总输出token。</strong> 我们汇总所有Agent在任务过程中生成的token，包括用于通信的token。对于token匹配的基线，我们将相同的聚合输出token预算分配给单个Agent或多个独立Agent。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>推导延迟（Derived latency）。</strong> 遵循Avalon-M1，我们以固定的推理速度（每秒15,000个prefill和50个decode token）重放每个蜂群的执行过程，保留工具调用的实测执行时间。<strong>每个Agent有自己的时钟</strong>，该时钟独立推进直到收到队友的消息。蜂群的延迟由所有Agent中最长的依赖工作链给出。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">这使我们能够独立于服务负载波动和请求排队来比较推理策略。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">协作动态</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">仅凭准确率对我们了解Agent如何协同工作帮助甚微。蜂群可能因为成员在彼此的发现基础上构建而得出正确答案，也可能因为它们各自沉默地独立解决了同一个问题。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">为了更好地理解协作如何在训练中出现和演变，我们在共享消息板上跟踪几个行为：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>每团队消息数。</strong> Agent多久沟通一次？</li><li style="margin:5px 0;line-height:1.7;"><strong>沉默Agent比例。</strong> 多少Agent从未发布消息？</li><li style="margin:5px 0;line-height:1.7;"><strong>沉默团队比例。</strong> 多少团队在没有任何Agent发布消息的情况下完成任务？</li><li style="margin:5px 0;line-height:1.7;"><strong>回复率。</strong> 当队友提到某个Agent时，它多久回复一次？</li><li style="margin:5px 0;line-height:1.7;"><strong>协调占比。</strong> 所有工具调用中有多少用于与队友沟通？</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">这些指标为我们提供了一种研究提示和训练如何改变蜂群行为的方法，即使其整体准确率保持相似。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">基准测试</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们专注于竞赛数学，因为该领域的问题具有挑战性、答案容易验证，且生成训练轨迹的成本相对较低。我们在两个基准上评估：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>AoPS Bench。</strong> 来自Nemotron-SFT-Math-v4的Art of Problem Solving子集的400道保留竞赛数学题。</li><li style="margin:5px 0;line-height:1.7;"><strong>SmallMath。</strong> 来自MathArena的600道题，涵盖六个难度级别，用于衡量超出训练分布的泛化能力。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">提示小模型协作</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们构建蜂群的第一次尝试相当令人失望。我们给四个Qwen3.5-9B副本一个共享消息板，要求它们共同解决一个问题，然后等待。<strong>在超过一半的运行中，没有任何Agent发布过一条消息。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">很像指令微调之前的早期语言模型时代，我们怀疑精心设计的提示可以大有帮助来激发我们想要的行为。因此在进行训练之前，我们着手回答一个更简单的问题：<strong>仅靠提示能走多远？</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从独立Agent到学习小组</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们首先将蜂群构建为一个<strong>学习小组（study group）</strong>，鼓励Agent分享中间结果、交叉检查彼此的工作并在提交答案前解决分歧。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这个简单的改变大幅增加了通信量，并将团队准确率推到了独立多数投票之上。然而，大约一半的Agent仍然保持沉默，而另一些则过于愿意同意队友的观点而不独立验证其主张。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">鼓励独立验证</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为了解决这些失败模式，我们改进了Agent指令的两个组件：共享团队提示（team.md）和唤醒提示（loop.prompt），后者是Agent在暂停准备结束任务时收到的。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们聚焦于三个行为：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>尽早分享。</strong> 在深入冗长计算之前沟通初始方法。</li><li style="margin:5px 0;line-height:1.7;"><strong>独立验证。</strong> 用不同方法检查队友的主张后再同意。</li><li style="margin:5px 0;line-height:1.7;"><strong>避免盲目同意。</strong> 坚持自己的答案，除非队友指出具体错误。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">经过这两轮迭代，<strong>沉默Agent的比例从84%降至37%</strong>，而提到某Agent后收到回复的比率翻了三倍。<strong>Team@4准确率在AoPS Bench上提高了12.6个百分点</strong>，超过了独立多数投票和token匹配的串行推理。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们在所有后续蜂群实验中使用这个最终提示，包括使用基座模型的实验。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从提示到训练</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">提示工程给了我们一个特别有用的东西：<strong>一种使用我们想要改进的模型本身来生成成功协作示例的方法。</strong> 我们能否将这些行为蒸馏回模型本身？</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从成功协作中学习</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">有了能可靠激发协作的提示，我们现在拥有了简单自蒸馏配方的所有要素。我们以团队形式运行模型，收集生成的轨迹，并在成功协作的示例上进行微调。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">棘手的部分是决定保留哪些轨迹。毕竟，Agent可以在从未与队友互动的情况下得出正确答案，或者简单地从消息板复制正确答案。<strong>这两种行为对于教模型协作都不特别有用。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">生成蜂群轨迹</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们从NVIDIA Nemotron-SFT-Math-v4数据集的Art of Problem Solving（AoPS）子集中获取竞赛数学题。去除重复、缺少图表或措辞模糊的问题，并留出评估集后，我们剩下<strong>4,703道训练题</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">对于每道题，我们启动一个由四个Qwen3.5-9B Agent组成的蜂群，使用上一节开发的提示。每个蜂群产生最多四条训练轨迹——从每个Agent的视角各一条——总共给出<strong>18,098条轨迹</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">什么构成好的队友？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们沿三个维度过滤这些轨迹：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>正确性。</strong> 单个Agent和其团队都必须得出正确答案。</li><li style="margin:5px 0;line-height:1.7;"><strong>轨迹质量。</strong> 我们丢弃包含断裂工具调用、重复循环、空洞同意或未经验证的答案变更的轨迹，以及超出模型上下文窗口的轨迹。</li><li style="margin:5px 0;line-height:1.7;"><strong>协作性。</strong> Agent必须在消息板上分享其答案，且蜂群必须表现出至少一次队友间的互动，如直接回复、提及或阅读消息板后的答案修正。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">有趣的是，<strong>仅要求Agent分享答案就淘汰了大约三分之一的正确轨迹。</strong> 即使使用改进的提示，许多Agent仍然更喜欢沉默地解题。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这留下了<strong>FineSwarms-Math</strong>——一个包含<strong>4,119条轨迹、覆盖1,953道独特问题、1.024亿token</strong>的数据集。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">自蒸馏</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">然后我们使用TRL在这些轨迹上微调Qwen3.5-9B。<strong>每个训练示例从单个Agent的视角捕获交互。我们仅在该Agent自身的响应上计算损失，屏蔽工具输出和来自队友的消息。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这个区分很重要。我们希望模型学会如何响应队友共享的信息，同时将它们的贡献视为环境的一部分。主要超参数如下：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 训练参数 | 值 |<br/>|----------|-----|<br/>| 基座模型 | Qwen3.5-9B |<br/>| 训练方法 | 全参数SFT |<br/>| 训练轨迹数 | 4,119 |<br/>| 总token数 | 102.4M |<br/>| 贡献损失的token数 | 52.6M |<br/>| 学习率 | 1 × 10⁻⁵ |<br/>| 学习率调度 | 余弦 |<br/>| 有效批大小 | 32 |<br/>| 训练轮数 | 3 |<br/>| 上下文长度 | 131,072 |<br/>| 硬件 | 1 × NVIDIA B300 |<br/>| 训练时间 | ~13小时 |</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结果</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在4,119条自生成轨迹上训练能带来多大差异？我们在两个竞赛数学基准上评估了SmolSwarm-9B及其基座模型Qwen3.5-9B，同时改变Agent数量和推理预算的使用方式。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">自蒸馏使蜂群更高效</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">让我们回到文章开头提出的问题。<strong>通过扩展Agent数量所取得的成果中，有多少可以通过训练它们更有效地协作来实现？</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在AoPS Bench上，<strong>四个SmolSwarm-9B Agent使用平均每题75,600个输出token达到76.0%的准确率</strong>，优于消耗约360,000个输出token的十六个基座模型Agent（74.6%），<strong>输出token减少了4.8倍</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">自蒸馏的好处也延伸到训练分布之外。<strong>尽管仅在AoPS问题上训练，SmolSwarm-9B将SmallMath上的Team@4准确率从80.5%提升到85.2%</strong>，推导延迟几乎没有变化。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">小训练、大扩展</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们所有的训练轨迹都是用四个Agent的团队生成的。在推理时增加蜂群规模会怎样？</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">令人鼓舞的是，<strong>自蒸馏的好处在我们扩展到八个和十六个Agent的团队时仍然持续。</strong> 在AoPS Bench上，SmolSwarm-9B随着团队规模的增大继续提升，十六个Agent时达到超过82%的准确率。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">但这些综合分数隐藏了一个有趣的模式。为了了解增益来自何处，我们按问题难度分解表现。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在简单问题上，两个模型都迅速接近完美准确率。<strong>然而在难题上，随着Agent数量增加，两者之间的差距扩大。</strong> 四个Agent时，SmolSwarm-9B比基座模型高出7.8个百分点。十六个Agent时，这个差距增长到<strong>11.2个百分点</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们在SmallMath上观察到类似模式，尽管训练完全在AoPS问题上进行。虽然两个模型在最简单的三个级别上都达到近乎完美的准确率，但<strong>自蒸馏将八人蜂群在最难三个级别上的准确率提高了7-13个百分点</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">综合来看，这些结果表明<strong>训练Agent协作可以改善推理时扩展的回报，特别是在具有挑战性的问题上。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">协作何时有回报？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">到目前为止，我们比较了不同规模的蜂群。但在相同token预算下，让单个Agent思考更长时间或采样多个独立解决方案是否更好？</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在两个基准上，<strong>沟通型团队始终优于四次独立尝试的多数投票。</strong> 它们还优于获得整个团队token预算的单个Agent，同时到达答案所需时间不到一半。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在AoPS Bench上，四个协作的SmolSwarm-9B Agent达到76%准确率，而token匹配的串行推理为65%。在SmallMath上，对应数字分别为85.2%和80.3%。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">换句话说，<strong>协作允许我们同时提高准确率并降低延迟。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更好的解题者未必是更好的队友</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">这些结果有一个可能的替代解释。通过在数千条成功的数学轨迹上微调，我们可能只是训练了一个更好的数学模型。如果我们在单个Agent生成的解决方案上训练，是否会看到类似的蜂群表现改善？</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">为了验证这一点，我们训练了第二个模型<strong>Solo-SFT</strong>，使用与SmolSwarm-9B相同的训练配方和题目池。这次，我们为每道题生成四个独立解决方案并应用相同的正确性和质量过滤器。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">最终数据集包含8,059条轨迹和6600万个监督token，使Solo-SFT比SmolSwarm-9B多出约25%的训练token。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>结果令人惊讶。</strong> Solo-SFT将个体准确率从50.5%提高到54.2%，但其在四人团队中的表现从69.8%下降到60.6%。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">查看消息板给了我们关于原因的线索。<strong>近80%的Solo-SFT Agent从未发布消息，超过一半的团队在完成任务时没有交换任何消息。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">| 指标 | Qwen3.5-9B | Solo-SFT | SmolSwarm-9B |<br/>|------|-----------|----------|--------------|<br/>| 单人准确率 | 50.5% | 54.2% | 58.0% |<br/>| Team@4准确率 | 69.8% | 60.6% | 76.0% |<br/>| 沉默Agent ↓ | 37.2% | 79.1% | 14.8% |<br/>| 沉默团队 ↓ | 11.0% | 57.6% | 5.3% |<br/>| 每团队消息数 | 6.2 | 1.6 | 8.8 |</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>在独立解决方案上微调似乎强化了Agent孤立工作的倾向。</strong> 相反，在协作轨迹上训练可以同时改善个体和集体表现。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">下一步是什么？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">到目前为止，我们通过向Agent展示成功团队合作的示例教会了它们协作。<strong>通过直接奖励团队的表现，我们还能在多大程度上推进？</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们已经使用强化学习（RL）开始探索这个问题。遵循s³的方法，我们用SmolSwarm-9B初始化策略，使用GRPO训练四个Agent的团队，每个Agent根据团队的平均准确率获得相同的奖励。<strong>这给了Agent帮助队友成功的激励，即使它们自己已经解决了问题。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在前20步平均奖励初步上升后，训练曲线相当平坦，进展停滞。然而，当我们在下游基准上评估早期检查点时，一幅更有趣的画面浮现出来。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们看到<strong>两个基准上的团队准确率都有改善，同时沉默Agent更少、消息板上的参与度更高。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这些是初步结果，我们仍在探索如何有效扩展多Agent RL。敬请关注！</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：SmolSwarm: learning to collaborate through self-distillation · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/smolswarm">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
