@@ -7,6 +7,91 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/anthropic-research.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[88分] Claude 能发现暗物质吗？不能，但它能帮上大忙——一位物理教授用 AI 重写实验设计全流程</title>
+    <link>https://www.anthropic.com/research/will-claude-discover-dark-matter</link>
+    <guid isPermaLink="true">https://www.anthropic.com/research/will-claude-discover-dark-matter</guid>
+    <pubDate>Tue, 22 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">88 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>16</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一篇少有的「一手实证+技术细节拉满」的文章：理论物理学家亲述如何用 Claude 从零生成 13 万行 C++ 有限元代码、用对抗审查抓住批量 bug、把探测器设计成本砍半，并公开了全部代码。干货密度极高，几乎无水分；扣分仅在于个别细节（如模型版本号与项目总耗时）仍有可推敲空间。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>从零生成可复用的物理仿真代码库：</strong> 作者用一条提示词让 Claude 基于开源 MFEM 库用 C++ 写核心、Python 暴露接口并支持 GUI/MCP，13 万行 C+++3.7 万行 Python+近 10 万行基准/验证脚本+10 万行文档，两天内完成 2D/3D 求解器，且全程未接触 COMSOL 源码</li><li style="margin:6px 0;line-height:1.65;"><strong>AI 工程化方法论：</strong> 对抗审查（adversarial review）+「先锁测试再写代码」的 harness + 故意种 bug 验证测试敏感度（71/72 捕获率）+ 逐模块对照已发表科学结果做基准，证明纯代码生成不可靠、验证成本必须前置</li><li style="margin:6px 0;line-height:1.65;"><strong>实验设计范式转移：</strong> 优化后探测器造价约为文献主流方案的 1/2；核心物理启发是发现两种拓扑结构的「对偶性」（toroid 与 core 在相同磁储能下灵敏度相同），且 AI 能自动发现并给出严格证明；同时警惕未显式声明的隐含假设（如 12 米层高、几十吨钢架）会悄无声息地污染优化结果</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Claude 能发现暗物质吗？不能，但它能帮上大忙（而且帮得很多）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">发表于 2026 年 12 月 22 日，作者团队：Science</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">本·萨夫迪（Ben Safdi）是加州大学伯克利分校的理论粒子物理学教授，专注于探究暗物质的微观本质。暗物质构成了宇宙中物质的主体，但我们至今不知道它是什么。萨夫迪的直觉是：暗物质由轴子（axions）构成——一类极度轻、曾被预言但从未被探测到的粒子。今年，他因提出探测这些粒子的新想法而获得了「物理学新视野奖」（New Horizons in Physics Prize）。下面，他与合作者分享如何通过使用 Claude 加速开发「Cal 轴子 LC」（CAL）实验，来加快暗物质的发现进程。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">谈到生命的构成要素，暗物质可能不是第一个闯入脑海的东西，但它也许本该是。如果没有暗物质，宇宙中就不会有足够多的引力把物质聚集起来，从而形成星系、恒星、行星，最终形成我们自己。暗物质对生命如此重要，以至于有些人搬出了「人择原理」（请注意：这不是与 Anthropic 公司混淆）来解释为什么我们恰好拥有这么多暗物质：在宇宙中那些遥远到无法观测的区域，暗物质的含量可能天差地别，但我们必然生活在一个暗物质含量恰好适合生命的区域。这类似于这样一个解释：尽管大部分空间是空旷、恶劣的真空，我们却偏偏发现自己栖身于一颗行星上。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">科学家们一致认为暗物质必须存在，否则就无法解释维系星系运转的「缺失质量」，但大家不知道它是什么（尽管有不少很有说服力的理论）。包括我在内的许多物理学家怀疑，暗物质由一种未被发现的粒子——轴子——组成。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">探测我所追寻的那种极轻轴子的实验会极其艰难（较重的轴子可以用其他实验搜索）。我们目前所知最好的方法，需要一个数米宽的超导磁体，冷却到仅略高于绝对零度的温度。直到最近，这类实验的成本仍高达约 <strong>1 亿美元</strong>。今年秋天，我与合作者们借助 Claude 设计了一个更好、更便宜的实验方案，能把成本砍掉约一半。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Claude 不会替我们发现暗物质，但它让这项研究变得切实可行。它帮我们开发了一个涵盖数十万行 C++ 与 Python 代码的软件包，用来取代建模轴子探测器所使用的专有代码。我们用它以前所未有的方式优化了探测器设计，并在任何实物被制造出来之前就发现了问题。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们正在把代码公开并持续开发，以便任何 designing 类似实验的人都能使用。与此同时，我与合作者在伯克利建造一个半米级的探测器版本，预计将于 2027 年初首次运行；我们还正与 Claude 合作设计全尺寸实验。如果那个实验发现了轴子，它将为我们打开一扇窗口，让我们得以窥见空间_extra dimensions_与引力的量子本质。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">下文我将进一步介绍这项工作，并描述途中遇到的坑——比如 Claude 是如何把它的决策悄悄混进我们的构建中、是如何弄丢这些决策的来源、又如何最终把它们当成我最初就指定过的事物，即便我其实根本没有说过。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">轴子或许能解释暗物质</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">轴子最早在 1970 年代末被提出，为的是解决粒子物理学中一个与之无关的难题；但它们也自然地出现在我们解释引力量子本质的一些最佳尝试中。爱因斯坦的引力理论与量子力学——我们关于自然最为成功的两大理论——以一种相当不凑巧的方式相互矛盾，这个问题自爱因斯坦时代就为人所知：他的引力理论把时空描述为光滑、确定的织网，而量子力学则认为，在极小的尺度上一切都不是确定的。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">弦理论是关于自然在最小尺度上如何运作的一种假说，它调和了量子力学与引力。该理论建立在「所有力与物质都源于振动的弦」这一观念上。当你把粒子想象成「微小但延展的弦」而非无限小的「点」时，用量子力学描述引力就不再会让数学发散（blow up）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了让弦理论成立，除了我们熟悉的维度之外，还需要存在额外的、微小的、卷曲起来的维度。就如同光子是我们普通维度中电磁场的粒子一样，轴子就是「缠绕在-extra dimension_上的场」的粒子。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>弦理论需要额外的空间维度</strong>，它们被卷曲起来、小到无法看见。带电荷的粒子（比如电子）会产生延伸到我们所见空间中的电场。轴子则源于缠绕在-extra dimension_上的场，不需要任何电荷。这些场产生于大爆炸之后不久，并被「捕获」，它们今天的能量或许就能解释暗物质。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">轴子应该产生于大爆炸之后不久，当时一些场被留下来缠绕在弦理论预言的-extra dimension_上。这些场中的涟漪就是轴子，它们至今仍充满空间，虽然不可见，却像普通物质一样被引力牵引。相当不可思议！而更不可思议的是，我们知道如何检验这个理论。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">简图示意：CAL 实验（旨在探测来自卷曲-extra dimension_的轴子暗物质）可能长什么样。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">CAL 实验如何寻找轴子暗物质</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">轴子非常适合用于实验探测。它们行为方式的几乎所有方面都只取决于一个未知量——<strong>它们的质量</strong>——因此寻找轴子在很大程度上就是逐个质量去排查。轴子还被预言与电磁力的相互作用极其微弱。这些相互作用十分微小，但理论上可以在实验室中被放大，并用我们最灵敏的技术探测到。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们在实验室中搜寻轴子的方式因轴子质量（未知）的不同而差异巨大。几十年来，物理学家一直聚焦于微波腔实验（如 ADMX），轴子会在谐振金属腔中转化为电磁辐射。这类方法对较重的轴子有效。但弦理论，加上「在极高能量下自然力合并为单一力」这一长久以来的观念，都指向<strong>超轻轴子</strong>。要定位它们，腔体需要长达数公里。2016 年，我与合作者们在前人工作的基础上提出了一种探测这些轻轴子的新方法：<strong>一个甜甜圈形磁体配对一个高灵敏度拾取电路</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这个想法始于在实验室中产生强磁场。我们的推理是：如果暗物质由轴子构成，它们就该与该磁场发生相互作用，产生物理学家所说的「有效」电流（effective electric current）。这里并没有电子像导线中那样流动，但其效果等同于有一条非常微弱的电流沿着磁场运行。而正如导线中的电流会在其周围产生磁场一样，这个「有效电流」会产生第二个、微弱得多的磁场，我们可以尝试探测它。这个第二磁场以单一频率振荡，该频率由轴子的质量决定。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">换言之，<strong>轴子暗物质以其质量所设定的单一音高「嗡鸣」</strong>。单独来看，这种嗡鸣只是空间另一个维度中的一种振动，即使它就在我们隔壁，我们也完全无法感知。实验室磁场把它转化为我们这个世界中微弱的无线电信号，我们用一个本质上只是「汽车收音机升级版」的东西就能接收到。这就是探测器。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这类真实世界的探测器有三个重要部分。首先是一个甜甜圈形的<strong>超导磁体</strong>，它在甜甜圈「 doughy 部分」（实体部分）内约束产生强磁场。其次是<strong>超导拾取器</strong>——一片像甜甜圈糖霜一样包裹磁体的铌（niobium）薄片。第三部分是「收音机」，即一个与拾取器相连的可调电路，让我们能够一次扫描一个频率。整个系统被保持在绝对零度以上，这样我们的收音机就不会被抖动电子产生的「静电噪声」淹没：换句话说，<strong>甜甜圈被冻结了</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这种设计的探测器自 2018 年便已存在——那年我与麻省理工学院的同事做了一项名为 ABRACADABRA-10cm 的实验。然而，到目前为止，还没有任何探测器达到弦理论所预言的轴子所需的规模（「10cm」指的是掌心大小的探测器，只是一个概念验证）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">因此，要探测弦理论预言的轴子，我们需要一个大得多的实验——规模以数米计。我们把这一未来的实验称为 <strong>CAL</strong>（Cal Axion LC 实验）。Cal 指伯克利（California/Berkeley），LC 是物理学家用来指代「像收音机里那种可调电路」的简称。CAL 尚未获得资金，但多亏了 Claude，我们有了一个有信心的设计方案。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">与此同时，<strong>CAL-Pathfinder</strong> 是我们迈向 CAL 的下一步（DMRadio-50L 是另一个，目前正在斯坦福调试）。CAL-Pathfinder 高约半米，目前正由我的实验同事 Chiara Salemi 指导在伯克利建造。它的灵敏度将是 ABRACADABRA-10cm 的数千倍。ABRACADABRA-10cm 一次监听所有频率，而 CAL-Pathfinder 将拥有一个共振器，可以像收音机旋钮一样一次调到一个频率。这是我们在扩大到 CAL 之前必须证明的最后一块技术拼图。CAL-Pathfinder 将在约 120 兆赫（MHz）附近、即 FM 广播频段（88 到 108 兆赫）之上，探索暗物质的一片未知领域。但弦理论预言的轴子频率要低得多，大约在 AM 广播频段（约 0.5 到 1.7 兆赫）及以下。要达到这些频率，我们需要 CAL。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">轴子的质量决定了信号的频率。现有的微波腔搜索运行在 GHz 频段。CAL-Pathfinder 将推向较低的频率（约 120 MHz），但要 sensitively 探测弦理论预言的轴子（图中阴影区域，深色条带是最稳健的预言），我们需要进入 MHz 及以下频段，这就要求一个数米级大小的实验——CAL。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">设计一个这么大、同时要把成本控制在可负担范围内并确保它能正常工作的问题，正是我们希望 AI 能帮忙的那种问题，所以我们一直与 Claude 合作：既用它来实施 CAL-Pathfinder，也用它的思路设计 CAL。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Claude 与实验设计</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">探测器做得越大，灵敏度就越高。实验对轴子的灵敏度与其磁体储存的能量成正比——<strong>储存能量翻倍，灵敏度大致翻倍</strong>。然而磁体储存的能量越多，成本就越高。学界此前规划的设计成本约为 <strong>1 亿美元</strong>。今年早些时候，在反复琢磨这些数字时，Salemi 博士提出了一个问题：<strong>实现我们所需科学的探测器的最低成本是多少？</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">回答这个问题曾让人倍感挫败。要理解一个轴子实验的灵敏度，我们必须计算轴子与电磁场随时间如何相互影响，而这取决于探测器的形状与布局。对大多数设计而言，那些方程手算求解太难，因此我们必须运行数值模拟。计算机把探测器和其周围空间划分为无数个小格子，算出每个格子中的电场与磁场，并让相邻格子的场彼此一致。基于这些场，它预测我们能测量到的信号。这就是<strong>有限元方法</strong>（finite element method），而该领域的标杆软件包是 COMSOL Multiphysics——我和我的两位前学生（Josh Benabou 与 Josh Foster）一直在用它来尝试回答这些问题。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在伯克利，使用 COMSOL 要么得亲自去化学系的一间计算机实验室（是的，那种东西还存在），要么通过一条极其缓慢的 VPN 访问软件。不过，访问本身还不是我们最大的问题。我们需要扫描许多可能的探测器形状与布局，以找到最优配置。我们的计划是在 Python 中使用数值优化算法，但 COMSOL <strong>没有官方 Python 接口</strong>，只能通过图形用户界面（GUI）或 MATLAB 接口运行。有了化学系的许可证，COMSOL 无法在我们的计算集群上并行运行，因此 practically 没有办法运行优化算法——而优化算法恰恰需要尝试许多不同的探测器，并且每个探测器都需要一次完整的模拟。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">希望 Claude 能帮我们编写自己的模拟代码，今年秋天伊始，我就在劳伦斯伯克利国家实验室的 Lawrencium 超级计算机上打开了 Claude Code。我要求 Claude Opus 5.5 构建一个<strong>自包含、开源的有限元代码包</strong>，用于建模轴子实验，具备设计、优化探测器所需的一切能力。我让它使用开源工具包 MFEM 来实现有限元方法，用 C++ 写基础代码，但把所有方法暴露为 Python 接口。我还要求提供 Python 接口、一个交互式 GUI，以及一个基于 <strong>模型上下文协议（MCP）</strong> 的 AI 原生接口。<strong>这段代码既要由 agent 来构建，也要让 agent（除了人类）能直接用。</strong>最后，我要求它在每一阶段进行多次对抗性审查（adversarial review），并让 agent 做文献综述，找出带有可验证答案的干净测试用例，任何代码在提交之前都必须通过这些测试。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在此过程中，Claude 从未见过 COMSOL 的源代码，撰写代码的超级计算机上也没有安装 COMSOL。Claude 直接从物理原理出发，在开源 MFEM 库之上编写了求解器，并用我们可以通过手算得出的公式以及已发表的结果（包括我们自己论文中的探测器模型）对它进行了测试。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这条提示词最终催生了我们的代码 <strong>axionMultiPhysics</strong>。第一个版本 Claude 只用了约半天：第一天下午结束时，它就有了一个与我们能手算的公式吻合的二维求解器；到午夜，三维求解器也完成了。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">对抗性审查是关键！</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">很快我们就发现，这段代码看起来比实际情况好得多。那天晚上，我又让另一个<strong>没有参与写代码</strong>的 Claude 从零开始构建一切，并试图把它拆掉。它带回了大约 20 处失败，最严重的是一个关键的符号错误——连大一本科生都很少犯的错误：当给定一个用户指定的穿过超导环的磁通量、要求判断哪股电流能产生该磁通时，代码返回的电流方向正好相反。当问题中引入铁之后，不但符号错了，幅值也错—— literally 差上几十亿倍。但 Claude 仍然愉快地向我确认代码已验证通过，即便它报告的物理量级自大爆炸以来就从未出现过。这段代码通过了所有既有测试，但一经检查就清楚：这些测试留下了让这些 bug 在无人察觉时藏身的空间。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这为整个项目定下了基调。<strong>写作代码所消耗的 token 只占一小部分；大部分都花在了多层对抗性审查，以及为代码的每一功能模块设计并实施测试与基准上。</strong> 这些后续步骤虽然昂贵，却绝对关键。我发现，AI 生成的代码常常「开箱即败」。对抗性审查能抓住许多错误，就像它检查人类代码一样。我还确保每一段代码都对照基准运行并验证——这些基准大多是已发表的科学结果。比如第二天，探测器发出无线电波的那部分计算结果小了四倍；要不是某个简单测试用例有精确答案，我们根本无从知晓。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">设计一个能防止 Claude「钻审查空子」的 harness</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">基准测试与验证之后，我们又运行了额外的代码审查，以确保物理原理经得起推敲、AI 并没有为了通过测试而「钻代码的空子」——事实证明这种担忧并非空穴来风。大约在第二周，我们的一次校验中所有检查项都通过了，但其中一个数值偏离了 12%。三种不同的求解方法彼此一致，但仔细检查后我们意识到，这是因为它们<strong>犯了同一个错误</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">后来，随着代码超出电磁学的范畴，Josh Benabou 让 Claude 构建了一个「在测试被编写之前就锁定测试」的系统，以减少钻空子的行为；然后他又让另一个 Claude 去攻击该系统，刻意寻找薄弱点。经历了数轮「攻击—修复」之后，审查方才签字确认测试及其评分标准是 robust 的。在代码开发的后期，我们的大部分 agent 与人工时间都花在了开发这类 harness 上。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们还<strong>故意在代码中植入 bug</strong>，以检查测试能否发现它们。我们的灵感正来自轴子实验本身。ADMX 实验以给数据「撒盐」（salting）闻名——秘密注入伪造信号，看看它们是否会被分析流程抓出来。科学团队以为自己做出了发现，直到流程末尾，验证团队才揭晓真相：他们并没有发现暗物质，只是验证了流程本身。在一次这样的审查中，我们部署的对抗网络抓到了我们植入的 72 个 bug 中的 <strong>71 个</strong>，进而推动了又一轮迭代。必须说明，一个人类写这么多代码也必然会犯错；而如果没有 AI，这样一个 robust 的对抗性审查对于一个三人研究团队来说根本不可能实现。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">价格对比</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">上述这一切都不是免费的，坦率地说，这么大量的 AI 使用折算成美元，比一份 COMSOL 许可证贵得多。我们三个人分别用了多个 Claude Max（现改名为 Ultra）个人账户以及学术团队版（Team plan）账户。我们很快就烧完了每周的 token 额度。三天之内，我自己的额度就用光了，于是把代码开发移交给了两位 Josh。在最后一周，我们获得了 Anthropic「AI for Science」项目的 token 支持，花了价值 <strong>1 万美元</strong>的 token 完成了约一半的代码。总体而言，我估计开发这段代码总共烧掉了<strong>数百亿个 token</strong>。运行所有这些测试所耗费的计算资源也不容小觑——我估计在伯克利的超级计算机上总共花了约 <strong>10 万个 CPU 小时</strong>。若没有 AI，这样的项目需要数年时间和一个完整团队，单是人力成本就是我们 AI 投入的许多倍。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">与 Claude 合作的过程中，我们自己的工作方式也改变了。以前，我们把大部分时间花在调试 COMSOL 的运行上，并试图把输出结果编码成自己的分析流程；一旦 Claude 开始写代码，我们的关注点就收窄为：<strong>该做什么、选择哪些已发表结果让代码复现、以及判断物理上是否合理。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">转向实验设计</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">几周后，我们终于可以问出那个问题了：<strong>在实验室里探测弦理论轴子的、最具成本效益且最 robust 的实验是什么？</strong> 我们借助 Claude 开发出的最赋能（enabling）的特性之一，是能够从 Python 内部调用代码——这让我们得以运行优化算法。我们 using axionMultiPhysics 优化探测器的布局，找到的最优方案成本大约是文献中主流方案的 <strong>一半</strong>。（当成本数以千万甚至上亿美元计时，两倍之差意义重大！）其中最让人惊讶的物理发现是关于磁体的：那个方案要求 16 特斯拉的磁场，而我们的最优方案远低于此。我们其中一个设计使用的仅是一个 6 特斯拉的磁体，用最常见的超导导线——铌钛（niobium-titanium）绕制。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如今，axionMultiPhysics 包含 <strong>超过 13 万行 C++ 核心代码、3.7 万行 Python 代码、近 10 万行基准与验证脚本的代码，以及约 10 万行文档</strong>——全部由 Claude 编写，并经过多轮对抗性审查与验证。MCP 接口让我们能像与 Claude 自然交流一样使用这段代码。我们可以计算力与力学、热传输，以及包括电路在内的电磁学。我已经把代码分享给了劳伦斯利弗莫尔国家实验室的量子计算同事 Loren Alegria，他已将其采用到自己关于电路设计的工作中。我们公开这段代码，就是希望别人也能拿去试试。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">CAL-Pathfinder 正在伯克利建设中，其拾取器圆筒高半米，图中是伯克利科学家 Gabriella Bensadoun 在将实验制冷至接近绝对零度的冰箱里装配它。环绕拾取器的磁体未在图中显示。穿过磁体的轴子会推动电子沿圆筒壁运动。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">证明隐藏的对偶性</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在我们忙于开发 axionMultiPhysics 的同时，Claude 也在理论侧帮了忙。计算探测器的灵敏度通常需要上面提到的数值模拟。幸运的是，在某些情况下，可以证明一个复杂探测器设计与一个简单得多的几何结构之间存在<strong>等价性</strong>，使得数学简化到足以用纸笔计算。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">当我用老方法逐步演算时，我注意到两种不同的探测器形状给出了完全相同的结果。其中一种叫 <strong>toroid（环面）</strong>：磁体的场被约束在甜甜圈内部，轴子信号出现在甜甜圈中间的孔里。另一种叫 <strong>core（核心）</strong>：情况正好相反——磁体的场穿过孔，信号出现在甜甜圈内部。在储存相同磁能（因而成本相同）的情况下，两种设计对理想化探测器的灵敏度相同。我开始怀疑，这种对偶性对任意比例的探测器——无论高或矮——都成立。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我花了几个小时试图给出一个适用于任意比例探测器的证明，但没能找到。于是我把进行中的工作全部喂给 Claude Fable 5.1。几轮对抗性审查之后，它大约一小时后带回了一份证明。证明很优雅，但其中包含了我从未想过去尝试的抽象数学步骤。不过一旦把证明写下来，我就能快速自己验证它。现在，这份证明已成为我们关于这类探测器的理论论文中的核心结果之一。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我发现，Claude 很擅长处理定义明确的这类任务：问题被清晰地提出，而答案要么需要大量的编码、模拟与分析，要么需要基于已有成熟工具的深度推理。（对于定义不那么清晰的任务，模型仍有改进空间，我稍后会解释。）</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Claude 与 CAL</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">到目前为止，我描述的都是用代码来设计一个尚不存在的探测器——CAL。但我们也在用它处理已经存在的 CAL-Pathfinder：多亏了 Chiara 和她的团队的努力，它已在伯克利部分建成。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">最近，我们用它在计算<strong>补偿线圈（cancellation coils）</strong>的位置。Pathfinder 有一个 9 特斯拉的磁体——非常强，比医院里任何 MRI  Encounter 的磁场都强。其中一部分磁场泄漏到了放置 SQUID（读取我们信号的传感器）的位置。SQUID 不能在强磁场中工作，所以我们要用额外的金属线圈产生自己的磁场，在该位置把场抵消掉。找出这些补偿线圈应该放在哪里，是我们设计中的最后一个大关。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在使用我们的代码和 Claude 之前，这一步的初始模拟漏掉了一些微妙之处——如果没有被发现，后果可能是戏剧性而不幸的。例如，它们没有考虑到 SQUID 外壳可能有尖锐边缘，从而改变其周围的磁场。Claude  spotting 到了这一点，而现在我们的 axionMultiPhysics 运行已成为设计这一实验部件的标准流程。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">据我所知，<strong>CAL-Pathfinder 将成为首个将 AI 生成设计化为真实硬件的轴子实验</strong>，而检验时刻将在 2027 年初它首次运行时到来。一旦 Pathfinder 运行起来，Claude 将从「设计助手」转变为「数据分析师与调试器」。与此同时，Claude 正忙于优化下一代实验的设计——那将比 Pathfinder 大得多，或许能发现弦理论预言的轴子。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Claude 加入协作团队</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">今天，我们正试图把 Claude 整合进 CAL 实验的每一个层面。我们最近部署了 <strong>Claude Tag</strong>，以便我们能在共享的 Slack 频道里协同开发代码。这很方便：每个人都能看到进展，发现不对劲的地方可以立刻喊出来。了解真实世界约束的实验人员可以插话回答或提出问题，Claude 则把这些答案记录到我们的 GitHub，并融入我们对探测器的认知中。举例来说，Claude 起初并没有考虑作用在补偿线圈上的力。这些力可能极端巨大，大到足以把线圈从固定点上扯下来、抛过整个房间。Salemi 博士指出它必须把这些力纳入考量。它恭顺地照做了，现在一切运转正常。这类需要考虑的事项很多：电线从哪里进、哪里出，热学极限，车间能加工什么——只有实验室里的实验人员才知道，于是来回反复了很多轮。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">人很容易带着偏见被 AI 带跑</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">几周前，我几位朋友约了一起从伯克利到 Point Bonita 灯塔再折返的帆船赛。赛前一晚，我让 Claude 写了一个应用来计算我们的最优航线。它告诉我们径直穿越海湾、横穿涨潮的流向，结果我们比只领先我们一分钟的船慢了 <strong>30 多分钟</strong>。原来，Claude 硬编码了一个我从未要求、它也没有披露的功能：应用一启动就把航线锁定，所以当我们照着它走时，它的建议已经<strong>过时一小时</strong>了。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">有时候你给 Claude 的提示并没有规定解决问题所需的一切，于是 Claude 就自己发明所需数值。理想情况下它会告诉你，或者更好——问你希望怎么处理。但有时候它不会。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">同样的事情也发生在我让 Claude 优化轴子探测器布局的时候。我让 agents 找出成本最低就能完成任务的布局，并且想要最理想的情况——只有探测器本身，没有任何支撑结构托着它。结果 agents 另有想法：第一轮，它们预估了一个重达数十吨的钢制支撑结构，还莫名地假设了一个 12 米高的天花板。我两样都没要，而光是这个天花板就在对比开始前就把一类探测器给否决了。它们还设定了探测器部件之间的最小间距，以免零件碰在一起。这听起来无害。但优化器把所有间距都压到了允许的最小值，于是这些任意设定的最小值就成了它答案的一部分。后来我们只把其中一个间距放宽到合理的尺寸，那个设计的成本就增加了数百万美元，并且改变了哪款设计最终胜出的顺序。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">问题不在于 Claude 做了这些选择：问题在于它<strong>没有告诉我</strong>。在多轮 agentic 审查和不同的 Claude 会话之后，这些选择已经无从考证来源，Claude 便默认我在最初的要求里就已经指定过它们。我费了一整周的功夫、手把手地跟 Claude 掰扯，才 fi[...]</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">（原文在此截断）</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Will Claude discover dark matter? No, but it can help (a lot) · 已抓取网页原文全文 · <a href="https://www.anthropic.com/research/will-claude-discover-dark-matter">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[68分] Anthropic 披露 Claude 对齐技术路线：两大报告详解当前方法、评估体系与迭代取舍</title>
     <link>https://www.anthropic.com/research/aligning-claude</link>
     <guid isPermaLink="true">https://www.anthropic.com/research/aligning-claude</guid>
@@ -812,92 +897,6 @@ model Class = LlamaLike | NemotronLike</code></pre>
 <p style="margin:0 0 13px 0;line-height:1.75;">感谢 Jo Bovy 的有益建议与讨论。本次搜索之所以可行，是因为 TESS、Pan-STARRS1、Zwicky 瞬变源设施、Subaru 的 Hyper Suprime-Cam 以及艾萨克·牛顿望远镜银河平面巡天的团队公开了他们的观测数据。我使用 MAST 和 NASA/IPAC 红外科学档案搜索 TESS、Pan-STARRS1 和 ZTF 数据。加拿大天文数据中心帮助我找到了 Subaru 和艾萨克·牛顿望远镜的观测，我通过 HSC Legacy Archive 和 IGAPS 进行了访问。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">我还要感谢 Caitlin Love、Xander Balwit、Brice Menard 和 Siddharth Mishra-Sharma 对本文的编辑协助。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：A new dwarf planet, hidden in public data · 已抓取网页原文全文 · <a href="https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[76分] 随机对照试验揭示：编程智能体未能显著提升社会科学家的论文产出与研究质量</title>
-    <link>https://www.anthropic.com/research/social-science-rct</link>
-    <guid isPermaLink="true">https://www.anthropic.com/research/social-science-rct</guid>
-    <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">76 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>首个针对 AI 编程智能体对科研产出影响的 RCT，设计严谨、数据扎实，核心发现——「使用增加但产出未增」的零结果比正面宣传更有信息量；但研究范围局限于定量社会科学与六个月窗口，长期效应和跨学科推广仍有待验证。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>零结果的价值：</strong>工具可及≠生产力跃迁</li><li style="margin:6px 0;line-height:1.65;">早期采用者的正向选择偏差揭示了关键差异</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发：</strong>AI Agent 要真正加速知识工作需覆盖全流程瓶颈而非仅自动化编码</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">编程智能体能否加速社会科学？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>原文链接：<a href="https://www.anthropic.com/research/social-science-rct">Anthropic Research</a></em><br/><em>作者：Thomas Lyttelton、Maxim Massenkoff、Nathan Wilmers | 2026 年 12 月 7 日</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;">过去一年里，研究者们迅速采纳了编程智能体（coding agents）。<strong>2026 年 3 月</strong>，我们启动了一项随机对照试验（RCT），研究这些编程智能体如何影响社会科学研究者的生产力。我们招募了尚未使用编程智能体的研究者，从中随机选取 <strong>400 人</strong>提供 Claude Code 访问权限，随后在六个月内对他们及对照组进行调查。我们还追踪了约 <strong>250 名已主动采用编程智能体的研究者</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们的核心发现如下：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在我们调查的定量社会科学家中，常规使用编程智能体的比例从 2026 年 3 月的 <strong>20%</strong> 上升到 10 月的 <strong>40%</strong>。在基线调查时已自愿采用编程智能体的研究者产出了更多研究成果，自动化 LLM 评分也显示其工作质量更高。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">随机获得两个月 Claude Code 的研究者，比对照组更有可能使用 AI 进行数据清洗（<strong>34% vs. 25%</strong>）、分析（<strong>42% vs. 35%</strong>）和稳健性检验（<strong>39% vs. 28%</strong>）。免费期结束后，<strong>31%</strong> 的受试者付费购买了 Claude Max，而对照组仅为 <strong>14%</strong>。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">获得 Claude Code 的研究者启动了比对照组多 <strong>14%</strong> 的实证研究项目——但与早期采用者不同，六个月后他们并未提交或发布更多论文。自动化评分显示其工作质量与对照组持平。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">这些关于研究质量和论文产出的零结果，可能反映了受试研究者将编程智能体应用于的研究任务范围有限。<strong>参与者报告称，数据可得性和写作（而非编码和数据管理）才是产出更多更好研究的关键瓶颈。</strong></li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">引言</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">AI 效益的雄心勃勃的承诺，往往取决于 AI 能否加速科学发现。发现过程中的某些环节确实难以提速——比如监测疫苗试验的受试者或等待问卷调查的回复。但科学的很大一部分依赖于细致的数据分析。<strong>作为定量社会科学家，我们曾花了大量时间在与编程语法搏斗上</strong>——清洗数据、运行回归、调整图表——直到一年前。当我们第一次尝试编程智能体时，意识到这些工作中相当大的一部分可以被自动化。除了像聊天机器人那样总结和串联已有研究之外，编程智能体还能分析数据并产生新结果。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">当时，我们的许多同事尚未尝试这些新工具。我们看到一个机会可以实时研究科学运作方式的变化。<strong>2026 年 3 月</strong>，我们启动了一项随机对照试验，将 Claude Code 的访问权限（通过两个月的免费 Claude Max 账户）随机分配给部分参与者。两位共同作者（Wilmers 和 Lyttelton）作为 MIT 研究项目启动了这项调查，另一位作者（Massenkoff）促成了 Anthropic 提供账户和 token 的合作。我们通过邮件招募参与者，目标是积极参与研究的定量社会科学家。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">最终共有 <strong>1,208 名</strong>受访者符合研究条件。其中 <strong>248 人</strong>已在使用编程智能体——这些早期采用者被排除在随机分配之外，但纳入后续调查。其余 <strong>960 人</strong>中，<strong>400 人被随机分配获得 Claude Code，560 人进入对照组</strong>。5 月时我们报告了基线调查结果并详细描述了初始样本。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文呈现试验结果，追问：<strong>Claude Code 的访问权限在六个月内如何改变了参与者的研究？</strong> 据我们所知，这是首个关于持续使用 AI 工具如何影响研究者日常工作的随机评估。我们预注册了结果指标和模型设定。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">谁在采用编程智能体？速度有多快？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们启动这项实验，是因为预判研究者会迅速采纳编程智能体。<strong>所谓编程智能体，指的是配备了类似 Claude Code 或 OpenAI Codex 等智能体运行框架（agentic harness）的 LLM，使其能够运行代码和执行计算机命令。</strong> 在规划研究时，编程智能体仅通过命令行界面（CLI）访问，是学术界唯一广泛可及的智能体框架。编程智能体最初为编写计算机代码和支持软件工程而设计，但可用于更广泛的任务。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>采纳确实非常迅速。</strong> 我们将两组未受实验处理的参与者合并来估计扩散速率：对照组（起始时无常规使用）和早期采用者组（起始时已是常规用户、因此不参与随机分配）。由于处理组被移除后对照组偏小，我们对其进行了加权修正。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">合并后的数据显示：<strong>非实验驱动的常规编程智能体使用率从 3 月的 20% 上升到 10 月初的 40%。</strong> 需要注意的是，我们调查的是美国和加拿大的活跃研究人员，且公开披露了正在招募包含 Claude 账户的实验——因此这些数字可能高于定量社会科学家的总体水平。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">受试参与者的使用情况如何发展？图 1B 显示，他们在获得免费 Claude Max 访问权的两个月内，使用率飙升至 <strong>80%</strong>。到 10 月（免费试用结束数月后），<strong>46% 的受试者仍在使用编程智能体</strong>——几乎是对照组的两倍。<strong>31% 的受试者在研究额度用完后自费购买了 Claude Max，而对照组为 14%。</strong> 这表明，随机接触这些工具后，研究者认为其足够有用以至于愿意付费。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>关键数据：</strong> 免费期结束后的持续使用率（46%）远高于对照组（24%），且付费转化率为对照组的 2.2 倍，说明编程智能体具有真实的用户粘性。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>早期采用者的画像：偏向经济学家、顶尖大学研究者和通常男性名字的研究者。</strong> 这些差异随时间推移持续存在。经济学家的使用率从 39% 升至 72%，而其他学科增长较慢。早期职业学者持续比终身教职教授有更高的采纳率。顶尖排名大学与其他院校之间的差距、以及性别差异也未缩小。<strong>快速扩散并未弥合早期采用者中出现的鸿沟。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果这些差距源于编程智能体曝光度的差异，那么我们的实验处理应该能消除它们。但图 3 的比较显示：<strong>六个月后，学科间的使用差距仅略有缩小，且有意义的差距持续存在——某些情况下甚至扩大。</strong> 例如，获得 Claude 访问权六个月后，顶尖 25 大学的研究者中 <strong>66%</strong> 在使用编程智能体，而顶尖 25 之外为 <strong>41%</strong>；对照组对应数字分别为 <strong>30%</strong> 和 <strong>24%</strong>。这些结果共同表明：<strong>曝光差异并非各组采纳差距的主要原因——在实验外更快采纳的群体，在试用后也更可能持续使用。</strong></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">改变研究的工艺</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>研究者用编程智能体做什么？</strong> 图 4 显示，参与者极少将 AI 用于创意构思或理论生成。相反，他们的使用集中在<strong>数据清洗、分析、稳健性检验、写作和修改</strong>。早期采用者在各项任务上使用 AI 的比例约为对照组的<strong>两倍</strong>。在早期采用者中，约三分之二将其用于数据清洗、分析和稳健性检验——这与跨学科的 Claude 使用模式一致。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>核心发现：</strong> 编程智能体的使用高度集中在「实证核心环节」而非研究前端（构思、设计）或后端（发表）。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">获得 Claude Code 的研究者是否像早期采用者那样使用 AI？<strong>大部分没有。</strong> 在研究早期阶段——从构思到数据收集——受试者与对照组没有差异。受试研究者仍然主要靠自己提出想法和设计研究。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">他们的 AI 使用确实在研究的后期阶段有所增加：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>数据清洗：</strong> 比对照组高 40%（34% vs. 25%）</li><li style="margin:5px 0;line-height:1.7;"><strong>分析与编码：</strong> 比对照组高 20%（42% vs. 35%）</li><li style="margin:5px 0;line-height:1.7;"><strong>稳健性检验：</strong> 比对照组高 40%（39% vs. 28%）</li><li style="margin:5px 0;line-height:1.7;"><strong>修改与修订：</strong> 也有增加</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>免费的 Claude 账户确实改变了研究者的工作方式，尤其体现在实施和报告研究的实证核心环节。</strong> 但处理组的使用模式并未趋同于早期采用者。事实上，CLI 和编程智能体的界面可能反而将受试研究者的 AI 使用窄化为聚焦于编码、分析和数据清洗。<strong>总体而言，受试参与者的 AI 使用方式更接近对照组而非早期采用者。</strong></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更多更好的研究？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为检验 Claude Code 访问权限是否提高了研究生产力，我们在六个月调查中询问参与者过去六个月启动了多少论文项目，以及公开发表或提交期刊多少篇。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>核心结果：受试参与者启动了比对照组多 14% 的实证项目，但并未显著增加提交或发表的论文数量。</strong> 这些估计控制了基线特征和基线产出。实验仅给了受试者六个月时间完成被编程智能体加速的论文，因此他们可能在后续时期提交更多。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们还比较了早期采用者与对照组的产出。<strong>早期采用者既启动了更多实证项目，也提交或发布了更多论文。</strong> 早期采用者与受试研究者之间的产出对比表明：<strong>早期采用者在正向选择进入编程智能体使用</strong>——即原本就更高产的人更倾向于采纳新工具。然而，在控制了早期采用者的基线生产力后（他们在初次调查前六个月、大多还未开始使用编程智能体时的产出），早期采用者不仅比对照组提交了更多论文，而且相对于该组变得更有生产力。值得注意的是，在基线调查中，早期采用者启动的项目更多，但尚未提交更多论文。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>编程智能体用户是否在生产大量低质量项目？</strong> 为评估这一点，我们要求参与者分享近期草稿或工作论文以评估质量。<strong>自动化评分器（Claude Opus 5.5）</strong> 从六个维度评估论文质量并取均值：贡献的重要性、理论基础、研究设计、数据、分析的执行与稳健性、以及论断与证据的对齐度。对于论文工作量，我们要求评分器判断一个使用 2023 年前工具的胜任团队需要付出多少努力才能产出该论文。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>验证：</strong> 质量分数能预测期刊档次、院系排名和职业阶段——博士生最低，职业生涯中期最高。工作量指标随合著者数量、研究助理数量、图表数量和复现包的存在而增加。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>六个月时，早期采用者的论文在质量和工作量上均高于对照组（控制基线后）。相比之下，受试参与者产出的论文质量与对照组无显著差异——表明 Claude Code 访问权限并未实质性提高其研究的质量或工作量。</strong></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">瓶颈在哪里？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">一个可能的解释是：<strong>社会科学研究不仅受代码约束，还受其他输入环节的限制</strong>——如发展想法、设计研究和收集数据。我们询问参与者哪些领域是产出更多更好研究的主要瓶颈。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">结果显示：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>约三分之一的对照组参与者</strong>称数据清洗和编码是中度或重大约束，受试者和早期采用者在该任务上确实大幅增加了 AI 使用。</li><li style="margin:5px 0;line-height:1.7;"><strong>但最常见的瓶颈是寻找和获取合适的数据、以及实际撰写论文。</strong> 在这些任务上，受试参与者的 AI 使用与对照组非常相似，而早期采用者报告了明显更多的 AI 使用。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>这些模式表明：仅通过编程智能体加速编码和分析可能不足以改善社会科学产出。</strong> 但早期采用者的使用模式暗示，更彻底地围绕 AI 重塑研究工作流——比如用编程智能体对大量定性文本进行分类或整合新的公开数据——可能带来更强的收益。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>关键洞察：</strong> 工具可及性（给 400 人发 Claude Code）≠ 工作流变革（早期采用者将 AI 深度嵌入全流程）。真正的生产力跃迁可能需要后者。</blockquote>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">研究者对 AI 影响的看法</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">接触编程智能体如何改变了研究者对 AI 的看法？我们询问了一系列关于未来的预测（多数未预注册，作为探索性结果处理）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>早期采用者更乐观地认为 AI 会让社会科学变得更好、让社会科学家更高效。</strong> 受试参与者平均而言比对照组略更乐观，但差异较小且仅边际显著。这些模式表明编程智能体使用与对 AI 未来影响的更大积极性相关。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">关于 AI 到 2030 年能否匹配最佳人类研究者的预期：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>数据分析：</strong> 89% 认为 AI 将匹敌</li><li style="margin:5px 0;line-height:1.7;"><strong>数据收集：</strong> 73%</li><li style="margin:5px 0;line-height:1.7;"><strong>写作：</strong> 70%</li><li style="margin:5px 0;line-height:1.7;"><strong>完整研究周期：</strong> 仅 36%</li><li style="margin:5px 0;line-height:1.7;"><strong>突破性发现：</strong> 仅 29%</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>早期采用者在各领域都更乐观；受试组与对照组之间差异极小。</strong> 总体而言，随机接触编程智能体并未改变研究者对 AI 能力的预期。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在就业、晋升和培训方面出现了微小差异：受试参与者略不太可能预期替代劳动力的制度变革（如终身教职裁员、博士项目取消编码和统计课程）。<strong>也许提示编程智能体的经验让研究者认识到人类输入对研究产出仍然有价值。</strong></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">讨论</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本研究评估了编程智能体对社会科学家研究生产力的影响。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>早期采用</strong>与增加的研究产出相关，且这些工作在 LLM 质量评分上更高。<strong>随机分配</strong>编程智能体访问权限增加了 AI 使用和启动的项目数量，但六个月内在论文提交/发表数量上未产生显著效果，对研究质量也未检测到影响。受试参与者主要将 AI 用于编码和稳健性检验，而未将其指向其他瓶颈如寻找和获取数据。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们的发现既揭示了 AI 工具加速科学的挑战，也展示了潜力：</p>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>这是首个关于持续 AI 编程智能体访问对科学产出影响的 RCT</strong>，可为其他学科的未来研究提供参考。</li><li style="margin:5px 0;line-height:1.7;">处理相当于相对较小的订阅费用（两个月 200 美元），改变了研究者的 AI 使用并使其能启动更多研究。<strong>但实现这些工具的全部潜力可能需要科学工作流的实质性变革，而非仅自动化单独的编码任务。</strong></li><li style="margin:5px 0;line-height:1.7;">本研究提供了罕见的评估——<strong>AI 编程智能体对软件工程以外知识工作生产力的影响</strong>。随机获得 AI 访问的研究者主要用于加速编码和分析，未大幅改变工作方式。相比之下，早期采用者将 AI 应用于更广泛的任务。</li></ol>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>对 AI Agent 领域的核心启示：</strong> 编程智能体要在非软件工程中真正加速工作，可能需要对非编码任务的<strong>广泛且创造性应用</strong>——而非仅仅作为代码补全工具。当前 CLI 界面可能反而窄化了用户在研究全流程中的使用场景。</blockquote>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">参考文献</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Brodeur, Abel, et al. 2026. &quot;AI-Assisted Teams Outperform AI-Led Teams but Not Human-Only Teams in Assessing Research Reproducibility in Quantitative Social Science.&quot; <em>PNAS</em> 123 (22).</li><li style="margin:5px 0;line-height:1.7;">Gartenberg, Claudine, et al. 2026. &quot;More Versus Better: Artificial Intelligence, Incentives, and the Emerging Crisis in Peer Review.&quot; <em>Organization Science</em> 37 (3).</li><li style="margin:5px 0;line-height:1.7;">Hermle, Johannes, et al. 2026. &quot;AI for Scientific Discovery: How Researchers Use Claude.&quot; Anthropic.</li><li style="margin:5px 0;line-height:1.7;">Lyttelton, Thomas, et al. 2026. &quot;Coding Agents in the Social Sciences.&quot; Anthropic.</li><li style="margin:5px 0;line-height:1.7;">Wang, Binglu, et al. 2026. &quot;Human-AI Collaboration in Science at Scale: A Global Large-Scale Randomized Field Experiment.&quot; arXiv:2605.24180.</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>注：本文翻译仅供学术传播参考，原文版权归 Anthropic Research 及作者所有。</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Can coding agents accelerate social science? · 已抓取网页原文全文 · <a href="https://www.anthropic.com/research/social-science-rct">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
