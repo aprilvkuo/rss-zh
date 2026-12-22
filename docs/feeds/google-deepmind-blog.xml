@@ -7,6 +7,66 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/google-deepmind-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[82分] 给 AI 智能体装上「实时安检」：Google DeepMind 混合式安全监督机制实测</title>
+    <link>https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/</link>
+    <guid isPermaLink="true">https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/</guid>
+    <pubDate>Tue, 22 Dec 2026 14:02:46 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">82 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>不是营销通稿——有真实线上流量数据（数千万级内部动作、99% 低打扰通过率）和第三方对抗评测，但缺少工程参数细节，属「值得精读的行业实证」。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>「选择性调用 AI」是核心机制：</strong> 安全决策多数在代码中硬性做出，AI 仅在针对性任务上按需激活，并用 Open Source Insights 等持续更新的 Google 安全生态工具在代码运行前拦截已知恶意代码。</li><li style="margin:6px 0;line-height:1.65;"><strong>三重实证数据：</strong> 对抗测试中攻击成功率比纯 AI 监控低 4 倍、Gray Swan AI 第三方评测近 3 倍、AI 协同红队测试中攻击成功率减半，同时线上 99% 动作不受打扰。</li><li style="margin:6px 0;line-height:1.65;"><strong>落地信号明确：</strong> 已覆盖 Google 内部数千万级开发者动作，正面向 Google Antigravity Auto 模式（命令执行与网页链接访问）与 Gemini App 代码执行灰度开放；纯静态规则与独立 AI 监控均已证明不足，混合架构成为 Agent 安全的工程共识方向。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">December 21, 2026 · Responsibility &amp; Safety</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">给 AI 智能体带来实时安全监督</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Pushmeet Kohli 和 Raluca Ada Popa</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">阅读技术论文 | 分享</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>通过结合 AI 推理、经典安全规则与 Google 安全生态工具，对 Agent 动作实施安全保障。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">与传统聊天机器人不同，自主 AI Agent 会执行真实动作——运行命令、读取外部内容，并在多步工作流中跨文件访问数据。这创造了一个全新的攻击面：攻击者可以将恶意指令隐藏在你我都视为「普通内容」的载体里，比如一个网页、一份文档或一个代码仓库，诱使智能体 misusing（滥用）自身权限去外泄数据或运行未授权的代码。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>静态安全规则难以应对开放式任务，而独立的 AI 监控本身也会被欺骗</strong>——因此防御 Agent 需要一种混合方案：将基于规则的代码与各类安全工具，同「选择性」的 AI 推理配对使用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">正因如此，我们今天分享的是一项针对 Google DeepMind 内置安全监督智能体（security oversight agent）的早期评估，并附有一份技术白皮书，详述其如何抵御提示注入（prompt injection）攻击。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">该安全监督智能体与 Google DeepMind 已有的模型级（model-level）和系统级（system-level）防护措施协同工作，是一种「主动防御」——它在自主 Agent 执行动作之前就对其加以治理，检查的是贯穿多步工作流中的真实动作，而不仅仅是审查提示词与输出结果。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>日常操作静默放行， Detected 威胁自动拦截，高风险动作（如向陌生站点发送数据、删除未保存的工作成果）则被设计为暂停等待审批或直接中止。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">目前，它已经在 Google 内部保护了数千万级的真实开发者动作；我们还在 Google Antigravity 的 Auto 模式面向个人用户开始初步 rollout（部署），先从运行命令、访问网页链接等关键动作起步，并覆盖 Gemini App 中的代码执行场景。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">关键结果</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">线上部署、对抗性测试与第三方评估三方面证据一致显示：该安全监督智能体在压低攻击成功率的同时，保障了工作流的连续性：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>攻击成功率比纯 AI 监控低 4 倍</strong>：当对抗性 Agent 使用外部开源攻击框架直接攻击本系统时，攻击渗透成功率仅为纯 AI 监控方案的四分之一。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>第三方测试中攻击成功率近 3 倍下降</strong>：在 Gray Swan AI 对「搭载 Gemini 3.8 Flash 的 Agent」的评估中，叠加既有防护措施后，成功提示注入攻击次数比单独使用这些防护措施时减少近 3 倍。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>对自动化红队攻击的抵抗力增强</strong>：基于我们近期的红队研究构建的测试中（多个 AI Agent 协同合作构造间接提示注入攻击），攻击成功率被砍半。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>线上工作流打扰率极低</strong>：在拦截攻击的同时，Google 内部线上工作流中近 99% 的动作能够畅通无阻地通过。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">纵深防御栈中关键一环的演进</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">即便在本次安全监督智能体推出之前，Google 已经在其 AI 控制路线图（AI Control Roadmap）的指导下，为 AI Agent 构建了一套纵深防御（defense-in-depth）保护体系。在各类 agentic 系统中，这些防护层包括：<strong>模型级安全防护、多层 AI 监控、隔离与沙箱、数据丢失防护（DLP）策略，以及身份与访问控制</strong>——且均针对各产品的架构量身定制。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本次工作推进的是其中某一特定层级。上述结果表明，它强化了「检测并拦截高风险 Agent 动作」的能力，同时减少了不必要的打扰——让我们更接近「人们可以放心依赖、人类全程保持控制权」的自主智能体愿景。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">工作原理：混合式、执行期防御</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">固定安全规则对边界清晰的风险判断明确，却为难以下开放式动作犯难；独立 AI 监控推理灵活，但仍会犯错、在长任务中丢失上下文，或被隐藏指令误导。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本安全监督智能体的关键进展在于：<strong>选择性调用 AI</strong>。它不把端到端的安全决策交给一个单一、整体的 AI 监控器，而是按需仅在针对性任务上调用 AI， majority of decisions（大部分决策）直接在代码中作出——这使得决策更可靠、更难被规避。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">根据需要，该监督智能体还会调用持续更新的 Google 安全工具（如 Open Source Insights），<strong>在恶意代码运行之前将其阻断</strong>；它还能追踪 session 内文件与数据的来源，以识破多步攻击；同时防范诸如误删项目文件、执行「难以撤销」命令这类日常失误。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些检查项共同构成了更广义的安全监督智能体——我们在测试中对其进行了端到端评估，并正在有选择地于内外产品中逐步 rollout。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">下一步</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">没有任何单一防护措施能阻止每一次攻击，强化这些防线仍是活跃的科研方向。我们将继续在 Google Antigravity 与 Gemini App 中稳步推进安全监督的覆盖范围——敬请期待后续进展。完整架构、基准测试结果与开放研究问题，详见我们的白皮书。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">致谢</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本工作由 Laurent Simon、Krishnamurthy (Dj) Dvijotham 与 Kamalika Chaudhuri 共同牵头。感谢核心安全监督智能体团队成员 Niklas Lauffer、Shuo Li、Julien Piet、Mayank Rathee、Francesco Pinto、Pramod Kaushik Mudrakarta 与 Ruben Brunk；感谢 Jen Ozmen、Lesly Miculicich、Long T Le、Patrick Kon 的关键贡献。同时感谢产品与工程合作伙伴 Michael Li、Rahul Sridhar、Nihal Balani、Youssef Khalil 的协作。本项目由 Pushmeet Kohli、Raluca Ada Popa 与 Four Flynn 赞助并提供指导。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">相关文章</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">守护 AI Agent 的未来</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">2026 年 6 月 · Responsibility &amp; Safety</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">了解更多</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">推进 Gemini 的安全防护</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">2025 年 5 月 · Responsibility &amp; Safety</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">了解更多</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>专栏解读与阅读建议</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这篇文章的文献价值不在「提出新算法」，而在「给出 Industry-scale 的实证」。值得抓住三条主线：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>架构取舍的明确信号</strong>：混合防御 = 代码硬规则 + 按需 AI + 生态工具（Open Source Insights） + 来源追踪。这印证了一个逐渐形成的工程共识——AI 监督适合做「筛选器」而非「终审法官」，把安全决策沉到执行期并尽量代码化，是降低 evasiveness（可规避性）的关键。</li><li style="margin:5px 0;line-height:1.7;"><strong>数据解读注意口径</strong>：「4x」「近 3x」「减半」都是相对基线（纯 AI 监控 / 既有防护 alone）的相对降幅，并未给出绝对攻击成功率基线；「99% 低打扰」是内部线上工作流指标，外部泛化性未知。可作为方向性证据，不可当作精确benchmark 结论。</li><li style="margin:5px 0;line-height:1.7;"><strong>可复用的工程清单</strong>：若你在构建自家 Agent 安全，可参照其分层思路：执行前门禁（pre-execution gate）→ 高危动作审批 / 回滚 → 来源追踪 → 与威胁情报/仓库扫描工具联动 → 最小权限与沙箱兜底。它的局限也很直白：没有单一防线是银弹，仍需持续研究。</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;">对于 RSI/Agent 研究者，建议重点阅读随附白皮书，把其「选择性 AI 调用」的设计当作一种新的安全训练信号来源；对于工程师，优先借鉴其「执行期、代码主导」的落地范式，而非只关注宣传数字。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Bringing real-time security oversight to AI agents · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[75分] Gemini Live 1 与 Gemini Live Duplex 1：Google DeepMind 推进实时全双工音视频对话前沿</title>
     <link>https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/</link>
     <guid isPermaLink="true">https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/</guid>
@@ -669,96 +729,6 @@ print(f&quot;intensity={intensity.score:.2f} confidence={intensity.confidence:.2
 <p style="margin:0 0 13px 0;line-height:1.75;">通过在 <strong>Apache 2.0 开源许可</strong>下发布 CellGemma，我们希望将这些工具直接交到科学社区手中。无论你是学术研究人员还是制药公司的计算生物学家，你都可以在本地运行虚拟筛选，帮助发现应对治疗耐药的候选组合、在新型细胞环境中探索已知化合物，并为实验室优先排序最有前景的靶点——涵盖肿瘤学及更广泛的领域：</p>
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>阅读完整科学预印本：</strong> &quot;Predicting Transcriptional Responses to Diverse Perturbations with CellGemma&quot;</li><li style="margin:5px 0;line-height:1.7;"><strong>试用 CellGemma：</strong> 可在 Hugging Face、Google Colab 和 Google AI Studio 上使用。</li><li style="margin:5px 0;line-height:1.7;"><strong>下载模型：</strong> 在 Hugging Face 上获取 CellGemma 模型权重。</li><li style="margin:5px 0;line-height:1.7;"><strong>表达合作意向：</strong> 我们正在寻找与少数研究团队建立合作伙伴关系——你可以通过此表单分享你的拟议用例。</li></ul>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：CellGemma: Predicting cell responses to help accelerate cancer research · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/cellgemma-predicting-cell-responses-to-help-accelerate-cancer-research/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[71分] Google Antigravity 实现精准科学数据策展与引文验证：从非结构化论文到可追溯数据集</title>
-    <link>https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity/</link>
-    <guid isPermaLink="true">https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity/</guid>
-    <pubDate>Tue, 01 Dec 2026 16:58:29 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">71 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Google DeepMind 面向科学文献场景的 Agent 工作台更新，包含可量化的基准评测（1036篇论文、F1/精度/召回率）和真实用户案例，工程细节扎实；但本质是产品功能发布而非范式突破，与 AI Agent 核心方向相关但对 RL/RSI 社区启发有限。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>并行子Agent+溯源验证的数据策展架构：</strong>通过JSON Schema协同设计→全文/补充材料获取→并行子Agent提取（含精确页码坐标）→确定性溯源校验的四阶段流水线，将数周人工工作压缩至数小时，且每个数据点可一键跳转原文高亮框</li><li style="margin:6px 0;line-height:1.65;"><strong>引文双层审计机制（存在性+蕴含性）：</strong>先通过CrossRef/OpenAlex/Web Search做参考文献存在性比对，再获取开放获取全文做声明蕴含验证；Argon模型精度90.2%、Carbon在蕴含验证任务达86%准确率接近人类标注一致性上限</li><li style="margin:6px 0;line-height:1.65;"><strong>对Agent工程实践的核心启发：</strong>脚本化流水线仅在必要时调用LLM以最小化token消耗、礼貌池凭证管理速率限制、paywall内容主动拒绝访问——这套「负责任的Agent资源调度」模式可迁移至其他需要大规模外部数据获取的场景</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Anoushka Mazumdar、Lindsay Willmore、Taylan Cemgil 与 Johannes Welbl</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">探索 Google Antigravity 上的科学功能</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为帮助研究人员减少翻阅文献的时间、将更多精力投入科学发现本身，我们在 <strong>Antigravity</strong>（我们的智能体科学工作台）中推出了全新的科学文献定制功能。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">科学文献是人类知识与发现的累积记录。在设计湿实验检测、训练新机器学习模型或验证临床假设之前，研究者需要查阅文献，将新想法与现有同行评审证据进行对照。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">然而，每年数百万篇论文发表，处理文献已成为一项耗时任务，可能成为科学发现过程中的主要瓶颈。<strong>关键测量数据</strong>可能隐藏在散文、图表和补充电子表格中；逐一核实每条参考文献和声明的原始来源十分繁琐；即便只是在大规模场景下检索完整论文以提取数据和验证声明，也可能既缓慢又脆弱。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们的两项新文献定制功能现已作为 <strong>Scientific Literature 插件</strong>的一部分上线——这是一套用于与论文和预印本交互的技能与可视化工具集。新定制功能围绕<strong>严格的溯源与可追溯性</strong>构建，旨在通过增强人机协作来支持科学家：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Dataset Curator（数据集策展器）</strong>：跨 PDF、图表和补充材料提取并整合定量与定性数据。它将数周的人工电子表格策展压缩至数小时，同时将提取的数据点直接链接到论文中的来源，便于溯源追踪。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Citation Checker（引文检查器）</strong>：通过将参考文献条目与权威数据库比对，并检查被引论文的文本是否在逻辑上支持正文中的每项声明，来审计科学论文。它帮助作者、审稿人和读者发现潜在的幻觉引用和无依据归因。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">为支持 Antigravity 上的这两项功能及其他文献工作流，我们还改进了 <strong>Paper Finder</strong> 技能的智能体能力，可在开放仓库中检索开放获取的 PDF、XML、图表和补充材料。<strong>这种程序化检索级联</strong>一致且高效地获取科学家所需的上下文，同时尊重速率限制。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Dataset Curator：将非结构化论文转化为可验证数据集</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">有价值的数据分散在文本、图表和补充材料中</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">训练和评估 ML 模型、进行荟萃分析以及更新生物数据库，都需要从数百项研究中获取结构化数据。然而关键测量值——从病毒中和滴度到作物营养谱——<strong>散落在文本、图表、PDF 表格和多标签 Excel 补充文件中</strong>，通常使用不一致的单位和术语。人工策展需要数百小时的专家工作，而开箱即用的 LLM 和临时脚本会在开放性提示上做出隐含的模式假设、仅读取摘要就停止、无法触达补充文件（如 .xlsx 或 .cif 档案）或二级工作表标签，以及在 PDF 表格跨页时丢失数据行。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">借助 Antigravity 中最新的模型和定制功能，<strong>基于 Gemini 的数据集策展比以往任何时候都更准确、更具可扩展性和更值得信赖</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">工作流程：带溯源验证的并行提取</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为说明实际运作方式，假设研究人员正在分析已发表田野研究中森林人工林的碳固存模式。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>（智能体的操作）</strong>首先，科学家与智能体共同设计和完善目标 JSON Schema，就需要捕获的确切测量值、单位、实验条件和本体映射达成一致。编排器获取全文和补充材料——无论是在线开放获取还是用户上传的。随后，<strong>并行子智能体被派发到各批次论文中</strong>。每个子智能体提取归一化数值及其精确的逐字字符串、页码和表格/图表或电子表格单元格坐标，用于溯源验证。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Curated Dataset Viewer 中的自动验证</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Curated Dataset Viewer（策展数据集查看器）</strong>将这种协作带入一个交互式工作空间：科学家可以在数据行流入时检查策展数据集、追踪策展的实时阶段，并查看所用论文的更多细节——然后通过聊天优化或导出为 CSV/Excel (.xlsx)。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>溯源验证</strong>是智能体-科学家协作中验证提取数据质量的核心。内置验证机制确定性地检查每个策展条目是否匹配其指定的来源文本或图表。查看器帮助用户通过<strong>点击任意单元格直接跳转到源论文中高亮的边界框</strong>来验证提取数据的质量，实现精确确认并理解数据周围的上下文。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">在 Curated Dataset Viewer 中点击任何提取的单元格，会打开包含该数据边界框的确切源论文页面。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">性能指标</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为严格评估智能体系统在复现专家策展数据集方面的能力（无需 LLM 自动评分器），我们在来自自然、物理和社会科学的 <strong>12 个手动策展基准测试（1,036 篇论文）</strong>上对模型和智能体框架进行了基准测试。每个基准以程序化方式在定量和分类真值字段上评分精度、召回率和 F1——例如酶动力学常数、晶体尺寸、系外行星质量和经济弹性。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Gemini 4 Carbon</strong> 在 Google Antigravity 上实现了高整体准确率（<strong>0.65 F1</strong>），平均每篇论文成本约 <strong>$1.05</strong>；<strong>Neon</strong> 以极低成本实现接近的性能（<strong>0.63 F1，约 $0.38/篇</strong>）。API 成本反映截至 2026 年 12 月 1 日的标准公开定价（含提示缓存和思考 token，不含 Google Antigravity、Claude Code 或 OpenAI Codex 的框架定价——详见白皮书）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们发现多论文策展准确率在最新 Gemini 4 模型上有了<strong>大幅提升</strong>。Carbon 最大化准确率（0.65 F1，~$1.05/篇），而 Neon 提供出色的经济性能（0.63 F1，~$0.38/篇）。两种模型都能更彻底地解析全文和补充材料，同时过滤非目标记录并解决早期模型频繁遗漏 .cif 或 .xlsx 文件的问题。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在定性方面，我们也在真实科学工作流中看到了强劲成果：</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;2021年，我们发布了 RefPlantNLR——一个包含481个实验验证植物免疫受体的数据库，手工编纂耗时一年。使用 Dataset Curator，我在不到一周内添加了410个受体，在出差和会议间隙完成了这项工作：其中254个来自五年新论文，156个来自专利申请文件。这实现了<strong>85%的扩展</strong>，总数达到891个，并将覆盖范围延伸到此前未涉及的植物目。它为我们提供了更丰富的资源来理解和工程化植物免疫。&quot;<br/>— Sophien Kamoun 教授，The Sainsbury Laboratory</blockquote>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我们一直使用 Dataset Curator 来扩展现有的 FoodSeq 参考数据库（3,688条记录/3,618个物种），补充同行评审文献和机构来源中记录的人类食用食品。很快它就在没有问题地扫描上千篇论文——从354个来源中提取了18,574条记录，添加了7,663个新物种，使我们的合并数据库达到<strong>22,262条验证记录，覆盖11,281个独特生物物种</strong>。我非常喜欢 Curated Dataset Viewer 工具！它让验证数据库条目和检查每条记录的来源变得极其容易。&quot;<br/>— Sarah Brown 博士，博士后助理，杜克大学 Edible Atlas</blockquote>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我可以简单地描述我想要的——比如论文、图表和字段——然后得到一个结构化数据集。对于像班巴拉花生这种数据散落在论文和旧项目报告中的作物来说，这正是我们需要的帮助。&quot;<br/>— Sean Mayes 教授，诺丁汉大学</blockquote>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我们正在构建 SharkipediaBenchmark——一个自动化的双读者科学文献提取基准，用于评估前沿模型从约250篇同行评审PDF中提取结构化鲨鱼和鳐鱼生命史参数（年龄、生长、成熟度和繁殖）的能力。在26篇开发论文上的初步评估中（计划最终在处理流程可靠运行后纳入1万篇论文的完整语料库），<strong>Gemini 4 Argon 在主要性状记录上达到了0.944的召回率</strong>。&quot;<br/>— Nick Dulvy 教授，西蒙菲莎大学</blockquote>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;策展稳健且开放的传染病数据集是理解生物学过程的支柱，并为设计治疗干预措施开辟可能性。Antigravity 可证明地极大加速了这项工作。&quot;<br/>— Bernardo Gutierrez，博士后助理，牛津大学</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">欲了解完整方法论、基准套件和比较基因组学案例研究，请参阅我们的白皮书。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Citation Checker：自动化参考文献与声明验证</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">捕捉引文错误和无依据声明</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">科学信誉依赖于准确的引用。然而随着出版物数量增长和生成式 AI 进入写作工作流，作者、同行评审人和读者面临两大日益增加的风险：<strong>书目幻觉</strong>（不存在或不匹配的参考文献）和<strong>无依据声明归因</strong>（引用了一篇真实论文但该论文并未在逻辑上支持所述声明）。手动交叉核对数十条参考文献并在被引 PDF 中寻找支持段落可能耗时数小时。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">借助 Antigravity 中的 Citation Checker 技能，我们可以将这些数小时的审查可靠地压缩至几分钟。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">工作流程：存在性与蕴含性的双层审计</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">假设一位作者或审稿人想在投稿或发表阶段审计一篇包含 <strong>60条参考文献和100多条正文声明</strong>的论文手稿。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">智能体使用底层 Citation Checker 技能提取每条书目条目和正文声明，并运行双层审计：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Reference Existence Check（参考文献存在性检查）</strong>：将每条书目参考文献与 CrossRef、OpenAlex 和标准网络搜索中最接近的匹配结果进行比对，标记可能需要修正的潜在不一致。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Claim Entailment Check（声明蕴含检查）</strong>：获取已匹配参考文献的可用开放获取全文，测试被引论文是否支持归因于它的声明。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Citation Check Viewer 中的交互式审计</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Citation Check Viewer（引文检查查看器）</strong>允许用户在原始 PDF 上下文中以交互式方式可视化参考文献存在性检查和声明归因检查的结果。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Citation Check Viewer 在手稿 PDF 上高亮显示声明和参考文献，并呈现逐字证据以支持分类结果。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Reference Existence（参考文献存在性）</strong>：检查的目标是提醒用户注意有问题的参考文献（<strong>Major inconsistency / 重大不一致</strong>）或在期刊、版本等属性上存在轻微差异的条目（<strong>Minor inconsistency / 轻微不一致</strong>）。用户可以按类别筛选参考文献并调查发现的任何不一致。如果用户在原始论文中观察到真正的差异，可以直接使用正确格式的参考文献。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Claim Entailment（声明蕴含）</strong>：Citation Check Viewer 显示与参考文献关联的声明，以及被引参考文献全文中支持该声明的上下文。系统邀请用户进一步审查智能体未找到明确支持证据的&quot;Inconclusive / 不确定&quot;声明。如果参考文献全文可在线开放获取或由用户直接上传，则可以检索。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>人机协作</strong>是有效使用审计功能的关键。验证一个细微的声明是否真正得到被引参考文献的支持通常是一项需要领域判断的模糊任务。已发表作品往往存在多个版本，每个版本都有细微变化。我们的目标不是替代人类判断，而是帮助研究者与智能体协同工作、自行完成这些检查。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">性能指标</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为评估参考文献存在性检查，我们抽取了 <strong>17篇论文</strong>（8篇由 GPTZero 标记的问题论文和9篇 ICLR 2026 已发表对照论文），共包含 <strong>969条参考文献</strong>（74条问题 + 895条有效）。使用 <strong>Gemini 4 Argon</strong>，我们的 Citation Checker 达到了 <strong>90.2%（± 0.7%）精度和 70.1%（± 1.8%）召回率</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">声明蕴含检查分为两个原语：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Attributed Claim Identification（归因声明识别）</strong>：将逐字声明提炼为带有上下文的可验证归因声明。Gemini 4 Carbon 在此任务上的表现为 <strong>74.1% 精度、90.8% 召回率</strong>，以及在引用论文中的 <strong>89.1% 有据性</strong>。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Attributed Claim Verification（归因声明验证）</strong>：判定每个陈述的归因声明是否与被匹配的源材料相关或在逻辑上得到支持。Gemini 4 Carbon 在此任务上的表现为 <strong>95.1% 精度、76.2% 召回率，准确率86.0%</strong>，已达到<strong>评分者间一致性</strong>的饱和水平。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们已经看到研究者在 Citation Checker 技能中发现了价值：</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我以作者、论文评审人和课程讲师的身份测试了 Citation Checker——它捕捉到了无依据声明和手工容易遗漏的细微参考文献错误。在我自己的手稿草稿上，检查全文 PDF 精确定位了14条参考文献中2条存在弱声明。审计一篇我手动评阅过的49条参考文献的硕士论文时，标记了一条未发表投稿和四处逃过我评估的不一致之处。它甚至能毫不费力地扩展到验证33个学生项目中的引用。&quot;<br/>— Cumhur Erkut，技术博士、副教授，哥本哈根奥尔堡大学</blockquote>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;Antigravity 的 Citation Checker 相比不透明的终端智能体是巨大的进步，能有效辅助参考文献验证。它使我能够系统性地捕捉不一致性和习惯性共同引用（其中只有一篇被引论文支持声明的问题）。我特别喜欢 Citations Viewer，它让我直接在 PDF 中检查声明，同时查看被引来源中的相关段落。&quot;<br/>— Melih Barsbey，博士后研究员，帝国理工学院</blockquote>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;这是一个超级有用的工具，帮助我更清晰地描述我的工作、区分我的贡献与先前工作，并识别歧义或无意的疏忽（如忽略相关文献）。总体而言，它帮助我提升了工作的清晰度和质量，我当然会继续使用。&quot;<br/>— Çağatay Yıldız，博士后研究员，图宾根大学</blockquote>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">&quot;我的博士癌症研究涉及评估 WHO ICTRP 和 ClinicalTrials.gov 中的39项临床试验，以支持东非小细胞肺癌的前瞻性计算机模拟新抗原发现。Citation Checker 帮助我在几分钟内分析和准确验证了论文中的69条参考文献和129条科学声明——否则手动完成需要数天。我毫不怀疑这将让我投入更多时间到真正的科学中，产出更高质量的结果。&quot;<br/>— Eva Akurut，博士生，马克雷雷大学生物信息学与数据密集型科学卓越中心</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">各组件的更多细节和评估在配套白皮书中有详细描述。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">高效、负责任的文献检索</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">跨多种标识符（DOI、PMID、PMC ID、arXiv ID、标题）检索开放获取全文、图表和补充材料，需要<strong>负责任的速率限制</strong>以尊重网络基础设施并防止无引导 AI 浏览造成的 token 浪费。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">新的 <strong>Paper Finder</strong> 技能采用基于脚本的流水线，仅在必要时调用智能体，<strong>最小化 token 使用</strong>。在初始设置时，Paper Finder 配置可选的礼貌池凭证（如 OpenAlex API 密钥或 Unpaywall/NCBI 邮箱）来管理速率限制和身份识别。如果请求的出版物仅存在于付费墙或登录界面之后，智能体会被指示通知用户而不尝试访问该内容。该功能可在 Antigravity 中供通用智能体使用，同时也集成到数据集策展和引文检查工作流中。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">推进可信赖的、基于文献的科学</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Dataset Curator 和 Citation Checker 为 Google Antigravity 带来了严谨的文献工作流——将自动化提取、审计和检索与保持科学家与原始证据相连的交互式查看器配对。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">此次发布仅仅是开始：我们将继续扩展基于文献的工作流规模、扩大对开放科学语料库的负责任访问，并深化科学家与智能体之间的交互协作。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Dataset Curator、Citation Checker 和 Paper Finder 技能现已在 Google Antigravity 上可用。</strong>下载 Antigravity 应用并从定制市场中的 Science Shelf 安装 Scientific Literature Plugin 即可开始使用这些技能。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">企业用户也可以通过选择&quot;使用商业账户&quot;并用 Google Cloud 凭证登录应用来开始使用 Dataset Curator 和 Citation Checker。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果想在 Antigravity 中探索其他文献相关工作流，可以查看 <strong>Teamwork 中的 Document Review</strong>（首次在《Teamwork: When AI Becomes a Research Partner》中宣布）。基于 Antigravity 的多智能体编排框架构建，Document Review 将上传的 PDF 或 LaTeX 手稿分解为逻辑章节，派发并行智能体从多个角度批评每个章节，并在综合优先级审查报告之前直接对照源页面抽查报告的问题。Document Review 是 <strong>Google Deep Review</strong> 的 Antigravity 实现——这是 Google 更广泛的智能体 AI 技术文档验证系统，已在旗舰计算机科学和机器学习会议上为超过 <strong>16,000篇手稿</strong>提供了反馈。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">致谢</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">感谢 Dataset Curator、Citation Checker、Impact Accelerator 和 Google Antigravity for Science 的团队成员和贡献者：Kathryn Tunyasuvunakool、Karl Kremling、Silu Tang、Elias Hariz、Elisa Wong、Mouad Naciri、Ashley Mosuro、Victoria Johnston、Becky Evangelakos、Nigel Leung、Abi Ramanan、Sailesh Pati、Charlie Taylor、Taylor Applebaum、Josh Abramson、Doug Fritz、Filip Radlinski、Sam Blackwell、James King、Jack Mason、Agata Laydon、Roz Onions、Anna Trostanetski、Richard Green、Artem Sobolev、Ottavia Bertolli、Joshua Pan、Massimiliano Ciaramita、Zoi Tsangalidou、Sukhdeep Singh、Ngân Vũ、Uchechi Okereke、Rebecca Bland、Alex Wilkins、Chris Kwaku-Abdullahi、Rajesh Jayaram、Santiago Balseiro、Vincent Cohen-Addad、Drew Tyler、Yunhan Xu、Sebastian Nowozin 和 Pushmeet Kohli，以及我们在 Pandemic Sciences Institute、The Sainsbury Laboratory、Crops For the Future（及诺丁汉大学 Sean Mayes）和杜克大学的研究合作者。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">参考文献</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Curated Dataset Viewer 示例中查看的论文：&quot;Thinning Effects on Biomass and Carbon Stock for Young Taiwania Plantations&quot;，作者 Jiunn-Cheng Lin, Chih-Ming Chiu, Yu-Jen Lin, Wan-Yu Liu，Scientific Reports 8, 3070 (2018) (PMC5814411)，© The Author(s) 2018，CC BY 4.0 许可。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Citation Check Viewer 示例中查看的论文：&quot;Google DeepMind Science Skills for Antigravity: Towards efficient and reliable scientific workflows.&quot; Taylor Applebaum 等，Google DeepMind，2026年5月。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Accurate scientific data curation and citation verification with Google Antigravity · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/scientific-data-curation-citation-verification-with-google-antigravity/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
