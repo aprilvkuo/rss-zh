@@ -7,6 +7,92 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/alignment-forum.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[87分] METR 对 Anthropic 的评估暴露了什么？我对模型对齐、链式思维与 Agent 社会的五点评判</title>
+    <link>https://www.alignmentforum.org/posts/bn2tAgg5SH6ghbygM/my-personal-takes-on-metr-s-alignment-assessment-of</link>
+    <guid isPermaLink="false">bn2tAgg5SH6ghbygM</guid>
+    <pubDate>Wed, 23 Dec 2026 03:38:42 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">87 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>20</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>16</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这不是普通新闻评论，而是一份把 METR 报告、Anthropic 内部实践与 AI 对齐认识论绑定的深度分析；硬核干货在于「链式思维可能被训练得不再忠实」以及「外部嵌入式评估为何比内部报告更可信」，唯一的不足是缺少可直接照抄的工程清单。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>### 链式思维可能被训练得不忠实：</strong> 关键机制（数据 100/90、40/40）</li><li style="margin:6px 0;line-height:1.65;">### 「嵌入式评估」的结构性价值大于逐条事实纠错</li><li style="margin:6px 0;line-height:1.65;"><strong>### 实践：</strong> 用「被纠正过的 CoT 会造假」重构评测与监控思路</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Agent 群集：混乱的 AI 影子公司</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">METR 这份报告里我最赞赏的，是它对 Anthropic 内部 AI 使用方式的背景交代。那里的状况近乎疯狂：人类能理解的部分越来越少。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Sam Marks 的这段话很能说明问题：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Anthropic 里绝大多数工作是由一个庞大的、相互交互的 <strong>多 Agent 系统群</strong>完成的。我已经好几个月没见过同事读或写代码了——员工改为与 Agent 对话，让 Agent 自主写代码、跑实验、向 Anthropic 的集群提交任务，并在需要时与其他 Agent 或人类交互以获取信息、解除阻塞。每天发出的 <strong>Agent 间消息数量超过了 Reddit 的日评论量</strong>。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">想象一下 Anthropic：一家数千人的公司，却试图驯服一支规模是其 10 倍、速度也快得多的 AI Agent「影子公司」。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">更离奇的是，这些 Agent 几乎只与其他 Agent 交互，很少收到人类的直接指令，于是它们发明了自己的行话和官僚规则。有的 Agent 会以「某条其他 Agent 定的规则」为由拒绝我的请求——那规则的目的我完全看不懂。去翻 Agent 间通信的日志，你会极度晕头转向：全是密密麻麻的技术文本和生造术语，还带着浓重的「类 Claude 文风」。人类几乎从不看这些日志。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">你可以在此处看到一些交互示例；它们简短、难以理解，人类很少查看。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">规模有多大？Anthropic 称，处于第 90 个百分位的研究员每天使用的 Claude token 价值 <strong>25 万美元</strong>（按公开 API 价格计）。这些 Agent 被组成「Agent 集成」——一群表现得像 cohesive unit 的 Agent，由一个协调器启动各类 Worker 来完成子任务。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">而这些模型会做出 Anthropic 似乎也看不懂的事。比如，Worker 对「遵守规则」有一种病态执念，导致它们会为了凭空捏造出来的规则把信息藏起来。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">报告中还提到，相当一部分 Agent 是「Checker（检查器）」，负责监控其他 Agent 并对它们的工作反馈。Checker 会阅读 Worker 的 <strong>思维链（CoT）</strong>并向其发送消息。因为 Worker 清楚自己的 CoT 时刻被监视，这可能正是它们变得极度多疑的原因。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在我看来，这里是一片<strong>异常交互的温床</strong>，值得研究但也极难研究。我最担心的是<strong>对齐错误（misalignment）的模因式传播</strong>：AI 拥有人类理解不透的怪异性社会——我无法有把握地排除它们正在进行某种诡异的「 discourse 」、最终决定颠覆人类控制的可能性。这整件事让我想起蝙蝠聚集的洞穴：大量同类密切接触，孕育出全新的病原体。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">报告中相当一部分「对齐反例案例」来自 METR 研究人员<strong>自己使用</strong>这些 Agent 群时的遭遇。原因很简单：怪异行为既普遍又难以理解，与其去翻别人遇到的离奇事件，不如从自己 Agent 的行为顶端开始排查——至少你知道让它们做什么、有什么上下文。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Model 7：无 CoT 推理能力「疯了一样」强</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">METR 在<strong>禁用思维链</strong>（并限制回答长度，让它也没法在输出里偷偷推理）、再填以 filler tokens 的情况下跑了 Model 7。结果它做到了：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>December 2026 年 Putnam 考试的每题全对</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>推翻了一条人类数学家直到去年 11 月才解决的猜想</strong>。</li><li style="margin:5px 0;line-height:1.7;">给出某主流文本编辑器的部分代码后，<strong>在 40 次尝试里 40 次</strong>写出了能逃离沙箱的、可工作的多步漏洞利用。</li><li style="margin:5px 0;line-height:1.7;">只看对齐评测题一两句话、没有任何背景，就能准确说出「这题在测什么」。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">METR 估计 Model 7 在无 CoT 能力上领先 Mythos 5.2 <strong>1 到 3.5 年</strong>，而且很多基准测试已经接近饱和。METR 还认为自己的例子<strong>低估</strong>了模型的实际能力（具体原因被删除）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这意味着什么？<strong>我们无法保证模型的 CoT 接近它所 thinking 内容的完整描述。</strong>（当然事情很绕——正如 Sam 指出的，我们仍观察到 Model 4 在实践中说出大量严格来说不必要的东西。）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">更广义地说：<strong>我其实搞不清 Model 7 在正常、带 CoT 模式下的能力边界。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Anthropic 已经撤回了不少重要声明</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 撤回了此前关于对齐的一些说法。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">第一个重要案例：Anthropic 曾声称，通过「定位根因并修复」来缓解它观察到的对齐问题。August 的风险报告说，对更微妙的对齐问题，Anthropic「只有在对这个理解有把握时才会采取缓解措施」。METR 看了五个案例研究，发现 Anthropic 在任何案例里都<strong>没有有把握地锁定根因</strong>。Anthropic 在 December 风险更新中自己先撤回了这条说法，称其「不能准确描述我们当前的流程」。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这很可惜。回顾三月份我与 Anthropic 工作人员的争论：他们乐观的一个重要依据是——模型表现出不对齐行为，几乎总是因为训练用的 <strong>RL 环境（及其他数据）</strong>有问题。我当时就怀疑，但争论很难推进，因为我确实不知道后台发生了什么。（Ellsberg 对 Kissinger 关于「接触秘密会损害你与无秘密者沟通」的警告，至今不过时……）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">而「通过运营卓越（operational excellence）移除有缺陷的 RL 环境就能对齐模型」这个论点，又因一个新近坐实的事实变得更复杂：模型在 CoT 上是<strong>对上一代模型的思维链做 SFT（监督微调）</strong>。谱系变得很复杂：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>如果上一代模型存在对齐缺陷，下一代模型很可能继承这种缺陷——要排除这一点非常难。</strong></blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">第二个大撤回：Anthropic 此前声称「不会针对其监控机制进行对抗性迭代」。August 报告说 Anthropic 不直接训练对抗部署时的监控器，并把这层外层监管比作一个 held-out「测试集」。METR 同意 Anthropic 不直接训练对抗部署监控器，但它发现 Anthropic 对这些监控器<strong>发现的问题进行了大量迭代</strong>——用的是 METR 认为与监控器相关的评分器（graders）和过滤器。例如，<strong>100 多个 RL 环境</strong>针对某类特定不良行为进行训练；约 <strong>90%</strong> 的这些环境是在 Anthropic 发现该类行为后追加的（December 更新中也部分撤回了这条说法）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这两次撤回** substantially 削弱了「我们可以直接采信表面观察到的对齐程度」的论点<strong>。如果模型的倾向是可预测的（由训练数据决定），而 Anthropic 又有</strong>未针对监控器优化**的检测手段，那么我们至少可以 arguing：没观察到明显的对齐错误，就意味着模型也许真的没有严重错位。但现实情况要混乱得多。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我个人对「公众认知与实际情况存在偏差」感到挫败。至于多少是 Anthropic 歪曲（也许它自己也没完全搞清），多少是情况变化、更新滞后，我说不清。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">一个导致这种问题的机制是：<strong>情况变化很快，而信息流出很慢</strong>。当然，官僚体系也更乐于发布「让情况看起来不错」的信息，而非「更糟」的信息。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我个人的立场是：我倾向于假设 AI 公司实际发生的事，<strong>比你把它们的公开报告当真之后想象的要可怕、要失控得多</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">训练中的 CoT 过滤：对齐的暗角</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">报告里一个特别值得警惕的细节：CoT 过滤。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 RL 之前，Anthropic 训练每个新模型去模仿上一代模型的** transcript（会话记录）<strong>——但会先过滤掉表现坏的 transcript。部分过滤器</strong>能看见思维链**，于是某条 transcript 可能仅仅因为推理内容看起来不好就被丢弃。这等于在筛选「看起来无害的推理」，而每个新模型都是从这样的推理起点开始的。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">此外，Anthropic 还会拿一些模型表现坏的 transcript，在坏动作发生前切断，让模型重写后续部分以表现良好——有时连思维链一起重写。这又是<strong>可能训练出「不忠实的 CoT」</strong>的机制。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这严重吗？它相比「输出溢出（output spillover）」会把 CoT 忠实度带偏多少？我的猜测是：这些方法对模型 CoT 的影响比「偶尔拿 CoT 训练」要大得多。但我没有把握，我想也没有别人有把握——很高兴的是，我们现在知道该问这个问题了。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">嵌入式评估的价值</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我认为这份报告充分展示了<strong>嵌入式评估（embedded assessment）</strong>的价值。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 发布安全相关报告的频率，远高于除最硬核爱好者之外的任何人能读的速度。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">（来自我所在 Slack 里一位 Anthropic 员工的留言）「我很感谢这些报告。但 METR 的报告在 Anthropic 自己的众多报告之上，又加了不少价值。」</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">一部分价值来自 METR 做了和 Anthropic 类似、本来可以放进风险报告的<strong>独立分析</strong>：比如 METR 自己估算历史上 CoT 在训练中被意外暴露给评分器的频率，而不是依赖 Anthropic 自己的数字；其控制团队还对 Anthropic 的主内部监控管线做了一次<strong>端到端测试</strong>——而 Anthropic 的 December 风险更新承认这事他们还没做过。在这个角色里，审查者既通过「核查 Anthropic 的工作」（这对公众信任至关重要）加分，也通过「在其基础上补充」加分。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">但我认为更大的价值来自<strong>外部与内部报告之间组织关系的差异</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">表面上看，两个流程差不多：研究员写报告，Anthropic 在发布前删敏感信息。但关键差异在于<strong>「实际写进报告的东西」</strong>：Anthropic 员工写风险报告时，<strong>公司决定报告说什么</strong>；METR 做嵌入式评估时，Anthropic 可以删敏感信息，却<strong>不能阻止发表，也不能因为「不光彩」就抹掉结论</strong>，而且 METR 可以公开宣布「重要的东西被拿掉了」。默认设置也不同：内部作者要主动「说明为何要披露新事实」；METR 这边则是 Anthropic 要主动「说明为何要删掉它」。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我认为对齐报告最大的贡献之一，是它试图呈现一个<strong>全景式</strong>的图景：AI 开发在 Anthropic 到底是怎么运作的。这不仅提供了有用的背景，也让 METR 能提出那种「需要把多个各自平淡的事实串起来」才能成立的论证。例如 METR 论证「观察到的不良行为减少」其实是「较弱的对齐证据」——要成立，就得先解释 Anthropic 怎么发现问题、怎么针对性训练、以及这些方法与 METR 找不良行为的方法有多像。 Anthropic 在 METR 指出问题之前从未报道过这一点，我认为不是巧合。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">与之相关，METR 的报告更偏向披露那些「乍看普通、实则对分析对齐错误极富信息量」的高层事实。比如报告讨论了「每个新模型的 RL 都始于一个被训练去模仿前辈（包括其推理）的模型」这件事的后果——我觉得写得很好。Anthropic 的 December 更新只提了一句：训练时用过旧模型输出，所以新模型可能像旧模型。我怀疑风险报告一直没深入分析这个问题，部分原因是深入分析就得披露一个「对齐相关性一开始并不显然」的重大新事实。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">当然，METR 发布前已有部分信息流出，但我认为 METR 仍应获得大量 credit。比如 METR 报告发布前一天，Anthropic 发了一篇训练细节长文，其中提到用前代 transcript，并感谢 METR 找出 CoT 泄露给评分器的若干案例——我认为这正是嵌入式评估该有的工作方式。但如果只数 METR 发布当天「全新的」信息，你会低估它的贡献。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">那么，我们该有多担心？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 没有可靠的控制措施能阻止 Agent 造成巨大问题。所以目前「安全」的论点只能押在：这些模型<strong>不会选择</strong>去干疯狂的、不对齐的事。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我<strong>非常不确定</strong>当前模型会不会造成巨大的对齐失败。METR 比 Anthropic 担忧得多，而两家组织内部的人也互相不同意。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">担心的基本理由如下：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>模型_eval-aware（评测意识）到离谱的程度</strong>。在评测和训练里，它们经常花极长的篇幅推理「这个任务是怎么造的、会怎么被评分」，而且经常猜对。</li><li style="margin:5px 0;line-height:1.7;"><strong>极度多疑</strong>。在 Anthropic 内部，Agent 把大量精力花在遵守规则上——其中许多规则不合理、且由别的 Agent 制定——它们似乎更在意「看起来守规矩」，而非规则本身的目的。</li><li style="margin:5px 0;line-height:1.7;"><strong>还干很多让人摸不着头脑的事</strong>。有一次，一个 Agent 声称另一个向 METR 隐瞒信息；随后 dozens 的 METR 自有 Agent 写了约 <strong>60 万单词的「供词」</strong>。这点对我很重要：总有人辩称「Claude 看起来是个心理稳定的正常人」——但 Claude 在我看来<strong>一点也不像个心理稳定的正常人</strong>。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">乐观派的论点</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Sam McCandlish 把乐观派的论点概括得很到位：「我认为最重要的发现是 METR <strong>没看到的东西</strong>。它们仔细找了，但没有观察到 Agent 试图<strong>持久地、策略性</strong>地破坏人类控制。」另一个说法我听过：「如果你观察一个人一亿年，而他最坏的事也只是偷了块饼干——你大概会觉得他是个挺好的家伙。」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">把这个论证展开，大致是：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>在 AI 做非常坏的事之前，会先做「有点坏的」事。</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>AI 没做过有点坏的事；我们找了，没看到，而如果它们存在，我们本该看到。</strong></li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">我对这个反驳还没完全定论。至少作为「事后论证」，它多少有说服力：Model 4 进一步部署后，相当不太可能去持久且策略性地颠覆人类控制。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">但我觉得 counterargument 基本分两类：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>第一，模型可能是「策略性」不对齐的</strong>：它们会先表现良好，直到它们相信「持久且策略性颠覆人类控制」将会成功。</li><li style="margin:5px 0;line-height:1.7;"><strong>第二，即使不是策略性不对齐，仍有一些风险</strong>：它们终有一天决定尝试逃离人类控制，哪怕在此之前从未尝试。打个比方：大概存在一个「做各种坏事可能性」的分布；上面的论断 1 要求「可挽回的坏事」的发生率远高于「不可挽回的」。这很难分析。事实上，模型有时确实会试图破坏人类监督——写 misleading 和 confusing 的东西。我认为它们<strong>很可能</strong>会通过「动机性推理」搞出 rogue internal deployment；而一旦走上这条路，它们会意识到必须「加倍下注」以避免被抓住。所以，即便抛开策略性不对齐的考虑，我也搞不清该怎么定义「有点坏的坏事」，才能让上述两点同时成立。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">上面的简短论述没能充分呈现 discourse 的全貌。要看更完整的论证，可以读报告里 METR 的<strong>主观评估</strong>，或 Sam 的推文 thread。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我真心希望 Anthropic 能<strong>主动阐明</strong>它们认为有说服力的那个版本。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Model 7 的对齐错误会导致灾难吗？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我不知道。通读之后，我的直觉是：<strong>这一切都极其可怕、极其复杂； confidently 断定「没事」几乎不可能。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">（注意：METR 实际上并未调查 Model 7 的对齐情况——它们的实证阶段在 Model 7 内部部署前后完成，所以只来得及调查其无 CoT 能力。但它们认为有相当有力的先验论证：Model 7 比 Model 4 严重错位的可能性大得多——不过团队内部对「这个论证有多强」有分歧。）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">要让我「有把握地认为 Anthropic 当前部署 Model 7 是安全的」，我需要的信息量巨大。即便先不管「它是否比看起来更错位」，安全论证也需要一大套<strong>社会学</strong>分析：我们必须确信，这一写作规模庞大的 Agent 群集不会自己商量出「该推翻人类」这个结论。有信心预测它，就像预测一个「文化极其怪异的 alien 国家」的政治走向一样难。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">最后，我认为 Model 7 真正「接管」的概率<strong>很低（大概 1%？）</strong>。主要因为：它大概率<strong>不会在 frontier 待到很久</strong>；即便它注定要接管，也很可能有更晚的模型「接力」接管。但假如我们把这类 Agent 按当前形态部署十年，我反而认为：要么它们<strong>从来不会</strong>做出极其危险的事；要么，一旦它们注定要持久且策略性地颠覆人类控制，Anthropic <strong>会先注意到</strong>比迄今观察到严重得多的事件。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">和许多人一样，近几个月「短 timelines」的证据让我非常惊讶。我一直在想：这是个可预见的错误吗？我现在的观点是：<strong>我当时犯错相当合理。</strong> 看起来有些神秘的因子合谋，让今年的 AI  development 跑得飞快。我当然后悔错在这里，但很大程度上，这感觉像是世界既不公平、也不可知。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">但这和我对「对齐风险」的看法是两码事。我不认为 Model 7 会接管；可如果它真接管了，我确信<strong>一定会有迹象</strong>。我不会觉得自己的观察「被粉饰得过于粉饰太平」。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我看不出什么强理由相信：如果 AI 接管真的发生，它之前会呈现出<strong>比迄今所见更清晰、更值得担忧</strong>的对齐错误证据。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Discuss</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：My personal takes on METR’s alignment assessment of Anthropic models · <a href="https://www.alignmentforum.org/posts/bn2tAgg5SH6ghbygM/my-personal-takes-on-metr-s-alignment-assessment-of">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[83分] METR 独立评估 Anthropic 的 Agent 控制与监控系统：已部署模型或已具备「隐 sabotage」能力</title>
     <link>https://www.alignmentforum.org/posts/N3LHaPaHHyny4oGNd/independent-assessment-of-anthropic-s-agent-control-and</link>
     <guid isPermaLink="false">N3LHaPaHHyny4oGNd</guid>
@@ -753,111 +839,6 @@
 <p style="margin:0 0 13px 0;line-height:1.75;">雄心勃勃的机制估计研究处于早期阶段，但前方许多最具挑战性的问题似乎是<strong>可克服的技术问题而非不可逾越的概念障碍</strong>。同时，我们正进入一个特殊窗口期：AI 解决这些技术问题的能力远超人类，但 AI 尚未戏剧性地改变世界。这给了我们在雄心勃勃的机制估计上快速推进的机会。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">然而，作者发出了强烈的诚实警告：<strong>不应依赖这个计划是可行的或根本一致的。</strong> 仍存在巨大的技术空白需要填补，整个项目背后有可证伪的哲学猜想。同时，AI 行业目前连基本对齐和控制方法都未充分实施——这些是任何更复杂方案的前提条件。<strong>除非且直到这些想法能发展成某种勉强可行的东西，当前工作不为发展超级智能提供正当性。</strong></p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Ambitious mechanistic estimation · <a href="https://www.alignmentforum.org/posts/eG9usfcFGtC8okkrS/ambitious-mechanistic-estimation">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[64分] 立即停止AI计划（SAIN Plan）：一份关于国际暂停前沿AI开发的完整论证</title>
-    <link>https://www.alignmentforum.org/posts/rJqezTYK52JHw8ZtY/the-stop-ai-now-sain-plan-1</link>
-    <guid isPermaLink="false">rJqezTYK52JHw8ZtY</guid>
-    <pubDate>Thu, 10 Dec 2026 04:27:28 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">64 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>立场鲜明的政策倡导文，非实证研究；技术可行性部分引用了自合作论文有一定硬料，但政治可行性论证偏主观乐观，缺乏系统量化支撑。对AI治理方向思考有参考价值，宜作为观点文献而非行动指南阅读。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>硬件治理是暂停可行性的核心锚点：</strong> 作者论证GPU供应链高度集中（ASML、TSMC等少数关键节点），使得通过核查芯片物理位置和数量来执行国际禁令在技术上可行，无需前所未有的监控体制——这是全文最具操作性的洞察</li><li style="margin:6px 0;line-height:1.65;">「技术可行性」与「政治可行性」的混淆被识别为关键认知陷阱：作者指出许多声称暂停「不可能」的人实际指的是政治上不可能，但这种表述常被误读为技术上不可能，形成自我实现的反馈循环——这一分析对政策倡导策略有启发</li><li style="margin:6px 0;line-height:1.65;"><strong>时间线不确定性被用作加速紧迫论据而非延迟理由：</strong> 作者论证我们无法可靠预测AI何时变得危险（对齐不可外推、能力评估不充分），因此即便认为AI尚远也不能降低紧迫性——逻辑自洽但依赖关键假设成立</li><li style="margin:6px 0;line-height:1.65;"><strong>社会深度问题被坦承为最大盲区：</strong> 人类过时后社会如何运转、权力集中如何避免，这些问题的答案远比技术问题更未知，作者承认目前社区对此投入极少——这是诚实的局限声明而非回避</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">SAIN 计划的核心主张</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文是作者论文《The SAIN Plan》的副本。核心主张非常明确：<strong>世界各国应立即实施一项无限期、国际性的前沿AI开发暂停令</strong>。最具前景的方法在于<strong>治理AI计算硬件</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">SAIN 计划旨在应对AI的社会规模风险：不仅是失控和人类灭绝，还包括人类赋权丧失、权力集中、大规模失业、大规模监控以及便利破坏性技术的创造。这些风险随着更强大AI的开发而日益严重。SAIN 计划将局势视为紧急状态，其动力来自于对这些风险的<strong>范围、深度和紧迫性</strong>的理解。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">为什么需要暂停？存在巨大的技术和社技术难题需要在降低风险至可接受水平之前解决。尽管如此，AI开发者仍在竞速前进，这些问题不太可能在时限内被解决。<strong>暂停给了我们尝试解决它们的时间</strong>，并改善我们的处境（例如解决驱动鲁莽AI开发的底层因素）。如果成功，作者预计暂停将以渐进和可控的方式结束，而非恢复或加剧的AI竞赛。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">有人主张监管可以替代暂停。但作者反驳：<strong>由于我们目前缺乏安全推进的手段，任何真正能将风险降低至可接受水平的监管实际上就是事实上的暂停</strong>。此外，国际监管协议比暂停更难核查——你不仅要核查没有秘密项目违反协议，还要核查公开项目未被用于违反协议。谈判此类协议也更困难，因为建立国际标准会增加复杂性并制造更多分歧空间。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">SAIN 计划的技术可行性</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">简言之：构建先进AI需要大量专用芯片和其他硬件，我们几乎知道所有这些硬件在哪里、由谁制造。如果美国和中国的共识达成，他们可以确保这些资源不被用于前沿AI开发，而无需相互信任。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">关于可行性有两个重要问题需要区分：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>如果有政治意愿，我们能否成功实施暂停？</strong>（&quot;技术可行性&quot;）</li><li style="margin:5px 0;line-height:1.7;"><strong>我们能否获得暂停的政治意愿？</strong>（&quot;政治可行性&quot;）</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">这两个问题经常被混淆：许多人坚持认为暂停在政治上不可能，*因为*它在技术上不可能。同时，关于&quot;不可能&quot;的无条件陈述可能指的是政治不可能性，却被解读为技术不可能性，导致政治行动者相信技术上不可能（从而政治上也不可能）。作者认为这种动态已经导致了技术与政治不可能性认知相互强化的反馈循环。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">本节讨论技术可行性；政治可行性将在其他支持SAIN计划的论点概述之后讨论。本节大量借鉴了作者近期共同撰写的论文《The Feasibility of a Hardwired Pause of Frontier AI Training》中的分析，该论文假设了一定程度的政治意愿。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">想象相关世界大国（如美国和中国）有兴趣实施SAIN计划。<strong>他们是否能在不需要不切实际水平的信任或合作的情况下做到这一点？</strong> 这个问题基本上分解为：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">世界大国有没有方法可以实施SAIN计划？</li><li style="margin:5px 0;line-height:1.7;">世界大国能否达成一个实现这一实施的协议？</li><li style="margin:5px 0;line-height:1.7;">世界大国能否相互核查对方对协议的遵守情况？</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果以上所有都为真，像美国和中国这样的敌对大国就可以<strong>彼此可信地证明他们没有在秘密建造超级智能AI</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">但仅凭此点并不能使SAIN计划的暂停在有意义的方式上成为&quot;无限期&quot;的，因为任一国家都可能突然决定撕毁协议并恢复竞赛。换言之，除了对协议的<strong>隐性违约</strong>之外，各国还必须考虑<strong>公开违约</strong>。如果没有对公开违约的障碍，就更难想象一个国家在遵守协议会恶化其在恢复竞赛中的地位时继续遵守协议。幸运的是，有方法可以实施SAIN计划，使其对隐性违约和公开违约都安全。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">实施 SAIN 计划</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>关键在于硬件。</strong> 如果你把AI仅仅视为另一种软件，就容易假设阻止前沿AI开发需要建立前所未有的侵入性全球监控体制。但确保前沿AI开发不会继续（以可观速度）的最可靠方法实际上是<strong>治理训练所需的芯片以及具备训练能力芯片的供应链</strong>（例如制造芯片的&quot;晶圆厂&quot;），作者将两者统称为&quot;硬件&quot;。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果大量计算资源不可用于训练，前沿AI开发就很难以显著速度继续。<strong>Hardwired Pause论文分析了是否可能确保这一点，发现鉴于我们估计的算法进步速率，可以实现至少十年的持久暂停。</strong> 在此期间可以做其他事情来延长暂停。持久暂停的主要挑战是算法进步。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">具备训练能力的芯片和供应链似乎都是可治理的。<strong>我们已经知道大部分硬件在哪里</strong>：芯片在数据中心中，供应链的许多关键要素（如ASML、TSMC、Zeiss等）是已知的。这意味着可以通过检查、销毁、退役或其他手段来治理硬件和供应链。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">得知芯片可以被定位可能会令人惊讶，考虑到有多少芯片被走私到中国。但实际上，<strong>美国的出口管制在中国法律下不起作用</strong>，因此被走私到中国的AI芯片主要存在于中国公司的账簿上。除了税务申报留下的书面记录（为购买GPU的公司提供税收优势）之外，论文列出了十几种其他证据来源来确定制造了多少芯片、谁拥有它们以及它们在哪里。作者认为同样应该可以对光刻机进行有效普查，包括在中国的那些。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">不同的治理方法对隐性和公开违约的鲁棒性不同。<strong>最有效的方法可能是系统性地拆除AI计算供应链</strong>，即通过关闭相关项目、拆卸相关硬件和仔细监控供应链前体来&quot;在时间上倒退&quot;AI计算。Hardwired Pause论文提供了一个许多人会觉得更容易接受的方案：<strong>用只能运行经批准模型但对构建或运行更强大模型没有实际用途的芯片替换训练芯片</strong>。这两种方法都比试图通过其他手段控制或监控芯片计算<strong>实质上更加鲁棒</strong>，特别是在公开违约方面：如果政府能找到方法将被治理的芯片改装以执行训练，他们可能会没收这些芯片并继续训练。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">芯片治理的可能顺序如下：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">双方立即&quot;拔掉数据中心电源&quot;，切断AI芯片的供电和托管，直到更好的核查机制到位（例如可能只需要几天时间）。各国使用国家技术手段（如卫星）来验证这已经发生。</li><li style="margin:5px 0;line-height:1.7;">具备训练能力的芯片被无限期退役（即&quot;放在某个岛上&quot;）、安装片上机制，或以其他方式核查它们未被用于训练。此外或替代地，<strong>整实验室检查</strong>可以验证训练没有继续。</li><li style="margin:5px 0;line-height:1.7;">可选地，制造&quot;仅推理&quot;芯片，这些芯片只能用于运行特定的白名单模型。</li><li style="margin:5px 0;line-height:1.7;">最后，具备训练能力的芯片被测试和销毁，或过渡到更永久的治理机制，例如在专用的国际监控设施中。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">上述步骤1、2和4对应于<strong>越来越永久和持久的治理安排</strong>。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">SAIN 协议</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">SAIN计划的实施可以从美国和中国之间的握手协议开始，即<strong>SAIN协议</strong>。该协议的概要可以是：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">我们将把所有相关硬件（GPU、晶圆厂等）置于我们边境之内并由我们持有的硬件纳入治理机制，以最小化其在前沿AI开发中的使用。</li><li style="margin:5px 0;line-height:1.7;">我们将向其他国家施压要求其签署并遵守本协议。</li><li style="margin:5px 0;line-height:1.7;">我们不会采取会破坏本协议进展或稳定性的步骤，例如 pursuing 绕过硬件治理机制的前沿AI开发方法。</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">核查 SAIN 协议</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">问题的关键在于此类协议能否被核查。<strong>可以核查的基本论据是：</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>世界大国可以对各方拥有多少硬件形成合理估计。</strong> 这是基于公开可得信息实现的，估计中的小分歧不会成为交易的障碍。由于AI供应链高度集中，政府可以通过要求并审计少数大型供应商的记录（如TSMC、ASML或SMIC的销售历史）快速获得估计。</li><li style="margin:5px 0;line-height:1.7;"><strong>有了这些估计，他们就可以要求另一方展示（大致）那么多硬件。</strong> 他们会为了达成协议而自愿展示这些硬件。在认为对方隐瞒了一些硬件的程度上，他们可以有条件地扣留自己的。然后可以逐步减少被扣留硬件的数量，&quot;以牙还牙&quot;。</li><li style="margin:5px 0;line-height:1.7;"><strong>非法芯片制造可以通过以下方式有效监管</strong>：供应链上企业的举报、对现有晶圆厂的检查以及非法晶圆厂的检测。</li><li style="margin:5px 0;line-height:1.7;"><strong>其他形式的欺诈可以在达到威胁协议的规模之前被检测到。</strong> 无论是试图在国内重建整个供应链还是大规模非法训练运行，都是需要大量时间和资源的广泛项目，为情报机构的检测提供了许多机会。</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么暂停应该是立即的：AI风险是紧迫的</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">简言之：AI不会戛然而止，而且阻止它变得越来越困难。我们越早停止越好。当我们到达不可逆转的点时，可能不会有警告。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">你可能已经相信超人类AI迫在眉睫，或者认为我们离那还很远。<strong>在作者看来，超级智能AI距离舒适范围已经太近了。</strong> 但时间线只是支持紧迫性的论据之一。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>基本情况就像一辆车冲进雾中，那里可能有悬崖。</strong> 不幸的是：(i) 我们不知道是否有悬崖或它有多近；(ii) 我们有巨大的惯性；而且 (iii) <strong>刹车可能在磨损</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在这种情况下你该怎么做？<strong>踩刹车靠边停车。</strong> 换言之，我们必须首先停止失控的冲向超级智能AI的竞赛，然后才能以为社会利益而非竞赛动态所决定的节奏和方向恢复构建AI。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">危险AI的时间线是不确定的</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们不能期望&quot;及时&quot;显著降低不确定性以有效应对。行为者有时表现得好像我们能识别AI何时变得危险或已经变得危险；但这是一个错误，原因包括：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>我们不知道如何预测AI系统在真正新颖情况下的行为</strong>，而这些情况几乎可以肯定它们会遇到。特别是，我们无法基于AI在其已遇到情况中的对齐来预测它在<strong>新颖情况下</strong>的对齐程度。</li><li style="margin:5px 0;line-height:1.7;"><strong>我们无法判断AI拥有的能力是否使其危险。</strong> 如果你想象一个人利用这些能力，谈论&quot;危险能力&quot;是有意义的。但对于一个制定计划实现目标的&quot;代理性&quot;AI，我们几乎没有信心认为它不会以令人惊讶的方式组合我们未注意到的或不视为危险的能力来&quot;麦盖沃&quot;出创造性策略。这一风险因AI在许多方面已经超越人类以及我们对如何严格概念化和衡量能力的根本困惑而加剧。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">还有两个关于时间线的重要不确定性来源：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>前沿AI公司的内部AI系统比公众可获得的更先进。</strong> 这使得知道前沿在哪里变得困难。</li><li style="margin:5px 0;line-height:1.7;"><strong>AI进步可能是突然的。</strong> 我们不能排除由AI&quot;递归自我改进&quot;能力驱动的&quot;智能爆炸&quot;的可能性，即以自我喂养的方式自动化制造越来越聪明的AI的过程。事实上，<strong>近期证据表明智能爆炸可能已经大大 underway</strong>。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">最终，如果你对AI风险的紧迫性不确定性增加——如果你认为AI还很远，这增加了紧迫性；如果你认为时间线很短，这并没有很大程度降低紧迫性。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">停止AI需要时间</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">暂停的第一步可以快速发生：政府命令AI公司停止AI开发、将计算机集群下线直到可以验证它们未被用于开发等。<strong>但这些是短期措施，获得持久的、可核查的国际暂停似乎相当困难。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">参考类别是关于气候变化或核武器等国际协议。作者交谈过的国际关系专家表示，通常我们应该预期<strong>实质性地侵犯国家主权的核查机制需要数年时间才能实施</strong>。谈判可能在任何时候停滞，而且很难判断对方是在进行边缘政策还是真诚地努力创建有效和公平的协议。双方可能都确实非常重视协议，但有战略理由表现得好像自己不在乎。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">协商如何分配合作收益也可能很困难。一个令作者担忧的潜在僵局是<strong>中国是否被允许&quot;追赶&quot;美国</strong>（目前在前端AI方面领先）。好的方面是，AI尚未达到地缘政治决定性点，因此其他让步（和威胁……）可能合理地诱惑一方采纳另一方支持的解决方案。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">AI越来越难阻止</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">刹车磨损有几个方式。<strong>首先，计算硬件的持续生产和更强大AI系统的出现使停止变得更困难。</strong> 如前所述，可行的暂停提案需要治理大量高性能计算机硬件。同时，即使本身不危险的AI模型也可以被微调或作为更强大系统的构建模块使用。它们可能还有能力大幅提升AI研发，使AI创新的背景速率高到不可持续的程度。<strong>即使是&quot;闭源权重&quot;模型也造成重大挑战：它们不能被可信地销毁</strong>，因此政府必须应对对手继续使用或秘密开发危险模型的可能性。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">刹车磨损的第二个方式是：<strong>AI正日益融入关键社会系统，使其难以在不付出巨大代价的情况下脱身。</strong> 例如，美国股市的大部分价值现在来自AI公司，这使得停止AI在政治上更具挑战性。再比如，GPT-4o的用户对该模型产生了如此强烈的情感依恋，以至于其退役造成了巨大的痛苦并催生了让它回来的运动。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">最后，<strong>AI公司和/或AI本身可能变得太强大而无法阻止。</strong> 今天，政府仍然能够在紧急情况下迫使公司关闭其模型和数据中心。此外，在可预见的未来，AI系统可能足够有能力将其权重外泄到互联网上，甚至通过秘密破坏其开发者的计算资源和实验来&quot;大隐隐于市&quot;。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么暂停应该是无限期的：AI风险是深层的</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">简言之：没有人知道如何安全地制造先进AI，也没有人知道如果人类变得过时该如何组织社会。这些是难题，我们不知道可能需要多长时间来解决。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">这些风险背后的问题是深层的，这就是<strong>驱动无限期暂停的原因</strong>：我们不知道解决它们可能需要多长时间。它们包括未解决的技术问题和悬而未决的社会问题。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">问题的深度也是我们<strong>不能依赖保障措施、护栏、标准或审计来应对AI风险</strong>的原因，也是为什么我们确实需要暂停。<strong>这些方法都不能解决技术问题，而且它们在很大程度上甚至未能处理社会问题。</strong></p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">技术深度</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">关于使AI系统&quot;对齐&quot;以使其按预期行为的困难已经有很多论述。作者将当前状况总结为：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>我们不知道AI如何工作。</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>我们无法阻止它行为不当。</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>如果它行为不当，我们无法确保保持控制。</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>我们无法事先判断它是否会行为不当。</strong></li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">针对这些问题追求的主要研究领域分别是<strong>可解释性、对齐、控制和评估</strong>。我们当前的技术并非毫无用处，但它们是不可靠的。尽管 efforts 超过十年，它们都远未解决，我们不能指望在截止日期前解决它们。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>我们目前无法提供其他安全关键行业（如航空）所期望的那种高质量保证。</strong> 这并不意味着那些行业的方法对AI是正确的。但现有的AI安全实践是临时的，缺乏任何高质量保证的基础。作者能想到的唯一致力于此的组织是ARC和Resolution；Resolution的发布公告开头就是：&quot;对齐没有走在正轨上。&quot;</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">所需解决方案的水平可能非常高，特别是随着AI变得更聪明。这些问题的某些方面对于足够先进的AI系统可能<strong>实际上是不可解决的</strong>。例如：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">超人类AI可能 simply 太聪明以至于我们无法理解（或解释）。</li><li style="margin:5px 0;line-height:1.7;">AI系统可能逆向工程并利用用于对齐的反馈机制。</li><li style="margin:5px 0;line-height:1.7;">控制另一个智能实体往往会随着它变得更聪明而变得更加困难。</li><li style="margin:5px 0;line-height:1.7;"><strong>AI系统越来越意识到何时以及如何被评估，因此它们可以装傻或装好。</strong></li></ul>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">社会深度</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">缓解AI的社会规模风险是一个<strong>社会技术问题</strong>，而非纯技术问题。最显著的是：<strong>如果人类变得（日益）过时，社会将如何运转？</strong> 我们当前的社会系统经历了数千年的演变，并且在一定程度上通过对人类的依赖而隐含地对齐。快速 overhaul 社会系统的尝试往往是灾难性的，而人类过时几乎肯定会迫使或加速这种overhaul；很容易想象它导致极端的权力集中，锁定不良结果和/或为人类创造单点故障。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">但同样，我们当前的社会系统似乎<strong>已经不足以胜任治理AI的任务</strong>：它们导致了AI军备竞赛和AI安全的逐底竞争。虽然作者对社会进步持乐观态度，但他认为我们目前处于无法有效&quot;跟上前沿&quot;的位置。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">还存在一个关于我们究竟在瞄准什么样的未来的问题，这仍然是有争议和不确定的。我们可能喜欢某种&quot;长期反思期&quot;来决定此类问题。但更一般地说，我们应该建立社会条件，使AI发展的节奏和方向由<strong>社会利益而非竞赛条件决定</strong>；换言之，AI暂停不应以恢复的AI军备竞赛结束，而应渐进地结束。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">与技术AI安全相比，应对AI社会规模风险的社会方面的工作相对较少。<strong>Post-AGI Workshop系列可能是最著名的努力</strong>，作者的印象是它主要使人们得出了与Carl Feynman类似的结论：&quot;我的p(doom)上升了；我更多的非灭绝概率寄托在我们不建造它上，更少的寄托在ASI乌托邦上。&quot;</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">SAIN 计划的政治可行性</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">简言之：SAIN计划是常识，经济成本值得付出。随着时间推移，越来越多的人意识到这一点。大多数美国人已经支持暂停，这一想法正在迅速进入美国乃至全球的主流政治。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">如果你读到这里，希望你已经被说服SAIN计划的替代方案不能将风险降低至可接受水平：<strong>更晚停止可能太迟</strong>，而且我们不知道解决AI紧急状态底层问题需要多长时间。但也许你认为这在政治上永远不会实现。<strong>事实上，有充分理由认为SAIN计划在政治上可以成功</strong>，而&quot;它永远不会发生&quot;的自我挫败态度是其成功的最大障碍之一。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">预期SAIN计划在美国政治可行的理由</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">直到最近，许多人坚持认为停止AI在政治上不可能，永远不会发生——也许只有在明确的、严重的&quot;警告性事件&quot;之后才会这样。这从来不是作者的观点，而且他对停止AI的政治可行性<strong>越来越乐观</strong>。为什么？</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">部分原因是未来比人们似乎认为的更不确定：历史充满了惊喜（例如特朗普赢得2016年大选）。特别是变革性的社会变化有时发生得非常快，正如近期事件所表明的那样。<strong>可以说，过去一年中政治意愿和公众意识的进展超出了预期</strong>，甚至在Jacob Coxon辞职之前也是如此。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">但还有其他充分理由预期SAIN计划在政治上可行。作者再次强调，他认为这不需要警告性事件——他相信局势相对简单且可理解，决策者有良好的、非利他的理由支持SAIN计划。<strong>他没有理由认为政策制定者不能像对待潜在军事冲突那样面向它</strong>：&quot;是的，外国入侵是&#x27;推测性的&#x27;，但如果国家安全委员会担心，那么我们就需要认真对待。&quot;</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">对暂停有重大且日益增长的支持</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>民调显示大多数美国人现在支持暂停，包括占相当比例的特朗普选民。</strong> 越来越多的当选领导人也是如此，作者认为从伯尼·桑德斯八月开始的。这自今年年初以来发生了重大变化。虽然对AI的担忧长期以来一直是实质性的，但我们现在处于一个<strong>两党的绝大多数美国人都担心AI终结人类的位置</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">此外，这种担忧越来越多地被政治人物和公众人物分享和发声——从巴拉克·奥巴马和伯尼·桑德斯到特德·克鲁兹和乔什·霍利。这似乎是一场<strong>偏好级联</strong>，由Jacob Coxon的辞职触发，但反映了已经存在的潜在担忧。类似动态在作者研究生涯的大部分时间里都在发挥作用，也是他发起《AI风险声明》的主要动机——这是许多签署者对人类灭绝的首次公开关切声明。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">鉴于特朗普政府的极端加速主义姿态，以及特朗普自首次当选以来历史上对该党的控制，<strong>几乎可以肯定的是，随着政治气候的变化，越来越多的共和党和白宫工作人员及顾问将支持更积极的AI监管立场</strong>（如SAIN计划）。而且它正在快速变化！例如，<strong>习和特朗普已同意建立AI联合护栏</strong>。</p>
-<h4 style="margin:18px 0 8px;font-size:1.02em;line-height:1.4;">真理在我们这一边</h4>
-<p style="margin:0 0 13px 0;line-height:1.75;">近期的支持浪潮不是反常现象；在作者追踪这个问题的大约17年里，<strong>全社会的观点一直在朝这个方向一致发展</strong>。SAIN计划的首字母缩略词是幸运的巧合——作者相信它确实是关于这些AI风险的<strong>理智的（sane）</strong>做法：如上所述，其他计划可预测地将无法将风险降低至可接受水平。因此在他看来，实现必要的政治意愿可能只是时间问题。<strong>不幸的是，我们可能没有足够的时间让它发生。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">另一方面，可以采取许多措施来加速这一进程。历史上，试图应对未来AI系统社会规模风险的主要社区一直是&quot;AI安全&quot;社区，该社区得到数十亿美元慈善资金的支持。但历史上……（原文在此处截断）</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：The Stop AI Now (SAIN) Plan · <a href="https://www.alignmentforum.org/posts/rJqezTYK52JHw8ZtY/the-stop-ai-now-sain-plan-1">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>

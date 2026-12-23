@@ -7,6 +7,40 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/simon-willison.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[73分] 在 Datasette 中用 OpenTelemetry 链路追踪定位并修复慢 SQL——Datasette  Advent 第 22 天</title>
+    <link>https://simonwillison.net/2026/Dec/22/opentelemetry-traces/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/22/opentelemetry-traces/</guid>
+    <pubDate>Tue, 22 Dec 2026 23:58:27 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">73 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇典型的链式链接帖：信息真实、插件生态清晰，但正文即原文本身，无额外技术展开，干货在‘Alex 的 3 个可复用插件’这一行，值得速览而非精读。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>三个可复用插件：</strong> datasette-otel-viewer（本地调试链路）、datasette-otel-otlp-exporter（发往 OTLP 端点）、datasette-otel-file-exporter（导出 JSON/Parquet，本地或 S3）——构成从采集、转发到落盘的完整链路</li><li style="margin:6px 0;line-height:1.65;"><strong>典型用法闭环：</strong> Alex 用 OpenTelemetry 追踪定位到基于 700 万条航班数据的 dashboard 中的慢 SQL，随后用索引修复，验证了 tracing → 慢查询 → 索引的完整排障流</li><li style="margin:6px 0;line-height:1.65;"><strong>局限：</strong> Simon 的 post 是纯链接+摘要，正文无索引设计、查询语句或性能数据；评分按有摘要、有生态细节、有实操案例给分，但原文信息量上限决定了上限</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">概述</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 Datasette 中使用 OpenTelemetry 链路追踪来修复慢 SQL（Datasette  Advent 第 22 天）。今年早些时候，<strong>Alex Garcia</strong> 为 Datasette 添加了 OpenTelemetry 支持。在今天的 Datasette  Advent 视频里，他利用这套能力定位了一个基于 <strong>700 万条航班数据</strong>构建的 dashboard 中的慢 SQL 查询，随后通过添加索引完成了修复。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">视频里出现的插件</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">视频里用到的插件全部由 Alex 开发，共三个：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>datasette-otel-viewer</strong>：用于在本地调试 OpenTelemetry 链路。</li><li style="margin:5px 0;line-height:1.7;"><strong>datasette-otel-otlp-exporter</strong>：用于把链路数据发送到 OTLP 端点。</li><li style="margin:5px 0;line-height:1.7;"><strong>datasette-otel-file-exporter</strong>：用于把链路导出为 JSON 或 Parquet，支持本地存储或写入 S3。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">发布元信息</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">发布于 <strong>2026 年 12 月 22 日 晚 11:58</strong>。这是 Simon Willison 的一篇链接帖（link post）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">相关文章</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Claude 5.6 Sonnet and Opus，条件是 Anthropic 得允许你使唤它们</strong> —— 2026 年 12 月 21 日</li><li style="margin:5px 0;line-height:1.7;"><strong>GPT-6.3 Astra 在视频生成与 3D 建模方面是个狠角色</strong> —— 2026 年 12 月 13 日</li><li style="margin:5px 0;line-height:1.7;"><strong>dbshare.town 通过 AT Protocol 和 Bluesky 发布 SQLite 数据库</strong> —— 2026 年 12 月 9 日</li><li style="margin:5px 0;line-height:1.7;"><strong>一个能通过 Cohere Transcribe 2 运行实时转写的 Web 应用</strong> —— 2026 年 12 月 7 日</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">系列索引</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文为 <strong>Datasette Advent 2026</strong> 系列的一部分。同系列之前的章节：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Day 19：datasette.io（以及 Datasette Advent 日历）是如何基于 Datasette 构建的 —— 2026 年 12 月 19 日 晚 11:56</li><li style="margin:5px 0;line-height:1.7;">Day 20：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;datasette-lite&gt;</code> Web 组件 —— 2026 年 12 月 20 日 晚 10:50</li><li style="margin:5px 0;line-height:1.7;">Day 21：Datasette Files —— 2026 年 12 月 21 日 晚 8:27</li><li style="margin:5px 0;line-height:1.7;">Day 22：在 Datasette 中使用 OpenTelemetry 链路追踪修复慢 SQL —— 2026 年 12 月 22 日 晚 11:58</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">文末内容</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">视频 embed、87 条评论、标签（datasette 1,626 / alex-garcia 37 / opentelemetry 6）、月度简报赞助入口，以及 Disclosure、Colophon、版权年份（2002 至 2026）等网站尾部常规内容。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">本文是 Simon Willison 发布的链接帖，核心正文即原文摘要。</blockquote>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Using OpenTelemetry Traces in Datasette to fix slow SQL (Datasette Advent Day 22) · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/22/opentelemetry-traces/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[45分] datasette-export-database 0.3a3：修复导出文件恶意文件名触发代码执行的漏洞</title>
     <link>https://simonwillison.net/2026/Dec/22/datasette-export-database/</link>
     <guid isPermaLink="true">https://simonwillison.net/2026/Dec/22/datasette-export-database/</guid>
@@ -623,40 +657,6 @@ asyncio.run(main())</code></pre>
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">GPT-6.3 Astra 在视频创作和 3D 建模方面表现出色 —— 2026 年 12 月 13 日</li><li style="margin:5px 0;line-height:1.7;">dbshare.town 通过 AT Protocol 和 Bluesky 发布 SQLite 数据库 —— 2026 年 12 月 9 日</li><li style="margin:5px 0;line-height:1.7;">一个用于通过 Cohere Transcribe 2 运行实时转录的 Web 应用 —— 2026 年 12 月 7 日</li><li style="margin:5px 0;line-height:1.7;">Lenny&#x27;s Podcast：编程已被解决——接下来我们做什么？ —— 2026 年 11 月 29 日</li></ul>
 <p style="margin:0 0 13px 0;line-height:1.75;">本文为 Simon Willison 的日常动态，发布于 2026 年 12 月 18 日。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：ijson-pyodide 3.6.0.post1 · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/18/ijson-pyodide/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[24分] Datasette 极简插件：一行代码让所有请求获得 root 权限</title>
-    <link>https://simonwillison.net/2026/Dec/18/datasette-unsafe-root-for-all/</link>
-    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/18/datasette-unsafe-root-for-all/</guid>
-    <pubDate>Fri, 18 Dec 2026 15:33:37 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">24 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>2</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Simon Willison 随手记录的一个三行 Datasette 开发辅助插件，工程上小巧实用但技术深度极浅，与 AI Agent/RSI/RL 等核心方向无关，属于日常开发者笔记级别的内容。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>极简 Hook 机制展示：</strong> Datasette 的 actor_from_request hook 仅需返回一个字典即可覆盖认证层，体现了其插件架构的高度可扩展性</li><li style="margin:6px 0;line-height:1.65;"><strong>本地开发场景的实用小技巧：</strong> 通过 uvx --with 一行命令即可临时注入 root 权限会话，省去手动配置认证的繁琐步骤</li><li style="margin:6px 0;line-height:1.65;"><strong>安全警示与适用边界：</strong> 该插件绝对不可用于生产环境，仅适用于本地开发与插件测试场景，Simon 在命名中已用 unsafe 做了明确标注</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">发布日期：2026 年 12 月 18 日</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Datasette 不安全 root-for-all 插件 0.1a0 发布</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">——一个<strong>极不安全</strong>的 Datasette 插件，将每一个请求（包括匿名请求）都视为 root 用户处理。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这是一个非常简单的 Datasette 插件——以下是完整实现：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>from datasette import hookimpl
-
-@hookimpl
-def actor_from_request():
-    return {&quot;id&quot;: &quot;root&quot;}</code></pre>
-<p style="margin:0 0 13px 0;line-height:1.75;">Simon Willison 表示，他在本地开发服务器上经常需要这个功能——<strong>运行此命令即可为所有请求获取 root 会话</strong>，这在测试新插件时非常方便：</p>
-<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>uvx --with datasette-unsafe-root-for-all datasette</code></pre>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">近期其他文章</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>GPT-6.3 Astra 在视频创作和 3D 建模方面表现出色</strong> — 2026 年 12 月 13 日</li><li style="margin:5px 0;line-height:1.7;"><strong>dbshare.town 通过 AT Protocol 和 Bluesky 发布 SQLite 数据库</strong> — 2026 年 12 月 9 日</li><li style="margin:5px 0;line-height:1.7;"><strong>一个用于 Cohere Transcribe 2 实时转录的 Web 应用</strong> — 2026 年 12 月 7 日</li><li style="margin:5px 0;line-height:1.7;"><strong>Lenny&#x27;s Podcast：编程已被解决——接下来我们做什么？</strong> — 2026 年 11 月 29 日</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>核心要点总结：</strong> 这是 Simon Willison 发布的一个仅三行代码的 Datasette 插件，利用 Datasette 的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hookimpl</code> 装饰器机制，将 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">actor_from_request</code> hook 硬编码返回 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">{&quot;id&quot;: &quot;root&quot;}</code>，从而让所有 HTTP 请求（包括未认证的匿名请求）都以 root 身份执行。该插件通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">uvx --with</code> 即可零安装启动，专为<strong>本地开发和插件测试</strong>场景设计。Simon 在插件名称中刻意使用了「unsafe」一词，明确警示开发者切勿在生产环境中使用。尽管技术含量不高，但它展示了 Datasette 插件系统中 <strong>hook 机制的简洁性与强大灵活性</strong>——仅需覆盖一个函数即可完全改变权限模型。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：datasette-unsafe-root-for-all 0.1a0 · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/18/datasette-unsafe-root-for-all/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
