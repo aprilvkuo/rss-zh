@@ -7,6 +7,142 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/simon-willison.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[45分] datasette-export-database 0.3a3：修复导出文件恶意文件名触发代码执行的漏洞</title>
+    <link>https://simonwillison.net/2026/Dec/22/datasette-export-database/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/22/datasette-export-database/</guid>
+    <pubDate>Tue, 22 Dec 2026 23:57:20 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">45 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>6</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>小型安全补丁公告：信息真实但价值集中于单一漏洞修复，工程提醒意义大于行业信号，适合受影响用户速览。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>漏洞机制：</strong> 导出时使用可变的数据库文件名，若文件名包含恶意构造，可在导出流程中触发代码执行，已在 issue #8 修复（由 Claude Opus 5.6 在集成插件时 spotted）。</li><li style="margin:6px 0;line-height:1.65;"><strong>检测来源具有工程启示：</strong> 安全扫描/审查可由 AI 编码助手在集成阶段实时完成，体现「AI 辅助发现后端/文件系统级漏洞」的工作流已落地。</li><li style="margin:6px 0;line-height:1.65;"><strong>局限与影响面：</strong> 此为单点安全修补丁，不涉及新特性或架构变化；受影响面限于使用 datasette-export-database 且导出文件名可控的场景，建议检查版本与文件名来源。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Simon Willison 的部落格发布了一则关于 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">datasette-export-database</code> 0.3a3 版本的小版本更新公告。该插件的核心功能是在需要时导出一个可变 SQLite 数据库的副本。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">修复了一个漏洞：当数据库的文件名具有恶意构造时，导出操作可能触发代码执行。issue #8。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">该问题是在将插件集成到另一个项目的过程中，由 <strong>Claude Opus 5.6</strong> 发现并报告的。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本次发布属于小型安全修补丁。虽然文章本身信息量有限，但它提供了一个值得注意的工程信号：<strong>AI 编码助手正在实际参与后端插件与文件导出路径的安全审查</strong>，这类路径通常涉及文件系统操作和动态文件名处理，容易成为漏洞来源。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">以下是原文中列出的相关文章，帮助判断作者近期的关注方向：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Claude 5.6 Sonnet 和 Opus：Anthropic 是否允许它们在业务场景中为你工作 —— 2026年12月21日</li><li style="margin:5px 0;line-height:1.7;">GPT-6.3 Astra 在视频生成与 3D 建模上表现强劲 —— 2026年12月13日</li><li style="margin:5px 0;line-height:1.7;">dbshare.town 通过 AT Protocol 和 Bluesky 发布 SQLite 数据库 —— 2026年12月9日</li><li style="margin:5px 0;line-height:1.7;">一个基于 Cohere Transcribe 2 运行实时转录的 Web 应用 —— 2026年12月7日</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">文章发表于 <strong>2026年12月22日 11:57 pm</strong>，属于 Simon Willison 的例行发布节奏。页面还包含月度简报与赞助信息，但内容与本次安全修复本身无直接关联。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对工程实践的直接启发是：只要导出路径接受来自用户或上游的<strong>动态文件名</strong>，就应将其视为潜在的安全边界。此类漏洞通常不是功能性问题，而是权限、路径遍历或命令注入的变体，适合在集成阶段由 AI 辅助审查 + 自动化测试共同覆盖。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：datasette-export-database 0.3a3 · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/22/datasette-export-database/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[24分] llm-anthropic 0.32 发布：Claude Opus 5.6 与 Sonnet 5.6 官方接入</title>
+    <link>https://simonwillison.net/2026/Dec/22/llm-anthropic/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/22/llm-anthropic/</guid>
+    <pubDate>Tue, 22 Dec 2026 23:53:09 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">24 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>4</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>常规维护型补丁，唯一有效信息是新增两个模型 ID，其余为页头页脚噪音，建议仅收藏速览</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心信息：</strong> llm-anthropic 0.32 新增 claude-opus-5.6 与 claude-sonnet-5.6 两个模型，关联 issue #110，意味着官方客户端与 CLI 工具链已同步到位</li><li style="margin:6px 0;line-height:1.65;"><strong>方向相关性有限：</strong> 这是工具层模型注册表的常规增量，不改动 RSI、RL 后训练或 Agent 架构，仅作为现有 Anthropic 接入栈的最新模型锚点</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发：</strong> 可将其作为快速验证 Claude 5.6 系列 CLI 可用性（如 llm claude opus-5.6）的参考，但需留意发布日期 2026-12-22 属未来时间戳，需确认原文时效性而非盲目上线</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">2026 年 12 月 22 日，Simon Willison 发布了一条简短的更新日志，宣布 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">llm-anthropic</code> 工具包升级至 <strong>0.32</strong> 版本，继续为 Claude 系列模型提供官方 Python SDK 与 LLM 命令行工具接入。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">该版本的核心变更是新增了两个模型标识符：<strong>claude-opus-5.6</strong> 与 <strong>claude-sonnet-5.6</strong>，对应 issue #110。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">- Added models claude-opus-5.6 and claude-sonnet-5.6 #110</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">这意味着用户现在可以通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">llm</code> CLI 或 Python 客户端直接调用 Claude Opus 5.6 与 Sonnet 5.6，而无需手动注册或绕过模型列表限制。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">文章发表于 2026 年 12 月 22 日晚 11:53，属于工具维护型更新，而非架构级发布。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Recent articles</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">作者近期文章列表显示，Claude 5.6 系列已于前一天（2026-12-21）被重点报道，标题为：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Claude 5.6 Sonnet and Opus, provided Anthropic will let them work for you</strong></li><li style="margin:5px 0;line-height:1.7;">GPT-6.3 Astra is a beast at video creation and 3D modeling</li><li style="margin:5px 0;line-height:1.7;">dbshare.town publishes SQLite databases via AT Protocol and Bluesky</li><li style="margin:5px 0;line-height:1.7;">A web app for running live transcription through Cohere Transcribe 2</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">值得注意的是，<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">llm-anthropic</code> 的更新内容与其前一篇文章形成呼应，说明 Claude 5.6 系列已进入正式可用阶段，而不仅仅是预览或内部测试。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Tags</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">文章底部的标签进一步印证了内容边界：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>llm</strong>（665 个关联条目）</li><li style="margin:5px 0;line-height:1.7;"><strong>anthropic</strong>（367 个关联条目）</li><li style="margin:5px 0;line-height:1.7;"><strong>claude</strong>（337 个关联条目）</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些标签表明该帖属于 Simon Willison 长期跟踪的 LLM 工具生态系列，聚焦于模型接入层而非推理架构或强化学习训练细节。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Monthly briefing</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">页面附带的赞助信息提示读者：支付 10 美元/月可获得每月精选的 LLM 重要发展摘要，标语为 “Pay me to send you less”。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">该服务与本文的技术更新无直接关联，仅作为作者的内容分发渠道存在。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>总体判断</strong>：这是一条典型的信息密度极低的维护型公告。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>唯一有效增量</strong>：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">claude-opus-5.6</code> 与 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">claude-sonnet-5.6</code> 模型接入。</li><li style="margin:5px 0;line-height:1.7;"><strong>无工程深度</strong>：未提供 benchmark 数据、推理延迟对比或 SDK 行为变化说明。</li><li style="margin:5px 0;line-height:1.7;"><strong>可略过性高</strong>：除非你正在维护 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">llm-anthropic</code> 相关工具链，否则该帖对 RSI、RL 后训练或 Agent 架构研究几乎没有直接启发。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">建议仅将其视为 Claude 5.6 系列可用性的一个辅助确认信号，而非值得深入精读的技术文章。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：llm-anthropic 0.32 · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/22/llm-anthropic/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[40分] asgi-gzip 0.4：从 Starlette 剥离的 ASGI gzip 中间件随其线程化压缩而更新</title>
+    <link>https://simonwillison.net/2026/Dec/22/asgi-gzip/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/22/asgi-gzip/</guid>
+    <pubDate>Tue, 22 Dec 2026 23:49:26 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">40 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>8</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>常规库版本公告，无新算法或实测数据，对 Starlette/ASGI 生态是正常维护信号，但对 RSI 与 Agent 主线基本无关，信息增量有限。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>版本动态：</strong> 0.4 跟随 Starlette 最新实现，核心改动是把大响应压缩放到线程执行，避免阻塞事件循环。</li><li style="margin:6px 0;line-height:1.65;"><strong>平台取舍：</strong> Pyodide 不支持额外线程，因此该实现明确排除线程路径，属兼容性回退而非性能优化。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程局限：</strong> 这是被动镜像上游的维护型发布，无独立基准或压缩率数据；除非你依赖独立 ASGI gzip 组件，否则直接关注 Starlette 主线即可。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>来源：Simon Willison（中文）</strong><br/><strong>英文标题：asgi-gzip 0.4</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Release: asgi-gzip 0.4</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Simon Willison’s Weblog</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Newsletter</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Sponsored by: Coder — Build AI governance into your stack in 5 steps. Check out Coder&#x27;s AI Operating Layer checklist.</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">22nd December 2026</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Release</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">asgi-gzip 0.4<br/>— gzip middleware for ASGI applications, extracted from Starlette</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">My asgi-gzip library imitates gzip compression support from Starlette using a scraping technique to alert me to changes in that library.</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">This release catches up to Starlette&#x27;s most recent implementation, including running compression tasks for large responses in a thread (except for in Pyodide, since that platform doesn&#x27;t support additional threads).</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Posted 22nd December 2026 at 11:49 pm</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Recent articles</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Claude 5.6 Sonnet and Opus, provided Anthropic will let them work for you - 21st December 2026</li><li style="margin:5px 0;line-height:1.7;">GPT-6.3 Astra is a beast at video creation and 3D modeling - 13th December 2026</li><li style="margin:5px 0;line-height:1.7;">dbshare.town publishes SQLite databases via AT Protocol and Bluesky - 9th December 2026</li><li style="margin:5px 0;line-height:1.7;">A web app for running live transcription through Cohere Transcribe 2 - 7th December 2026</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">This is a beat by Simon Willison, posted on 22nd December 2026.</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">gzip<br/>10</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">asgi<br/>24</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">pyodide<br/>59</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">starlette<br/>14</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Monthly briefing</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Sponsor me for $10/month and get a curated email digest of the month&#x27;s most important LLM developments.</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Pay me to send you less!</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Sponsor &amp; subscribe</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Disclosures</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Colophon</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">©</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2002</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2003</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2004</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2005</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2006</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2007</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2008</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2009</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2010</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2011</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2012</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2013</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2014</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2015</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2016</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2017</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2018</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2019</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2020</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2021</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2022</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2023</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2024</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2025</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2026</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">-</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：asgi-gzip 0.4 · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/22/asgi-gzip/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[37分] Simon Willison 引介：Claude Opus 5.6 登顶 Artificial Analysis 智能指数，成本不到 Fable 5.2 的一半</title>
     <link>https://simonwillison.net/2026/Dec/21/artificial-analysis/</link>
     <guid isPermaLink="true">https://simonwillison.net/2026/Dec/21/artificial-analysis/</guid>
@@ -432,91 +568,6 @@ def actor_from_request():
 <h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">标签与分类</h3>
 <p style="margin:0 0 13px 0;line-height:1.75;">该引录被归类在以下标签下：<strong>ai</strong>、<strong>generative-ai</strong>、<strong>llms</strong>、<strong>coding-agents</strong>。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Quoting Hang Xu · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/18/hang-xu/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[26分] llm-openai-via-codex 0.1a1 发布：通过现有 Codex 订阅访问 OpenAI 模型</title>
-    <link>https://simonwillison.net/2026/Dec/18/llm-openai-via-codex/</link>
-    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/18/llm-openai-via-codex/</guid>
-    <pubDate>Fri, 18 Dec 2026 07:10:13 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">26 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>4</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一条极短的插件版本更新日志，仅一句话说明修复兼容性与基本机制，无任何技术细节、代码示例或性能数据，信息密度极低，属于日常维护性发布记录，速览即可。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>插件定位与机制：</strong> 利用已有 Codex/ChatGPT 会话实现模型访问复用</li><li style="margin:6px 0;line-height:1.65;"><strong>版本更新性质：</strong> 纯兼容性修复，无新功能或架构变更</li><li style="margin:6px 0;line-height:1.65;"><strong>参考价值有限但思路有趣：</strong> 订阅复用模式对成本优化有一定启发</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>——通过已有的 Codex 订阅访问 OpenAI 模型</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Simon Willison 修复了这个插件，使其与最新的 LLM 版本保持兼容。该插件利用你现有的 <strong>OpenAI Codex/ChatGPT 会话</strong>来提供对模型的访问，费用则计入你已有的订阅账户。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;">发布于 2026 年 12 月 18 日上午 7:10</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">近期文章</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>GPT-6.3 Astra is a beast at video creation and 3D modeling</strong> — 2026 年 12 月 13 日</li><li style="margin:5px 0;line-height:1.7;"><strong>dbshare.town publishes SQLite databases via AT Protocol and Bluesky</strong> — 2026 年 12 月 9 日</li><li style="margin:5px 0;line-height:1.7;"><strong>A web app for running live transcription through Cohere Transcribe 2</strong> — 2026 年 12 月 7 日</li><li style="margin:5px 0;line-height:1.7;"><strong>Lenny&#x27;s Podcast: Coding is solved—now what do we do?</strong> — 2026 年 11 月 29 日</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;">标签：openai（490 篇）、llm（664 篇）</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：llm-openai-via-codex 0.1a1 · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/18/llm-openai-via-codex/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[19分] Simon Willison 转引 Gilad Edelman：AI 写作正在摧毁文学界的公信力</title>
-    <link>https://simonwillison.net/2026/Dec/18/gilad-edelman/</link>
-    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/18/gilad-edelman/</guid>
-    <pubDate>Fri, 18 Dec 2026 00:27:27 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">19 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>4</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一条简短的引言摘录，并非原创研究或技术分析。Gilad Edelman 关于 AI 写作对文学生态三方伤害（作者、读者、体制）的论述有一定洞察共鸣，但全文无任何实证数据、技术细节或工程启发，与 AI Agent / RSI / RL 后训练等核心方向几乎无关，属于泛文化评论性质的短引文。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>三方受害者框架：</strong> Edelman 将 AI 写作冲击拆解为三类受损群体——坚持原创的作者、依赖守门人品味的读者、以及文学体制自身的公信力</li><li style="margin:6px 0;line-height:1.65;"><strong>对 AI 生成内容的定性判断：</strong> 用「hollow piece of polished slop」（空洞而光鲜的泔水）形容 ChatGPT 产出的文本，这一措辞在 AI 内容质量争论中具有传播力但缺乏量化支撑</li><li style="margin:6px 0;line-height:1.65;"><strong>无工程或技术启发：</strong> 本文不涉及任何模型评测、训练方法或可复现的技术洞察，对 AI Agent / RSI / RL 后训练等方向没有实质参考价值</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">这里的受害者是那些不作弊的写作者——他们选择用老办法挑选自己的词语，也就是说，以令人痛苦的情感代价反复斟酌，一个接一个地写下来，直到终于、也许，写出了一些足够好、可以送到世界面前的东西……然后却发现，自己错失了通往读者、认可和人生转折点的机会，而这一切被一个用 ChatGPT 随手敲出几段空洞光鲜泔水的人抢走了。受害者也包括读者——他们信任期刊和出版社的守门人展现出真正的文学品味。当然，受害者还包括文学建制本身，它可能会发现：读者的信任一旦被侵蚀，就再也不会轻易恢复了。<br/>— Gilad Edelman，《文学产业正在摧毁自身的公信力》（The Literary Industry Is Destroying Its Own Credibility）</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>发布于 2026 年 12 月 18 日 凌晨 12:27</strong></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">近期文章</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>GPT-6.3 Astra is a beast at video creation and 3D modeling</strong> — 2026 年 12 月 13 日</li><li style="margin:5px 0;line-height:1.7;"><strong>dbshare.town publishes SQLite databases via AT Protocol and Bluesky</strong> — 2026 年 12 月 9 日</li><li style="margin:5px 0;line-height:1.7;"><strong>A web app for running live transcription through Cohere Transcribe 2</strong> — 2026 年 12 月 7 日</li><li style="margin:5px 0;line-height:1.7;"><strong>Lenny&#x27;s Podcast: Coding is solved—now what do we do?</strong> — 2026 年 11 月 29 日</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;">这是 Simon Willison 收集的一条引言，发布于 <strong>2026 年 12 月 18 日</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">标签：writing（36）、ai（2,362）、generative-ai（2,096）、llms（2,060）、ai-ethics（352）、ai-misuse（71）</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Quoting Gilad Edelman · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/18/gilad-edelman/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[9分] 把英国山脉倒扣进大峡谷——一个轻松的小工具实验</title>
-    <link>https://simonwillison.net/2026/Dec/17/fits-in-grand-canyon/</link>
-    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/17/fits-in-grand-canyon/</guid>
-    <pubDate>Thu, 17 Dec 2026 22:32:19 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">9 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>2</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>1</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>2</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>1</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Simon Willison 的一篇纯娱乐性博客小记，用 GPT-6.3 Astra 生成了一段「英国山脉倒扣进大峡谷」的视频，无任何技术深度、工程细节或可复用方法论，属于典型的个人趣味分享，对 AI 从业者几乎无参考价值。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>内容本质：</strong> 一篇轻松随笔而非技术分析——作者仅提到用 GPT-6.3 Astra 通过大量 prompt 生成了对比视频，未披露任何提示词策略、模型参数或工作流程</li><li style="margin:6px 0;line-height:1.65;"><strong>唯一可提取的信号：</strong> GPT-6.3 Astra 在视频生成与 3D 建模方面已有相当能力（从侧栏文章标题可知），但本文本身不构成对这一能力的任何实证评测</li><li style="margin:6px 0;line-height:1.65;">对从业者的实际价值接近于零——如果你关注 AI Agent、RL 后训练或大模型推理，这篇内容可以直接跳过</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">原文链接：Simon Willison&#x27;s Weblog — <em>UK mountains in the Grand Canyon</em>（2026年12月17日）</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">几年前作者前往亚利桑那州参观大峡谷，站在南缘向下俯瞰时，脑中冒出的第一个念头是：<strong>威尔士的布雷肯比肯斯山脉（Brecon Beacons）</strong>——也就是他成长地点格洛斯特郡附近最大的山脉——能不能塞进那个&quot;洞&quot;里。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">得益于 <strong>GPT-6.3 Astra</strong> 和大量的提示词调试，作者如今有了答案：<strong>能装进去……前提是你得把它倒过来放。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">文章附带了一段可下载的 MP4 视频作为演示。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">侧栏近期文章（供参考）</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">从 Simon Willison 的侧栏可以看到他近期关注的几条技术线索：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>GPT-6.3 Astra is a beast at video creation and 3D modeling</strong>（2026年12月13日）——标题暗示该模型在视频生成和 3D 建模方面表现强劲</li><li style="margin:5px 0;line-height:1.7;"><strong>dbshare.town publishes SQLite databases via AT Protocol and Bluesky</strong>（2026年12月9日）</li><li style="margin:5px 0;line-height:1.7;"><strong>A web app for running live transcription through Cohere Transcribe 2</strong>（2026年12月7日）</li><li style="margin:5px 0;line-height:1.7;"><strong>Lenny&#x27;s Podcast: Coding is solved—now what do we do?</strong>（2026年11月29日）</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">文章标签统计显示，Simon Willison 博客中 <strong>ai</strong>（2,361篇）、<strong>generative-ai</strong>（2,095篇）、<strong>llms</strong>（2,059篇）占据绝对主力，而本文被归类在 <strong>geospatial</strong>（88篇）和 <strong>tools</strong>（86篇）下，属于低频标签。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>本文为 Simon Willison 发布于 2026年12月17日的个人博客内容。</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：UK mountains in the Grand Canyon · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/17/fits-in-grand-canyon/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
