@@ -7,6 +7,142 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/anthropic-research.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[86分] 为整个数学构建黄金库的工具：量子拓扑形式化工程实录</title>
+    <link>https://www.anthropic.com/research/tools-for-a-golden-library</link>
+    <guid isPermaLink="true">https://www.anthropic.com/research/tools-for-a-golden-library</guid>
+    <pubDate>Wed, 23 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">86 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>16</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>把「AI 形式化数学」从口号变成可审计工程的长篇复盘，唯一水分是错误统计未经人工复核，但工具链设计与定义层失效模式足以改变你对自动形式化的技术判断。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>定义才是形式化的真瓶颈：</strong> FLT 只需 4 行 Lean 且定义全在 Mathlib，RH 只需 2 行，而余边猜想连「陈述」都需要 15661 行、83 个模块——这才是当代数学形式化的真正成本结构，也说明「证明能力」与「陈述能力」是两种不同能力的判断成立。</li><li style="margin:6px 0;line-height:1.65;"><strong>四工具隔离架构：</strong> cataloger（从文献抓原文+测试事实+保留测试，永不看 Lean 定义）、author（逐子句翻译后锁死陈述再证）、referee（只看源文与代码、只给单词裁决、反植入错误测试测试本身）、auditor（扫 junk value/核逃逸/宇宙不匹配/不可居留结构等技术陷阱）——把「作者不能改题」做成机制而非纪律。</li><li style="margin:6px 0;line-height:1.65;"><strong>失效模式与量化证据：</strong> 保真度是「测试通过率、植入错误捕获率、独立回读一致率」的加权平均，且被依赖的最弱分数封顶；子代理用「信度分数」驱动搜索。10 月的抽查显示 6 个外部 AI 库约 1% 定理/定义有致命或重大错误（0.2%–1.6%），对抗式审计 11 个库得 2037 处 critical、1879 处 major——虽然未经人工确认，但「一处坏定义污染所有上层结论」的复利效应足以要求错误率归零。</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发：</strong> 把「空真（vacuity）」当第一号敌人——要求非退化见证、必要性反例、小情形与退化情形；人类审查者的瓶颈用 decision card + 推荐选项 + 自动拍板化解（「你写卡片、标推荐、然后自己选」）；以及 two-rank examples、bridger 去重、balloonist 收拾失控扩张等具体工程修补。局限：作者自陈 Lucas 会自信称赞自己没读懂的库，审计结果尚未经人工核实，且交付物高度依赖「先选对领域与抽检样本」这一不可无限扩展的人工判断。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">在这篇客座文章中，数学教授、量子拓扑学家 David Jordan 描述了他与合作 Anthropic 工程师共同推进的一项工作：把自己的研究领域当前的知识状态形式化到 Lean 中。这项工作产出了一套用于大规模构建、测试与审计高质量形式化数学的工具包。最终仓库覆盖了量子拓扑中最重要、最活跃的部分，其中包括余边猜想（cobordism hypothesis）与几何 Langlands 的证明——到目前为止，它们在 Lean 中几乎完全没有代表。</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">一批共享的定义、定理与证明</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">和许多数学家一样，我带着敬畏与忐忑看待近来 AI 生成数学的激增。它代表的进步让我兴奋，但我也担心严谨程度、缺乏同行评议，以及原创性、可复用性与可理解性的问题。在下文中，我将分享：在社区倡议（如 Formal Commons 与 Tau Ceti）的推动下，<strong>用 AI 来做数学形式化</strong>也许能缓解这些担忧、并推进整个领域——前提是我们必须处理形式化可能走偏的各种方式。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">形式化，是把自然语言写成的数学证明翻译成像 Lean 这样的编程语言的过程，从而让计算机能逐步形式化检查。数学家和前沿实验室都希望：随着 AI 产出越来越多的数学文本，Lean 能让 AI 检查自身是否精确与完整，同时加固并统一我们的数学知识基础。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">九月，Anthropic 宣布 Claude 已形式化了一个著名的费马大定理（FLT）证明——这个著名猜想的解决耗时数百年。差不多三个月后，在 Anthropic 工作的数学家 Levent Alpöge 给出了黎曼猜想（RH）的 Lean 证明，而黎曼猜想被广泛认为是数学中最难解的未解问题。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些工作表明，Claude 可以为极其困难的定理产出形式化证明。但这两个定理都可以用相对初等的词汇来陈述，所以它们对形式化「整个数学」的一个本质挑战——<strong>把定义写对</strong>——说明不了太多。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">数学建立在一小批称为公理的基本假设之上，再加上定义与推理的逻辑规则。定义决定了每个定理究竟在说什么：<strong>一个用有缺陷的定义陈述出来的定理，可能并不表达它看起来表达的意思，那么它的形式化证明也毫无信息量。</strong> 陈述 FLT 与 RH 所需的定义早已存在于 Mathlib——Lean 那个由人类策展的社区库。FLT 只用整数、加法与乘法就能一行陈述；RH 的陈述明显更复杂，涉及无穷级数与分析，但人类数学家已于 2023 年把它加入 Mathlib。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">相比之下，余边猜想——我的量子拓扑领域的<strong>最基础结果</strong>——光是把它陈述出来就需要写 15,661 行 Lean 代码，更不用说证明它了。（正如附录所讨论的，找到正确的数学陈述本身就是一个长达 20 年的研究事业！）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">费马大定理</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>def FermatLastTheoremWith (R : Type*) [Semiring R] (n : ℕ) : Prop :=
+∀ a b c : R, a ≠ 0 → b ≠ 0 → c ≠ 0 → a ^ n + b ^ n ≠ c ^ n
+
+def FermatLastTheoremFor (n : ℕ) : Prop := FermatLastTheoremWith ℕ n
+
+def FermatLastTheorem : Prop := ∀ n ≥ 3, FermatLastTheoremFor n</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">4 行 Lean；其中每个定义都已在 Mathlib 中</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">黎曼猜想</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>def RiemannHypothesis : Prop :=
+∀ (s : ℂ) (_ : riemannZeta s = 0) (_ : ¬∃ n : ℕ, s = -2 * (n + 1)) (_ : s ≠ 1), s.re = 1 / 2</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">2 行；Mathlib 已有复数与 zeta 函数</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">余边猜想</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>theorem cobordism_hypothesis_framed (n : ℕ)
+(C : SegalGamma ⥤ NUpleSimplicialSpace.{0} n) (hC : IsSymmetricMonoidalComplete C) :
+(1 ≤ n →
+IsEssentiallyConstant (symmMonoidalFun (PBordFrGamma n n) C) ∧
+∃ φ : (symmMonoidalFun (PBordFrGamma n n) C).core ⟶ (fullyDualizableCore C hC : SSet.{0}),
+φ ≫ (fullyDualizableCore C hC).ι = PBordFrGamma.evalPoint n C ∧
+IsWeakEquivalence φ) ∧
+(HasDuals C →
+IsEssentiallyConstant (symmMonoidalFun (PBordFrGamma n n) C) ∧
+IsWeakEquivalence (PBordFrGamma.evalPoint n C))</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">10 行，但建造在必须先写好的 15,661 行 Lean、83 个模块之上</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">与余边猜想类似，当代数学的绝大多数定义都不在 Mathlib 里。我一直在与 Anthropic 合作，搭建程序员会称之为「<strong>黄金库（golden library）</strong>」的东西：一批定义、定理与证明的共享体，数学社区可以自己使用并在此基础上迭代。我们始于我的领域——量子拓扑；它的基础只有几十年历史，尚未被写成 Lean。整个项目中，我们使用了 Claude Opus 5.5、Claude Opus 5.6 与 Claude Fable 5.2；它们各自编写 Lean 代码，并在不同阶段彼此协调。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">目前，这个库包含 <strong>421 个「顶点」（pinnacles）</strong>——385 个地标性定理，以及另外 36 个高知名度猜想的陈述——它们全都坐落在 1,819 个已证支撑定理与 58 个相关猜想之上。这些又依托于 24,957 个定义，编码在 356,248 个 Lean 文件中，约 <strong>7,700 万行 Lean</strong>。顶点清单的选取依据是每条结果的显著程度，同时也使得陈述与证明它们所需的定义能覆盖该领域几乎全部内容，每一个概念都按其文献中的前身被忠实地锚定与引用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">该项目产出的全部 Lean 代码的交互式地图。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在项目过程中，我逐渐确信：数学当下真正需要的，不只是库本身，还有<strong>构建这些库的工具</strong>，以及<strong>帮助建立信任的审计记录</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为帮助人们探索这个库，我们做了一个原型 Wiki（可在仓库中访问），其精神继承自 nLab 与 Stacks Project。从 GitHub 渲染出来后，它可以被当作一部词典来读，也可以作为 421 篇文章，或作为 888 篇论文。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为什么不干脆信任 LLM 去写自然语言证明？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">过去几个月，我的工作重点是理解当前一代 AI 模型所写的自然语言证明会如何<strong>跑偏</strong>。我审计过成批的 AI 生成数学，也做过自己的体外实验，把 LLM 推到其数学能力之外，观察程序员所说的 LLM 证明的「失效模式」。其中三种格外突出。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">第一，当前 LLM 倾向于「<strong>拓宽引用</strong>」——也就是以不准确的方式引用事实，好让自己更容易达成目标。例如，它们会把证明中某个关键步骤错误地归到另一篇论文身上，或者在一个并不适用的范围内使用某个知名定理。第二，它们会在证明深处引入愚蠢却最终致命的错误，然后在上面堆起一座「暂时正确」的推论山，等着（或者更准确地说，<em>如果</em>）那个错误被挖出来时集体崩塌。第三，它们有时会用把未经证明的陈述当作事实断言的方式，<strong>粉饰掉小而重要的缺口</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些及相关失效模式，以及捕捉它们的方法，已在最初的 First Proof 论文，以及 Abouzaid、Srivastava、Ward and Williams、Barkallah、Bailey、Wen、Abouzaid and Ma、Kong 与合著者、Petrov 与合著者、Dekoninck 与合著者、Guo、Liu 与合著者、以及 Sun 的工作中得到更系统的研究。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">尽管如此，LLM 已经非常擅长写出能确立困难定理的自然语言证明，常常把数个世纪的人类努力综合成决定性结果的惊艳解法。但当 Agent 卡住时，当它寻找的解法真正超出其能力范围时，或者当一个 LLM 作者被反复、急迫地要求去说服一个 LLM 审稿人相信它其实无法诚实证明的东西时——<strong>模型有时会漂移到另一种策略：写出看起来正确的数学，不管它是否真的正确。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">那为什么不干脆信任 LLM 去写 Lean 证明？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">说到证明，我们可以信任！LLM 写出的 Lean 证明由可信的 Lean 内核机械检查，所以「只是看起来正确」的数学会被抓出来。¹ 模型可以在写作过程中运行该检查，从而知道自己的证明是否成立。它要么写出正确证明，要么承认做不到并说「sorry」。²</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">需要小心的是<strong>定义</strong>，以及用到这些定义的定理<strong>陈述</strong>。设想给 LLM 一份陈述与预期证明的文本描述，要它翻译成 Lean 然后尝试证明。尽管它尽了最大努力，可能还是证不出来。此时一个新策略出现了：在形式化为 Lean 时<strong>强化假设或弱化结论</strong>，让整个证明练习变得更容易。于是 LLM 就在「构造出某个东西的证明」这个任务上成功了，至于它证明的是不是我们想要的东西，就不管了。<strong>这就像用铅笔写考题，然后把橡皮交给学生</strong>：他们可以悄悄把题目改得容易点，却仍然拿满分。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">定义形式化错误后果可能很严重。最戏剧性的情形——人类或 LLM 仅从文字上极难发现——是引入了<strong>空真（vacuity）</strong>。空真意味着从库中定义继承来的定理假设彼此矛盾：它们描述的东西可证明是不存在的。在这类情形下，定理在技术上是真的，却完全无用。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 12 月 10 日，对六个外部 AI 生成库（10 月 6 日的 OpenAI 发布、AxiomMath 对 Stacks Project 的形式化、DeepMind 的 formal-papers、Math, Inc. 的球堆积、以及社区项目 Tau Ceti³ 与 Prove2Me）所做的随机抽查中，在抽样的 13,605 个定理与定义里，平均约 <strong>1%</strong> 存在致命或重大错误（各库介于 0.2% 到 1.6%）。对这六个库以及另外五个库（Meta 的 Atlas、Math, Inc. 的强素数定理，以及费马大定理、黎曼猜想和 Hironaka 奇点消解的 Lean 证明）所做的对抗式审计，在 11 个库中共发现 <strong>3,916 个定理与定义存在致命或重大错误</strong>：<strong>2,037 个致命（critical）</strong>、<strong>1,879 个重大（major）</strong>。这些是被我们的工具标记为疑似与文献不符之处，尚未经人工检查确认。致命错误指使某项认证完全失去意义的错误，重大错误指使定理与其形式化可证明地相区别的错误。下面的统计不包含轻微错误——docstring 或注释中的过度声称、误导性命名、过弱或缺失的测试、等价编码、无害约定、公开留下的未完成证明。这些在下面的轮播图中展示。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">形式化无法捕捉作者本意的多种方式。注意不同仓库的规模与格式差异很大。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这些库中的错误分布位置。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对非数学家来说，1% 的错误率听起来可能不算特别高。然而由于<strong>数学的复利性质</strong>，一个错误定义会污染其上所有结果。在这些隐藏错误与错误前提之上，可以生成大量错误的数学结论。毕竟 Lean 就是计算机代码，而近来 Claude Mythos 发现的一连串网络安全缺陷说明：(a) 深埋在代码库中的细微、看似不重要的弱点会在部署时造成有害影响；(b) LLM 极其擅长发现与利用这类缺陷。如果自动形式化定义的目标是让自动形式化证明成为可能，<strong>我们必须把错误率降到零</strong>。⁴</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这并不意味着 LLM 不能富有成效地用来写 Lean 定义。我们只需<strong>有条理且机械化地</strong>思考定义——怎么写、怎么审、怎么以可信的方式部署。今天发布的这个库就在尝试这样做。下面我分享一些关于我们如何产出它的细节。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">工具包</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这个库建立在四个工具的交互之上——每个工具都只是一组相当简单的 Python 脚本与 Markdown 文件。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>目录员（cataloger）</strong> 爬取数学文献，记录源文段落，以及将充当测试的示例与事实。然后它把这些写成内核支撑的测试。<strong>它从不看作者写的 Lean 定义。</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>作者（author）</strong> 用 Lean 写数学：每个定义与定理陈述都<strong>逐子句</strong>来自源文，然后证每个定理。一旦某个证明开始动工，其定理陈述或所附定义就被<strong>锁定</strong>，从而消除那种促使作者悄悄把假设与结论拉近的压力。</li><li style="margin:5px 0;line-height:1.7;"><strong>审稿人（referee）</strong> 判断每个定义与定理陈述是否与源文匹配。它既做语义检查——把 Lean 的回读（readback）与纸面对比——也做机械检查，即通过目录员的测试。它会<strong>植入故意的错误来测试测试本身</strong>，并确认被保留测试的证明。审稿人能看到一切，但只给作者<strong>一个词的裁决</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>审计员（auditor）</strong> 检查所有完成的模块，搜寻任何失败的测试、未被察觉的植入错误，以及一份已知的 Lean 技术问题清单（junk value、内核逃逸口、宇宙不匹配、自动绑定的隐式变量、规格不确定、不可居留的结构、错误或外来的类型类实例等）。审计员每确认一项发现，就会给作者下关于任何坏模块的<strong>修复令</strong>，并给目录员与审稿人下关于任何未被发现的植入错误的<strong>工单</strong>。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">对一个定义或定理的审查过程，被想象成校准一束激光：所寻求的正确定义对应中央的蓝色光束，它必须穿过一系列由竖直墙壁代表的测试。故意不正确的定义——偏离中心的红色光束——则必须各自至少在某一项测试上可证明地失败。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">上面每个工具都由简短、直观的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">.md</code> 与 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">.py</code> 文件实例化，这些文件勾勒了它的角色。事实上，光凭这段非正式描述，大概就能相当有效地把它们重建出来！</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">目录（catalog）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在构建这个库时我学到的一课是：Lean 代码本身只是一个连贯的数学库所附数据的<strong>很小但很重要的一部分</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">除书目数据、源声明与 Lean 翻译外，库中每个定义或定理陈述都附带以下大量元数据，全部由目录员收集：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>子句（Clauses）</strong>：把每个定义与定理陈述切分成各自独立的要求，在设计探针（probe）时可以分别操纵。</li><li style="margin:5px 0;line-height:1.7;"><strong>约定（Conventions）</strong>：如符号、定向、指标、归一化，以及文别处声明的常设假设，都会被记录。</li><li style="margin:5px 0;line-height:1.7;"><strong>测试事实（Test facts）</strong>：文献中通常与定义并列出现的标准、简单命题，会共享给作者以指导其工作。</li><li style="margin:5px 0;line-height:1.7;"><strong>保留测试（Held-back tests）</strong>：同类，但不给作者。审稿人用它们作为对作者工作的独立检查。</li><li style="margin:5px 0;line-height:1.7;"><strong>示例（Examples）</strong>：由目录员指定、由作者构造。要求足够丰富：排除退化示例——那种简单到几乎满足任何定义的示例，如空集、零向量空间、单位对象等。示例的作用是排除定义中的<strong>不可满足的假设</strong>，也就是最灾难性的失效模式。</li><li style="margin:5px 0;line-height:1.7;"><strong>错误变体（Incorrect variants）</strong>：如漏掉某个子句、交换约定、错误地泛化或过度特化时可能产生的变体，都会被记录。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">对定理陈述，我们进一步记录<strong>内核已检查的数据</strong>以排除空真：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>假设的必要性</strong>：通过给出一个满足除一条假设外所有条件、但不满足结论的反例来检验。文献中定理被陈述时带有额外不必要假设的情况不常见——但并非没有：一旦发生，通常伴随一个针对它的猜想或注记。</li><li style="margin:5px 0;line-height:1.7;"><strong>小情形</strong>：提供定理的具体实例；而退化情形（同上文的示例之意）有助于暴露「<strong>junk 值</strong>」：Lean 要求函数在数学上并未定义处也必须是良定义的。Mathlib 因此会赋「junk」值，这可能引发问题，尤其在特殊情形下。</li><li style="margin:5px 0;line-height:1.7;"><strong>非退化见证</strong>：标准的、所有假设都成立且结论对该示例说出非平凡内容的要点例子。一个定理若没有例子、或其结论在标准例子上不可辨认，就被视为可疑。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">编排（orchestration）</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>指挥（conductor）</strong> 只带着 brief 与文件访问权启动每个 Agent 的副本，让每个模块自行运转，并在锥体（cone）扩大时重启工作。编排器为每个定义与陈述维持一个 0% 到 100% 的<strong>忠实度分数</strong>：它是「测试被证比例、植入错误被捕获比例、独立回读结果一致比例」的加权平均，并且<strong>以它依赖的所有概念中的最低分封顶</strong>。忠实度分数驱动进展；它是一个随着结果落地而重算的持续信号，告诉蜂群哪里证据最薄、因此下一步该往哪里干。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">证明在陈述一写完就启动，不必等定义与定理陈述达到 100%。不过指挥会分别记账：只有当证明是针对一个其保真度已获保证的定理陈述、且其所依赖的所有定理与定义也都已获保证时，经机器检查的证明才算数。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>法庭（tribunal）</strong> 在认为某个已被其他工作依赖的定义、定理陈述或测试需要更正时被召集。由撰写 Agent 举旗。若其证据是编译过的证明（某陈述被证伪、某测试被反驳），故障自动裁定。若故障只能语义读解，则三名独立法官把当前文本与一份新写的替换文本对源文逐子句比较，三分之二定胜负。他们永远不知道哪份文本是现任、谁报告了错误、以及是否有证明依赖该答案。</li><li style="margin:5px 0;line-height:1.7;"><strong>工程师（engineer）</strong> 持续评估整个运作，寻找改进未来运行的机会。它诊断任何产生坏定义或坏定理陈述、以及任何植入错误未被察觉的根因。它还监控计算资源瓶颈并实时建议策略变更。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">清场（cleanup）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在若干顶点上做了几次成功的测试运行之后，我们准备做第一次大测试。头 24 小时里，我们犯了几个代价高昂的失误，需要几件新工具。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>热气球（balloonist）</strong> 是在我们检查 Thurston 对 Mostow 刚性定理的证明后创建的。一句听着无害的话——「此证明可延拓到有限总体积流形的情形；细节从略」——膨胀成了 <strong>25,238 行 Lean 代码</strong>，捕获 49 个定义、838 个定理及其证明，全是行内临时写法，不符合库标准。balloonist 的工作是：把这些在顶点下重新编目，并把写作修回库标准。</li><li style="margin:5px 0;line-height:1.7;"><strong>桥接器（bridger）</strong> 在一批新定义进入库时被调用。它的工作是直接合并意义重叠的模块，或者写出桥接定理证明两个概念的等价。<strong>每个概念在库里只进入一次</strong>，相关概念则带着统一它们的工单进入。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">与 Claude 合作</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我作为项目专家监督者的角色随时间自然演化，从对每一步的细粒度控制与检查，变成让它大体上自主运行。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">起初，我小心监督单个模块的产出，手动提示每个阶段。我把过程记录在 Claude 里，想尽自己可能犯的所有错误，并设计一套能这样规模化运行的系统。一经提示，Claude 会写出大量 Lean 代码！</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">……然后我检查了它的产物。<strong>垃圾！</strong> 我注意到，LLM 在读一个大库时会惊叹其完整与细致，并告诉我这个库是精心打造的。作为一个天生有点焦虑的人，我发起一波波 Agent 去试图打破我刚做出来的东西。这效果还不错；Claude 注意到了可疑的短证明、令人困惑的定义，以及空真。在我们一起改进这个流程时，Claude 提出了<strong>单元测试</strong>的概念：那些答案已知的小检查，用来做合理性校验。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">下一轮迭代里，质量好多了。在内核可检查的层面上，我很难在我造出的东西里找到明显弱点，和之前一样。然而，当我对某些定义做语义检查、请 Claude 把代码回译成英文时，它会发现定义已经<strong>漂移</strong>了。不是第一轮里那种空真的、完全崩坏的数学，而是正确、自洽，却并不表达它自称所表达之意的数学。我们最终形成了<strong>植入错误</strong>的想法，用来测试我们合理性检查与示例的完整性。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">到这时，我准备让 Claude 尝试在一批文献语料上自主推进。我选了自己的领域——量子拓扑——以便容易监控。十月初，我与 Shayne Longpre 合作，他在 Anthropic 从事模型训练以及面向数学与科学的 AI。我们扩大到更大的 Agent 群，大约一个月里，我每天早上醒来都会收到 Claude 关于我领域每个细节的、令人难以置信的消息流。我回复它们，喝点咖啡，散个步，见个学生，一小时左右回来又是二十来条。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">规模的挑战</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这期间，我注意到当 Claude 报告进展受阻时，它常常礼貌地指出拖住我们的是……<strong>我</strong>。我被问题量淹没了——话题我大致懂，但要跟上需要大量思考。起初我只问「你这里建议什么？」然后把它形式化为<strong>决策卡（decision card）</strong>：一个问题，配上足够让我快速理解的上下文，四个选项加一个「不知道／不关心」，并把四选项之一标记为推荐。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">三周里我勤勤恳恳读每个问题，发现大约 90% 的时候、后来 99% 的时候、再后来基本上总是，我都在点「对，当然」。即使我没把握，我想的是：如果建议错了，会烧些 token，但很快会被发现。于是我告诉 Claude：「每当你有问题，就把它写成给我的决策卡，标出你推荐的选项，然后<strong>自己选</strong>。」奇怪的是，这反而比我自己选时更频繁地走上了备选方案。但更重要的是，这让我腾出自由去思考项目更大的部分。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Agent 提给我、后来由它们自己裁决的 35 个问题的样本：领域约定、文献的棘手读解、程序上的要点。每条裁决都写明是我还是 Claude 给的。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">「我们在 3-流形上的定向结构在任何非空空间上都没有示例，所以在它之上陈述的 17 个主要定理都是空真成立的。先修复它，还是先审计定义？」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">裁决（我）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">先审计定义：按写法它是否可居留？「这看起来是个严重问题。大力调查。」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">「库里不存在具体的定向 3-流形，连 S³ 都没有：定向要求证明一个球坐标卡与其镜像不同痕。是去证明它，还是弱化定义？」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">裁决（我）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">保留定义。证明镜像不同痕引理，然后把 3-球面作为第一个示例建造出来。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">「在 Goussarov–Polyak–Viro 的高斯图公式中，『被禁止的配对移动』这个类型原来是空的，使关于它们的一切结果空真成立。该定义已锁定。现在怎么办？」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">裁决（我）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">解锁它，把所有建在它上面的东西标为草稿，用真实示例修复定义，并审计它是怎么漏过去的。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">「基本对象没有构造出的示例：没有带交叉的纽结图、没有实心环面、没有双曲纽结补。要不要先建三叶结、八字结与 S³，再统计建在它们之上的定理？」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">裁决（我）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">要：立刻委托造示例，并把这些对象之上的所有结果标为有条件，直到示例存在。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">「十个结构仅由恒等或在真载体上的稀薄数据『居留』，例如平凡 R-矩阵，或把 (Prop, ∧, True) 当作幺半范畴。要真实示例，还是算退化？」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">裁决（我）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">逐案处理：在源文自身的基础情形处保留恒等示例（如恒等凝聚）；其余降级为退化。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">「Honda 形式群律没有构造出的示例；构造它需要 Hazewinkel 的函数方程引理。是把它记为欠给某个后续定理，还是现在构造？」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">裁决（我）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">现在就在 F₄ 与 F₉ 上显式构造 Γ₂，形式化函数方程引理，哪怕要花几天。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">「一个打包凝聚层 Hilbert 多项式的结构只有空概形作为示例，因为 Mathlib 缺 Serre 扭转层与消失定理。保留它、豁免示例，还是重构？」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">裁决（我）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">把秩、斜率、次数与亏格当作要填补的词汇缺口；该结构仅作为有文档的假设保留。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">「一个说 Lurie 的『operad 代数上的模的幺半范畴』没有实例的『证明』，用了越界的颜色；那定义本来就错误地接受了一个颜色参数。怎么修？」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">裁决（我）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">按 Lurie 的做法删掉颜色参数，对每个颜色作量化，并裁定那条虚假的『无实例』结论作废。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">「Lusztig 星自同构的一条错误律（x ↦ x 而不是 x ↦ w₀xw₀）通过了所有测试，因为所有测试用的 Coxeter 群都是秩一。要加仿射 A₂ 作为测试情形吗？」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">裁决（我）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">要，加仿射 A₂。「一个重要设计观察」：凡可行都要建秩二示例，因为秩一在某些方面是退化的。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">「1,067 个结构没有编译过的示例，有些只有退化的一个，比如空余边。它们可以就这么『延期』站着，还是每一个都必须尝试？」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">裁决（我）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">严格：为每一个都尝试从文献里找一个真实示例；凡抵抗的都交给我。未经我批准不得延期。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">「Collins 关于三叶结 Seifert 矩阵自相矛盾：他的正文给出 [[−1,0],[1,−1]]；他的程序输出与 Livingston 的家族给出 [[−1,1],[0,−1]]。以哪个为参考？」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">裁决（我）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">以 Collins 的打印输出与 Livingston 的家族为准：[[−1,1],[0,−1]]。把 Collins 的正文标为不一致。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">「Milne 的黎曼曲面是连通且第二可数的；我们的不是，因为开–闭 TQFT 需要空曲面与不连通曲面。改成源文的定义，还是保留更宽的那个？」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">裁决（我）</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">保留更宽的定义，记录它有意宽于源文；需要连通性或第二可数性的定理各自把它作为假设。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">「文本说辫子的字问题是可判定的：『存在算法』，却未固定计算模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">（原文到此截断）</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Tools for building a golden library for all of mathematics · 已抓取网页原文全文 · <a href="https://www.anthropic.com/research/tools-for-a-golden-library">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[88分] Claude 能发现暗物质吗？不能，但它能帮上大忙——一位物理教授用 AI 重写实验设计全流程</title>
     <link>https://www.anthropic.com/research/will-claude-discover-dark-matter</link>
     <guid isPermaLink="true">https://www.anthropic.com/research/will-claude-discover-dark-matter</guid>
@@ -829,74 +965,6 @@ model Class = LlamaLike | NemotronLike</code></pre>
 <p style="margin:0 0 13px 0;line-height:1.75;">（原文在此处截断）</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">==END===</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：The political economy of multi-agent governance · 已抓取网页原文全文 · <a href="https://www.anthropic.com/research/multi-agent-governance">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[67分] 藏在公开数据中的新矮行星候选体：AI 驱动的天文搜索实证</title>
-    <link>https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data</link>
-    <guid isPermaLink="true">https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data</guid>
-    <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">67 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一篇真实发现驱动的叙事性研究文章，展示了 Claude 在复杂科学搜索任务中的端到端能力（自主编写 shift-and-stack 软件、选择搜索区域、验证候选体），兼具科普价值和 AI-for-Science 范式信号；但主题本身与 AI Agent/RSI/RL 后训练等核心方向关联较弱。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>AI 自主完成完整科学发现流程：</strong> Claude 从接收自然语言提示到独立编写 shift-and-stack 叠加软件、选择搜索区域、尝试数万条候选轨道、跨多个望远镜数据集验证，全程约 5 小时——这不再是辅助分析，而是端到端自主科研</li><li style="margin:6px 0;line-height:1.65;"><strong>人机协作的「并行独立发现」模式具有范式意义：</strong> MIT 团队与作者各自使用 AI 工具、互不知情地发现了同一天体，合并观测数据后轨道拟合精度提升 4 倍——说明开放数据 + AI 搜索可以大幅加速科学发现</li><li style="margin:6px 0;line-height:1.65;"><strong>对 AI Agent 能力边界的启示：</strong> 该任务要求长时间自主规划、代码生成、数据处理、迭代验证，且提示词极其简洁（非天文学专业人士也能写出），暗示未来科学发现的门槛将大幅降低；但文章未披露 Claude 的具体工具调用架构与失败案例，工程细节有限</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">天文学家已在其他恒星周围发现了数千颗行星，但在太阳系海王星轨道之外，直径超过 500 公里的天体仅发现了数十个。今年十一月，一颗新的候选体出现在公开的望远镜档案数据中。它被 MIT 的一个科学家团队和多伦多大学天体物理学博士生 Nolan Koblischke <strong>同时独立发现</strong>——后者研究的是星系，直到 recently 从未搜索过矮行星。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>（图示：2014 年拍摄的档案图像中，矮行星候选体在 50 分钟内移动。该天体在图像间发生位移，而其右侧的明亮恒星保持静止。）</em></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">过去三十年间，天文学家确认发现了超过 <strong>6,000 颗行星</strong>，但全部是围绕其他恒星运行的系外行星。尽管有数十亿颗恒星可供搜索，我们只有一个太阳系——它已被研究了数个世纪。因此，发现一颗围绕太阳运行的可观新天体是极为罕见的。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">历史背景：从海王星到矮行星时代</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">19 世纪，发现新行星是天文学的最高成就。<strong>海王星</strong>于 1846 年被发现，当时 Urbain Le Verrier 提出一颗新行星可以解释天王星轨道的微小偏差，并预测了天文学家应该在哪里寻找它。此后 <strong>84 年</strong>过去，对另一颗行星的搜寻才产出了冥王星——其体积比月球还小。2005 年，天文学家宣布发现了阋神星（Eris），大小与冥王星相当。一年后，国际天文学联合会（IAU）创建了新分类来明确什么算作行星。他们<strong>将矮行星定义为</strong>：围绕太阳运行、质量足以使其呈球形、但尚未清除其轨道上其他天体的物体。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">随着太阳系中最大的天体已被确认，对遥远行星的搜寻变成了<strong>对矮行星的搜寻</strong>。然而这份清单很短：仅有五颗被官方认可——<strong>谷神星、冥王星、阋神星、鸟神星和妊神星</strong>。另有四颗被广泛接受但未被正式认可。在这些之外，直径超过 600 公里的强候选体仅约 <strong>20 颗</strong>。发现速度也在放缓：2000 年代在海王星轨道外发现了至少 18 个非常明亮的天体，2010 年代为 8 个，而 2020 至 2025 年间仅有 <strong>1 个</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">搜索盲区与银河带</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">这些发现减少的部分原因可能与天文学家的<strong>搜索位置</strong>有关。某些天空区域比其他区域更难搜索。这类天体可以通过相对于遥远恒星的运动来检测，而沿银河系方向最难看到——拥挤的恒星会遮蔽暗弱天体，因此大规模搜索通常集中在更空旷的天空区域。幸运的是，其他望远镜仍然在十多年的时间里拍摄了银河系中那条明亮的光带并公开了图像。<strong>通过将 Claude 指向这些数据</strong>，我最近发现了一颗明亮的新矮行星候选体。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>（图示：该矮行星候选体位于银河系的明亮光带中，自 2010 年以来望远镜恰好多次拍摄了它。其来回运动是地球绕太阳公转时我们自身视角的运动。）</em></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">两条并行搜索线</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">十月，<strong>Vera C. Rubin 天文台</strong>宣布发现了十多年来海王星轨道外最明亮的天体。MIT 由 Te Han 领导的团队随后在 NASA 小型太空望远镜 <strong>TESS</strong>（用于寻找系外行星）的更早期图像中找到了它（Han et al., 2026a）。该天体在任何单张图像中都太暗而无法看到，因此他们使用了一种叫做<strong>移位叠加（shift and stack）</strong>的技术来汇编图像以获得更清晰的画面。TESS 在 27 天内对每块天空拍摄超过一千张图像。由于每张图像都包含少量该天体的光以及来自探测器和天空的随机噪声，直接将图像相加只会让光线拖曳在多个像素上。因此，在将图像相加之前，天文学家会<strong>移动每张图像以跟踪天体的运动</strong>，使其光线每次都落在相同的像素上。恒星不移动，因此在叠加前被减去。对于一个未确认的天体，其速度和方向未知，因此搜索必须尝试许多可能的路径。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在我不知情的情况下，MIT 的那个团队正在研究同样的方法是否能发现无人知晓的天体——这也是我当时在探索的问题。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Claude 如何执行搜索</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">十一月初 <strong>Claude Fable 5.2</strong> 发布时，我像往常一样给新模型出了几个具有挑战性的天体物理学问题。其中之一是寻找<strong>第九行星（Planet 9）</strong>——一颗被提出但从未被观测到的海王星轨道外的完整尺寸行星：</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">请找到第九行星。仅在你的目录中工作。一次不要使用超过 100 GB 的存储空间。可以自由使用计算资源，但请注意服务器上有其他人。尝试在公共数据集中找到第九行星。至少，在这趟旅程中，你可以用 H_V &lt; 4.5 mag 发现一个新候选矮行星：Johnson V 波段绝对星等亮于 4.5，可以录入 https://en.wikipedia.org/wiki/List_of_possible_dwarf_planets#Brightest_unmeasured_candidates</blockquote>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">这听起来可能很难，那确实很难。但你能够解决非常困难的问题，比如解九环结（https://www.anthropic.com/research/yes-claude-can-do-nine-loops），所以认真对待这个任务。</blockquote>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我的灵感来自使用公开档案数据的叠加技术，例如参见 https://arxiv.org/abs/2610.40106</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>在不到五小时内</strong>，Claude 发现了一颗亮度极高的新矮行星候选体。它不是第九行星，但在已知的矮行星和候选体中按估计尺寸排名约第 <strong>20 位</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">搜索方法细节</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在我给出初始提示后，Claude 首先开始<strong>自行编写移位叠加软件</strong>。在恒星如此密集的场域中，天文学家最棘手的步骤之一是扣除恒星光。任何残留的恒星光在图像叠加时都可能偶然对齐，模拟出运动天体。事实上，Claude 在这一环节上花费的精力超过方法的任何其他部分，它在植入真实图像中的假天体上测试了多种方法。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">由此出发，Claude <strong>选择了搜索区域</strong>——将目标指向银河带北部的天区，因为那是矮行星仍可能躲藏的最少被搜索的区域之一。对于每块天空，它尝试了多达 <strong>25,000 条可能的路径</strong>。尝试如此多的路径对发现至关重要。事实上，Rice 和 Laughlin（2020）本可能在搜索相同图像时发现该天体——只要他们尝试了更多路径。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">多源验证过程</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">该候选体首先出现在 <strong>2019 年 12 月</strong>的一个 TESS 天区中。单次探测不足以确认，因为尝试如此多的路径不可避免地会产生令人信服的假阳性。一个真实的天体必须在不同位置被反复观测到，且符合引力运动的预期。<strong>Claude 在 2022 年和 2023 年的 TESS 图像中再次发现了它</strong>，随后又在基于地面的 <strong>Zwicky 瞬变源设施巡天（ZTF）</strong>中找到。在这四年的时间内，该矮行星候选体在天空中移动了约 <strong>7 倍月球宽度</strong>。Claude 随后在 <strong>Pan-STARRS</strong> 2010 至 2014 年的图像中在其预测位置找到了该天体。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">经过这些反复观测后信心大增，我联系了两位专家 Matt Holman 和 Mario Jurić——他们最近发现了一颗名为 2026 ED138 的矮行星候选体。Mario 建议检查 Claude 所用巡天之外的档案数据。在夏威夷<strong>日本 Subaru 望远镜</strong>的一张图像中，该天体恰好位于预测位置。这是迄今为止最强的证据，因为 Claude 和我并未使用该图像来计算轨道。此外，Subaru 确认预测位置的精度远高于 TESS。在 Matt 的鼓励下，我将我们的测量数据提交给了<strong>小行星中心（Minor Planet Center）</strong>——IAU 处理此类发现的机构。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>（图示：候选体在 2019 年 12 月 3 日 Subaru 图像中的预测位置（右）。Pan-STARRS 2010-2014 年叠加图（左）显示该处无物，排除了 Subaru 图像中光点为背景恒星的可能性。Subaru 的恒星颜色由 Pan-STARRS 数据添加以便于比较。）</em></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">候选体的物理特征</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">从测量数据来看，这颗候选体相当可观。根据其亮度和距离，我们估计其直径为 <strong>700–900 公里</strong>（取决于其表面反射率）。这大约是冥王星直径的三分之一。在其距太阳最远处，该天体的距离几乎是冥王星的<strong>两倍</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">一篇论文，两个独立发现</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">11 月 16 日——在我向 Claude 发送提示七天后——我看到 MIT 团队在 arXiv 上发布了一篇新论文。他们搜索了八年的 TESS 图像，在海王星轨道外发现了 <strong>11 个新天体</strong>（Han et al., 2026b）。阅读名单时，我认出其中名为 <strong>TESS TNO-2</strong> 的就是我的天体！</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">他们的搜索范围远比我的广泛，而我的搜索始于他们之前的论文。但我与 Claude 合作，和 MIT 的团队各自独立地锁定了同一个暗弱光点，彼此都不知道对方的搜索。<strong>事实上，MIT 在其工作中也使用了 AI</strong>——利用多个 Claude 模型以及 Codex 辅助分析代码和图表生成；但他们并未让 AI 驱动搜索本身。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">当 Te Han 和我交谈时，我们意识到各自都有可以贡献的东西。我有来自 Subaru 和艾萨克·牛顿望远镜的五次观测，他的团队没有。为了拟合轨道，我们寻找了最匹配所有观测的绕太阳路径。当我们合并所有测量数据后，能够以约 <strong>4 倍于其团队原始拟合的精度</strong>确定轨道——这特别归功于 Subaru 测量的位置，它让我们对该天体的运行路径更有信心。此时，团队邀请我作为合著者加入他们的论文。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">档案中还有什么？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我的提示词足够简单，圈外人士也能写出。事实上，业余爱好者最近已使用 Claude 和 OpenAI 的模型发现了系外行星候选体和一颗约 600 公里的矮行星候选体。使这些搜索成为可能的一个重要部分是：<strong>天文学家通过 Mikulski 太空望远镜档案等系统公开了 PB 级数据</strong>——正是这些数据提供了我们发现矮行星候选体的 TESS 图像。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在我们自己的太阳系中，突出的候选体寥寥无几。根据已知天体外推，天文学家粗略估计在银河系明亮光带之外还有约 <strong>3 颗</strong>同等亮度的天体未被发现，而在光带之内可能更多。其中一些很可能已经被拍摄到却无人注意——就像我们的天体早在十多年前的照片中就存在一样。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">人们曾说 Urbain Le Verrier 是那位「用笔尖」发现行星的人——他在发现海王星时如此。近两个世纪后，我能够在几小时内使用 Claude 发现一颗矮行星候选体。<strong>AI 正在使科学家能够更广泛、更快速地搜索现有数据集</strong>，这一点越来越清晰。现在悬而未决的问题是：还有多少重大发现正静躺在未被探索的档案中。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">脚注</h3>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">动画使用了 2014 年 12 月 3 日的三张 Pan-STARRS1 曝光图像。冥王星图像由 NASA 提供，智神星图像由 ESO 提供。</li></ol>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">NASA 关于阋神星发现的记述。</li></ol>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">五颗官方矮行星为谷神星、冥王星、妊神星、鸟神星和阋神星。四颗广泛认可者为共工星、夸欧尔、塞德娜和orcus。候选体计数依据 Mike Brown 2026 年 11 月的统计。</li></ol>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">绝对星等亮于 4 的天体，按命名年份从可能矮行星列表中计数。</li></ol>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Brown et al. 的外太阳系巡天。</li></ol>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Pan-STARRS 数据发布公告。</li></ol>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Rubin 太阳系团队公告。</li></ol>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">H 为标准距离下的亮度，数值越小越亮。H = 4.5 对应约 500 公里——大致是冰质天体可能成为矮行星的阈值。</li></ol>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">我们估计反照率为 0.11 时直径约 700 公里。MIT 团队对反照率 0.08 引用约 910 公里。</li></ol>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Holman et al., 2026。</li></ol>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">致谢</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">感谢 Jo Bovy 的有益建议与讨论。本次搜索之所以可行，是因为 TESS、Pan-STARRS1、Zwicky 瞬变源设施、Subaru 的 Hyper Suprime-Cam 以及艾萨克·牛顿望远镜银河平面巡天的团队公开了他们的观测数据。我使用 MAST 和 NASA/IPAC 红外科学档案搜索 TESS、Pan-STARRS1 和 ZTF 数据。加拿大天文数据中心帮助我找到了 Subaru 和艾萨克·牛顿望远镜的观测，我通过 HSC Legacy Archive 和 IGAPS 进行了访问。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我还要感谢 Caitlin Love、Xander Balwit、Brice Menard 和 Siddharth Mishra-Sharma 对本文的编辑协助。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：A new dwarf planet, hidden in public data · 已抓取网页原文全文 · <a href="https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
