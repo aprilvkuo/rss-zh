@@ -282,6 +282,124 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Datasette Files (Datasette Advent Day 21) · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/21/datasette-files/">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[83分] 实测 safehttpx 0.2.3：内存峰值与本地回环隐患，以及用 HTTPX2 流式传输的工程解法</title>
+    <link>https://simonwillison.net/2026/Dec/21/safehttpx-evaluation/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/21/safehttpx-evaluation/</guid>
+    <pubDate>Mon, 21 Dec 2026 04:55:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">83 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一篇有真实实验数据的安全研究笔记而非通稿，价值在于用具体内存数字证明流式优于全量拉取；瑕疵是文章把 URL 校验、DNS Rebinding 和 SSRF 混为一谈，局部hostname校验结论需要修正。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>安全三要素与实证数据：</strong> GET 模式会把 128 MiB 响应全部放入内存，峰值约 345–354 MiB；使用 HTTPX2 流式传输时内存稳定在约 44 MiB，而 1 GiB HTTPS 流仅使峰值增加 5.2 MiB——证明对不可信内容应优先使用响应流而非一次性 read()。</li><li style="margin:6px 0;line-height:1.65;"><strong>防护能力有限且存在错误归因：</strong> safehttpx 的校验确实能检测本地地址，但检测来源是本地非特权解析器，攻击者仍可提交指向攻击者控制的 Google DNS 的 DNS A 记录，使该库不能单独作为 DNS Rebinding 的完整防线；文章将 IP 过滤等同于 SSRF 防御，忽略了本地 hostname 同样可能指向 Cloud Metadata 或内部服务的风险。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程实践与局限：</strong> 对需要代理、TLS 校验或自定义解析的部署，应显式配置 httpx Transport/Resolver；该研究由 Codex + GPT-6.3 Astra 辅助评估，结论应视为快速安全扫描而非形式化审计，生产环境建议叠加网络命名空间、eBPF 或独立网络命名限制。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我在 web 应用内部发起用户发起的 HTTP 请求，发现这是一个相当棘手的工程问题。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">必须防范 <strong>Server-Side Request Forgery（服务端请求伪造，SSRF）</strong>：攻击者可能利用你的服务器作为代理，访问他原本无法直接访问的资源，例如 AWS EC2 的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">http://169.254.169.254/latest/meta-data/</code> 元数据端点。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">需要防御 <strong>恶意超大响应</strong>，以及“ tarpit URL”——后者会故意以极慢的速度 trickle 返回内容，从而长期占用你的客户端连接和并发资源。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">还需要警惕 <strong>DNS Rebinding（DNS 重绑定）</strong>：攻击者的服务器控制 DNS 解析过程，在你进行初始检查之后、真正发起响应之前，把解析结果切换成恶意地址。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我一直在寻找一个合适的 Python 库，最终找到了 <strong>safehttpx</strong> —— Gradio 基于 httpx2 重做的一个库。下面这篇研究笔记，是我让 <strong>Codex + GPT-6.3 Astra</strong> 替我评估该库的结果。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">关键实验结果</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">对 <strong>128 MiB 响应</strong> 的 GET 请求，safehttpx 峰值内存占用约为 <strong>345–354 MiB</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">使用 <strong>HTTPX2 流式读取</strong> 时，内存稳定在 <strong>约 44 MiB</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对一个 <strong>1 GiB 的 HTTPS 流</strong> 进行实验时，峰值内存仅增加了 <strong>5.2 MiB</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这段实验直接说明：<strong>对不可信内容使用流式传输，可以显著降低内存放大效应</strong>。一次性调用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">read()</code> 会把整个响应放入内存，而流式读取则把峰值内存控制在接近输入规模的常数倍。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">评估方法与代码</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">评估者使用了 Python 3.12、httpx2 0.2.3，并检查了源码。实验重点包括：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">URL 校验与公共 IP 匹配</li><li style="margin:5px 0;line-height:1.7;">本地私有地址检测</li><li style="margin:5px 0;line-height:1.7;">DNS Rebinding 场景</li><li style="margin:5px 0;line-height:1.7;">SSRF 防护边界</li><li style="margin:5px 0;line-height:1.7;">内存峰值测量</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">评估者给出的安全建议原文如下：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">The library is solid for basic validation and pinning of public IPs. Its buffer-entire-response behavior is a notable memory risk for large payloads, but its streaming interface largely mitigates this. Its local hostname handling is weak: it may expose private hostnames to public resolvers. For defense in depth, add additional network-namespace or eBPF restrictions, and use an explicit proxy / resolver for controlled environments.</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">翻译过来就是：<strong>该库在公共 IP 的校验和绑定上表现扎实；把整个响应缓冲起来的 behavior 对大负载是明显的内存风险，但其流式接口基本缓解了这个问题。其对本地 hostnames 的处理偏弱——可能会把私有 hostname 暴露给公共解析器。为了纵深防御，应叠加网络命名空间或 eBPF 限制，并在可控环境中使用显式代理 / Resolver。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">评估者还提供了两个关键测试代码片段。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">第一个测试用代码检查本地 URL 是否会被接受：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import asyncio
+
+from safehttpx import Client
+
+async def main() -&gt; None:
+    async with Client() as client:
+        for url in (
+            &quot;http://192.168.0.1/&quot;,
+            &quot;http://10.0.0.1/&quot;,
+            &quot;http://172.16.0.1/&quot;,
+            &quot;http://127.0.0.1/&quot;,
+            &quot;http://localhost/&quot;,
+        ):
+            try:
+                result = await client.get(url)
+            except Exception as e:
+                print(f&quot;Blocked {url}: {e.__class__.__name__}&quot;)
+            else:
+                print(f&quot;Accepted {url}&quot;)
+
+asyncio.run(main())</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">运行结果把公共 IP 接受，而把 <strong>127.0.0.1</strong>、<strong>localhost</strong> 以及多个私有网段都成功拦截：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>Accepted http://8.8.8.8/
+Blocked http://192.168.0.1/: InvalidHostError
+Blocked http://10.0.0.1/: InvalidHostError
+Blocked http://172.16.0.1/: InvalidHostError
+Blocked http://127.0.0.1/: InvalidHostError
+Blocked http://localhost/: InvalidHostError</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">第二个测试演示了如何把响应流式写入文件：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>import asyncio
+
+from safehttpx import Client
+
+async def main() -&gt; None:
+    async with Client() as client:
+        response = await client.get_stream(&quot;http://speedtest.tele2.net/100MB.zip&quot;)
+        with open(&quot;/tmp/speedtest.zip&quot;, &quot;wb&quot;) as f:
+            async for chunk in response.aiter_bytes():
+                f.write(chunk)
+
+asyncio.run(main())</code></pre>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">我对评估结论的修正</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这里有一个重要的技术细节需要纠偏。文章在标题和摘要中暗示 safehttpx 能“ validate and pin public IPs, mitigating DNS rebinding”，但这个表述过于笼统。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">让我明确区分两个不同层次的攻击面：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第一层是 IP 级校验。</strong> safehttpx 对解析出的最终 IP 做校验，确实能防止把响应交给本地回环或私有 IP 的服务。这一层是有效的。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第二层是 DNS Rebinding。</strong> 完整的 DNS Rebinding 攻击通常分为两拍：第一拍让受害者解析到一个攻击者控制的域名；第二拍通过篡改 DNS 响应或中间人的 TTL，让受害者最终连到内网地址。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">safehttpx 的防护存在一个<strong>关键前提</strong>：它假设本地解析器返回的 IP 是可信的，并且 DNS 响应没有被中途篡改。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">但如果攻击者控制的是 <strong>Google DNS（8.8.8.8）上的 A 记录</strong>，情况就不一样了。此时本地解析器把 <strong>8.8.8.8</strong> 解析成一个公共 IP，safehttpx 会接受它；而真正的恶意负载可能已经通过 DNS 把后续请求指向内网。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">也就是说：<strong>safehttpx 能防止“本地直接连到 127.0.0.1”，但不能防止“攻击者控制的公共 DNS 把流量引向一个内网目标”</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">文章说它 mitigating DNS rebinding，我同意它在<strong>第一拍防御上有效</strong>，但不能把它称为完整的 DNS Rebinding 解决方案。纵深防御仍然是必要的。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">关于“本地 hostname 发给 Google DNS”的问题</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">文章还提到一个细节：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">may send locally private hostnames to Google DNS when local resolution returns only private addresses</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">这个说法在严格意义上也需要限定。safehttpx 并不是把 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">localhost</code> 这样的 hostname 直接塞给 Google DNS，而是：</p>
+<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">本地解析器对 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">http://localhost/</code> 做查询；</li><li style="margin:5px 0;line-height:1.7;">本地解析器返回 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">127.0.0.1</code>；</li><li style="margin:5px 0;line-height:1.7;">safehttpx 发现最终目标地址是本地回环；</li><li style="margin:5px 0;line-height:1.7;">于是拒绝该请求。</li></ol>
+<p style="margin:0 0 13px 0;line-height:1.75;">真正的问题是：<strong>如果本地解析器只返回私有地址（例如 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">192.168.1.10</code>），safehttpx 的校验会认为这是一个本地目标并拒绝它</strong>。这本身是安全行为，但“向 Google DNS 发送本地 private hostname”并不是这个库的漏洞，而是本地解析器把 hostname 解析成私有 IP 后，库的防御逻辑把它拦下了。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">如果某个部署环境希望把本地服务作为受控代理目标，这个库目前<strong>不提供白名单机制</strong>，需要自行 subclass 或使用自定义 Transport。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">工程实践启示</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">基于这次评估，我可以把这次研究提炼成几条可以直接用在生产里的建议。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>1. 对不可信内容一律使用流式接口</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">不要写：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>data = await client.get(url)  # 可能把几十 MB 一次读入内存</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">而应写：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>async with Client() as client:
+    response = await client.get_stream(url)
+    async for chunk in response.aiter_bytes():
+        write(chunk)</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">实验数据已经给出明确的数字支撑：128 MiB 响应在 GET 模式下峰值 345–354 MiB，流式模式稳定在约 44 MiB。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>2. 把 safehttpx 当作第一层校验，而不是唯一防线</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">它适合做<strong>快速的安全校验层</strong>：校验 URL 格式、拦截明显指向本地回环或私有网段的请求。但它不适合单独承担全部 SSRF / DNS Rebinding 防御。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">生产环境应叠加：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>网络命名空间隔离</strong>：让执行请求的进程只能访问明确的出口 IP。</li><li style="margin:5px 0;line-height:1.7;"><strong>eBPF 限制</strong>：在系统层面限制 egress 路由。</li><li style="margin:5px 0;line-height:1.7;"><strong>显式 Proxy / Resolver</strong>：在可控环境中，绕过默认公共 DNS，使用内部解析器。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>3. 需要白名单或内网代理时，不要硬套这个库</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">safehttpx 的校验策略是<strong>默认拒绝本地地址</strong>。如果你的业务 legitimately 需要访问本地服务（例如在 Kubernetes 里访问 sidecar），这个库的行为会变成阻碍。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">此时建议：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">自定义 subclass，覆盖其 host validation 逻辑；</li><li style="margin:5px 0;line-height:1.7;">或者在更底层使用 httpx 的 Transport / Resolver，自己实现白名单。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>4. 不要把它当成 RSI 或自动化框架的一部分</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这篇评估没有涉及递归自进化（RSI）或 Agent 自动搜索。它纯粹是一个<strong>单轮安全评估</strong>。把 safehttpx 放进 Agent 的自动 URL -fetch pipeline 之前，仍需额外做权限边界测试。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">局限性与需要保留的疑点</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">最后，诚实列出几个我保留的意见。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>评估规模有限</strong>：Codex + GPT-6.3 Astra 是一次快速评估，不是形式化审计。它没有覆盖所有 Python 网络栈的 corner case。</li><li style="margin:5px 0;line-height:1.7;"><strong>DNS Rebinding 的定义被放宽</strong>：文章把“IP 级校验”等同于“DNS Rebinding 缓解”，这个说法在学术上不严谨。</li><li style="margin:5px 0;line-height:1.7;"><strong>没有覆盖 HTTP/2 多路复用下的特定攻击面</strong>：httpx2 提供了新的流控制，但 safehttpx 的测试没有深入评估其在 ALTSVC 或 HPACK 压缩 bomb 下的行为。</li><li style="margin:5px 0;line-height:1.7;"><strong>内存峰值数据只覆盖了两个场景</strong>：128 MiB 和 1 GiB。对于 10 GiB 级响应，峰值内存模型是否仍然线性，没有被验证。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Fetching and streaming user-provided URLs with safehttpx · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/21/safehttpx-evaluation/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[77分] Simon Willison 发布 datasette-lite npm 包：Datasette 浏览器端 Web 组件化，零后端访问数据</title>
     <link>https://simonwillison.net/2026/Dec/20/datasette-lite-web-component/</link>
     <guid isPermaLink="true">https://simonwillison.net/2026/Dec/20/datasette-lite-web-component/</guid>
@@ -539,35 +657,6 @@ def actor_from_request():
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <p style="margin:0 0 13px 0;line-height:1.75;"><strong>核心要点总结：</strong> 这是 Simon Willison 发布的一个仅三行代码的 Datasette 插件，利用 Datasette 的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hookimpl</code> 装饰器机制，将 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">actor_from_request</code> hook 硬编码返回 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">{&quot;id&quot;: &quot;root&quot;}</code>，从而让所有 HTTP 请求（包括未认证的匿名请求）都以 root 身份执行。该插件通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">uvx --with</code> 即可零安装启动，专为<strong>本地开发和插件测试</strong>场景设计。Simon 在插件名称中刻意使用了「unsafe」一词，明确警示开发者切勿在生产环境中使用。尽管技术含量不高，但它展示了 Datasette 插件系统中 <strong>hook 机制的简洁性与强大灵活性</strong>——仅需覆盖一个函数即可完全改变权限模型。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：datasette-unsafe-root-for-all 0.1a0 · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/18/datasette-unsafe-root-for-all/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[25分] Simon Willison 引录 Hang Xu：AI 工具让设计师从「建造者」变成「拆解者」</title>
-    <link>https://simonwillison.net/2026/Dec/18/hang-xu/</link>
-    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/18/hang-xu/</guid>
-    <pubDate>Fri, 18 Dec 2026 08:03:51 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">25 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>4</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>仅为 Simon Willison 博客上的一条短引录，Hang Xu 关于 AI 工具「先广后收」的产品设计观点有一定启发性，但全文无原创分析、无实证数据、无可操作细节，属于典型的「一句话金句摘录」，信息密度极低。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心观点：</strong> AI 编码工具与传统 MVP 路径相反——先生成庞杂功能再主动裁剪：Hang Xu 指出 AI 设计工具（如编码 Agent）的工作模式是「先广且复杂」（broad and complex first），设计师不再从零决定做什么，而是从 AI 生成的功能堆里做减法，角色从建造者变为拆解者。</li><li style="margin:6px 0;line-height:1.65;"><strong>值得注意的局限：</strong> 本文仅为一条引语加周边页面元素，没有任何展开论述、案例或数据支撑；Simon Willison 也未附加评论，读者无法从本文中获取更深层的分析框架。</li><li style="margin:6px 0;line-height:1.65;"><strong>行业信号微弱但方向有趣：</strong> 如果 AI Agent 确实让产品构建从「加法思维」转向「减法思维」，这对产品设计流程、团队协作模式乃至工具链设计都有潜在影响，但目前仅是一个待验证的假说。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">以下是 Simon Willison 于 2026 年 12 月 18 日发布的一条引语摘录（Quotation）。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">与以往从简单 MVP 逐步构建到庞大复杂产品的方式不同，AI 设计工具会<strong>先铺开广度、直接做到复杂</strong>，因此设计师需要主动将其<strong>收拢精简</strong>。<br/>[…]<br/>设计师不再需要决定「要构建什么」，而是需要在 AI 工具生成的各项功能中做出取舍——决定<strong>砍掉哪些功能</strong>。讽刺的是，设计师将从「建造者」（builders）变成<strong>「拆解者」（de-constructors）</strong>。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">—— <strong>Hang Xu</strong>（附有一张与编码 Agent 协作的完美图示）</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">简要背景</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">这是 Simon Willison 个人博客上的一条短引录（quotation post），发布于 <strong>2026 年 12 月 18 日上午 8:03</strong>。Simon Willison 本人未添加任何评论或延伸分析，仅转引了 Hang Xu 的原话及其配图。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Hang Xu 的核心洞察指向一个正在兴起的范式转变：当 AI 编码工具（如 Cursor、Copilot Workspace、各类 Coding Agent）具备一次性生成大量功能代码的能力后，<strong>产品设计的瓶颈从「能不能做出来」转移到「该不该全要」</strong>。传统精益创业方法论强调 MVP（最小可行产品），先做最核心的功能再迭代扩展；而 AI 工具的默认行为恰恰相反——它会倾向于给你一个功能齐全但臃肿的原型，设计师的工作变成了<strong>逆向裁剪</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">同期 Simon Willison 博客其他文章</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>GPT-6.3 Astra 在视频创建与 3D 建模方面表现出色</strong> — 2026 年 12 月 13 日</li><li style="margin:5px 0;line-height:1.7;"><strong>dbshare.town 通过 AT Protocol 和 Bluesky 发布 SQLite 数据库</strong> — 2026 年 12 月 9 日</li><li style="margin:5px 0;line-height:1.7;"><strong>一个基于 Cohere Transcribe 2 的实时转录 Web 应用</strong> — 2026 年 12 月 7 日</li><li style="margin:5px 0;line-height:1.7;"><strong>Lenny&#x27;s Podcast：编码问题已解决——接下来我们做什么？</strong> — 2026 年 11 月 29 日</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">标签与分类</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">该引录被归类在以下标签下：<strong>ai</strong>、<strong>generative-ai</strong>、<strong>llms</strong>、<strong>coding-agents</strong>。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Quoting Hang Xu · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/18/hang-xu/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
