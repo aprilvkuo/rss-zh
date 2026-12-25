@@ -7,6 +7,39 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/simon-willison.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[38分] 在 dbshare.town 上通过 AT Protocol 共享 SQLite 数据库（Datasette Advent 第 24 天）</title>
+    <link>https://simonwillison.net/2026/Dec/24/dbshare-town/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/24/dbshare-town/</guid>
+    <pubDate>Thu, 24 Dec 2026 22:58:15 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">38 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>5</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>7</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一篇典型的链接博客短讯：亮点在于 Alex Garcia 的去中心化 SQLite 托管思路（借 AT Protocol 实现对等分发），但正文只有两段概述，没有代码、架构图或实测数据，信息几乎全部落在随附视频里。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>去中心化托管：</strong> dbshare.town 用 Bluesky 背后的 AT Protocol 发布 SQLite 数据库，服务运营者不必自己存储文件，托管由协议层节点承担——这是一条值得关注的「零自带存储」分发模式。</li><li style="margin:6px 0;line-height:1.65;"><strong>Datasette Lite 集成：</strong> 共享数据库可直接在浏览器端用 WASM 版 Datasette 打开，意味着查看、查询无需后端服务器，把 SQLite 的便携性推到纯前端。</li><li style="margin:6px 0;line-height:1.65;"><strong>局限：</strong> 文章本身不解释 AT Protocol 的 blob 存储、权限与可删除性细节，也不谈大文件体量和检索性能，真正的工程细节需要看视频或读 Alex Garcia 的仓库。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这是一条发布在 Simon Willison 博客上的链接文章，日期为 2026 年 12 月 24 日，属于 <strong>Datasette Advent 2026</strong> 系列的第 24 天。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">dbshare.town 是什么</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>dbshare.town</strong> 是 Alex Garcia 的一个项目，它支持使用 <strong>AT Protocol</strong>（也就是支撑 Bluesky 的底层协议）来发布 SQLite 数据库。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在当天的 Datasette Advent 视频中，Alex 演示了它的工作方式：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">它如何运作（how it works）；</li><li style="margin:5px 0;line-height:1.7;">它与 <strong>Datasette Lite</strong> 的集成；</li><li style="margin:5px 0;line-height:1.7;">以及为什么使用 AT Protocol 意味着：尽管 Alex 自己运营着 dbshare.town 这个服务，他<strong>不需要自己托管任何一份被共享的文件</strong>。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">最后一点是这个项目最核心的设计主张。通常，一个数据库共享服务的运营者要承担全部存储、带宽和可用性成本；而在 dbshare.town 的模型里，SQLite 文件通过 AT Protocol 的存储层分发，服务方主要提供的是发现与索引层，而非存储层。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">系列与背景</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">该链接文章属于系列 <strong>Datasette Advent 2026</strong>，同期条目包括：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Datasette Files</strong>（Datasette Advent 第 21 天）— 2026 年 12 月 21 日 20:27</li><li style="margin:5px 0;line-height:1.7;"><strong>在 Datasette 中使用 OpenTelemetry Traces 修复慢 SQL</strong>（Datasette Advent 第 22 天）— 2026 年 12 月 22 日 23:58</li><li style="margin:5px 0;line-height:1.7;"><strong>Datasette Edit</strong>（Datasette Advent 第 23 天）— 2026 年 12 月 23 日 23:55</li><li style="margin:5px 0;line-height:1.7;"><strong>在 dbshare.town 上与他人共享 SQLite 数据库</strong>（Datasette Advent 第 24 天）— 2026 年 12 月 24 日 22:58</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">页面上列出的标签包括 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">sqlite</code>（892）、<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">youtube</code>（89）、<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">datasette</code>（1,628）、<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">datasette-lite</code>（38）、<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">alex-garcia</code>（38）、<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">bluesky</code>（24）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">博客近期文章还包括：《Claude 5.6 Sonnet 和 Opus，只要 Anthropic 让你用》（2026 年 12 月 21 日）、《GPT-6.3 Astra 在视频生成与 3D 建模上很强》（2026 年 12 月 13 日）、《dbshare.town 通过 AT Protocol 和 Bluesky 发布 SQLite 数据库》（2026 年 12 月 9 日）、《一个通过 Cohere Transcribe 2 运行实时转录的 Web 应用》（2026 年 12 月 7 日）。</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">该页面还提到由此前一条关于 dbshare.town 的上游报道（12 月 9 日）作为背景。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">博客提供 <strong>$10/月</strong> 的赞助订阅，可收到每月精选的 LLM 重要进展邮件摘要——作者的自嘲式宣传语是「付钱让我少给你发点邮件！」。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">页面底部为站点常规栏目：Disclosures、Colophon，以及 2002 至 2026 年的归档年份列表。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Sharing SQLite databases with others on dbshare.town (Datasette Advent Day 24) · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/24/dbshare-town/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[57分] Datasette Edit：浏览器内私有 SQLite 数据库编辑与 AI 清洗工具（Datasette Advent 第 23 天）</title>
     <link>https://simonwillison.net/2026/Dec/23/datasette-edit/</link>
     <guid isPermaLink="true">https://simonwillison.net/2026/Dec/23/datasette-edit/</guid>
@@ -662,37 +695,6 @@ asyncio.run(main())</code></pre>
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">使用 Fly Sprites 作为 Datasette Agent 的沙箱代码执行环境（Advent Day 15）</li><li style="margin:5px 0;line-height:1.7;">Datasette Enrichments（Advent Day 16）</li><li style="margin:5px 0;line-height:1.7;">Datasette Paper——在 Datasette 内协作编辑 Markdown 文档（Advent Day 17）</li><li style="margin:5px 0;line-height:1.7;">搜索开放数据门户并将数据导入 Datasette（Advent Day 18）</li></ul>
 <p style="margin:0 0 13px 0;line-height:1.75;">标签：open-data、youtube、datasette、datasette-lite</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Search open data portals and import data into Datasette (Datasette Advent Day 18) · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/18/search-open-data-portals/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[14分] Datasette 插件 datasette-import-from-url 0.1a1：从 URL 导入结构化数据的小工具</title>
-    <link>https://simonwillison.net/2026/Dec/18/datasette-import-from-url/</link>
-    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/18/datasette-import-from-url/</guid>
-    <pubDate>Fri, 18 Dec 2026 19:58:31 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">14 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>2</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>3</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>2</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一条极简的开源插件版本发布记录，仅一句话说明功能（从 URL 导入 CSV/TSV/JSON 到 Datasette），无技术细节、无架构分析、无实证数据，属于典型的 changelog 碎片信息，可跳过。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>内容极度稀薄：</strong> 全文核心信息仅为插件名称与一句话功能描述，无任何 API 设计、性能数据或使用示例</li><li style="margin:6px 0;line-height:1.65;">与 AI Agent/RSI/RL 后训练几乎无关：Datasette 是 SQLite 数据探索工具，此插件仅做数据导入便利化，不涉及大模型或智能体方向</li><li style="margin:6px 0;line-height:1.65;"><strong>唯一参考价值：</strong> Simon Willison 持续为 Datasette 生态贡献插件（支持 CSV/TSV/JSON URL 导入），对使用 Datasette 的数据记者或小型数据分析用户有一定便利性提升</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Simon Willison 博客日志</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>datasette-import-from-url 0.1a1</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">——从 URL 将 CSV、TSV 和 JSON 数据导入 Datasette。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这是今天 Advent 视频中展示的两个新插件之一。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">发布于 2026 年 12 月 18日下午 7:58</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">近期文章</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>GPT-6.3 Astra is a beast at video creation and 3D modeling</strong> — 2026 年 12 月 13日</li><li style="margin:5px 0;line-height:1.7;"><strong>dbshare.town publishes SQLite databases via AT Protocol and Bluesky</strong> — 2026 年 12 月 9日</li><li style="margin:5px 0;line-height:1.7;"><strong>A web app for running live transcription through Cohere Transcribe 2</strong> — 2026 年 12 月 7日</li><li style="margin:5px 0;line-height:1.7;"><strong>Lenny&#x27;s Podcast: Coding is solved—now what do we do?</strong> — 2026 年 11 月 29日</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文由 Simon Willison 发布，日期为 2026 年 12 月 18日。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>标签：</strong> datasette</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<p style="margin:0 0 13px 0;line-height:1.75;"><em>月度简报：每月 10 美元赞助，获取当月最重要的 LLM 进展精选邮件摘要。</em></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：datasette-import-from-url 0.1a1 · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/18/datasette-import-from-url/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
