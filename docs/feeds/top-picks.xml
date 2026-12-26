@@ -141,95 +141,26 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Disease Foundation · <a href="https://tldr.takara.ai/p/2612.41372">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>[85分 · HF Papers] 解构选择性全参数LLM后训练：ZeRO-2状态完整性、前缀开销规律与静态掩码何时足够</title>
-    <link>https://tldr.takara.ai/p/2612.40610</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.40610</guid>
-    <pubDate>Thu, 24 Dec 2026 08:53:08 GMT</pubDate>
+    <title>[83分 · HF Papers] 记忆即程序：Agent 应当执行过往经验而非重读它吗？</title>
+    <link>https://tldr.takara.ai/p/2612.38570</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.38570</guid>
+    <pubDate>Wed, 23 Dec 2026 08:30:55 GMT</pubDate>
     <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">85 / 100</span>
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">83 / 100</span>
 <strong style="font-size:1.0em;">必精读</strong>
 <span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇极硬核的工程实证拆解：既挖出DeepSpeed ZeRO-2下冻结权重掩盖的优化器状态损坏bug，又给出前缀冻结的线性开销律(0.9993 R²)，同时用对照实验说明自适应选择的开销几乎全被静态掩码折扣吃掉——干货密集但偏基础设施建设，信号强度属高分工程论文而非范式突破。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>隐藏的状态损坏：</strong> 冻结权重本身完全正确，但no-decay的AdamW动量在multigroup分组下会悄悄漂移，属于「表面上没变、底下已坏」的静默故障。</li><li style="margin:6px 0;line-height:1.65;"><strong>反演方案的代价：</strong> fail-closed flat-partition反演把重激活误差压低18,884倍，代价是14B模型峰值显存多8.60 GiB，配合轻量的view repair才是实用折中。</li><li style="margin:6px 0;line-height:1.65;"><strong>前缀开销律：</strong> 14B模型上每冻结一个前缀block反向时间降42.92 ms，R²=0.9993，且与块的连续性无关；强制输入梯度可抹掉94.0%的掩码间差异，说明「掩码宽度不同开销差很多」主要来自输入梯度计算路径。</li><li style="margin:6px 0;line-height:1.65;"><strong>自适应选择的性价比陷阱：</strong> 在关闭参数交换的前提下，周期性更新与打分已贡献自适应选择98.4%的运行时开销，一次性选择则省18.7%活跃时间，证明多数场景静态掩码足够。</li><li style="margin:6px 0;line-height:1.65;"><strong>实验陷阱与坑：</strong> SFT等墙钟时间反转被归因于未对齐的Live-CodeBench围栏设置；RL训练后EMA打分会被spike劫持，离线用pre-EMA L1可缓解；cooldown让forked 14B GRPO尾部反向时间降27.3%，但整步仅6.25%且不显著。</li></ul></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>把检索到的记忆从「提示词里的建议」升级为「可执行程序的控制策略」，并配上 WebArena 61.9%/68.7% 的硬指标与消融证据，机制清晰、数据扎实，是 Agent 记忆方向少见的高密度一手工作。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> 把记忆做成语义可编程接口，让程序在决策时比对上下文、检索可迁移经验、计算基于回报的行动值并施加可采纳性约束；回报支撑不足时用新颖性驱动探索，反馈只更新程序状态而非改写程序定义。</li><li style="margin:6px 0;line-height:1.65;"><strong>硬数据：</strong> WebArena 上 GPT-4o 61.9% 成功率、GPT-5 达 68.7%，超过所评测的记忆类基线；消融显示「执行同一段经验」优于「以上下文方式复用」，且程序状态自适应还能进一步提升成功率。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发与局限：</strong> 程序定义固定、只自适应状态的分离设计，利于跨站迁移与状态修正，在最大规模下 Hit@5 为 A-MEM 的两倍；但评测集中在 WebArena 与少数真实站点，依赖 GPT-4o/5 的编程与符号接口能力，成本与长时程稳定性仍待验证。</li></ul></div>
 </div>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文在现成的 <strong>DeepSpeed ZeRO-2</strong> 与 <strong>vLLM</strong> 之上，通过一个受控实验脚手架（FREELUNCH）对「选择性全参数后训练」进行了解构。所谓选择性后训练，即冻结部分 transformer block 来加速全参数 LLM 后训练——该做法不改变架构、不影响推理，但作者指出两类被忽视的问题：一是冻结权重可能掩盖优化器状态损坏，二是宽度相同的掩码也可能带来差异极大的反向传播开销。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第一，诊断出 multigroup AdamW 恢复 bug。</strong> 冻结权重本身保持精确，但 no-decay 动量会逐渐漂移。作者采用 <strong>fail-closed flat-partition 反演</strong>，将重激活误差降低 <strong>18,884 倍</strong>（14B 模型峰值显存增加 +8.60 GiB），并可与更轻量的 <strong>view repair</strong> 互补使用。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第二，14B 模型的性能剖析。</strong> 在 K=25/40 的配置下，每冻结一个前缀 block，反向传播时间减少 <strong>42.92 ms</strong>（R²=0.9993），且与块的连续性无关；强制输入梯度会消除 <strong>94.0%</strong> 的掩码间差异；打分钩子则每步额外增加 <strong>+457.8 ms</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第三，五组对齐的 14B SFT 调度实验（n=5）。</strong> 一次性选择节省 <strong>18.7%</strong> 的活跃时间；而在关闭参数交换的情况下，周期性更新加打分已经造成了自适应选择 <strong>98.4%</strong> 的运行时开销。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第四，关于反转与 RL 的补充发现。</strong> 作者将一处等墙钟时间 SFT 反转主要归因于未对齐的 Live-CodeBench 围栏设置；通过 <strong>cooldown</strong> 将 forked 14B GRPO 的尾部反向传播时间降低了 <strong>27.3%</strong>（整步仅 <strong>6.25%</strong>，统计不显著）；并指出 RL 中的 spike 会劫持 post-EMA 得分，可通过离线的 pre-EMA L1 缓解。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Deconstructing Selective Full-Parameter LLM Post-Training:ZeRO-2 State Integrity, Prefix Cost Laws, and When Static Masks Suffice · <a href="https://tldr.takara.ai/p/2612.40610">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[80分 · HF Papers] JASPER：联合动作-状态预测与嵌入正则化</title>
-    <link>https://tldr.takara.ai/p/2612.40588</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.40588</guid>
-    <pubDate>Thu, 24 Dec 2026 08:42:41 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">80 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>对「世界模型想象未来是否有用」这一争议给出直接正面回答，并定位了端到端训练的塌缩根因与两个具体补丁，工程洞察扎实，但评测限于40个操作任务，规模信号中等。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>质疑前提：</strong> 作者指出WAM想象未来收益有限并非机制无效，而是冻结编码器（表征不受预测塑造）与动作条件预测器（想象被限制在候选动作结果内）两个设计选择所致。</li><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> JASPER端到端联合学习编码器、动作无关的未来预测器与注意力读取想象未来的策略；40个操作任务上，读取想象未来相比隐藏未来最高提升15个成功率点。</li><li style="margin:6px 0;line-height:1.65;"><strong>训练稳定性的关键工程细节：</strong> 识别出flow-matching潜在预测中的特征塌缩两个成因，用干净潜在损失重加权与噪声输入stop-gradient解决，是复现此类端到端世界模型最值得抄的部分。</li><li style="margin:6px 0;line-height:1.65;"><strong>局限：</strong> 仅在操作任务上验证，任务数40但未给出跨域/跨具身泛化与训练成本数据，动作无关预测器在长时程想象下的漂移问题也未展开。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>问题背景与核心论点。</strong> 世界-动作模型（World-Action Models, WAMs）目前大多只把未来预测当作训练信号，而在测试时「想象未来」带来的收益被普遍报告为有限。本文作者认为，这一现象源自两个具体的设计选择：一是<strong>冻结编码器</strong>，其表征不被预测目标所塑造；二是<strong>动作条件预测器</strong>，它把想象空间限制在候选动作的结果之内。作者由此提出 JASPER，一个端到端的潜在世界-动作模型，联合学习编码器、一个<strong>动作无关（action-unconditioned）</strong>的未来预测器，以及一个在生成动作时同时关注所想象未来的策略。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>方法要点。</strong> JASPER 的关键主张是：当世界模型与控制相关的表征通过端到端方式一起训练时，显式的未来预测能够显著改善闭环控制性能。为让端到端学习稳定，作者定位了 flow-matching 潜在预测中<strong>特征塌缩的两个成因</strong>，并分别用<strong>干净潜在损失重加权（clean-latent loss reweighting）</strong>与<strong>噪声输入上的 stop-gradient</strong> 加以处理。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>实验与结果。</strong> 在 <strong>40 个操作（manipulation）任务</strong>上，读取所想象的未来相比同一模型隐藏未来时，成功率最高提升 <strong>15 个点</strong>；JASPER 在其中 <strong>34 个任务</strong>上优于动作条件的世界-动作模型以及 Diffusion Policy，并在所有对比方法中取得最高的平均成功率。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：JASPER: Joint Action-State Prediction with Embedding Regularization · <a href="https://tldr.takara.ai/p/2612.40588">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[81分 · HF Papers] 确定性即设计：构建与评估一个生产级对话式旅行智能体</title>
-    <link>https://tldr.takara.ai/p/2612.40356</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.40356</guid>
-    <pubDate>Thu, 24 Dec 2026 05:29:39 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">81 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一份罕见的生产级工程实证：用「LLM 只懂语义与措辞、代码决定一切必须正确的事实」的硬分工拆解了对话智能体的可靠性难题，308 次修复中 80% 只改代码、1% 量级只改提示词的数据极具说服力，但对大多数人而言价值在于可复用的架构范式而非新算法。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>职责切分：</strong> LLM 负责理解旅行者意图并组织回复，而货币、总额、生效筛选、地图坐标、已保存状态等「必须正确」的部分全部由代码从强类型数据算出，从不靠匹配用户字面话语——这条规则直接决定了系统可维护性</li><li style="margin:6px 0;line-height:1.65;"><strong>修复归因数据：</strong> 308 个已合并的行为修复中 80% 只改代码、仅 2% 只改指令文本，最近一个月纯代码修复占比达 91%，说明提示词不是可靠的正确性载体</li><li style="margin:6px 0;line-height:1.65;"><strong>四层评测：</strong> 6,123 个离线测试、136 个门禁金标准用例、带人设的模拟旅行者对线上烧话系统对打、真实对话打分；8 天内模拟用户跑了 696 段对话，裁判模型报出 223 条发现，人工复核确认 121 条为真实缺陷、已修复 65 条</li><li style="margin:6px 0;line-height:1.65;"><strong>度量自身的坑：</strong> 裁判模型看到的上下文比智能体少导致误判、过期的日期让评分崩塌、新上线的工具改变了与它无关的对话轮次——这些是对抗式评测的注意事项</li><li style="margin:6px 0;line-height:1.65;"><strong>局限提示：</strong> 这是内部试点、单一平台、依赖人工复核裁判输出，缺陷检出率与线上真实分布仍需多季度观测</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文报告了一个已在大型在线旅行平台内部试点投入生产的对话式旅行智能体，以及它据以重构的核心规则：<strong>语言模型负责推断旅行者的意图并撰写回复，而一切「必须正确」的内容由代码决定</strong>——货币、总额、实际生效的筛选条件、地图坐标、已保存的内容等，均由<strong>强类型数据</strong>计算得出，从不依赖对旅行者话语的字面匹配。作者逐一给出了对应机制以及催生这些机制的线上事故。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">仓库数据佐证了这条规则：在 308 个已合并的智能体行为修复中，<strong>80% 只改动了代码，仅 2% 只改动了指令文本</strong>；最近一个月的修复中，纯代码改动占比达到 <strong>91%</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">评测分四层进行：<strong>6,123 个离线测试</strong>、<strong>136 个带门禁的金标准用例</strong>、以人格设定扮演的模拟旅行者与已部署系统对打，以及对真实对话的打分。八天内模拟旅行者完成了 <strong>696 段对话</strong>，裁判模型提出 <strong>223 条发现</strong>，经人工复核确认 <strong>121 条为真实缺陷</strong>，其中 <strong>65 条已修复</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">作者还坦白了自己度量体系出错的地方：裁判模型掌握的上下文少于智能体本身、过期的日期导致评分崩塌、新增工具改变了与其无关的对话轮次。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Deterministic by Design: Building and Evaluating a Production Conversational Travel Agent · <a href="https://tldr.takara.ai/p/2612.40356">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[82分 · HF Papers] LiveDraft：面向流式视觉-语言推理的投机式修订</title>
-    <link>https://tldr.takara.ai/p/2612.40183</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.40183</guid>
-    <pubDate>Thu, 24 Dec 2026 02:16:31 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">82 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>把流式 VLM 的「边看边写、写完即定」改成「先写可验证草稿、证据反驳才改写」的免训练推理框架，速度提升 2.7-4.4 倍且多项指标同时改善，思路干净、工程可落地，但本质是推理调度层的系统性创新，方法复杂度不算高。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> 将流式推理重构为 verify-then-revise 循环，输出不再是终态而是可修订的 live draft，用单次并行前向在新观测上做验证，仅当新证据反驳时才重新生成，token 级验证定位局部反驳点</li><li style="margin:6px 0;line-height:1.65;"><strong>关键加速来源：</strong> self-speculative regeneration 把仍有效的前缀当作投机提案并行接受，配合 agreement-gated revision 决定原地修订还是提交，从而避免 trigger-then-decode 循环中每次全量串行重解码的开销</li><li style="margin:6px 0;line-height:1.65;"><strong>实践价值与边界：</strong> 完全免训练，可直接挂到现有 VLM 骨干上；在 GUI agent 上单任务推理时间降 48-56%，实时游戏 agent 帧率提升 1.86 倍；需注意评测集中在事件覆盖匹配条件下，对反驳判定阈值的敏感性与错误提交的累积风险仍是潜在局限</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">视觉-语言模型（VLM）被广泛部署于连续视觉流之上，用于实时视频解说、主动式辅助，以及动态图形界面与游戏中的实时控制。现有流式 VLM 采取「顺序感知、一次写定」的范式：在 trigger-then-decode 循环中，每次更新都从头解码；每一次更新都要付出一次完整的串行解码代价，而过早或冗余的输出会不断累积。为此，作者提出 <strong>LiveDraft</strong>，一个免训练的推理框架，将流式视觉-语言推理重新表述为通过 <strong>verify-then-revise（先验证、后修订）</strong> 循环实现的投机式修订。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">LiveDraft 将当前输出保持为一份可修订的「实时草稿」，在每一次新观测到来时用<strong>单次并行前向</strong>对其进行验证，只有当新证据反驳该草稿时才重新生成。其机制包含三部分：<strong>token 级验证</strong>用于定位局部的反驳点；<strong>自投机式再生成</strong>将仍然有效的前缀复用为提案并以并行方式接受；<strong>一致性门控修订</strong>决定是原地修订草稿还是将其提交定稿。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在流式视频解说任务上，跨三个 VLM 骨干模型的实验显示，在事件覆盖度相匹配的条件下，LiveDraft 相较最先进的流式基线取得 <strong>2.7-4.4 倍加速</strong>，同时在准确性、完整性、流畅性、简洁性与一致性上均有提升。在交互式流式智能体场景中，LiveDraft 使 GUI 智能体的单任务推理时间<strong>减少 48-56%</strong>，并将实时游戏智能体的交互帧率<strong>提升 1.86 倍</strong>，且任务成功率更高。代码已开源于 https://github.com/cpa2001/LiveDraft 。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：LiveDraft: Speculative Revision for Streaming Vision-Language Inference · <a href="https://tldr.takara.ai/p/2612.40183">查看英文原文 ↗</a></p>]]></description>
+<p style="margin:0 0 13px 0;line-height:1.75;">记忆使 LLM Agent 能够把过往交互中的经验带入新情境，让先前的成功与失败影响其决策。然而许多系统只是把检索到的记忆作为上下文提供，记忆对动作选择的影响仍交由模型自行解读。以这种方式使用的记忆本质上只是「建议性」的——它提示该做什么，却不显式地决定动作的可采纳性或候选价值。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文提出 Memory as Program（MemAP）框架，通过由累积经验配置的可执行程序来表达 Agent 的控制策略。MemAP 以可编程的符号接口暴露记忆轨迹，使可执行程序能够比较各自的决策上下文并利用相关反馈。在执行过程中，这些程序会检索可迁移经验、计算基于回报的行动价值，并施加可采纳性约束；当回报支撑不足时，则利用新颖性来引导探索。交互反馈用于更新 MemAP 的程序状态，从而修正已存经验的适用范围及其对后续决策的影响方式，而程序定义本身保持不变。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 WebArena 上，MemAP 使用 GPT-4o 取得 <strong>61.9%</strong> 的成功率，在总体成功率上超过所评测的基于记忆的基线；使用 GPT-5 时达到 <strong>68.7%</strong>。消融实验表明，执行同一份经验优于以上下文方式复用该经验，且程序状态的适应性调整可进一步提升成功率。MemAP 在记忆规模增长时也能更好地保持可迁移先例的检索能力，在最大测试规模下其 <strong>Hit@5 为 A-MEM 的两倍</strong>；在留出的真实网站上复用固定的源站点记忆时，相较 A-MEM 取得更高成功率与更短的通往成功的轨迹。代码已开源于 https://github.com/MemoryAsProgram/MemAP-code。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Memory as Program: Should Agents Run Their Experience Instead of Rereading It? · <a href="https://tldr.takara.ai/p/2612.38570">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
     <title>[87分 · Alignment Forum] METR 对 Anthropic 的评估暴露了什么？我对模型对齐、链式思维与 Agent 社会的五点评判</title>
@@ -1028,6 +959,27 @@ IsWeakEquivalence (PBordFrGamma.evalPoint n C))</code></pre>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：An update on OpenAI’s approach to safety cases · 已抓取网页原文全文 · <a href="https://openai.com/index/openai-safety-cases-update">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[81分 · HF Papers] MedTrace：面向医学图像推理的可步骤验证数据与强化学习</title>
+    <link>https://tldr.takara.ai/p/2612.36561</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.36561</guid>
+    <pubDate>Tue, 22 Dec 2026 08:48:18 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">81 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>把「结果级 RLVR」拆成基于既有标注的步骤级信用分配，绕开推理轨迹标注的成本，六基准平均领先基线 1~3 个点，思路扎实但增益幅度属中等。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> 将回答分解为「阅片—发现—结论」三类读取步骤，逐步对照现有图像标注验证，奖励只记在产出该步骤的位置，从而把普通标注转化为过程监督，无需人工参考推理链。</li><li style="margin:6px 0;line-height:1.65;"><strong>数据工程：</strong> MedTrace-Data 把异构格式的标注统一成步骤级参考，并通过构造方式合成多图、多切片与知识密集查询，保证参考答案「可确保正确」，顺带补上多图问题的标注空白。</li><li style="margin:6px 0;line-height:1.65;"><strong>实验与局限：</strong> 同 Stage 1 数据与训练预算下，六基准平均比 5 个答案级 + 2 个步骤级 RL 基线高 1.00~3.14 个百分点，MedTrace-9B 在 MedFrameQA 达 62.6%；但提升幅度不算大，且依赖既有标注的颗粒度与覆盖度，步骤验证的质量上限由标注决定。</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发：</strong> 把稀疏结果奖励转向步骤级信用分配是缓解「答案对但视觉幻觉严重」的关键，该范式可迁移到其他有结构化中间标注的领域（如文档、图表、遥感），但标注异构性统一与多图构造的工程量是主要落地门槛。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">可验证奖励强化学习（RLVR）已推动医学视觉语言模型（Med-VLMs）的发展，但仅依赖结果的监督使中间视觉推理过程缺乏验证。可靠的诊断要求在得出结论前具备严谨的临床推理轨迹；把这一多步过程压缩为单一标量奖励，会让正确答案掩盖严重的视觉幻觉，同时让错误无法被追踪。本文提出 MedTrace，一系列基于 Qwen3.5 构建、通过<strong>步骤锚定强化学习（step-grounded RL）</strong>训练的 Med-VLMs。具体而言，作者将每个回答分解为若干「读取步骤」——从检查（examination）到每张图像中的发现（findings），再到最终结论——并对照现有图像标注对每一步进行验证，且将由此产生的奖励<strong>只归给真正赢得该奖励的那一步</strong>，从而在不依赖参考推理轨迹的情况下，把普通标注转化为过程监督。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">然而，现有标注分散在异构格式中，且很少覆盖多图问题。为此，作者构建了 <strong>MedTrace-Data</strong>，将这些标注统一为步骤级参考，并合成多图、多切片以及知识密集的查询，其参考答案在构造上即保证已知。模型扩展到 4B 和 9B 规模，并通过 <strong>MedTrace-Next</strong>（面向推理的数据整理与第二阶段 RL）进一步扩展；在单图与多图场景下均表现优异：<strong>MedTrace-9B 在 MedFrameQA 上达到 62.6%</strong>，而 MedTrace-9B-Next 在六个基准上的平均成绩最高。在相同的 Stage 1 数据与训练预算下，MedTrace 的六基准平均成绩比五个答案级 RL 基线和两个步骤级 RL 基线高出 <strong>1.00 到 3.14 个百分点</strong>。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：MedTrace: Step-Verifiable Data and Reinforcement Learning for Medical Image Reasoning · <a href="https://tldr.takara.ai/p/2612.36561">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[92分 · METR] METR 深度审查：Anthropic 内部 Agent 可轻易创建「流氓部署」并长期绕过监控</title>
     <link>https://metr.org/blog/2026-12-22-anthropic-control-assessment/</link>
     <guid isPermaLink="true">https://metr.org/blog/2026-12-22-anthropic-control-assessment/</guid>
@@ -1274,6 +1226,26 @@ Agent Ensemble (root)
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Nvidia’s AI chips are taking up a growing share of the world’s EUV chip-printing capacity · 已抓取网页原文全文 · <a href="https://epoch.ai/data-insights/nvidia-euv-capacity-share">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[86分 · HF Papers] GhostMatch：基于子模梯度匹配的无验证集在线批次选择方法用于LLM训练</title>
+    <link>https://tldr.takara.ai/p/2612.35943</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.35943</guid>
+    <pubDate>Mon, 21 Dec 2026 22:21:29 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">86 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>16</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>把梯度几何保持形式化为梯度空间的设施选址子模优化，给出(1-1/e)近似保证与非凸收敛分析，并用ghost内积规避逐样本梯度物化，方法完整、实验扎实，唯一不足是规模止于8B且仅覆盖微调场景。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> 将在线批次选择转化为梯度空间的facility location问题，目标函数单调子模，贪心选择即可获得经典(1-1/e)近似保证，同时用ghost内积精确计算成对梯度几何而无需实体化每个样本的梯度，这是工程上能跑起来的关键。</li><li style="margin:6px 0;line-height:1.65;"><strong>理论与实证双重支撑：</strong> 给出非凸收敛分析，把子集选择导致的优化误差直接与梯度表示误差挂钩；在1.1B到8B四个微调配置上，仅用候选批次一半样本、零验证数据，仍可与验证集引导方法竞争，Mistral-7B上F1达0.609优于OPUS的0.572。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发与局限：</strong> 无验证集意味着省掉held-out数据划分与评估开销，适合数据稀缺或在线数据流场景；但实验局限于微调、最大8B参数，预训练规模与更大模型上的可扩展性、ghost内积的计算开销与显存权衡仍需进一步验证。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在线批次选择通过用信息量更高的较小子集替换候选批次，来降低 LLM 的训练成本。现有选择方法往往依赖留出的验证数据，且其目标函数可能缺乏近似保证。本文提出 <strong>GhostMatch</strong>，一种无需验证集的方法，通过选取加权子集来保持当前候选批次的梯度几何结构。将该问题建模为梯度空间中的设施选址（facility location）问题，可得到一个单调子模目标函数，因此贪心选择能够达到经典的 <strong>$(1-1/e)$ 近似保证</strong>。作者还给出了非凸收敛分析，将子集选择带来的优化误差直接与其梯度表示误差联系起来。方法使用 <strong>ghost 内积</strong>精确计算设施选址选择所需的成对梯度几何，而无需实体化每个样本的梯度。在从 1.1B 到 8B 参数的四种 LLM 微调配置上，GhostMatch 在完全不使用留出数据、且仅对每个候选批次的一半样本进行训练的情况下，仍与验证集引导的方法保持竞争力，其中在 Mistral-7B 上以 <strong>0.609 对 0.572 的 F1</strong> 超过了验证集引导的 OPUS 基线。一项受控消融实验进一步表明，精确梯度几何始终优于一种近似替代方案。代码与实验产物已公开于 https://github.com/rvafaee/GhostMatch。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：GhostMatch: Validation-Free Online Batch Selection for LLM Training via Submodular Gradient Matching · <a href="https://tldr.takara.ai/p/2612.35943">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[82分 · HF Blog] LFM3 树状投机解码重磅升级：DFlash2 让笔记本和手机端提速最高 4.5 倍</title>
     <link>https://huggingface.co/blog/LiquidAI/lfm3-dflash2</link>
     <guid isPermaLink="true">https://huggingface.co/blog/LiquidAI/lfm3-dflash2</guid>
@@ -1341,6 +1313,36 @@ year = {2026},
 note = {www.liquid.ai/blog/lfm3-dflash2},
 }</code></pre>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Up to 4.5x faster LFM3 on laptops and phones with DFlash2 drafters · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/LiquidAI/lfm3-dflash2">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[83分 · HF Papers] 可验证LLM后训练中的同质化与无重复性研究</title>
+    <link>https://tldr.takara.ai/p/2612.34832</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.34832</guid>
+    <pubDate>Mon, 21 Dec 2026 14:01:06 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">83 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>直指可验证奖励训练下解多样性同质化与知识坍缩的深层问题，提出GroupOT用人类参考做不平衡最优传输对齐，在旋律音高覆盖与Python解法结构覆盖上均给出量化收益，机制清晰且实证扎实。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>问题定位：</strong> 二元可验证奖励对所有通过解等权打分，导致监督对比信号为零，模型锁死在少数默认模板上，即便输出表面不同、答案均有效，仍然出现知识覆盖塌缩。</li><li style="margin:6px 0;line-height:1.65;"><strong>机制与数据：</strong> GroupOT以人类参考为锚点，用组不平衡最优传输把奖励从拥挤默认模式转移到稀有模式，同时保持平均有效奖励不变；在KL匹配对比下民谣音高覆盖率+6.30 pp，Python结构覆盖率19.1%→27.1%，Pass@1提升4.86 pp，且通用语言与编程准确率不掉。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发与局限：</strong> RL后训练中「正确性」不等于「多样性」，KL惩罚只能带来表面多样性而非分布级多样性；奖励设计需引入人类参考作为先验分布，该范式可推广到代码、音乐等可验证生成任务，但依赖高质量人类参考集，泛化到开放主观任务仍待验证。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">问题：有效性无法保证多样性</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在大语言模型中，即使答案有效且互不相同，<strong>同质化（homogenization）与知识坍缩（knowledge collapse）</strong>仍然存在。作者指出，模型可以写出七段各不相同且有效的旋律，却避开人类曲调中反复出现的低音；或者用同一个动态规划模板通过 Python 测试，却遗漏其他变体与闭式解法。其根源在于<strong>二元可验证奖励（binary verifiable rewards）把所有通过的解同等打分</strong>，当所有解都通过时，奖励对比信号为零，多样性因此被锁定在少数默认模式上。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">现有缓解手段的局限</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">即便在二元训练中加入 <strong>KL 散度惩罚</strong>，带来的也主要是<strong>表面多样性（surface diversity）</strong>：每个 prompt 的旋律唯一性从 <strong>49.0% 提升到 98.2%</strong>，但在等采样预算下，六种民谣传统的音高覆盖率仅变化 <strong>0.47 个百分点（pp）</strong>。这说明单纯增加输出差异，并没有扩展模型对真实人类模式的覆盖面。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">方法：Group Unbalanced Optimal Transport（GroupOT）</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">为打破这种锁定，作者提出 <strong>Group Unbalanced Optimal Transport（GroupOT）</strong>，一种面向可验证任务的后训练奖励。它把通过的解<strong>与人类参考进行比对打分</strong>，不需要策略标签，也不做模仿学习。GroupOT 将奖励从<strong>拥挤的默认模式</strong>转移到<strong>更稀有的人类模式</strong>，同时保持<strong>平均有效奖励不变</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">实验结果</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在与 KL 匹配的二元训练对比中：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">民谣音高覆盖率提升 <strong>6.30 pp</strong>；</li><li style="margin:5px 0;line-height:1.7;">在 <strong>120 道留出 Python 题目</strong>上，人类解法的<strong>结构覆盖率从 19.1% 提升到 27.1%</strong>；</li><li style="margin:5px 0;line-height:1.7;"><strong>Pass@1 也提升 4.86 pp</strong>；</li><li style="margin:5px 0;line-height:1.7;">通用语言与编程准确率保持稳定；</li><li style="margin:5px 0;line-height:1.7;">盲听实验确认整体旋律多样性更高。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结论</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">对抗知识坍缩，需要把奖励锚定到<strong>人类参考</strong>之上，而不仅仅追求表面唯一性。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Homogenization Without Repetition in Verifiable LLM Post-Training · <a href="https://tldr.takara.ai/p/2612.34832">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
     <title>[83分 · OpenAI] GPT-Ada 助力物理学家攻克数十年难题：暗能量最简单的 M 理论与晶格规范场实时模拟</title>
