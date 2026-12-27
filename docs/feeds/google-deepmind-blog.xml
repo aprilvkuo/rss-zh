@@ -7,6 +7,35 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/google-deepmind-blog.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[54分] Google DeepMind 为 Gemini 增设专用密码分析安全护栏</title>
+    <link>https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/</link>
+    <guid isPermaLink="true">https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/</guid>
+    <pubDate>Sun, 27 Dec 2026 14:50:31 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">54 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>8</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>11</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>政策与护栏公告，无技术细节与实验数据；干货在于明确了「允许做什么、禁止做什么」的边界，以及对后量子迁移的政策信号，但工程实现几乎未披露。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>政策边界落地：</strong> 明确禁止用 Gemini 降低广泛使用密码学的安全性、削弱密码学底层困难性假设，或缩小计算复杂度类之间的差距——相当于把「AI 做密码分析」纳入与网络攻击、CBRN 并列的滥用风险框架。</li><li style="margin:6px 0;line-height:1.65;"><strong>合规驱动的能力限制窗口：</strong> 护栏只针对「极少数非常具体的请求」设计，说明 Google 试图在不牺牲防御性安全、教学与数学证明场景（如 AlphaProof Code 形式化验证 Signal 协议）的前提下做精细过滤，这是双用途 AI 护栏设计的典型取舍。</li><li style="margin:6px 0;line-height:1.65;"><strong>值得注意的局限：</strong> 文中承认 AI 护栏对双用途任务会出现误拒（false positives），且未给出任何评测基准、误拒率、命中率数据；对开发者的实际可操作信息仅限于「端口到后量子密码、使用密码库」等场景仍可用。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>防止 Gemini 被用于破解广泛使用的密码方案</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">现代密码学是互联网安全的基石，保护着从私人通信、金融系统到软件更新和云基础设施的一切。然而，<strong>密码分析（cryptanalysis）</strong>领域的最新进展——该领域研究如何攻击密码方案——表明，一些广泛使用的密码方案面对使用 AI 或量子计算机的攻击者时，并不像此前认为的那样安全。尤其是，<strong>AI 在密码分析中的应用正在迅速加剧破解广泛使用密码学的风险</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">本月早些时候，这类进展促成了 12 月 2 日的一份公告：<strong>美国国家安全局（NSA）、网络安全和基础设施安全局（CISA）以及国家网络主任办公室（ONCD）联合建议加速向后量子加密迁移</strong>。我们与另外七家 AI 实验室及互联网公司一道，承诺为这一关键过渡提供支持。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在与防御方的广泛讨论并与美国政府沟通之后，且与我们现有的针对网络攻击以及化学、生物、放射或核（<strong>CBRN</strong>）滥用的限制保持一致，我们将更新<strong>《生成式 AI 禁止使用政策》（Generative AI Prohibited Use Policy）</strong>，更明确地规定：<strong>禁止使用我们的模型来降低广泛使用密码学的安全性</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">与该政策更新相配套，我们已开始在最新 Gemini 模型（目前是 <strong>Carbon 和 Neon</strong>）上推出安全护栏，旨在防止使用 Gemini 来破解广泛使用的密码方案、削弱密码学所依赖的困难性假设，或以影响密码学的方式缩小计算复杂度类之间的差距。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们知道，开发者与研究人员能够不间断地使用 Gemini 有多么重要。因此我们格外用心，<strong>尽量降低新护栏对防御性安全、教育以及其他科学领域的影响</strong>。通过这些措施，我们预期这些护栏只会影响<strong>数量有限的、非常具体的请求</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">具体而言，从事网络安全工作的防御方仍然可以使用 Gemini 将代码移植到<strong>后量子密码</strong>、使用密码学库加固其软件。在密码学用途之外，他们也可以像以前一样继续加固软件和系统——例如开展安全审查、为提升安全性重写系统的部分代码，或执行防御性安全操作。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在学术研究方面，Gemini 继续支持对密码学与密码分析算法的教学与教科书式学习。Gemini 将继续协助生成和检查数学证明，例如我们此前用 <strong>AlphaProof Code</strong> 对 <strong>Signal 协议</strong>进行形式化验证的工作，以及更广泛的数学与科学问题查询。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们承认，针对密码分析这类<strong>双用途（dual-use）</strong>操作的 AI 护栏，偶尔会导致不必要的拒答。我们正在持续改进护栏，以减少误报。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们也将继续与网络防御方合作——包括通过我们的 <strong>Fairwind Program</strong>——推动建立对网络威胁的稳健防御，最终为所有人提升网络安全水平。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Dedicated cryptanalysis safeguards for Gemini · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[82分] 给 AI 智能体装上「实时安检」：Google DeepMind 混合式安全监督机制实测</title>
     <link>https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/</link>
     <guid isPermaLink="true">https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/</guid>
@@ -574,59 +603,6 @@ print(f&quot;intensity={intensity.score:.2f} confidence={intensity.confidence:.2
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：AlphaFold Kinome: Mapping the internal wiring of the cell · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>[51分] Nano Banana 3：精确创意控制能力全面升级的图像生成模型</title>
-    <link>https://deepmind.google/blog/nano-banana-3-brings-precise-creative-control-to-your-images/</link>
-    <guid isPermaLink="true">https://deepmind.google/blog/nano-banana-3-brings-precise-creative-control-to-your-images/</guid>
-    <pubDate>Tue, 08 Dec 2026 14:20:38 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">51 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>典型的 Google DeepMind 产品发布通稿，功能罗列清晰但缺乏技术细节、基准评测与架构披露；图层分离与多轮一致性是亮点方向，但对 AI Agent / RSI / RL 领域几乎无实质信号。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>图层化编辑与空间理解：</strong> Nano Banana 3 最核心的卖点是「将平面图像拆分为可独立编辑的图层」并自动补全遮挡区域，这本质上是将图像生成从端到端像素输出推向结构化场景表示，若能真正落地将对设计工作流产生范式影响</li><li style="margin:6px 0;line-height:1.65;"><strong>多轮一致性与品牌控制：</strong> 支持跨多轮对话保持角色/产品一致性、通过参考图锁定设计风格体系，说明 Google 正在将图像模型从单次生成工具向迭代式创作平台推进，但文章未给出任何量化评测数据（如 FID、用户偏好胜率等）</li><li style="margin:6px 0;line-height:1.65;">对 AI Agent 与 RSI 方向的参考价值有限：本文为纯产品功能通稿，无架构细节、训练方法或评测对比；对于关注递归自进化、RL 后训练或 Agent 系统的读者几乎没有硬信息增量，仅可作为了解 Google 图像产品线动态的快速参考</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Nano Banana 3 是 Google DeepMind 最新推出的图像模型，旨在为用户在创建和编辑图片时提供<strong>精确控制能力</strong>。它可以理解场景中的单个物体，允许用户将视觉元素分离为独立图层以调整颜色、替换文字或一键去除背景。用户可以逐步进行修改，同时保持角色、光照和布局在各张图片之间的一致性。该模型从今天起在 Google 工具、Adobe 和 Figma 中陆续上线。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">我们推出 Nano Banana 3——我们迄今最强大的图像模型，专为<strong>精确创意控制和编辑</strong>而构建。</li><li style="margin:5px 0;line-height:1.7;">用户现在可以隔离物体、将图片拆分为可编辑图层、调整颜色并创建透明背景。</li><li style="margin:5px 0;line-height:1.7;">该模型在多轮提示中提供<strong>更好的主体一致性</strong>，并支持最高 <strong>8K</strong> 的图像超分辨率放大。</li><li style="margin:5px 0;line-height:1.7;">即日起可在 Gemini 应用、Google Flow 和 Gemini API 中体验 Nano Banana 3。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Nano Banana 3 有哪些新能力？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Nano Banana 3 对图像内容的理解更加深入。它能识别单个物体、主体和细节，并将它们分离为不同的组成部分。这意味着用户可以逐一修改某个元素，而无需在每次想要不同效果时从头开始。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>一键或提示词隔离任意物体</strong>：Nano Banana 3 利用空间理解能力，通过简单的点击、涂鸦或提示词描述来识别并隔离物体的像素边界。这让用户可以针对单个物体进行编辑，同时保持场景其余部分完全不受影响。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>将任何图片拆分为图层</strong>：通过提示将平面图像分离为不同图层——背景、物体和文字。Nano Banana 3 会自动填充每个组件后面被遮挡的内容，因此可以在不影响其他图层的情况下单独处理某一图层。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>颜色和字体控制</strong>：使用特定的十六进制色码重新着色物体，或通过指定字体名称来重新设计文字样式。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>任意背景透明化</strong>：在透明背景上创建贴纸、图标和素材，或从现有图片中提取主体。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>实时可编辑文字与场景感知效果</strong>：在 API 或 Google Flow 中请求 SVG 输出，可将静态图层升级为实时可编辑文字和场景感知效果，提供分层可自定义文件而非平面图像。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>完全可编辑文本</strong>：直接在矢量文件中重写、重新设计样式或调整文案位置。</li><li style="margin:5px 0;line-height:1.7;"><strong>自适应场景效果</strong>：阴影动态变化，标签贴合曲面，反射对水面等背景元素作出响应。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Nano Banana 3 有哪些改进？</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">团队还在用户使用 Nano Banana 3 最依赖的功能方面进行了优化。</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>多轮一致性</strong>：逐步完善场景。模型更紧密地遵循不断演变的需求，同时保持构图其余部分不变。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>主体一致性</strong>：在不同场景中保持角色和产品的可识别性。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>文字渲染与本地化</strong>：渲染清晰易读的文字，或翻译现有视觉素材中的文案。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>视觉质量与超分辨率放大</strong>：在原生 1K 和 2K 输出中体验更丰富的光照、更精细的纹理和改进的指令遵循能力，并提供最高 <strong>4K 和 8K</strong> 的超分辨率放大选项。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>品牌与风格控制</strong>：使用多张参考图在多张图片间保持一致的风格，使一组视觉素材遵循相同的设计体系。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>真实世界知识</strong>：基于 Gemini 模型的真实世界知识和网页搜索，Nano Banana 3 能更准确地渲染特定主体和真实世界概念。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>宽高比适配</strong>：将图片适配不同的宽高比。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为创意工作者构建</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Nano Banana 3 的构建目标是突破设计和创意开发的边界，放大人类技艺并作为创作者的工具。团队听取了创意工作者、构建者和设计师的需求来帮助塑造该模型，并致力于将这些能力直接带入他们已经使用和工作的产品中。<strong>首先推出的集成平台包括 Adobe、Figma Weave、Comfy 和 Unreal Engine</strong>，让用户能够在现有工作流中更自由地探索。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">凭借空间智能、原生图层化和精确的品牌控制，该模型为跨学科的创意开辟了新途径——从建筑、时尚到游戏设计、字体排印等。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">团队正在与这些领域的顶尖创意人士密切合作，如 <strong>Zaha Hadid Architects</strong> 和 <strong>Temi Coker</strong>，使用 Nano Banana 3 构建真实世界的创意工作流。未来几个月将分享他们的更多创作成果。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">合作伙伴怎么说</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">开发者、创意平台和企业团队已经在将 Nano Banana 3 集成到他们的产品中。以下是早期合作伙伴的评价（原文此处为引用形式）。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">提供清晰的内容验证方式</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">随着图像模型能力不断增强，我们认为为用户提供验证图片是否由 AI 创建或编辑的工具至关重要。<strong>每张使用 Nano Banana 3 生成或编辑的图片都携带不可感知的 SynthID 水印和 C2PA Content Credentials</strong>，使得查看视觉内容的来源和编辑历史成为可能。用户可以直接在 Gemini 应用、Google Search 和 Chrome 中的 Gemini 中检查图片来源，或将媒体上传至 <strong>SynthID Detector</strong> 进行验证。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">立即体验 Nano Banana 3</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">从今天起，Nano Banana 3 在全球范围内推出：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>面向所有用户</strong>：在 Gemini 应用、Google Search 和 Gemini Notebook 中体验。Google AI Pro、Ultra 或 AI Pro for Education 订阅用户可在 Google Pics 应用以及 Google Docs、Slides 和 Drive 中使用。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>面向创意工作者和设计师</strong>：在 Google Flow 中体验（Google AI Pro 和 Ultra 订阅用户可访问更多工具），或在 Adobe、Comfy、Figma Weave 等现有创意工具中使用。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>面向开发者</strong>：在 Google Antigravity 中体验，通过 Gemini API 付费层进行构建，或使用付费 API Key 在 Google AI Studio 中试用（Google AI Pro 或 Ultra 订阅用户亦可直接使用）。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>面向企业</strong>：通过 API 在 Gemini for Business 中体验（即将向 Agent 推出），在 Google Pics 应用及 Google Docs、Slides、Drive 中使用（部分 Google Workspace Business 和 Enterprise 订阅），以及在 Google Ads 中使用。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Nano Banana 3 将图像生成转变为真正的编辑工作流。</strong>我们期待看到用户如何突破可能性的边界。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Nano Banana 3 brings precise creative control to your images · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/nano-banana-3-brings-precise-creative-control-to-your-images/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
     <title>[70分] Gemini Helium 发布：DeepMind 面向高频、低成本场景的新模型，40% 更少输出 Token 换取同级领先智能</title>
     <link>https://deepmind.google/blog/introducing-gemini-helium/</link>
     <guid isPermaLink="true">https://deepmind.google/blog/introducing-gemini-helium/</guid>
@@ -686,49 +662,57 @@ print(f&quot;intensity={intensity.score:.2f} confidence={intensity.confidence:.2
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Introducing Gemini Helium · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/introducing-gemini-helium/">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>[59分] CellGemma：预测细胞对候选疗法的响应，助力加速癌症研究</title>
-    <link>https://deepmind.google/blog/cellgemma-predicting-cell-responses-to-help-accelerate-cancer-research/</link>
-    <guid isPermaLink="true">https://deepmind.google/blog/cellgemma-predicting-cell-responses-to-help-accelerate-cancer-research/</guid>
-    <pubDate>Tue, 01 Dec 2026 17:01:46 GMT</pubDate>
+    <title>[51分] Nano Banana 3：精确创意控制能力全面升级的图像生成模型</title>
+    <link>https://deepmind.google/blog/nano-banana-3-brings-precise-creative-control-to-your-images/</link>
+    <guid isPermaLink="true">https://deepmind.google/blog/nano-banana-3-brings-precise-creative-control-to-your-images/</guid>
+    <pubDate>Tue, 08 Dec 2026 14:20:38 GMT</pubDate>
     <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">59 / 100</span>
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">51 / 100</span>
 <strong style="font-size:1.0em;">可略过</strong>
 <span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>11</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Google DeepMind 发布的开源基础模型 CellGemma，在计算生物学与癌症研究交叉领域有实际落地价值（CAR T 免疫疗法增敏实验验证），但本文以官方宣传博客形式呈现，技术细节有限、无完整量化评测数据表，且与 AI Agent/RSI/RL 后训练方向关联较弱；Apache 2.0 开源 + 单卡可跑的轻量化设计是最大亮点。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>模型架构设计：</strong>Gemma 4 E4B 底座上的三项关键创新——全基因词表（约 20,000 token）、内置生物上下文编码、仅预测治疗特异性差异基因而非全转录组，使信号捕获量比统计均值高近 50%</li><li style="margin:6px 0;line-height:1.65;"><strong>实验落地闭环：</strong>在甲状腺癌模型中通过虚拟筛选 + 实验室验证，成功发现可增敏 CAR T 疗法的小分子候选药物，从预测到湿实验的完整闭环是本文最大说服力所在</li><li style="margin:6px 0;line-height:1.65;"><strong>与主流 AI Agent/LLM 研究方向的距离：</strong>本文属于 AI for Science 中的计算生物学应用，技术栈与 RLHF、Agent 框架无直接交集，但开源策略和轻量部署思路对工程实践有参考价值</li></ul></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>典型的 Google DeepMind 产品发布通稿，功能罗列清晰但缺乏技术细节、基准评测与架构披露；图层分离与多轮一致性是亮点方向，但对 AI Agent / RSI / RL 领域几乎无实质信号。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>图层化编辑与空间理解：</strong> Nano Banana 3 最核心的卖点是「将平面图像拆分为可独立编辑的图层」并自动补全遮挡区域，这本质上是将图像生成从端到端像素输出推向结构化场景表示，若能真正落地将对设计工作流产生范式影响</li><li style="margin:6px 0;line-height:1.65;"><strong>多轮一致性与品牌控制：</strong> 支持跨多轮对话保持角色/产品一致性、通过参考图锁定设计风格体系，说明 Google 正在将图像模型从单次生成工具向迭代式创作平台推进，但文章未给出任何量化评测数据（如 FID、用户偏好胜率等）</li><li style="margin:6px 0;line-height:1.65;">对 AI Agent 与 RSI 方向的参考价值有限：本文为纯产品功能通稿，无架构细节、训练方法或评测对比；对于关注递归自进化、RL 后训练或 Agent 系统的读者几乎没有硬信息增量，仅可作为了解 Google 图像产品线动态的快速参考</li></ul></div>
 </div>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我们的新开源模型可预测人类细胞对候选疗法的响应。在与学术合作伙伴的协作中，它帮助研究人员识别出能使先前耐药的肿瘤细胞对 CAR T 免疫疗法增敏的药物——这一发现已在实验室中得到验证。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Shekoofeh Azizi</strong>（Google DeepMind 高级资深研究科学家、研究主管）<br/><strong>Joelle Barral</strong>（Google DeepMind 研究与工程高级总监）</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">今天，我们正式推出 <strong>CellGemma</strong>——Google DeepMind 新一代开源基础模型，用于预测细胞对候选疗法的响应。通过建模人类细胞对药物的反应方式，CellGemma 帮助研究人员在虚拟环境中筛选数千种药物和基因靶点，并优先排序最有前景的治疗策略。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在与学术合作伙伴的协作中，我们已经在实验室中对 CellGemma 的预测进行了验证测试。这项工作识别出了能使先前耐药的肿瘤细胞对人体 CAR T 免疫疗法增敏的候选药物。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">挑战：预测细胞的适应方式</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">一种药物在细胞内很少只做一件事。<strong>命中单一靶点可以引发跨越多条关联通路的连锁反应</strong>，而响应还取决于上下文环境，例如特定的细胞类型。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">由于这种复杂性，通常没有可靠的方法来选择该尝试哪些药物或该优先关注哪些基因靶点。研究人员经常不得不依赖直觉，直接在实验台上测试作用于他们已经熟悉的基因的藥物。<strong>这种物理试错过程缓慢且昂贵</strong>，意味着只有极小比例的可能治疗策略能真正被测试到。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">我们的方法：适用于所有实验室环境的单一轻量模型</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">CellGemma 的设计初衷就是改变这一局面。它基于 <strong>Gemma 4 E4B 架构</strong>构建，不需要昂贵的云计算集群来处理繁重的工作负载。相反，CellGemma 的小巧体积意味着全世界的生物科学家都可以在<strong>单台现代工作站 GPU 上快速、私密且经济地运行大规模虚拟筛选</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在超过 <strong>5.64 亿个细胞状态</strong>上训练后，CellGemma 可以预测细胞对四大类生物学干预的反应：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>化学药物</strong>（小分子药物）</li><li style="margin:5px 0;line-height:1.7;"><strong>免疫信号蛋白</strong>（细胞因子）</li><li style="margin:5px 0;line-height:1.7;"><strong>CRISPR 基因扰动</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>真实世界疗法</strong>（来自患者肿瘤数据集）</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">它甚至可以同时建模多个遗传变化的组合来预测它们之间的交互作用，帮助研究人员探索多个基因如何协同工作，以及癌症如何找到备份通路来在治疗中存活。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">从细胞的基线状态（无论是来自患者肿瘤、免疫细胞还是实验室细胞系）和给定的药物、免疫信号或遗传变化出发，CellGemma 预测该特定细胞的反应与典型平均响应有何不同。<strong>这隔离出了真正由治疗驱动的基因活性变化</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">技术内幕：CellGemma 如何捕获生物学信号</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在去年发布的 27B 模型体积的<strong>六分之一</strong>的情况下，CellGemma 捕获的真实生物学信号比简单的统计均值高出近 <strong>50%</strong>——这是现有模型一直难以突破的门槛。为实现这一目标，我们在模型处理细胞和疗法的方式上做了三项关键设计选择：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>内置全基因词表：</strong> 标准语言模型会将不熟悉的基因名称拆分成更小的片段（称为 token）。而我们给了 CellGemma 近 <strong>20,000 个专用 token</strong>，使每个人类基因都被视为一个完整的单元。这保留了每个基因的身份并压缩了数据，使 CellGemma 能够在记忆中容纳更丰富的生物序列，并将任何细胞表示为一个「<strong>细胞句子</strong>」——其活跃基因的有序序列。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>内置生物学上下文：</strong> 为了预测对全新药物的反应，CellGemma 将每个「细胞句子」与深层生物学上下文配对——对化学药物读取分子结构，对基因和细胞因子靶点读取局部蛋白质网络。</li></ul>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>聚焦真正的治疗特异性变化：</strong> 标准模型会浪费容量去预测数千个未变化的背景基因或跨药物看起来相同的通用细胞应激反应。相反，CellGemma 只生成一个紧凑的列表——<strong>仅包含相对于预期平均响应向上或向下偏移的基因</strong>，从而捕获特定细胞如何抵抗治疗或激活备份存活通路。这使得 CellGemma 成为我们研究中<strong>唯一在全部 32 项基准评估中超越群体均值的模型</strong>（这些基准衡量的是模型预测基因活性变化的准确程度）。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从预测到实验室：CellGemma 的成果</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">一个预测只有在真实细胞中有效才有价值。我们与学术合作伙伴一起，给 CellGemma 出了一个肿瘤学挑战，并在实验室中测试其预测：<strong>我们能否使抗原低表达或阴性的肿瘤细胞对靶向同一抗原的 CAR T 细胞增敏？</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">CAR T 细胞疗法——一种通过工程化改造免疫细胞以识别和攻击展示特定表面靶标（抗原）的癌细胞的免疫疗法——已经变革了血液癌症的治疗，但在其他恶性肿瘤中面临重大挑战。<strong>其中一个难题是，如果癌细胞表面不表达足够的抗原，CAR T 细胞可能无法响应。</strong> 最近，通过将 CAR T 细胞指向一种名为 <strong>GPNMB</strong> 的抗原来靶向多种癌症的兴趣日益增长。我们使用 CellGemma 运行了超过 <strong>100 万次虚拟模拟</strong>，覆盖近 <strong>20,000 个人类基因的全基因组筛选</strong>和 <strong>15,000 种药物的化学筛选</strong>，以寻找增加肿瘤细胞表面 GPNMB 表达的方法。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">通过结合遗传筛选和化学筛选，CellGemma 优先排序了预测能提升 GPNMB 表达的候选药物。在这些预测的指导下，研究人员在 GPNMB 低表达或检测不到的甲状腺癌细胞系中测试了这些药物。<strong>几种被优先排序的药物成功增加了肿瘤细胞表面的 GPNMB 蛋白表达。</strong> 值得注意的是，在用这些药物预处理肿瘤细胞后再与人体 GPNMB CAR T 细胞共培养，可以消灭肿瘤细胞；而单独使用 CAR T 细胞则无法做到这一点。这一实验室概念验证展示了 CellGemma 如何帮助支持疾病建模研究并识别新的治疗通路。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;"><strong>实验说明：</strong> 活细胞荧光显微镜 48 小时成像，显示甲状腺癌细胞（绿色）与人体 GPNMB CAR T 细胞共培养。（左图）未经药物预处理时，CAR T 细胞无法清除肿瘤细胞。（右图）用 CellGemma 优先排序的小分子药物预处理肿瘤细胞后，表面 GPNMB 水平提升，使 CAR T 细胞能够消灭癌细胞。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">开始使用 CellGemma</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">通过在 <strong>Apache 2.0 开源许可</strong>下发布 CellGemma，我们希望将这些工具直接交到科学社区手中。无论你是学术研究人员还是制药公司的计算生物学家，你都可以在本地运行虚拟筛选，帮助发现应对治疗耐药的候选组合、在新型细胞环境中探索已知化合物，并为实验室优先排序最有前景的靶点——涵盖肿瘤学及更广泛的领域：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>阅读完整科学预印本：</strong> &quot;Predicting Transcriptional Responses to Diverse Perturbations with CellGemma&quot;</li><li style="margin:5px 0;line-height:1.7;"><strong>试用 CellGemma：</strong> 可在 Hugging Face、Google Colab 和 Google AI Studio 上使用。</li><li style="margin:5px 0;line-height:1.7;"><strong>下载模型：</strong> 在 Hugging Face 上获取 CellGemma 模型权重。</li><li style="margin:5px 0;line-height:1.7;"><strong>表达合作意向：</strong> 我们正在寻找与少数研究团队建立合作伙伴关系——你可以通过此表单分享你的拟议用例。</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：CellGemma: Predicting cell responses to help accelerate cancer research · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/cellgemma-predicting-cell-responses-to-help-accelerate-cancer-research/">查看英文原文 ↗</a></p>]]></description>
+<p style="margin:0 0 13px 0;line-height:1.75;">Nano Banana 3 是 Google DeepMind 最新推出的图像模型，旨在为用户在创建和编辑图片时提供<strong>精确控制能力</strong>。它可以理解场景中的单个物体，允许用户将视觉元素分离为独立图层以调整颜色、替换文字或一键去除背景。用户可以逐步进行修改，同时保持角色、光照和布局在各张图片之间的一致性。该模型从今天起在 Google 工具、Adobe 和 Figma 中陆续上线。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">我们推出 Nano Banana 3——我们迄今最强大的图像模型，专为<strong>精确创意控制和编辑</strong>而构建。</li><li style="margin:5px 0;line-height:1.7;">用户现在可以隔离物体、将图片拆分为可编辑图层、调整颜色并创建透明背景。</li><li style="margin:5px 0;line-height:1.7;">该模型在多轮提示中提供<strong>更好的主体一致性</strong>，并支持最高 <strong>8K</strong> 的图像超分辨率放大。</li><li style="margin:5px 0;line-height:1.7;">即日起可在 Gemini 应用、Google Flow 和 Gemini API 中体验 Nano Banana 3。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Nano Banana 3 有哪些新能力？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Nano Banana 3 对图像内容的理解更加深入。它能识别单个物体、主体和细节，并将它们分离为不同的组成部分。这意味着用户可以逐一修改某个元素，而无需在每次想要不同效果时从头开始。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>一键或提示词隔离任意物体</strong>：Nano Banana 3 利用空间理解能力，通过简单的点击、涂鸦或提示词描述来识别并隔离物体的像素边界。这让用户可以针对单个物体进行编辑，同时保持场景其余部分完全不受影响。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>将任何图片拆分为图层</strong>：通过提示将平面图像分离为不同图层——背景、物体和文字。Nano Banana 3 会自动填充每个组件后面被遮挡的内容，因此可以在不影响其他图层的情况下单独处理某一图层。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>颜色和字体控制</strong>：使用特定的十六进制色码重新着色物体，或通过指定字体名称来重新设计文字样式。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>任意背景透明化</strong>：在透明背景上创建贴纸、图标和素材，或从现有图片中提取主体。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>实时可编辑文字与场景感知效果</strong>：在 API 或 Google Flow 中请求 SVG 输出，可将静态图层升级为实时可编辑文字和场景感知效果，提供分层可自定义文件而非平面图像。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>完全可编辑文本</strong>：直接在矢量文件中重写、重新设计样式或调整文案位置。</li><li style="margin:5px 0;line-height:1.7;"><strong>自适应场景效果</strong>：阴影动态变化，标签贴合曲面，反射对水面等背景元素作出响应。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Nano Banana 3 有哪些改进？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队还在用户使用 Nano Banana 3 最依赖的功能方面进行了优化。</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>多轮一致性</strong>：逐步完善场景。模型更紧密地遵循不断演变的需求，同时保持构图其余部分不变。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>主体一致性</strong>：在不同场景中保持角色和产品的可识别性。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>文字渲染与本地化</strong>：渲染清晰易读的文字，或翻译现有视觉素材中的文案。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>视觉质量与超分辨率放大</strong>：在原生 1K 和 2K 输出中体验更丰富的光照、更精细的纹理和改进的指令遵循能力，并提供最高 <strong>4K 和 8K</strong> 的超分辨率放大选项。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>品牌与风格控制</strong>：使用多张参考图在多张图片间保持一致的风格，使一组视觉素材遵循相同的设计体系。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>真实世界知识</strong>：基于 Gemini 模型的真实世界知识和网页搜索，Nano Banana 3 能更准确地渲染特定主体和真实世界概念。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>宽高比适配</strong>：将图片适配不同的宽高比。</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">为创意工作者构建</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Nano Banana 3 的构建目标是突破设计和创意开发的边界，放大人类技艺并作为创作者的工具。团队听取了创意工作者、构建者和设计师的需求来帮助塑造该模型，并致力于将这些能力直接带入他们已经使用和工作的产品中。<strong>首先推出的集成平台包括 Adobe、Figma Weave、Comfy 和 Unreal Engine</strong>，让用户能够在现有工作流中更自由地探索。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">凭借空间智能、原生图层化和精确的品牌控制，该模型为跨学科的创意开辟了新途径——从建筑、时尚到游戏设计、字体排印等。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">团队正在与这些领域的顶尖创意人士密切合作，如 <strong>Zaha Hadid Architects</strong> 和 <strong>Temi Coker</strong>，使用 Nano Banana 3 构建真实世界的创意工作流。未来几个月将分享他们的更多创作成果。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">合作伙伴怎么说</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">开发者、创意平台和企业团队已经在将 Nano Banana 3 集成到他们的产品中。以下是早期合作伙伴的评价（原文此处为引用形式）。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">提供清晰的内容验证方式</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">随着图像模型能力不断增强，我们认为为用户提供验证图片是否由 AI 创建或编辑的工具至关重要。<strong>每张使用 Nano Banana 3 生成或编辑的图片都携带不可感知的 SynthID 水印和 C2PA Content Credentials</strong>，使得查看视觉内容的来源和编辑历史成为可能。用户可以直接在 Gemini 应用、Google Search 和 Chrome 中的 Gemini 中检查图片来源，或将媒体上传至 <strong>SynthID Detector</strong> 进行验证。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">立即体验 Nano Banana 3</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">从今天起，Nano Banana 3 在全球范围内推出：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>面向所有用户</strong>：在 Gemini 应用、Google Search 和 Gemini Notebook 中体验。Google AI Pro、Ultra 或 AI Pro for Education 订阅用户可在 Google Pics 应用以及 Google Docs、Slides 和 Drive 中使用。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>面向创意工作者和设计师</strong>：在 Google Flow 中体验（Google AI Pro 和 Ultra 订阅用户可访问更多工具），或在 Adobe、Comfy、Figma Weave 等现有创意工具中使用。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>面向开发者</strong>：在 Google Antigravity 中体验，通过 Gemini API 付费层进行构建，或使用付费 API Key 在 Google AI Studio 中试用（Google AI Pro 或 Ultra 订阅用户亦可直接使用）。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>面向企业</strong>：通过 API 在 Gemini for Business 中体验（即将向 Agent 推出），在 Google Pics 应用及 Google Docs、Slides、Drive 中使用（部分 Google Workspace Business 和 Enterprise 订阅），以及在 Google Ads 中使用。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Nano Banana 3 将图像生成转变为真正的编辑工作流。</strong>我们期待看到用户如何突破可能性的边界。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Nano Banana 3 brings precise creative control to your images · 已抓取网页原文全文 · <a href="https://deepmind.google/blog/nano-banana-3-brings-precise-creative-control-to-your-images/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
