@@ -7,6 +7,107 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/simon-willison.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[68分] Datasette 视频降临节日历项目复盘：用编码 Agent 剪视频、抢救崩溃的录屏与 25 天发布节奏的经验教训</title>
+    <link>https://simonwillison.net/2026/Dec/29/advent-calendar-retrospective/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/29/advent-calendar-retrospective/</guid>
+    <pubDate>Tue, 29 Dec 2026 20:24:35 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">68 / 100</span>
+<strong style="font-size:1.0em;">值得速览</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>12</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>不是重磅研究，而是一份极其坦诚的工程实践复盘：AI 编码 Agent 接管 ffmpeg 剪辑与转录页面生成、从 Descript 缓存里抢救丢失录屏的具体工作流细节很有复用价值，但核心结论属于创作者流程层面而非模型/框架架构突破。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>Agent 剪视频的真实打法：</strong> Claude Opus 5.6 不接受音频输入，却靠生成波形图做视觉输入、写代码片段分析音频，并结合 ffmpeg 与 contact sheet（单张网格截图）来理解视频布局，说明「视觉代理」可以绕过模态缺口</li><li style="margin:6px 0;line-height:1.65;"><strong>长会话代替单次提示：</strong> 作者不写一次性 prompt，而是维持一个跨越多天的长对话，把编辑偏好沉淀成上下文，后续只需说「edit day 23」；最终把整个模式固化成 video-transcript-page skill</li><li style="margin:6px 0;line-height:1.65;"><strong>AI 生成内容的防糊弄技巧：</strong> 标注转录页的正文全部来自「录音原话的轻度编辑」，而非模型自由撰写，从而规避 AI 生成散文的浮夸风险</li><li style="margin:6px 0;line-height:1.65;"><strong>灾难恢复的工程细节：</strong> Descript 崩溃导致录屏变黑屏后，让 Claude Code 翻缓存目录找回原始视频文件，再用 NVIDIA RE-USE 语音增强模型（Timmy6942025/reusemac）清音并重建最终剪辑</li><li style="margin:6px 0;line-height:1.65;"><strong>发布节奏的反面教材：</strong> 10 个重大功能被拆散塞进 25 个视频里，导致重大发布被稀释——与 OpenAI「12 天发布」犯了同一个错误；总量 2 小时 16 分钟视频也超出了受众的耐心阈值</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">项目目标</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">决定接下这个项目时，我心里有两个目标。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">第一是填补 Datasette 文档中一块相当大的空白：我们今年发布了很多东西，但其中大部分只记录在 README 更新、发布说明（release notes）以及零星的博客文章里。软件开发的一部分工作就是解释你造了什么，而视频演示是一个极好的载体，我们此前基本忽略了它。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">第二个目标更个人化：我一想到要发布视频仍然会拖延，我希望在产出这类内容上变得更加主动。强迫自己每天产出一条视频，是积累练习量、提升技能、并降低未来制作视频整体摩擦感的好办法。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这确实奏效了。我现在已经有一套非常顺畅的流程，可以把素材做成一条可用的成片，五分钟内容最快只要半小时。因此我预计今后会产出多得多的屏幕录制（screencast）类视频内容。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">重大功能发布</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">2024 年 12 月，OpenAI 搞了一场他们称之为「OpenAI 的 12 天」的营销活动。成果好坏参半：他们把重大发布（o1、Sora、o3 预览版、ChatGPT Pro）和相对次要的更新（ChatGPT Search、圣诞老人模式、Apple 智能中的 ChatGPT）混在一起。结果是那些重大功能发布的声音被淹没了一部分。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我在自己的 2026 年降临节日历里犯了完全相同的错误！我用降临节日历视频的形式发布了十个重大新功能：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>datasette-llama-server</strong>（第 9 天）—— 一个把 llama.cpp LLM 服务器作为 Datasette 管理的子进程来运行的插件，还配有用于搜索和安装模型的 UI。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>sqlite-utils migrations --record</strong>（第 10 天）—— sqlite-utils 的新工具，用于通过命令行执行并记录单个 schema 变更来构建迁移文件。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>datasette-graphql 与 Datasette Agent 集成</strong>（第 11 天）—— datasette-graphql 插件现在可以让 Datasette Agent 为你构造并预览 GraphQL 查询。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>datasette-auth-atproto</strong>（第 12 天）—— 使用 Bluesky 或其他 AT Protocol 账号登录 Datasette。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Datasette 列提取（extract columns）</strong>（第 14 天）—— Datasette 核心中的一个 UI，用于把一列或多列提取到新的外键表中，随 Datasette 1.0a49 发布。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>datasette-agent-sandbox-sprites</strong>（第 15 天）—— 一个把 Fly.io Sprites v2 作为 Datasette Agent 的沙箱化代码执行环境的插件。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>datasette-enrichments 重新设计并与 Datasette Agent 集成</strong>（第 16 天）—— 全年对 Datasette Enrichments 最大的一次升级。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>datasette-import-from-url 与 datasette-open-data-search</strong>（第 18 天）—— 两个插件，让你搜索政府开放数据门户，然后点几下就能把数据导入 Datasette（也可以粘贴任意其他 CSV/TSV/JSON 的 URL）。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong><code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;datasette-lite&gt;</code> Web Component</strong>（第 20 天）—— 现在你可以用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;datasette-lite src=&quot;path-to-SQLite-file&quot;&gt;&lt;/datasette-lite&gt;</code> 这个 Web Component，在任意网页上嵌入一个完整的 WebAssembly+Pyodide 版 Datasette。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Datasette Edit</strong>（第 23 天）—— 发布 edit.datasette.io，一个新的基于浏览器的工具，用于导入和清洗数据，并导出为 SQLite 数据库，构建在 Datasette Lite 之上。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">这个日历最初的目标是描述 2026 年早些时候已经完成的工作。而上面这十个项目全都是在 12 月完成的，我是用降临节日历视频作为人为设定的截止期（deadline），帮助这些项目跨过最后那道坎。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">事后看来，把这么多新平台功能散布在几周内的 25 条视频里发布，并不是发布这批新东西最有效的方式。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Alex Garcia 的视频贡献</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Alex 顶替了 25 天中的 3 天。我从他的每条视频里都学到了新东西：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Datasette Paper，Datasette 内部的协作文档 Markdown 文档</strong>（第 17 天）展示了 Datasette Paper 如何与 Datasette 中的其他数据集成 —— 你可以粘贴一个指向 Datasette 页面的 URL，让那份信息以嵌入式表格的形式显示在你的 Paper 文档里。这是一个非常精巧的模式，而且 Datasette Paper 提供了插件钩子，可以把它扩展到其他自定义内容类型。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>在 Datasette 中使用 OpenTelemetry Traces 修复慢 SQL</strong> 是对 Alex 在 9 月随 Datasette 1.0a41 完成的 OpenTelemetry 集成工作的有用介绍。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>在 dbshare.town 上与他人分享 SQLite 数据库</strong> 展示了 dbshare.town 如何让你把 SQLite 数据库发布到 Bluesky（或 AT Protocol）Personal Data Server，并用 Datasette Lite 浏览它。去中心化的 Datasette！</li></ul>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">录制与剪辑视频</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我用 Descript 来做录制。Descript 会同时录制屏幕和摄像头，然后提供一个由转录文本驱动的编辑界面，你可以删除单个词或句子，也可以对着录音的音频波形版本进行编辑。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Descript 还支持动画。我用过几次，主要用于放大屏幕上相关的区域，但我觉得用起来挺别扭，而且我现在仍然不是 100% 确定该如何在想要的确切时间点上配置放大和缩小。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我很快就学到，高效录制演示的关键是：按下录制键，然后按照大致的计划顺序一次性把演示做完（单次 take）。任何时候我念错词或想到更好的说法，我就留一小段静音间隔，然后重新做同一个动作。如果我需要去另一个窗口查某样东西，我就直接去查，同时保持安静，这样之后更容易把那段剪掉。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">结果通常是 15–20 分钟的素材。我发现通过删除重复段落来剪辑，比尝试把片段拼接起来做剪辑要快得多。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">大多数视频我是通过 Blue Yeti 麦克风录制音频的，有两条因为不在家，用的是 MacBook Pro 自带的麦克风。我用 Descript 的「Studio Sound」音频滤镜处理这些音频，用来去除背景噪声并减弱键盘敲击声。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我早期那批视频是在 Descript 里手动剪的，主要靠手动删除片段和单词，偶尔试试 Descript 自带的 AI 剪辑工具。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">后来 GPT-6.3 Astra 以及之后的 Claude Opus 5.6 出现了，两者都宣称在视频剪辑上能力有所提升。我最后几条视频完全由这些模型剪辑，鉴于我自己完全不擅长视频剪辑，它们做得和我手动剪辑相比相当，甚至略好一些。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我的整体流程是这样的：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">按下录制，然后一次性拍 10–20 分钟。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">如果这一条感觉有缺陷（比如我讲到一半想出了更好的演示流程），我可能会重录第二条，从头到尾。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在 Descript 里运行「Studio Sound」。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">剪辑视频，尽量得到最终版本。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">导出本地 MP4 副本。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">用 MacWhisper 跑这个 MP4，生成 SRT 字幕。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">让 Claude Code 或 Codex 读取这些字幕，确认内容看起来都说得通，并编辑修正诸如 Datasette 拼写之类的问题。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">把 MP4 上传为私有的 YouTube 视频，并把编辑后的 SRT 设为自定义英文字幕。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">在 YouTube 上把它当作上线前的最终预览来看一遍。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">后来，一旦我开始让模型替我剪辑，我就会从 Descript 导出未经剪辑（但音频已改善）的 MP4，用 MacWhisper 生成字幕，然后让 Claude Code 或 Codex 在同时拿到 MP4 和字幕 SRT 的情况下编辑视频文件。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">使用编码 Agent 剪辑视频</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">GPT-6.3 Astra 支持音频输入，并且有一项专门的视频理解技能，其工作方式是喂入视频的帧画面。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Claude Opus 5.6 不接受音频输入，但它在剪辑上仍然能做得出人意料地好。它可以生成波形图并把这些当作视觉输入，还会运行各种代码片段来分析音频。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">两个模型都很擅长使用 ffmpeg。它们频繁使用 contact sheet（把多帧拼成一张网格图），以此高效地理解视频的布局。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我没有用单个提示词来做这件事。相反，我维持着一个长期运行的对话，用它在整个月里剪辑多个视频。我会对先前的剪辑结果给出反馈，这意味着对后续的剪辑，我只需要说比如「edit day 23」，它就知道去 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">~/Dropbox/Presentations/2026/advent/day23</code> 里找 .mp4 和 .srt 文件，并把它们剪成符合我前几天给出反馈的样子。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这是我第一次用 Codex 剪视频时的起始提示词：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">In ~/Dropbox/Presentations/2026/advent/day15 edit Day 15 Fly Sprites.mp4 - use the .srt to help start the process<br/>This is going to be a tricky edit because I messed up at one point and had to re-do a lengthy segment - there are a bunch of false starts, and there&#x27;s even a bit where I switch desktop and switch back again</blockquote>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">构建带标注的转录文本</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我一直不喜欢把视频或幻灯片作为孤立的产物单独发布。我的 annotated-talks 标签可以追溯到 2007 年，那些是我做过的各种尝试，目的都是把我的演讲转化成更有用的长篇内容。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">把一次演讲写成文章可能要花好几个小时。对这个项目，我决定看看能不能让 Claude 替我完成这项工作。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我对结果非常满意，都收集在这里。每条视频都有一个完整页面，把轻度编辑过的视频转录文本（在合适处加上链接）与该视频关键时刻的静态截图结合在一起。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我用这个提示词来启动那个流程：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Try using yt-dlp to get the best available English subtitles for the most recent video<br/>Then fetch the video file itself<br/>Then attempt to assemble an HTML page version of the video where you combine the very lightly edited transcript interspersed with frames from the video which you identify - use your judgement for how many frames, I&#x27;m thinking less than 20 (maybe even less than 12)</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">后来我改为让它使用本地副本的 MP4 和 SRT 文件，如前所述。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我让 Claude 跑一个预览服务器，这样我就能在发布前审阅每份转录文本。我要求的修改非常少，而且在同一个聊天会话里跑这些，意味着我确实提出的修改会自动体现在后续的转录文本中。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">最终我让 Claude Code 把这个模式提取成了一个 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">video-transcript-page</code> skill。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这种流程我喜欢的一点是，它基本上规避了 AI 生成散文内容草率的风险，因为页面上出现的文字是「我录制视频时亲口说出的内容」的轻度编辑版本。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">恢复崩溃的 Descript 会话</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">录制的最后一天我遇到了一场灾难：Descript 在处理录像时运行得很慢，于是我退出并重启了这个应用，结果发现我那次会话的屏幕录制视频现在变成了一个里面什么都没有的黑矩形！</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我把一张截图丢进 Claude Code，配上这样的提示词：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Descript just appeared to lose my screen recording - that black should be what I saw on screen<br/>I need you to dig around in the Descript cache and see if you can recover the lost data</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">Claude 找到并恢复了原始视频文件，然后我就让它仅凭这些原始文件去构建最终剪辑。我让它运行 NVIDIA 的 RE-USE 语音增强模型（配上 Timmy6942025/reusemac）替我把音频清理干净。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">数据统计</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">截至写作时，全部 25 条视频共有 20,164 次观看，平均 807 次，中位数 647 次。其中有七条视频超过了 1,000 次观看：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Datasette 中的大型 CSV 导入</strong>（第 1 天）—— 1,585 次观看</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Datasette Charts</strong>（第 2 天）—— 1,137 次观看</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Datasette Agent —— 一个分析 SQLite 数据的 AI 助手</strong>（第 5 天）—— 1,376 次观看</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Datasette Apps —— 针对你的 Datasette 数据构建自定义 HTML+JS 应用</strong>（第 6 天）—— 1,475 次观看</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>带推理、OpenAI 端点以及与 Datasette 集成的 LLM 命令行工具</strong>（第 7 天）—— 1,599 次观看</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>在 Datasette 内运行 Qwen 之类的本地 LLM 来分析数据并构建自定义应用</strong>（第 9 天）—— 1,346 次观看</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>shot-scraper video，帮助 Agent 为它们的工作录制视频</strong>（第 13 天）—— 1,625 次观看</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">考虑到这个项目的目标，这些数字并不让我失望。它们现在已经成为 Datasette 整体文档足迹的一部分，看看它们在一段更长时间里的表现会很有趣。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">明年的经验教训</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">降临节日历项目总共产出了 2 小时 16 分钟的视频 —— 所有那些 5–10 分钟的小片段加在一起就这么多了！</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我并不认为可以合理期待很多人对我的各个项目感兴趣到愿意在一个月里看完这么多内容。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">所以我不认为明年我会沿用这个一模一样的降临节日历格式。相反，我预计会在全年中为那些能从直接演示中受益的项目产出类似长度的视频。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">把降临节日历当作在新技能上积累练习量的方式，绝对是我还会再做的事。另请参阅 2024 年 1 月那篇文章中关于不断升级的连续记录（streaks）所具有的惊人威力。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">标签：video, youtube, ai, datasette, alex-garcia, generative-ai, llms, streaks, coding-agents</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Datasette video advent calendar retrospective · <a href="https://simonwillison.net/2026/Dec/29/advent-calendar-retrospective/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[38分] 用静态站点生成器发布 Git 仓库</title>
     <link>https://simonwillison.net/2026/Dec/27/git-repos-static/</link>
     <guid isPermaLink="true">https://simonwillison.net/2026/Dec/27/git-repos-static/</guid>
@@ -643,52 +744,6 @@
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2026</li></ul>
 <p style="margin:0 0 13px 0;line-height:1.75;">-</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：asgi-gzip 0.4 · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/22/asgi-gzip/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[37分] Simon Willison 引介：Claude Opus 5.6 登顶 Artificial Analysis 智能指数，成本不到 Fable 5.2 的一半</title>
-    <link>https://simonwillison.net/2026/Dec/21/artificial-analysis/</link>
-    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/21/artificial-analysis/</guid>
-    <pubDate>Mon, 21 Dec 2026 23:59:32 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">37 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>4</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>6</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>6</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这是一篇纯粹的转载引荐（curated quote），正文就是 Artificial Analysis 的一段快讯，无原始分析或工程细节；信息有价值但密度低、水分在出处而非内容。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心事实速读：</strong> Anthropic 发布 Claude Opus 5.6 / Sonnet 5.6，Opus 5.6 以低于一半的单任务成本（Cost per Task）登顶 Artificial Analysis Intelligence Index（65 分）</li><li style="margin:6px 0;line-height:1.65;"><strong>性能结构值得注意：</strong> Opus 5.6（max）65 分，较前任第一 Fable 5.2 高 3 分、较 Opus 5.5 高 10 分；且全 effort 层级占优——Opus 5.6（low）59 分已高于 Opus 5.5（max）的 55 分</li><li style="margin:6px 0;line-height:1.65;"><strong>榜单信号与局限：</strong> 单任务成本是真实工程指标，但「成本减半且登顶」需结合评测口径、任务分布与定价档位交叉验证；此类转载宜作为风向标而非决策依据</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Simon Willison’s Weblog</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Newsletter</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Sponsored by: Coder — Build AI governance into your stack in 5 steps. Check out Coder&#x27;s AI Operating Layer checklist.</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">21st December 2026</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Anthropic has released Claude Opus 5.6 and Claude Sonnet 5.6, with Opus 5.6 taking the #1 spot on the Artificial Analysis Intelligence Index at less than half the Cost per Task versus Fable 5.2</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">Claude Opus 5.6 (max) scores 65 on the Intelligence Index, up 3 points from the previous top-scorer Fable 5.2 and up 10 points from Opus 5.5. It is strong at every effort level: Opus 5.6 (low) scores higher than Opus 5.5 (max) (59 vs. 55).</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">— Artificial Analysis</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Posted 21st December 2026 at 11:59 pm</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这是 Simon Willison 于 2026 年 12 月 21 日发布的一篇转载文章，主体内容为 Artificial Analysis 发布的一段引语。以下按原文完整呈现（保留标题、引用块、列表与标签结构）：</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>开篇引用（来自 Artificial Analysis）</strong></p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Anthropic 已发布 Claude Opus 5.6 与 Claude Sonnet 5.6；Opus 5.6 在 Artificial Analysis Intelligence Index（人工智能智能指数）上位列第一，且其单任务成本（Cost per Task）不到 Fable 5.2 的一半。<br/>Claude Opus 5.6（max）在智能指数上得分 65，较此前的最高分者 Fable 5.2 高出 3 分，较 Opus 5.5 高出 10 分。它在各个 effort 层级都表现出色：Opus 5.6（low）的得分高于 Opus 5.5（max）（59 vs. 55）。<br/>—— Artificial Analysis</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>元信息</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Posted 21st December 2026 at 11:59 pm</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>近期文章</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Claude 5.6 Sonnet and Opus, provided Anthropic will let them work for you - 21st December 2026</li><li style="margin:5px 0;line-height:1.7;">GPT-6.3 Astra is a beast at video creation and 3D modeling - 13th December 2026</li><li style="margin:5px 0;line-height:1.7;">dbshare.town publishes SQLite databases via AT Protocol and Bluesky - 9th December 2026</li><li style="margin:5px 0;line-height:1.7;">A web app for running live transcription through Cohere Transcribe 2 - 7th December 2026</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文是一篇由 Simon Willison 收集的引语，发布于 2026 年 12 月 21 日。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>标签</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">ai<br/>2,366</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">generative-ai<br/>2,100</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">llms<br/>2,064</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">anthropic<br/>366</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">claude<br/>336</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">llm-pricing<br/>100</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">artificial-analysis<br/>11</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>页脚导航</strong></p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Disclosures</li><li style="margin:5px 0;line-height:1.7;">Colophon</li><li style="margin:5px 0;line-height:1.7;">©</li><li style="margin:5px 0;line-height:1.7;">2002</li><li style="margin:5px 0;line-height:1.7;">2003</li><li style="margin:5px 0;line-height:1.7;">2004</li><li style="margin:5px 0;line-height:1.7;">2005</li><li style="margin:5px 0;line-height:1.7;">2006</li><li style="margin:5px 0;line-height:1.7;">2007</li><li style="margin:5px 0;line-height:1.7;">2008</li><li style="margin:5px 0;line-height:1.7;">2009</li><li style="margin:5px 0;line-height:1.7;">2010</li><li style="margin:5px 0;line-height:1.7;">2011</li><li style="margin:5px 0;line-height:1.7;">2012</li><li style="margin:5px 0;line-height:1.7;">2013</li><li style="margin:5px 0;line-height:1.7;">2014</li><li style="margin:5px 0;line-height:1.7;">2015</li><li style="margin:5px 0;line-height:1.7;">2016</li><li style="margin:5px 0;line-height:1.7;">2017</li><li style="margin:5px 0;line-height:1.7;">2018</li><li style="margin:5px 0;line-height:1.7;">2019</li><li style="margin:5px 0;line-height:1.7;">2020</li><li style="margin:5px 0;line-height:1.7;">2021</li><li style="margin:5px 0;line-height:1.7;">2022</li><li style="margin:5px 0;line-height:1.7;">2023</li><li style="margin:5px 0;line-height:1.7;">2024</li><li style="margin:5px 0;line-height:1.7;">2025</li><li style="margin:5px 0;line-height:1.7;">2026</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">（本文完）</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Quoting Artificial Analysis · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/21/artificial-analysis/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
