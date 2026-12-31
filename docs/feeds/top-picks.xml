@@ -328,6 +328,91 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：SAGA: Self-Improving Agents with Guarantees under Adversarial Validation · <a href="https://tldr.takara.ai/p/2612.47508">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
+    <title>[85分 · HF Blog] Agentic Resource Discovery 1.0 与 Banyan：把 Agent 接入全球开放数据</title>
+    <link>https://huggingface.co/blog/agentic-resource-discovery</link>
+    <guid isPermaLink="true">https://huggingface.co/blog/agentic-resource-discovery</guid>
+    <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">85 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>16</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这不是空谈协议的公告：ARD 1.0 把工具、技能、数据集统一到同一套发现信封上，Banyan 用 12.5 万个变量做成了可跑的检索服务，还给出 18 道多步题、720 次尝试的实测（时延降 65%、token 降 56%、成本降 50%），工程细节（CPU Space 上用 bge-small 跑内存 float16 向量）也交代得清楚，属于值得精读的一手工程文章。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>统一发现信封：</strong> ARD 1.0 用 ai-catalog.json 作为唯一入口模型，靠 media type 分派，MCP 服务器、Agent Skill 与数据集走同一条检索通道，JSON-LD @context 让领域可挂扩展字段（okf:*），注册中心无需改核心规范即可过滤</li><li style="margin:6px 0;line-height:1.65;"><strong>发现而非搬运：</strong> OKF 只描述变量（概念名、单位、注意事项、URL 模板），不复制底层数据表；Agent 拿到概念卡片后直接打发布方 API 取实时数字，避免答案过期和二次分发授权问题</li><li style="margin:6px 0;line-height:1.65;"><strong>量化收益：</strong> 18 道多步公开数据题、每模型 5 次、每组 720 次尝试下，实时发现把平均墙钟时间从 130.8s 压到 45.9s（-65%），未缓存输入+输出 token 从 41.2k 降到 18.3k（-56%），累计输入 token 降 83%，含发现推理在内的平均成本从 4.30¢ 降到 2.15¢（-50%），且各模型准确率持平或提升</li><li style="margin:6px 0;line-height:1.65;"><strong>小模型受益更大：</strong> 知识（哪个发布方持有哪个指标、表代码与 API 约定）不再需要写进权重，新增数据源零重训练；前沿模型的问题在于反复试错找 schema（格陵兰雪橇犬种群在 Statistics Greenland 被归到 tourism 而非 farm animals）</li><li style="margin:6px 0;line-height:1.65;"><strong>值得注意的局限：</strong> 125,000 个变量仍只是开放数据的皮毛，且全量索引跑在单个 CPU Space 上（bge-small-en-v1.5 + 内存 float16 向量），规模化后的召回质量与排序需依赖 banyan.neuralweb.dev 那类决策模型重排；本地目录同步方案对小型语料仍足够，ARD 服务化的价值在于在跨组织、权限与联邦场景</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>TL;DR：</strong> Agentic Resource Discovery（ARD）1.0 与开放知识格式（OKF）为 Agent 提供了查找和使用数据的标准方式。Banyan 是基于两者构建的发现服务，覆盖来自 SEC、世界银行、Eurostat、美国人口普查局等发布方的 <strong>125,000 多个公开变量</strong>。它用 OKF 描述数据源，而不去复制底层数据表，因此 Agent 可以找到自己需要的精确变量，并直接从发布方抓取实时数字。<strong>同一套协议在公开与私有目录之间通用。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>立刻试用：</strong> 把你的 MCP 客户端指向 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">https://huggingface-banyan-search.hf.space/mcp</code>，即可搜索 Hugging Face 托管的目录。无需 API key。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">ARD 迈向 1.0：从工具、技能到数据</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">今年 6 月，我们随 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf discover</code> 一起推出了 Agentic Resource Discovery，为 Agent 提供一种标准方式，在运行时搜索 MCP 服务器、Agent Skills 和 Spaces，而不必把每项能力硬编码进配置文件，也不必把成千上万条工具描述塞进上下文窗口。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>ARD 现已到达 1.0</strong>，围绕三个核心部分稳定了协议：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>统一的入口模型与 AI Catalog（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">ai-catalog.json</code>）。</strong> 每一个 ARD 条目——以及每一条搜索结果——现在都是一个标准的 AI Catalog 条目（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">/.well-known/ai-catalog.json</code>），共享绑定发布方的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">urn:air</code> 标识符、语义化的多版本解析，以及用于贡献者身份、来源溯源与合规证明的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">trustManifests</code>。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>通过 JSON-LD（<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">@context</code>）实现开放词表。</strong> 条目保持紧凑的默认信封，同时允许各领域挂载带类型的元数据——例如用于统计表和金融概念的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">okf:*</code> 字段——注册中心可以据此建立索引和过滤，而无需改动核心规范。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>内置联邦与来源溯源。</strong> 注册中心暴露简单的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">HTTP POST /search</code> 基线接口，可以跨上游服务联邦查询，同时保留来源归属，并让凭证在各边界内保持隔离。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">由于 ARD 信封按 media type 进行键控，<strong>同一套发现层</strong>既能浮出一个 MCP 服务器或一个 Agent Skill，也能浮出一个数据集。这正是 OKF（Open Knowledge Format）的用武之地：如果说 MCP 描述工具、Skills 描述指令，那么 OKF 描述的是<strong>数据</strong>——某个变量度量什么、单位与注意事项是什么、来自哪里、如何查询——用大模型能自然读懂的纯 Markdown 加 frontmatter 写成。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">为了让 ARD 1.0 与 OKF 协同工作，我们把最早发布于 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">banyan.neuralweb.dev</code> 的 <strong>Banyan</strong> 上线到 Hugging Face，并将 Hugging Face 现有的 Discover 端点与它联邦，这样 Agent 就能在一个地方同时搜索工具、技能与开放数据。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Banyan 实战演示</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">接入 Banyan 后，向你的 Agent 提一个问题——<strong>无需</strong>给它任何 SEC 或世界银行的连接器、自定义提示词或预先配置的 API 文档：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">苹果 2023 年在研发上的支出，是否超过了整个西班牙？</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">借助 Banyan 的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">search_datasets</code> 工具（背后是 ARD 1.0 搜索），Agent 会去查找苹果的研发费用、研发支出占 GDP 的比例，以及以现价美元计的 GDP。Banyan 返回的不是抓取来的网页或预先切好的文本片段，而是匹配的 OKF 数据记录——<strong>简洁的变量卡片</strong>，附带来源级别的访问模板与注意事项：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>---
+type: Financial Statement Concept
+title: Research and Development Expense — SEC EDGAR
+description: Amount of expense for research and development. Includes cost for
+computer software product to be sold, leased, or otherwise marketed...
+source: ./_access.md
+taxonomy: us-gaap
+concept: ResearchAndDevelopmentExpense
+periodType: duration
+unit: currency
+representativeQueries:
+- What is the total expense for research and development?
+- Can you tell me the amount spent on research and development this period?
+---
+
+Reports `us-gaap:ResearchAndDevelopmentExpense` (duration) per company, by fiscal period,
+from SEC XBRL filings:
+GET https://data.sec.gov/api/xbrl/companyconcept/CIK{cik:0&gt;10}/us-gaap/{concept}.json
+
+Caveats (from sec-edgar/_access.md):
+- Zero-pad `cik` to 10 digits (`{cik:0&gt;10}`) after resolving ticker via company_tickers.json.
+- Do not rely on `frame` (`CY&lt;year&gt;`) for non-calendar fiscal years; select `10-K` / `20-F`
+filings (~350–380 day duration) and read the fiscal year from `end[:4]`.
+</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">手握精确的概念名、URL 模板与申报文件注意事项——外加世界银行的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">GB.XPD.RSDV.GD.ZS</code> 与 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">NY.GDP.MKTP.CD</code> 指标对应的 OKF 卡片——Agent 直接就向原始发布方发起调用：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>GET https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/ResearchAndDevelopmentExpense.json
+GET https://api.worldbank.org/v2/country/ESP/indicator/GB.XPD.RSDV.GD.ZS;NY.GDP.MKTP.CD?format=json&amp;source=2&amp;date=2020:2023&amp;per_page=1000
+</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">然后综合出答案：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">苹果 2023 财年（截至 2023-09-30 的年度）的研发费用为 <strong>299.15 亿美元</strong>，来自其在 SEC 的 10-K 文件。西班牙 2023 年的研发支出占 <strong>1.619 万亿美元</strong> GDP 的 <strong>1.49%</strong>——约 <strong>242 亿美元</strong>——数据来自世界银行 WDI。所以答案是：<strong>是的，大约高出 57 亿美元。</strong></blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>关于 SEC 或世界银行的任何信息，都无需硬编码进 Agent。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">更快、更精简，对小模型是大利好</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">Banyan 本质上是检索增强生成，只不过<strong>被检索到的是一份数据源的描述，而非一段文本</strong>——Agent 仍然直接前往发布方获取实时数字。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">即便是能够用 shell 加联网自行翻找公开数据的前沿模型，也常常要耗费大量轮次，从头重新发现陌生的 schema。在我们一道关于格陵兰雪橇犬种群数量的测试题中，某前沿模型直奔 Statistics Greenland，查了「farm animals」，一无所获，又多花了几轮探索，才在归入「tourism」的表里找到。<strong>把正确的 OKF 记录交给模型，就能跳过这些猜测。</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对较小的开放权重模型，效果更为显著。<strong>哪个发布方持有哪个指标、在什么表代码与 API 约定下</strong>——这些知识不再需要存在于模型权重之内；新增数据源也<strong>无需任何再训练</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 <strong>18 道多步公开数据问题</strong>（每个模型运行 5 次，每种配置 720 次尝试）上，让 Agent 具备实时发现能力后：平均墙钟时间 <strong>降低 65%</strong>（130.8 秒降至 45.9 秒），Agent 的上下文与输出 token <strong>减少 56%</strong>（未缓存输入 + 输出 token 从 41.2k 降至 18.3k，跨轮次累计输入 token 减少 83%），平均推理成本 <strong>降低 50%</strong>（4.30 美分降至 2.15 美分，已包含发现环节的推理）——同时<strong>在所有被测模型上，准确率持平或有所提升</strong>。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">磁盘文件、CPU Spaces 与联邦私有数据</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">看上面的 OKF 片段，还有一个发现就很容易理解：以 Banyan 当前的体量，如果你把 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">huggingface/banyan-okf</code> 桶直接同步到磁盘，再让一个编码 Agent 访问该目录，<strong>它已经运行得相当不错</strong>。因为 OKF 记录是纯文本、自包含的 Markdown 文件，即便是最简单的文件搜索，也能让 Agent 迅速找到正确的 API。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">而把 OKF 包进 ARD 1.0 服务，解决的是<strong>一旦超出单个本地目录就会失效的全部问题</strong>：</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>目录会增长，且并非每个 Agent 都有文件系统。</strong> 把几十万个文件同步到每台机器上，会变成 DNS 出现之前的 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hosts.txt</code>——而浏览器、移动应用或远程 MCP 客户端里的助手，根本没法 grep 本地磁盘。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>底层搜索可以改进，而无需触碰 Agent。</strong> ARD 把客户端与注册中心的排序方式解耦。关于 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">huggingface/banyan-search</code> 的部署，有一个实操细节值得说明：整个 <strong>125,000+ 文档</strong>的索引自包含地运行在一个标准的 Hugging Face <strong>CPU Space</strong> 上，使用 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">BAAI/bge-small-en-v1.5</code> 对内存中的预计算 float16 向量进行检索，同时为带类型的 MCP 工具和 ARD <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">POST /search</code> 提供服务——<strong>不需要外部 API key，查询也不会离开这个 Space</strong>。若像 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">banyan.neuralweb.dev</code> 那样，把向量召回与一个小型决策模型重排器配对，检索精度还能更高，而对外仍然使用完全相同的 ARD 1.0 协议。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>你的私有数据 + 世界的开放数据。</strong> 在一个组织内部，<strong>甚至「某张表存在」这件事本身</strong>都可能受访问控制。你可以从现有的数仓元数据目录生成 OKF 描述，在防火墙后面托管一个执行逐调用方权限的内部 ARD 1.0 端点，并把出站查询联邦到 Banyan、Hugging Face Discover 这样的公共注册中心。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>你的私有数据留在你的数仓，开放数据留在它的发布方，而 Agent 通过同一个接口两边通行。</strong></p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Banyan 目前包含什么？</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">我们从<strong>超过 125,000 个变量</strong>起步，覆盖公司、国家、州、县、行业与海洋区域，并且<strong>按单个变量粒度描述</strong>，以便 Agent 直接落到它所需的那一项度量上，而不是只看到一个顶层门户：</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">| 来源 | 变量数 | 实体 | 示例变量 |<br/>| --- | --- | --- | --- |<br/>| 美国人口普查局（US Census） | 48,299 | 美国各州与各县 | 受教育程度、医疗保险覆盖、残障类型 |<br/>| 各国国家统计机构（爱沙尼亚、斯洛文尼亚、菲律宾、瑞典、新加坡等） | 20,623 | 对应国家 | 按经济活动划分的性别薪酬差距、按队列划分的居民婚姻 |<br/>| 普查商业统计（Census business statistics） | 15,668 | 美国各行业 | 按行业的雇员数、非雇主制企业数、企业关闭数 |<br/>| Data Commons | 15,097 | 国家、美国各州与各县 | 总人口、收入中位数、失业率 |<br/>| SEC EDGAR | 8,000+ | 上市公司 | 研发费用、收购企业的支付款 |<br/>| Eurostat | 7,559 | 欧洲国家 | 分部门最终能源消费、首次居留许可、航空货运 |<br/>| NOAA ERDDAP（海洋） | 3,438 | 海洋区域 | 叶绿素浓度、荧光行高 |<br/>| 世界银行（World Bank） | 1,498 | 国家 | GDP（现价美元）、研发支出（占 GDP 比例） |<br/>| UN SDG | 713 | 国家 | 已处理危险废物、HPV 疫苗接种覆盖率 |<br/>| 美联储 G.17 | 400 | 美国各行业 | 工业产出、产能利用率 |<br/>| 美国财政部（US Treasury） | 186 | 美国 | 美国国债平均利率、汇率 |<br/>| 其他来源 | 4,218 | 多种 | 矿产商品统计（USGS）、认知障碍（CDC PLACES） |<br/>| <strong>合计</strong> | <strong>125,000+</strong> | | |</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">上手方式</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>通过 MCP 接入你的 Agent。</strong> 在你的 MCP 客户端里把 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">https://huggingface-banyan-search.hf.space/mcp</code> 添加为远程 Streamable HTTP 服务器（无需 API key；见连接指南）。如需联邦与 CLI 工作流，可直接通过 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">hf discover</code>，或向 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">huggingface-banyan-search.hf.space</code> 与 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">banyan.neuralweb.dev</code> 发送 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">POST /search</code> 来查询 ARD 1.0。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>使用磁盘上的 OKF 语料。</strong> 浏览或同步 <code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">huggingface/banyan-okf</code> 桶中的原始 OKF Markdown 文件，直接交给本地编码 Agent，或用来构建你自己的索引。</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>搭建或联邦你自己的目录。</strong> 取用该 Space 的实现，为你的内部或垂直领域数据集生成 OKF，再与 Banyan 和 Hugging Face Discover 联邦。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">125,000 个变量<strong>只是世界开放数据的皮毛</strong>——我们希望能得到你的帮助，一起扩充集合、建立新的注册中心。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">了解更多：ARD 1.0 规范 · AI Catalog 规范 · 开放知识格式（OKF） · ARD 0.5 发布文章</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Agentic Resource Discovery 1.0 and Banyan: Connecting Agents to the World&#x27;s Open Data · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/agentic-resource-discovery">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[86分 · LessWrong] 2026年12月20日至23日：一切照旧</title>
     <link>https://www.lesswrong.com/posts/AwcyR5TEF4xHRZRNa/dec-20-23-2026-business-as-usual</link>
     <guid isPermaLink="false">AwcyR5TEF4xHRZRNa</guid>
@@ -1570,57 +1655,6 @@ note = {www.liquid.ai/blog/lfm3-dflash2},
 <ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>AI 正在承担“定律发现”的核心环节</strong>。在这两篇预印本中，GPT‑Ada 分别负责“提出最简单的 M 理论模型结构”和“给出原理性证明”，这些都是教科书级难度的理论推导任务，而不是简单的公式整理。</li><li style="margin:5px 0;line-height:1.7;"><strong>分工模式清晰可复用</strong>。AI 负责搜索空间中的候选解（如卡西米尔力的精确平衡、低能下手征配对的排除规则），人类科学家负责构建数值校验、物理直觉验证和最终工程落地。这种“AI 发明、人类验证”的双环结构，是 AI for Science 最值得推广的范式。</li><li style="margin:5px 0;line-height:1.7;"><strong>科学可信度机制成熟</strong>。模型输出并非直接作为结论，而是通过“原理性证明 + 系列数值检验 + 人类物理学家复核”三重过滤后才形成最终成果，这为其他领域的 AI 科学研究提供了可信度模板。</li><li style="margin:5px 0;line-height:1.7;"><strong>产品化路径明确</strong>。从 GPT‑Ada、GPT‑6 Astra 到 Voyager 计划，OpenAI 正在把科学专用模型从实验工具转化为可被物理学家、化学家、生物学家直接调用的基础设施，未来几年我们可能会看到更多“AI 辅助诺贝尔奖级发现”的报道。</li><li style="margin:5px 0;line-height:1.7;"><strong>值得保留的审慎</strong>：这两项工作仍属于理论预印本阶段，且依赖特定模型的能力边界；未来需要更多独立重复验证，才能判断这是个别案例还是可持续的范式转变。</li></ol>
 <p style="margin:0 0 13px 0;line-height:1.75;"><strong>一句话总结</strong>：这是一次“AI 真正走进实验室”的里程碑事件——它不再只是帮你写邮件、读文档，而是直接参与到人类最前沿的科学推理中，并给出了经得起同行检验的数学与物理结论。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：GPT-Ada helps physicists make progress on decades-old problems · 已抓取网页原文全文 · <a href="https://openai.com/index/gpt-ada-physics">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[89分 · OpenAI] AI 生成 3D 游戏新范式：GPT‑Ada 两周复刻动画电影《CRITTERZ》并构建 600 件物理破坏场景</title>
-    <link>https://openai.com/index/next-generation-game-development</link>
-    <guid isPermaLink="true">https://openai.com/index/next-generation-game-development</guid>
-    <pubDate>Mon, 21 Dec 2026 05:44:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">89 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>17</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>罕见地从‘玩具演示’落到工程流水线的 AI 生成内容实证：核心不在画面多惊艳，而在可复用的工作流与明确的系统能力边界。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>工作流架构：</strong> 视频理解+3D 生成+物理仿真的三阶段管线，角色动画用 Codex 工具 Character Studio 独立调参、关卡用 3D 地图规划工具在 1 小时内把设计稿变成可玩任务</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发：</strong> 600 件碎块对象复用同一套生成协议，木纹理跨碎片连续映射+Chaos 碰撞形状优化，证明 GPT-Ada 在资产规模化上已具备实际生产力</li><li style="margin:6px 0;line-height:1.65;"><strong>能力边界：</strong> 演示为研究预览且仅覆盖少量资产，视频理解依赖电影素材、3D 生成质量随推理 effort 变化，目前不支持全场景实时物理改造与全平台部署</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 发布于 2026 年 12 月 21 日，题为《The next generation of game development》的官方文章披露了 <strong>GPT‑Ada</strong> 在真实游戏开发中的两项完整实战。该模型是 OpenAI Voyager 项目首批面向精选公司与研究机构开放的旗舰能力，重点解决“构思—资产—玩法”三个环节的<strong>时间成本与试错成本</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">传统游戏开发中，时间与预算直接筛选创意；GPT‑Ada 的出现让开发者可以在更短周期内并行测试更多原型，同时保留艺术家对角色动作、光照与场景细节的精确控制。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Brining an animation to life as a game</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">OpenAI 与动画短片《CRITTERZ》制作方 Native Foreign、Amersia 合作，把正在制作的动画长片世界变成可游玩游戏。官方提供 Mac 与 Windows 版下载，文件大小约 1.8GB，并明确标注这是<strong>研究预览</strong>，性能与设备兼容性无法保证。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">adaptation 的核心难点在于：玩家可以从任意角度探索世界，角色还要回应 filmmaker 从未设计过的情境。GPT‑Ada 依托视频理解、3D 建模与动画生成技术，在保留原作视觉风格与角色个性的同时完成了这一跨越。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Skye and the island</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">开发者首先让 Skye 在玩家迈出几步时就具备高辨识度。模型从电影片段与 2D 概念图中识别动作时机与手势细节，生成几何体、贴图、材质与动画，并据此复刻“从池塘爬出后甩干身体”等与原片一致的动作逻辑。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">![](此处应为 Skye 动画示意，原文含视频占位符)</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">为了精细控制表情，团队用 <strong>Codex</strong> 开发了自定义工具 <strong>Character Studio</strong>，支持独立调整眉毛、眼睑与嘴部，并快速比较同一表情的多个变体。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">![](此处应为 Character Studio 操作示意，原文含视频占位符)</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">GPT‑Ada 同时完成了岛屿地形、植被分布、草地 shader、湖面反射与滑翔 physics。这意味着美术与玩法调试可以<strong>并行迭代</strong>，而不是等传统资产全部完成后再开始测试。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Turning the island into a game</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">主线任务包含瀑布后的断桥、蜘蛛洞穴与根墙攀爬。OpenAI 用 GPT‑Ada 在 Codex 中构建了关卡规划工具：在 3D 地图上放置角色、撰写对话、规划挑战路线，随后模型自动转化为可玩任务。<strong>给出地图与细节后约一小时即可开玩。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">![](此处应为关卡规划工具示意，原文含视频占位符)</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这一流程暗示了影视工业的新选项：<strong>游戏可以与电影同步开发</strong>，角色、故事与世界观在两个项目间互相启发，而不是等电影完工后再补做衍生游戏。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Building an original game in Unreal Engine</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">第二项实验的目标更为硬核：让小团队在 <strong>Unreal Engine 5.9</strong> 中从零开发一款原创游戏。团队向 Epic Games 的艺术、技术设计、玩法、光照、物理与渲染专家请教，并将这些工程经验回灌到模型能力的改进中。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">项目名为 <strong>Bite Size Town</strong>：玩家最初是一把订书机，能够咬掉木苹果的一小块，随着体型增长，整栋房子最终都能被夹入口中。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">![](此处应为游戏开场示意，原文含视频占位符)</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Game ideation</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">开发第一周被当作游戏开发马拉松：先用 ChatGPT Images 2.6 绘制概念图，再用 GPT‑Ada 在 Codex 中同时快速产出多个早期原型并在同一下午试玩。最终选定“订书机”设定，因为它天然具备尺寸成长与破坏反馈的玩法闭环。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Asset creation, scaling, and physics</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">“咬碎感”是核心体验，需要数百个在不同尺度下都可碎裂的对象。以木头盔与木鸭为例：传统流程需要艺术家数天，而团队借助 Codex 中的 GPT‑Ada 在<strong>四小时内完成建模、动画与碎裂逻辑</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">![](此处应为木鸭碎裂示意，原文含视频占位符)</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">模型需要推理物体内部结构，为每个碎片生成合适的形状、纹理与材料属性，包括碎裂后才可见的内表面。对于一只木鸭，它生成了 <strong>16 个大块与 37 个碎片</strong>，并自动处理几何绑定、纹理映射与一致性检查。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">关键细节在于木纹连续性：GPT‑Ada 把木纹映射到六十多个独立模型上，使相邻碎片的纹理看似从同一块木头延续；同时考虑同一碎片不同表面对光线的差异化反射，保证分离瞬间仍像一整块木料。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">![](此处应为碎块物理示意，原文含视频占位符)</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">最终，碎块被组装进 <strong>Geometry Collection</strong>，小碎片聚合为大块，以便 Unreal Engine 的 <strong>Chaos Physics</strong> 仿真；同时生成高效碰撞体并制作咀嚼动画。随后，这套流程被复制到约 <strong>600 个独立对象</strong>，每个对象拥有专属碎裂模式。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Unity 的 Felix Thé 评价称，把 3D 场景表示为中间代码让迭代变得简单，创作空白场景即可搭建“城市级”世界；Epic Games COO Daniel Vogel 则表示，这种水平扩展能力使单个开发者能并行测试多种玩法实现，团队能同时探索截然不同的创意方向。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">From concept art to animated characters</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">文章最后展示了资产质量随 GPT‑Ada <strong>推理 effort</strong> 提升而变化的规律：3D 角色由 2D 参考图生成，动画由 12 小时 Persistent 运行的 GLB 文件驱动，视觉特效则基于已动画化的 GLB。官方还附上可直接复现的 Unity CLI、Unreal Engine 与 Blender 示例，方便开发者自行验证。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">总体而言，OpenAI 通过两个真实项目证明：AI 已经可以从“概念验证”转向“生产管线”。它不能替创作者做审美决策，却能在资产生成、物理仿真与玩法迭代上承担大量重复劳动，让团队把精力集中在真正有趣的创意上。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：The next generation of game development · 已抓取网页原文全文 · <a href="https://openai.com/index/next-generation-game-development">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
