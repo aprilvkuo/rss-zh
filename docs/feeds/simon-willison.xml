@@ -7,6 +7,120 @@
   <language>zh-CN</language>
   <atom:link href="https://aprilvkuo.github.io/rss-zh/feeds/simon-willison.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>[63分] unkernel：把真实 Linux 内核编译成 WebAssembly，用于微虚拟机沙箱</title>
+    <link>https://simonwillison.net/2026/Dec/31/unkernel/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/31/unkernel/</guid>
+    <pubDate>Thu, 31 Dec 2026 23:47:39 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">63 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>12</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>13</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>Simon Willison 的链接博客短帖：信息量不大但含金量集中——点出 unkernel 这个真实内核编译为 WASM 的新项目、给出可直接跑的 uv 一行命令，并抛出一个关于服务端沙箱的有价值判断，但缺少原理细节与性能数据。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>技术路线差异：</strong> 与 v86 全机模拟的取舍——v86 在 WASM 里模拟一整台计算机，unkernel 则把真实 Linux 内核直接编译成原生 WASM，由内核自身处理系统调用，因此机制更小更快</li><li style="margin:6px 0;line-height:1.65;"><strong>生态拼图：</strong> unkernel-rs 同时提供 Rust 与 Python 包，用 Wasmtime 作为 WASM 引擎跑 Linux 7.x 微虚拟机；Cloudflare Durable Objects 上的 computerplease 已用它跑极廉价的完整 Linux 机器</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发与局限：</strong> 作者真正看重的是它作为服务端代码「健壮沙箱」的潜力，而非浏览器演示；但原文未给性能基准、安全边界与兼容性细节，属于值得跟进而非已被验证的结论</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Simon Willison 的博客</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">Newsletter</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">赞助商：Langfuse —— Langfuse 是面向 Agent 追踪与评测的开源平台，可搭建 OTel 原生的追踪体系，用来评测和理解你的 AI Agent。支持自托管，也可试用 Langfuse Cloud。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">2026 年 12 月 31 日 — 链接博客</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>unkernel</strong>。unkernel 自称是「一个真实的 Linux 内核，编译成了 WebAssembly」。这是 Pooya Parsa 的新项目，而他在开源圈资历扎实——是 Nitro、H3 和 UnJS 的维护者/创造者。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我之前曾用 <strong>v86</strong> 做过在 WebAssembly 里运行 Linux 的实验，但那个项目模拟的是一整台计算机；unkernel 提供的机制更小、更快，因为<strong>系统调用直接由以原生 WASM 形式运行的内核来处理</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">这个项目 11 月才发布，但已经引来了一波密集的活动。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">它在浏览器里工作得非常好，不过我同样对它作为<strong>服务端代码的健壮沙箱</strong>的潜力感到兴奋。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>unkernel-rs</strong> 提供了 Rust 和 Python 包，使用 <strong>Wasmtime</strong> 作为 WebAssembly 引擎来运行 Linux 7.x 微虚拟机。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">下面是一条 uv 一行命令，可以用来试用它：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>uv run --with unkernel-rs python -c &#x27;
+import unkernel_rs
+print(unkernel_rs.Vm().shell(&quot;uname -a&quot;).stdout_text)&#x27;</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">我得到的输出是：</p>
+<pre style="background:rgba(127,127,127,0.10);padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:0.88em;line-height:1.5;margin:14px 0;"><code>Linux unkernel 7.3.4+ #603f80190af8 SMP Mon Nov 30 11:42:45 UTC 2026 aarch64 Linux</code></pre>
+<p style="margin:0 0 13px 0;line-height:1.75;">我是在深挖 Steve Faulkner 的 <strong>computerplease</strong> 时偶然发现 unkernel 的，该项目用 unkernel 在 Cloudflare 的 <strong>Durable Objects</strong> 里运行成本极低的完整 Linux 机器。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">发布于 2026 年 12 月 31 日 23:47</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">近期文章</h3>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Grok 5 与 River-1-Base — 2026 年 12 月 31 日</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Datasette 视频圣诞倒数日历回顾 — 2026 年 12 月 29 日</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Claude 5.6 Sonnet 与 Opus，前提是 Anthropic 愿意让它们为你干活 — 2026 年 12 月 21 日</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">GPT-6.3 Astra 在视频创作与 3D 建模上是个猛兽 — 2026 年 12 月 13 日</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;">这是一篇由 Simon Willison 撰写的链接博文，发布于 2026 年 12 月 31 日。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">标签：javascript 775；linux 55；python 1,305；sandboxing 65；rust 121；webassembly 145；uv 107</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">月度简报</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">每月赞助我 10 美元，即可获得一份精选邮件摘要，涵盖当月最重要的 LLM 进展。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">「付钱让我少发点邮件！」</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">赞助与订阅</p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">信息披露</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">版权页说明</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">©</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2002</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2003</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2004</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2005</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2006</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2007</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2008</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2009</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2010</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2011</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2012</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2013</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2014</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2015</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2016</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2017</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2018</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2019</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2020</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2021</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2022</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2023</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2024</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2025</li></ul>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">2026</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：unkernel · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/31/unkernel/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[62分] 2026年末压轴：Grok 5 与 River-1-Base 同日发布，训练透明度罕见披露</title>
+    <link>https://simonwillison.net/2026/Dec/31/grok-5-river-1/</link>
+    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/31/grok-5-river-1/</guid>
+    <pubDate>Thu, 31 Dec 2026 23:33:36 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">62 / 100</span>
+<strong style="font-size:1.0em;">可略过</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文翻译</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>13</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>11</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>两条年末模型发布快讯，真正的干货是训练侧的量化披露（looped transformer、机柜功率利用率、GPU 小时成本），但两篇都尚未有实测，模型能力的一手验证留给读者自行判断。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>训练透明度信号：</strong> SpaceXSI 披露 Grok 5 为 1.8T 参数的 looped transformer、100T tokens 训练、22 万块 NVIDIA GPU 训练 11 天，并公开机柜功率中位数利用率 86%、下一代已达 91%，这在闭源前沿实验室中较为少见。</li><li style="margin:6px 0;line-height:1.65;"><strong>算力成本可核算：</strong> River-1-Base 以 52.8B 激活参数、1M 上下文、4 人约 60 天完成，总计约 138 万 GB300 GPU 小时、按 5.45 美元/小时市价估算约 750 万美元（稳态约 600 万），给出了小团队训练大规模 MoE 的成本基线。</li><li style="margin:6px 0;line-height:1.65;"><strong>值得注意的局限：</strong> Artificial Analysis 给 Grok 5 的 60 分与 Gemini 4 Neon 持平、位于 OpenAI 与 Anthropic 最强模型之后，且作者本人未实测两款模型；River 的开放权重附加了命名条件（下游模型须带 River），属于带约束的「开放」。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">正文翻译</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这是 2026 年的最后一天，两个彼此独立的实验室都在赶着放出最后一个模型。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>SpaceX Super Intelligence</strong>（他们今年早些时候从 SpaceXSI 改名，接受了「SI」这个略尴尬的缩写——名称变更是 10 月 12 日在服务条款里完成的）刚刚发布了 <strong>Grok 5</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">他们的内部基准测试把它排得很高：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">在真实的 SpaceX 与 Tesla 工程基准测试上，Grok 5 超过了所有公开可用的模型。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>Artificial Analysis</strong> 给它的评分（60 分）与 <strong>Gemini 4 Neon</strong> 持平，略落后于 OpenAI 和 Anthropic 最强的模型。这个 60 分比 SpaceX 之前最强的模型 <strong>Grok 4.7</strong> 高出 25 分。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">SpaceXSI 的公告透露的细节比我们通常从闭源前沿实验室得到的要多：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Grok 5 是一个 <strong>1.8 万亿参数的 looped transformer 模型</strong>，用 <strong>100 万亿 token</strong> 训练。 [...]</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">Grok 5 是第一个使用我们新的 <strong>C++ 技术栈</strong>的模型，在 <strong>22 万块 NVIDIA GPU</strong> 上训练了 <strong>11 天</strong>。 [...]</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">他们甚至谈到了训练期间的功耗问题：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">我们还大幅改进了训练期间的硬件利用率。每个 <strong>GB300 NVL72</strong> 机柜的额定功率是 <strong>136 千瓦</strong>。我们的目标是让硬件尽可能接近其额定上限运行。在 Grok 5 的训练期间，机柜功率的中位数达到了额定功率的 <strong>86%</strong>，而我们下一个模型已经在 <strong>91%</strong> 上运行了。</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">该模型目前处于<strong>封闭测试</strong>阶段，我自己还没能拿到访问权限。</p>
+<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">以及来自一位前 xAI 联合创始人的 River-1-Base</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">另一条相关消息是，今天同时发布的还有新公司 <strong>River</strong> 的 <strong>River-1-Base</strong>。River 的 CEO 兼联合创始人是 <strong>Igor Babuschkin</strong>，他此前联合创立了 xAI。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">River-1-Base 是一个「<strong>2.66T 参数开放权重模型（52.8B 激活参数，1M 上下文）</strong>」：</p>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">由一支 <strong>4 人</strong>团队在 NVIDIA GB300 GPU 上、用大约 <strong>60 天</strong>端到端完成 [...]</blockquote>
+<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">整个训练过程消耗了大约 <strong>138 万 GB300 GPU 小时</strong>，按 5.45 美元/小时的示例市价估算，全成本约 <strong>750 万美元</strong>（在稳态速度下约 <strong>600 万美元</strong>）</blockquote>
+<p style="margin:0 0 13px 0;line-height:1.75;">2.66T 参数对应 Hugging Face 上 <strong>5.32 TB</strong> 的体积，它在那里的开放权重许可证要求：任何下游模型都必须在其名称中明确带有「<strong>River</strong>」字样。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">我同样还没试过 River-1——我在等它出现在 <strong>OpenRouter</strong> 上，最好是提供一个 instruct 微调后的变体。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">能在一年结束之际，从一个闭源实验室和一个开放权重实验室那里都得到关于模型训练算力的一些透明度，感觉令人耳目一新。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">标签：ai、generative-ai、llms、training-data、grok、llm-release、xai</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Grok 5 and River-1-Base · <a href="https://simonwillison.net/2026/Dec/31/grok-5-river-1/">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
     <title>[42分] Helen Toner：谷歌若未丢失模型权重，应立即澄清</title>
     <link>https://simonwillison.net/2026/Dec/30/helen-toner/</link>
     <guid isPermaLink="true">https://simonwillison.net/2026/Dec/30/helen-toner/</guid>
@@ -627,89 +741,6 @@
 <p style="margin:0 0 13px 0;line-height:1.75;">作为一则链接帖子，原文只给出了工具定位与大致架构，<strong>没有提供任何量化信息</strong>：未说明浏览器内处理大体量 SQLite 文件的性能表现、内存上限、保存与导出路径，也未说明 Agent 执行的清洗操作是否具备撤销、审计或 diff 预览能力。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">因此，若要判断它是否真正可用于生产数据清理流程，需要自行在 <strong>edit.datasette.io</strong> 上针对实际数据规模做验证，特别是关注浏览器内存限制与 AI 清洗结果的可复核性问题。</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Datasette Edit (Datasette Advent Day 23) · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/23/datasette-edit/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[49分] 鲍里斯·切尔尼：Claude Code 已近乎垄断人类代码，我们为什么放弃了长期路线图</title>
-    <link>https://simonwillison.net/2026/Dec/23/boris-cherny/</link>
-    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/23/boris-cherny/</guid>
-    <pubDate>Wed, 23 Dec 2026 10:29:47 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #64748b;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#64748b;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">49 / 100</span>
-<strong style="font-size:1.0em;">可略过</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>9</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>7</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>10</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>9</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇短小精悍的第一手引述：数据密度与工程方向感俱佳，但篇幅极短、上下文有限，满分不易、偏分不宜。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>数据信号：</strong> Claude Code 渗透率 12 个月内从约个位数百分比飙升至近 100%，创始人本人也已超一年未手写代码——这是 AI 编程从「辅助工具」变成「主体生产入口」的硬证据</li><li style="margin:6px 0;line-height:1.65;"><strong>管理范式：</strong> 产品路线图迭代周期从 4-6 个月一路压缩到 1 个月，最终放弃长期规划、转向「迭代流程」本身——本质是把 RSI 式「快速试错-反馈-自校正」从模型训练移植到产品战略</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启示：</strong> 「不写长期 roadmap」不是摆烂，而是假设需求曲线由 AI Agent 的产出速率重新定义；可复用做法是把 Roadmap 当作可被迭代流程替代的「预测 artifact」，用短周期实验数据替代高层级愿景</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Simon Willison’s Weblog</h3>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">2025 年 2 月 Claude Code 发布时，Claude 撰写了 Anthropic 合并代码的个位数百分比。十五个月后，它撰写了超过 80%。如今已接近 100%，而我也已经超过一年没有手写一行代码了。[...]<br/>当我开始负责 Claude Code 团队时，我们制定六个月的路线图来规划产品的方向。第一条路线图用了 4-6 个月完成；下一条用了 2-3 个月；再下一条一个月；从那以后我们就不再执着于长期路线图，而是专注于改进「迭代与确定下一步该做什么」的流程本身。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">—— Boris Cherny，《我们正进入软件奇点》</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Posted 23rd December 2026 at 10:29 am</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>正文解析与翻译</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第一则引语的含金量，全在数字里。</strong> Boris Cherny 的这段话信息密度极高，短短两句就勾勒出一个产品从「被测试的工具」演变为「不可替代的基础设施」的完整轨迹。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>时间起点是 2025 年 2 月</strong>，Claude Code 刚发布，Claude 撰写的代码只占 Anthropic 合并代码的「低个位数百分比」。这句话的关键在于对比锚点：写代码的主体还是人，AI 只是边缘性的辅助。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>十五个月后（即 2026 年年中），这个数字变成「超过 80%」。</strong> 注意，这不是「大部分」这种模糊表述，而是精确的量化里程碑，说明 Claude Code 已经从试点工具变成了生产主力。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>「如今已接近 100%」</strong>，加上作者本人「超过一年没有手写一行代码」，形成了双重闭环：产品层面 AI 全面接管，个人层面决策者本人也深度依赖。这种「创始人亲证」比任何第三方评测都更有说服力。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>第二则引语是管理方法论的核心，本质是在讲「预测能力的迭代速度」。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">当团队还相信「六个月路线图」这种线性预测时，第一条路线图就花了 4-6 个月才做完。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">但很快，第二条缩短到 2-3 个月，第三条只要 1 个月。<strong>这个压缩过程本身，恰恰是 AI 加速下的必然结果</strong>：随着工具迭代速度加快，环境变化加快，长期预测的可信度指数级下降。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">于是 Anthropic 做出一个反直觉的决策：<strong>放弃长期路线图，把资源投入到「迭代流程」本身。</strong> 这不是不规划，而是把规划从「一次性的长期预测」改为「持续的快速校准机制」。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>为什么这个转变值得深读？因为它验证了一个在 AI 时代越来越被低估的命题：在 AI 辅助的开发环境中，「规划能力」本身也需要被迭代。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">传统软件工程里，路线图是权威的、稳定的、自上而下的。但在 Agent 高度参与的产品里，需求曲线、用户行为、技术可能性都在以指数级变化，<strong>「预测未来」逐渐变成「感知当下并快速修正」</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这正是 RSI（递归自进化）理念在组织管理上的映射：系统不依赖完美的预先设计，而是依赖持续、快速、可验证的反馈循环。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>可复用的工程启发</strong></p>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>重新定义 Roadmap 的角色</strong>：不要把路线图当作「必须遵守的契约」，而是当作「一个可以被快速证伪的假设」。当短周期迭代的数据开始持续优于长期规划时，就果断缩减规划粒度。</li><li style="margin:5px 0;line-height:1.7;"><strong>投资「迭代流程」而不是「预测本身」</strong>：把团队的最佳实践从「如何做更好的五年规划」转向「如何让试错成本更低、反馈回路更快、决策单元更小」。</li><li style="margin:5px 0;line-height:1.7;"><strong>量化你的「AI 渗透率」并持续追踪</strong>：不要只看 AI 是否被使用，要看它是否改变了你工作的主体性——当「我自己不写了」成为常态，工具才真正完成了从辅助到主体的角色转换。</li></ol>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Recent articles</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Claude 5.6 Sonnet and Opus, provided Anthropic will let them work for you - 21st December 2026</li><li style="margin:5px 0;line-height:1.7;">GPT-6.3 Astra is a beast at video creation and 3D modeling - 13th December 2026</li><li style="margin:5px 0;line-height:1.7;">dbshare.town publishes SQLite databases via AT Protocol and Bluesky - 9th December 2026</li><li style="margin:5px 0;line-height:1.7;">A web app for running live transcription through Cohere Transcribe 2 - 7th December 2026</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">This is a quotation collected by Simon Willison, posted on 23rd December 2026.</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">ai<br/>2,367</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">generative-ai<br/>2,101</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">llms<br/>2,065</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">ai-assisted-programming<br/>410</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">anthropic<br/>368</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">claude<br/>338</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">coding-agents<br/>278</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">boris-cherny<br/>5</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Disclosures</li><li style="margin:5px 0;line-height:1.7;">Colophon</li><li style="margin:5px 0;line-height:1.7;">©</li><li style="margin:5px 0;line-height:1.7;">2002</li><li style="margin:5px 0;line-height:1.7;">2003</li><li style="margin:5px 0;line-height:1.7;">2004</li><li style="margin:5px 0;line-height:1.7;">2005</li><li style="margin:5px 0;line-height:1.7;">2006</li><li style="margin:5px 0;line-height:1.7;">2007</li><li style="margin:5px 0;line-height:1.7;">2008</li><li style="margin:5px 0;line-height:1.7;">2009</li><li style="margin:5px 0;line-height:1.7;">2010</li><li style="margin:5px 0;line-height:1.7;">2011</li><li style="margin:5px 0;line-height:1.7;">2012</li><li style="margin:5px 0;line-height:1.7;">2013</li><li style="margin:5px 0;line-height:1.7;">2014</li><li style="margin:5px 0;line-height:1.7;">2015</li><li style="margin:5px 0;line-height:1.7;">2016</li><li style="margin:5px 0;line-height:1.7;">2017</li><li style="margin:5px 0;line-height:1.7;">2018</li><li style="margin:5px 0;line-height:1.7;">2019</li><li style="margin:5px 0;line-height:1.7;">2020</li><li style="margin:5px 0;line-height:1.7;">2021</li><li style="margin:5px 0;line-height:1.7;">2022</li><li style="margin:5px 0;line-height:1.7;">2023</li><li style="margin:5px 0;line-height:1.7;">2024</li><li style="margin:5px 0;line-height:1.7;">2025</li><li style="margin:5px 0;line-height:1.7;">2026</li></ul>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Quoting Boris Cherny · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/23/boris-cherny/">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[73分] 在 Datasette 中用 OpenTelemetry 链路追踪定位并修复慢 SQL——Datasette  Advent 第 22 天</title>
-    <link>https://simonwillison.net/2026/Dec/22/opentelemetry-traces/</link>
-    <guid isPermaLink="true">https://simonwillison.net/2026/Dec/22/opentelemetry-traces/</guid>
-    <pubDate>Tue, 22 Dec 2026 23:58:27 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #2563eb;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#2563eb;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">73 / 100</span>
-<strong style="font-size:1.0em;">值得速览</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>15</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>14</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一篇典型的链式链接帖：信息真实、插件生态清晰，但正文即原文本身，无额外技术展开，干货在‘Alex 的 3 个可复用插件’这一行，值得速览而非精读。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>三个可复用插件：</strong> datasette-otel-viewer（本地调试链路）、datasette-otel-otlp-exporter（发往 OTLP 端点）、datasette-otel-file-exporter（导出 JSON/Parquet，本地或 S3）——构成从采集、转发到落盘的完整链路</li><li style="margin:6px 0;line-height:1.65;"><strong>典型用法闭环：</strong> Alex 用 OpenTelemetry 追踪定位到基于 700 万条航班数据的 dashboard 中的慢 SQL，随后用索引修复，验证了 tracing → 慢查询 → 索引的完整排障流</li><li style="margin:6px 0;line-height:1.65;"><strong>局限：</strong> Simon 的 post 是纯链接+摘要，正文无索引设计、查询语句或性能数据；评分按有摘要、有生态细节、有实操案例给分，但原文信息量上限决定了上限</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">概述</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在 Datasette 中使用 OpenTelemetry 链路追踪来修复慢 SQL（Datasette  Advent 第 22 天）。今年早些时候，<strong>Alex Garcia</strong> 为 Datasette 添加了 OpenTelemetry 支持。在今天的 Datasette  Advent 视频里，他利用这套能力定位了一个基于 <strong>700 万条航班数据</strong>构建的 dashboard 中的慢 SQL 查询，随后通过添加索引完成了修复。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">视频里出现的插件</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">视频里用到的插件全部由 Alex 开发，共三个：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>datasette-otel-viewer</strong>：用于在本地调试 OpenTelemetry 链路。</li><li style="margin:5px 0;line-height:1.7;"><strong>datasette-otel-otlp-exporter</strong>：用于把链路数据发送到 OTLP 端点。</li><li style="margin:5px 0;line-height:1.7;"><strong>datasette-otel-file-exporter</strong>：用于把链路导出为 JSON 或 Parquet，支持本地存储或写入 S3。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">发布元信息</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">发布于 <strong>2026 年 12 月 22 日 晚 11:58</strong>。这是 Simon Willison 的一篇链接帖（link post）。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">相关文章</h3>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>Claude 5.6 Sonnet and Opus，条件是 Anthropic 得允许你使唤它们</strong> —— 2026 年 12 月 21 日</li><li style="margin:5px 0;line-height:1.7;"><strong>GPT-6.3 Astra 在视频生成与 3D 建模方面是个狠角色</strong> —— 2026 年 12 月 13 日</li><li style="margin:5px 0;line-height:1.7;"><strong>dbshare.town 通过 AT Protocol 和 Bluesky 发布 SQLite 数据库</strong> —— 2026 年 12 月 9 日</li><li style="margin:5px 0;line-height:1.7;"><strong>一个能通过 Cohere Transcribe 2 运行实时转写的 Web 应用</strong> —— 2026 年 12 月 7 日</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">系列索引</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文为 <strong>Datasette Advent 2026</strong> 系列的一部分。同系列之前的章节：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">Day 19：datasette.io（以及 Datasette Advent 日历）是如何基于 Datasette 构建的 —— 2026 年 12 月 19 日 晚 11:56</li><li style="margin:5px 0;line-height:1.7;">Day 20：<code style="background:rgba(127,127,127,0.14);padding:1px 5px;border-radius:4px;font-size:0.9em;">&lt;datasette-lite&gt;</code> Web 组件 —— 2026 年 12 月 20 日 晚 10:50</li><li style="margin:5px 0;line-height:1.7;">Day 21：Datasette Files —— 2026 年 12 月 21 日 晚 8:27</li><li style="margin:5px 0;line-height:1.7;">Day 22：在 Datasette 中使用 OpenTelemetry 链路追踪修复慢 SQL —— 2026 年 12 月 22 日 晚 11:58</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">文末内容</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">视频 embed、87 条评论、标签（datasette 1,626 / alex-garcia 37 / opentelemetry 6）、月度简报赞助入口，以及 Disclosure、Colophon、版权年份（2002 至 2026）等网站尾部常规内容。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">本文是 Simon Willison 发布的链接帖，核心正文即原文摘要。</blockquote>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Using OpenTelemetry Traces in Datasette to fix slow SQL (Datasette Advent Day 22) · 已抓取网页原文全文 · <a href="https://simonwillison.net/2026/Dec/22/opentelemetry-traces/">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
