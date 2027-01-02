@@ -307,95 +307,131 @@
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Spatial-as-Refinement: Gated Graph Operators over Strong Temporal Predictors for Scalable Spatio-Temporal Forecasting · <a href="https://arxiv.org/abs/2612.49340">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>[83分 · HF Papers] ReCarve：当数据分片由数据雕刻而成时的精确遗忘</title>
-    <link>https://tldr.takara.ai/p/2612.50250</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.50250</guid>
-    <pubDate>Thu, 31 Dec 2026 11:09:18 GMT</pubDate>
+    <title>[83分 · HF Papers] 预测何时有助于规划？语言智能体世界模型综述</title>
+    <link>https://tldr.takara.ai/p/2612.51004</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.51004</guid>
+    <pubDate>Thu, 31 Dec 2026 17:53:49 GMT</pubDate>
     <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
 <span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">83 / 100</span>
 <strong style="font-size:1.0em;">必精读</strong>
 <span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>这篇论文戳中了 SISA 类分片遗忘方法的理论盲区——分片若由数据动态派生，仅重训受影响分片就不再等价于全量重训，并给出了带下界证明的可行解法与 17 万次删除的实证。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心问题：</strong> SISA 的精确性前提是分片划分预先固定；当划分由聚类或流式新奇度触发动态生成时，删除一条记录可能改变「重训会得到的分片」，导致 shard-only 重训不再等于从头重训，论文将其形式化为「结构重训等价性」条件。</li><li style="margin:6px 0;line-height:1.65;"><strong>方法机制：</strong> ReCarve 在每次删除后不再依赖原始数据重算划分，而是从存储的摘要统计量（每步的和与计数，O(Td) 个数）重算分片；对最近类均值模型，仅需 O(Tcd) 个数即可恢复完全重训的模型，且在精确算术下证明任何始终返回正确划分的方法至少需要 Ω(Td) bits 存储，说明该开销近乎最优。</li><li style="margin:6px 0;line-height:1.65;"><strong>实证结果与局限：</strong> 在四个基准上超过 17 万次删除中 ReCarve 划分始终正确，而 shard-only 重训错误率最高达 10.6%；在 3,600 次删除测试中与全量重训在舍入误差内一致。局限在于当前方法与证明主要针对流式分段划分和最近类均值模型，摘要统计量的可加性是关键前提，对更复杂模型（如深度网络）的适用性仍是开放问题；同时聚类式分片系统（六个流水线变体中 100 次删除至少 99 次改变划分）说明问题比流式场景更普遍。</li></ul></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>扎实的一手元分析：系统梳理 126 篇研究并用 1,431 组配对比较量化「预测保真度与下游性能是否一致」，含置信区间与去偏处理，核心洞察是差距小时预测分数几乎无法筛选模型，干货充足但属综述而非新方法。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>一致性量化：</strong> 剔除「仅一方是作者自提方法」的配对后，在 26 篇研究的 1,431 组比较中预测保真度与下游性能在 75% 的未绑定比较（untied）中支持同一变体（95% CI 66-84%），说明预测质量整体有信号但远非可靠。</li><li style="margin:6px 0;line-height:1.65;"><strong>小差距即失效：</strong> 当预测分数差距低于 10 个百分点时，一致性降至 57%（95% CI 45-69%，17 篇研究），几乎等同抛硬币；且按指标组合平均后一致性从 75% 降到 70%，说明结论对指标选择敏感。</li><li style="margin:6px 0;line-height:1.65;"><strong>选型收益有限：</strong> 在 14 篇含至少 3 个候选变体的研究中，按最佳预测分数选型只有 46% 命中最佳变体，虽优于随机选择的 26%，但仍有超过一半的失败率。</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发与局限：</strong> 作者据此提出四条「预测何时改进决策」的假设与六条评测/报告建议，主张选型应关注「哪些预测错误会改变智能体动作」及其下游影响；局限是结论基于跨研究异质数据的探索性合成，干预研究多来自少数系统，因果结论仍待验证。</li></ul></div>
 </div>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">这篇论文研究机器遗忘（machine unlearning）中「精确遗忘」的一个被忽视的失效情形。精确遗忘要求删除特定训练记录后的模型与不含这些记录从头重训得到的模型完全一致。为避免全量重训，SISA 等分片方法将数据划分为若干分片、每片训练一个模型，删除时只重训受影响的分片。这种做法之所以精确，前提是分片划分是预先固定的。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">作者指出，许多实际系统会从数据中派生划分——例如对记录做聚类，或在流入数据发生变化时对数据流分段。在这种情况下精确性会失效：删除一条记录可能改变「重训会产生」的划分。因此，精确遗忘需要一个额外条件，即<strong>结构重训等价性（structural retrain-equivalence）</strong>：每次删除后，划分也必须与重训得到的划分一致。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">为此作者提出 <strong>ReCarve</strong>，在每次删除后从存储的摘要统计量而非原始数据重新计算划分。对于由新奇度触发分段的、含 d 个特征的 T 步数据流，它只存储每步的和与计数，即无论每步包含多少样本都只需 O(Td) 个数；在以 c 个类别训练的最近类均值（nearest-class-mean）模型下，它可从 O(Tcd) 个数恢复重训得到的模型。作者同时证明，在精确算术和最坏情况下，任何始终返回正确划分的方法都必须存储 Ω(Td) bits。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">实验方面，在四个基准上超过 170,000 次删除中，ReCarve 始终返回正确划分，而仅重训受影响分片的方法在多达 10.6% 的删除上得到错误划分；使用最近类均值模型时，ReCarve 在所测的 3,600 次删除中与全量重训在舍入误差范围内一致。问题也不限于流式场景：作者复现了一个已发表分片系统的聚类步骤，在全部六种流水线变体中，删除某被试记录 100 次至少 99 次都会改变划分。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：ReCarve: Exact Unlearning When Shards Are Carved from the Data · <a href="https://tldr.takara.ai/p/2612.50250">查看英文原文 ↗</a></p>]]></description>
+<p style="margin:0 0 13px 0;line-height:1.75;">本文是一篇关于语言智能体（Language Agents）世界模型的系统性综述与元分析。作者指出，语言智能体利用世界模型来预判动作后果、进行规划并学习策略，但「预测保真度（predictive fidelity）能否可靠地指导模型选择」这一问题仍不明确。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">研究首先从世界模型的构建方式、使用方式和应用领域三个维度，对 <strong>126 篇研究</strong>进行了分类。在此基础上，作者考察了各类预测指标，并对来自 <strong>41 篇研究</strong>的 <strong>1,431 组配对比较</strong>进行了探索性合成分析。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">关键发现如下：在排除「恰好只有一方是研究自身提出的方法」的配对后，作者发现，在覆盖 <strong>26 篇研究</strong>的「未绑定比较（untied comparisons）」中，预测保真度与下游性能平均在 <strong>75%</strong> 的比较中支持同一变体（<strong>95% CI: 66–84%</strong>）。当按所有符合条件的指标组合取平均时，平均一致性下降至 <strong>70%</strong>。而当预测分数差距低于 <strong>10 个百分点</strong>时，一致性仅为 <strong>57%</strong>（覆盖 <strong>17 篇研究</strong>，<strong>95% CI: 45–69%</strong>），接近随机水平。另一项针对 <strong>14 篇至少包含三个合格变体</strong>的研究的分析显示，选择预测分数最佳的变体，只有 <strong>46%</strong> 的情况下能命中下游性能最佳的变体，而随机选择对应 <strong>26%</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">基于上述发现以及干预研究（intervention studies），作者提出了关于「预测何时能改进决策」的<strong>四条假设</strong>，以及面向评测与报告的<strong>六条建议</strong>。总体结论是：模型选择应当考虑哪些预测误差会改变智能体的动作，以及这些改变如何影响下游性能。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：When Does Prediction Help Planning? A Survey of World Models for Language Agents · <a href="https://tldr.takara.ai/p/2612.51004">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
-    <title>[81分 · HF Papers] 与其强制高斯性，不如用 Muon 优化噪声</title>
-    <link>https://tldr.takara.ai/p/2612.50115</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.50115</guid>
-    <pubDate>Thu, 31 Dec 2026 09:20:57 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">81 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>视角漂亮—把「潜变量必须是高斯噪声」的教条拆掉，指出真正致命的是更新累积出的结构化模式，并顺势把 Muon 的正交化当成更新过滤器，理论与工程闭环完整，是奖励优化/后训练方向的硬核干货。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心反直觉发现：</strong> 先把两个截然不同的结论摆在一起—二值噪声与高斯噪声的生成质量相当，而把同样的 token 向量重新排成「有结构」的模式就能毁掉样本。这说明破坏生成器的不是噪声分布本身，而是潜变量里潜藏的相干结构（coherent pattern），因此「强制高斯性」的惩罚或投影属于用错药。</li><li style="margin:6px 0;line-height:1.65;"><strong>机制洞察：</strong> 优化从高斯噪声出发，结构化模式只能经由梯度更新逐步渗入；一旦累积成形就很难清除，但单步更新里可以被削弱。所以正确的过滤位置是「每一次更新」而非「潜变量」—这个时序上的切入点选择是全文最关键的设计判断。</li><li style="margin:6px 0;line-height:1.65;"><strong>Muon 的新解释：</strong> 把更新矩阵做奇异值均衡（equalizing singular values）恰好等于 Muon 的正交化，作者给出一个区别于原先矩阵优化语境的、作用于噪声优化的新理由；换名 NoiseMuon 即可 drop-in 替换，免去高斯性惩罚项与投影步骤。</li><li style="margin:6px 0;line-height:1.65;"><strong>局限与待验证：</strong> 实验覆盖四个生成器与若干奖励，但摘要未给出量化幅度、成本开销与对奖励可信度/过优化（reward hacking）的权衡，且「不完整统计量已足够」的论证更偏直觉性；在超大模型与更苛刻奖励下的稳定性仍需复现确认。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>中文摘要全文</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们证明，预训练生成器并不需要高斯噪声；而真正会破坏生成器的因素，会把噪声优化引向 Muon。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">优化扩散模型或流模型（flow model）的初始潜变量，可以抬高奖励，但同时会让样本质量退化；现有方法通过对潜变量施加高斯性约束来对抗这一现象。然而，在<strong>四个生成器</strong>上的实验显示，<strong>二值噪声</strong>的表现可以与高斯噪声一样好；而仅仅把相同的 token 向量重新排列成一种相干（coherent）的模式，就足以毁掉一个样本。目前没有任何已知的统计量能够可靠地认证某个潜变量确实不含这类模式。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">不过，优化是从高斯噪声出发的，因此这类模式只能通过<strong>更新</strong>进入潜变量。在这里，即使是一个不完整的统计量也有用：模式一旦累积起来就难以移除，但可以在每一次更新中被逐步削弱。因此，我们过滤的是<strong>每一次更新</strong>，而不是潜变量本身。最简单的这种过滤器——均衡更新矩阵的奇异值——恰好就是 <strong>Muon 的正交化</strong>；它来自一个完全不同的语境，却在这里因为一个全新的理由而有效。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在我们跨生成器与跨奖励函数的实验中，这个可直接替换（drop-in）的优化器被命名为 <strong>NoiseMuon</strong>，它在不需要高斯性惩罚、也不需要投影的情况下，优于此前的方法。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Rather Than Enforcing Gaussianity, Optimize Noise with Muon · <a href="https://tldr.takara.ai/p/2612.50115">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[85分 · HF Papers] RoboLesson：通过自适应课程为机器人使用智能体闭合学习回路</title>
-    <link>https://tldr.takara.ai/p/2612.50057</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.50057</guid>
-    <pubDate>Thu, 31 Dec 2026 08:37:36 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">85 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>16</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>一套把「弱点诊断—按需造题—模型更新—独立复评」全自动串成闭环的机器人智能体训练系统，3 轮把 Qwen3.6-35B 成功率从 16.79% 拉到 64.12%，消融也扎实，是 RL 课程学习方向少见的端到端实证。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>闭环机制：</strong> 核心不是单点技巧，而是把场景条件与学生决策两类弱点联合纳入自适应课程，再按需检索、编辑、生成可执行场景和经参考校验的经验，避免固定训练分布与演化中的能力短板脱节。</li><li style="margin:6px 0;line-height:1.65;"><strong>量化收益：</strong> 在 2B、27B、35B 三档 Qwen 上稳定胜过静态课程；场景单维/行为单维变体的消融证明联合选择缺一不可；三轮学习使 Qwen3.6-35B 任务成功率由 16.79% 提升至 64.12%，且通用视觉能力未明显退化。</li><li style="margin:6px 0;line-height:1.65;"><strong>可迁移性与局限：</strong> 低层任务收益能无直接监督地迁移到高层任务，外部任务与基准上也有提升；但依赖模拟器可验证结果，真机噪声、成本与任务套件覆盖面仍是潜在约束。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">提升机器人使用智能体的端到端任务表现，需要可规模化的交互学习方式。仿真提供了可重复的任务执行与可验证的结果，使智能体能够暴露自身弱点并从有针对性的经验中学习。然而，场景搭建、数据生成、训练与评估之间的人工协调限制了效率与可扩展性，而固定的训练分布又难以匹配不断演进的学习需求。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">本文提出 <strong>RoboLesson</strong>，一个闭环学习系统，在自动化流水线中串联起弱点诊断、按需练习供给、模型更新与独立复评。在每一轮中，其自适应课程利用完整仿真执行的反馈，联合选择哪些<strong>场景条件</strong>需要更多曝光、哪些<strong>学生决策</strong>需要纠正性监督。在该课程的引导下，RoboLesson 按需<strong>检索、编辑并生成场景</strong>，以扩充可执行任务与经参考验证的经验的供给，并据此更新模型。随后，它在留出任务上重新评估进展，并让更新后的智能体在独立的学习任务上运行，以在弱点演化时驱动下一轮学习。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">在我们自建的具身任务套件上的实验显示，这一联合自适应课程在 2B、27B 和 35B 的 Qwen 模型上均一致优于静态课程，课程消融实验也确认其优于仅场景和仅行为的变体。来自较低层级任务的收益能够迁移到较高层级任务而无需直接监督，三轮学习将 <strong>Qwen3.6-35B 的任务成功率从 16.79% 提升至 64.12%</strong>，同时保持了较强的通用视觉能力。在外部任务与基准上的进一步提升也支持了 RoboLesson 的通用性。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：RoboLesson: Closing the Learning Loop for Robot-Use Agents via Adaptive Curricula · <a href="https://tldr.takara.ai/p/2612.50057">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[84分 · HF Papers] 身份判别特征为何损害车辆重识别：无目标标签的子空间校准</title>
-    <link>https://tldr.takara.ai/p/2612.49642</link>
-    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.49642</guid>
-    <pubDate>Thu, 31 Dec 2026 02:54:33 GMT</pubDate>
+    <title>[84分 · HF Papers] MXFP4-BP211：面向统一内存 Blackwell MoE 的零开销渐进位平面分解，实现按请求精度缩放</title>
+    <link>https://tldr.takara.ai/p/2612.50342</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.50342</guid>
+    <pubDate>Thu, 31 Dec 2026 12:11:02 GMT</pubDate>
     <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
 <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
 <span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">84 / 100</span>
 <strong style="font-size:1.0em;">必精读</strong>
 <span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>扎实的实证型工程论文：揭示「有判别力的特征反而拖垮检索」这一反直觉现象，并给出无需身份标签即可即插即用的子空间校准方案，数据充分、部署友好。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>反直觉核心发现：</strong> 54 组诊断对比中有 53 组显示，被移除的 4 个子空间方向单独看具备高于随机的检索能力，但放回完整特征后反而拉低 mAP——单看有用的特征在多特征组合下会因「相似互扰」把近似样本顶到正确匹配之前。</li><li style="margin:6px 0;line-height:1.65;"><strong>无标签校准机制：</strong> 用互近邻（reciprocal neighbors）按互惠排序加权、并尽量利用多分支一致性聚合目标站点样本，剥离近邻间变化最大的 4 个方向，再放大强调远距样本差异、相对压制局部变化的 16 个方向，形成固定线性变换离线拟合。</li><li style="margin:6px 0;line-height:1.65;"><strong>收益与代价：</strong> 单一 2048 维描述子在 9 次按身份分组的时间回溯切分上达 57.094% mAP，比四头拼接高 0.813 个百分点且向量存储降低 75%；先校准再做 PCA 比单独 PCA 的 64 维 mAP 高 2.068 点。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发与局限：</strong> 推理时只跑一个分支加固定变换，新增摄像头站点无需重训 Backbone 即可适配；但 RoundaboutHD 提升 2.071 点、VRU 仅 0.132 点，收益高度依赖域差异大小，且 VRU 上「直接去掉 4 个主成分」反而更优，说明校准策略需按场景选择。</li></ul></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>16</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>针对统一内存工作站上万亿参数 MoE 的真实带宽-精度墙，给出了免冗余存储的位平面重排与寄存器级解包方案，含信息论下界审计、多硬件实测和 2.78T 模型部署数据，工程干货密集，仅冷启动单 token 解码收益有限。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>信息论下界：</strong> 对 96 个真实专家（3.17B 权重）审计得出 block-32 无损条件熵下限为 3.6400 bpw，直接否定了 2-3 bpw 无损压缩路线，而双副本存储又会撑爆主机内存，这正是位平面方案要绕开的约束。</li><li style="margin:6px 0;line-height:1.65;"><strong>零开销布局设计：</strong> 将原生 OCP E2M1 nibble 转置为三个在 64 KiB 页与 128 B 缓存行上互不重叠的平面 [hi2 | mid1 | fine1]，5 条 SWAR 指令即可解包直送 Blackwell FP4 Tensor Core，额外显存/磁盘/图开销均为 0，仅 0.52 MiB HBM 存模式缩放。</li><li style="margin:6px 0;line-height:1.65;"><strong>精度-速度权衡：</strong> 16 专家 48 矩阵上 balanced（3.04 bpw）相对 L2 误差比独立 3-bit p3-trick-vm 低 7.3% 且保持 0-ULP 4-bit 恢复；fast（2.04 bpw）在 GB300 NVLink-C2C 上达 1.94x（98.0% 带宽上限）、RTX PRO 6000 Gen5 上 1.979x，并比 flat MXFP4 快 1.40x-1.61x。</li><li style="margin:6px 0;line-height:1.65;"><strong>部署实测与局限：</strong> 双 GB300 上服务 2.78T Kimi-K3.1-Pro（1M 上下文，973/973 请求零错误），冷 64K prefill 提升 +64.9%（balanced）与 +81.0%（fast），冷 TTFT 缩短 2.07 倍，解码 KLD 单调递增；但 C=1 冷散文解码基本持平（59.81 vs 66.89 tok/s），瓶颈在未融合的 launch 开销与接受率敏感。</li></ul></div>
 </div>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
 <h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>问题出发点是车辆重识别中一个容易被忽略的陷阱</strong>：某个在单独使用时能够帮助区分车辆的特征，在与其他特征拼接融合后，可能反而会把外观相似的另一辆车排到正确匹配之前。在实际部署中，运维人员到达一个新的摄像头站点时，往往没有该站点的车辆身份标签，因此无法定位和诊断这类排序错误。沿着「拼接多分支输出」的思路会增加存储开销，而 PCA 只能衡量整体方差变化，无法区分「邻近样本之间的微小变化」与「远距车辆之间的差异」。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>IDS-Net 的核心思路是：在不拟合阶段使用任何身份标签的前提下，用目标站点的图像对已冻结的车辆描述子进行校准。</strong> 具体的离线流程是：利用互近邻关系，按互惠排序对邻居加权，若有多个分支，还结合分支间的一致性；随后移除这些邻居之间变化最大的 <strong>4 个方向</strong>，并放大 <strong>16 个方向</strong>，这些方向强调远距图像之间的差异相对于局部变化的权重。在线推理阶段只需一个分支和固定的线性变换。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>实验结果覆盖了诊断与部署两方面。</strong> 在 <strong>54 组诊断对比中有 53 组</strong>表明：被移除的子空间单独使用时检索性能高于随机水平，但若将其恢复回特征中，反而会降低 mAP。这说明这些方向确实携带判别信息，却在组合后产生干扰。在九个按身份分组的回溯切分上，IDS-Net 用单个 <strong>2048 维</strong>描述子达到 <strong>57.094% mAP</strong>，比四头拼接高 <strong>0.813 个百分点</strong>，同时向量存储减少 <strong>75%</strong>；在 PCA 之前先做校准，使 64 维 mAP 相对单独 PCA 提升 <strong>2.068 点</strong>。在规则先冻结、再评分的独立评测中，IDS-Net 相对未校准特征的 mAP 提升为 RoundaboutHD <strong>+2.071 点</strong>、VRU <strong>+0.132 点</strong>；而在 VRU 上，直接移除 4 个主成分的表现更好。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：When Identity-Discriminative Features Hurt Vehicle Retrieval:Subspace Calibration Without Target Labels · <a href="https://tldr.takara.ai/p/2612.49642">查看英文原文 ↗</a></p>]]></description>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>研究背景与问题界定</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在统一内存（unified-memory）工作站集群上服务万亿参数级混合专家（MoE）模型，会撞上一条尖锐的「带宽 vs 精度」墙。以 Kimi-K3.1-Pro 为例（总参数 2.78T、激活参数 104B、原生 MXFP4 专家权重 1.35 TiB），超过一半的路由专家驻留在主机相干内存中，需经由 NVLink-C2C 流式传输。作者对 n=96 个真实专家（3.17B 权重）做了审计，确定 block-32 无损条件熵下限为 <strong>3.6400 bpw</strong>，这排除了把无损压缩做到 2-3 bpw 的可能，而采用双副本存储又会让主机 RAM 溢出。因此需要在几乎不增加存储的前提下，实现按请求可调的 2/3/4-bit 精度。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>方法：渐进位平面布局 + 寄存器级解包</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">论文提出 MXFP4-BP211，核心是一套渐进位平面（progressive bit-plane）布局与寄存器级解包原语，支持按请求选择 2/3/4-bit 精度，且<strong>额外 RAM 0 B、额外磁盘 0 B、额外 CUDA graph 0 个</strong>，仅占用 0.52 MiB HBM 用于各模式的 scale。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">其做法是把原生 OCP E2M1 nibble 转置为三个在 64 KiB 页和 128 B 缓存行上互不重叠的平面，记作 <strong>[hi2 | mid1 | fine1]</strong>，再通过 <strong>5 条 SWAR（SIMD within a register）指令</strong>直接解包进 Blackwell FP4 Tensor Core（SM103 tcgen05 与 SM120 mxf4）。对齐细节上提供 warp 级 mixed-batch max 的安全性保证，以及 0-ULP 的 4-bit HBM 提升（promotion）路径。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>精度实验结果</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在 n=16 个真实专家（48 个矩阵）上，balanced 模式（3.04 bpw）相比独立的 3-bit p3-trick-vm 把相对 L2 误差降低了 <strong>7.3%</strong>（0.215648 对 0.232577），同时保持 0-ULP 的 4-bit 恢复能力。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>硬件实测性能</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在真实硅片上（0 次寄存器溢出，16/16 kernel 通过），fast 模式（2.04 bpw）在 GB300 NVLink-C2C 上达到 <strong>1.94x</strong>（98.0% 带宽上限利用率），在 RTX PRO 6000 PCIe Gen5 上达到 <strong>1.979x</strong>（99.9% 上限）；通过原生 mxf4 Tensor Core 从 1,647 GB/s 的 GDDR7 上读取时，比 flat MXFP4 快 <strong>1.40x-1.61x</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>端到端部署</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">在双 GB300 上部署服务 2.78T 的 Kimi-K3.1-Pro（1M KV 上下文，973/973 请求、0 错误），MXFP4-BP211 相比 BP211 high 把冷启动 64K prefill 分别提速 <strong>+64.9%</strong>（balanced）与 <strong>+81.0%</strong>（fast），即 2,747 ± 717 tok/s，峰值 5,017 tok/s（v3.0a flat 版本为 4,917 tok/s）；冷启动 TTFT 缩短 <strong>2.07 倍</strong>；解码 KLD 随精度档位单调变化（T=1 时为 0.0081 → 0.0106 → 0.0243）。不过并发 C=1 的冷散文解码基本持平（59.81 对 66.89 tok/s），作者归因于未融合的 kernel launch 开销以及对推测接受率（acceptance）的敏感性。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：MXFP4-BP211: Zero-Overhead Progressive Bit-Plane Decomposition for Per-Request Precision Scaling on Unified-Memory Blackwell MoEs · <a href="https://tldr.takara.ai/p/2612.50342">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[83分 · HF Papers] MemoWrist：用单腕部相机的空间记忆实现实时机器人操作</title>
+    <link>https://tldr.takara.ai/p/2612.49995</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.49995</guid>
+    <pubDate>Thu, 31 Dec 2026 07:42:43 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">83 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>思路非常干净且有信息量：把「视野外看过的场景」沉淀成 3D 空间记忆，补上单腕部相机的先天短板，并在随机布局的新基准与真机上给出 93.3% vs 56.7% 的硬对照，是少数把工程直觉做扎实的 VLA 工作。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> 用执行前的短暂腕部相机扫描构建 3D 空间记忆，与实时腕部观测互补，使策略能在当前视野之外规划动作；记忆以即插即用方式接入 VLA 主干，微调与推理均只需一个腕部相机。</li><li style="margin:6px 0;line-height:1.65;"><strong>实证结果：</strong> 在两个新构建的随机布局基准上，MemoWrist 在环境不变时追平外置相机策略、环境变化时更鲁棒、长时程任务上反超，并稳定优于纯腕部与帧记忆 VLA 基线；真机 30 个未见布局成功率 93.3% vs 56.7%。</li><li style="margin:6px 0;line-height:1.65;"><strong>落地启发与局限：</strong> 单腕部相机免除外部相机标定与固定布置，适合非结构化场景，还能以低 API 成本零样本接入现成 LLM Agent 做规划；但依赖执行前的扫描阶段，记忆对动态变化场景的时效性、以及「帧记忆」等对比基线的强度仍需细看原文细节。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>摘要中文翻译</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">大多数视觉-语言-动作（VLA）策略依赖外部相机来获得大范围的场景覆盖，这假设了一套固定的布置方式，限制了其在陌生与非结构化环境中的部署。单个腕部相机虽然免除了这一基础设施要求，但其狭窄的视野与频繁的遮挡使策略缺乏足够的上下文，无法对当前视野之外的情况进行规划。我们提出 MemoWrist，一个微调与部署框架，其出发点是一个洞察：场景上下文即使在视野中消失，也可以保留在空间记忆中。通过在执行前进行一小段腕部相机扫描，MemoWrist 构建出一个 3D 空间记忆，用于补充实时的腕部观测，并支持超出可见区域的动作规划。该记忆可作为即插即用的输入接入不同的 VLA 主干，在微调和推理阶段都只需要单个腕部相机。我们在两个新构建的、具有随机化布局的基准上，评估了 MemoWrist 对环境变化的鲁棒性以及长时程操作能力。在环境不变的情况下，MemoWrist 可匹配配备外部相机的策略；在环境发生变化时更加鲁棒；在长时程任务上则超越这些策略，同时始终优于仅用腕部相机以及使用帧记忆（frame-memory）的 VLA 基线。在真机实验中，MemoWrist 可实时运行，并在 30 个未见的测试布局上取得了高于纯腕部基线的成功率（93.3% vs. 56.7%）。我们还进一步展示了与现成 LLM Agent 的零样本集成：该 Agent 从同一份空间记忆中进行规划，由我们的策略在未见环境中执行，且 API 成本很低。项目主页：https://memowrist.github.io</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>科研解读</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>要解决的问题</strong><br/>VLA 策略通常默认拥有外置相机的全局视野，代价是必须预先搭建固定相机系统；去掉这个前提、只留一个腕部相机后，视野窄、遮挡频繁，策略在执行时只能看到眼前一小块区域，遇到目标已移出视野、或者需要绕到身后取物的长时程任务时就无从规划。摘要的切入点很明确：视野会消失，但「曾经看到过的空间」不必随之遗忘。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>方法主干</strong><br/>MemoWrist 把执行前的一段短扫描转成 3D 空间记忆，作为与实时腕部图像并行的输入供策略查询，从而具备超出可见区域的规划能力。记忆被设计为即插即用的模块，微调与推理只需单个腕部相机，不需要外部相机参与。这一「先扫后记、再实时取用」的结构，本质上是把一小段被动视觉信息外化为可复用的世界状态，而不是依赖更大帧窗口的记忆堆叠。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>实验与结论力度</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;">场景：两个新提出的随机布局基准，分别侧重环境变化鲁棒性与长时程操作。</li><li style="margin:5px 0;line-height:1.7;">对比维度：环境不变时与外置相机策略打平；环境变化时更鲁棒；长时程任务上反超；并持续优于纯腕部与帧记忆 VLA 基线。</li><li style="margin:5px 0;line-height:1.7;">真机：30 个未见过布局，成功率 93.3% vs 纯腕部 56.7%，且实时运行。</li><li style="margin:5px 0;line-height:1.7;">额外展示：与现成 LLM Agent 零样本协作，Agent 依据同一份空间记忆规划、策略执行，API 成本低。</li></ul>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>工程价值与值得注意之处</strong><br/>最大的价值在于解耦了「场景覆盖」与「相机基础设施」：机器人落地的最大摩擦之一（无人愿意为新场地重新布线标定外置相机）被绕开，同时通过记忆把视野外的信息补齐。真机上超过 36 个百分点的成功率差距说明这一记忆不是锦上添花。需要注意的局限：执行前的扫描阶段带来启动开销，对动态、会有人或物移动的开放环境，记忆的时效性如何维护尚未在摘要中体现；「帧记忆」基线的具体实现强弱也需看正文，才能判断增益中有多少来自 3D 表示本身、多少来自额外的扫描步骤。总体属于工程直觉扎实、指标清晰、可复现的强工作，长期意义在于为「少传感器 VLA」这一路线提供了一个可插拔的范式化组件。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：MemoWrist: Spatial Memory for Real-Time Robot Manipulation with a Single Wrist Camera · <a href="https://tldr.takara.ai/p/2612.49995">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[84分 · HF Papers] 位置而非方差：重新定义多智能体 AI 系统的安全轴</title>
+    <link>https://tldr.takara.ai/p/2612.47747</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.47747</guid>
+    <pubDate>Wed, 30 Dec 2026 04:43:46 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">84 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>把多智能体安全从「统计分布视角」扳到「图上位置视角」的一手理论与实证工作，4 倍阈值差距和 R² 0.01→0.93 的对比极有说服力，且给出可操作的守卫/监控选点策略。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> 把 MAS 建模为加权接触图，每个智能体对虚假信息的抵抗力诱导出易感性加权传播矩阵，传播风险等价于图上的流行病阈值；一阶谱扰动理论说明阈值偏移的方向与幅度由高易感节点相对 Perron 特征向量的位置决定，而非抵抗力分布的方差。</li><li style="margin:6px 0;line-height:1.65;"><strong>关键量化证据：</strong> 在固定均值抵抗力下，穷举所有抵抗力水平配置后发现，改变「位置」对流行病阈值的影响最高可达改变方差影响的 4 倍；在真实部署 MAS 上，局部记忆+高抵抗力异质性（作者称为 live cell 区间）时，方差单独预测级联规模几乎无效（R2 = 0.01），而位置感知的谱暴露度预测效果极好（pseudo-R2 = 0.93）。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发与局限：</strong> 位置感知的守卫选择并不等同于度中心性，且在固定评测预算下，位置感知监控在每个测试预算档位都降低了级联漏检率；需要注意这是图模型加单系统实证的结论，实际落地依赖对接触图与抵抗力参数的可观测估计，且摘要未给出真实系统规模与阈值估计误差的敏感度分析。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">这篇论文针对多智能体 AI（MAS）系统的安全加固提出了一个新的分析轴。现有做法通常通过监控聚合统计量来防御提示注入、错误信息或被污染的工具输出等对抗性内容，例如统计有多少个智能体被攻陷，或把各智能体抵抗力水平的离散程度（方差）当作风险信号。作者在理论上并在一个已部署的 MAS 上证明，这抓错了轴。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">论文将 MAS 建模为<strong>加权接触图</strong>，每个智能体采纳虚假信息的抵抗程度诱导出一个<strong>易感性加权传播矩阵</strong>，并把传播风险表述为该图上的<strong>流行病阈值</strong>问题。一阶谱扰动理论表明，决定阈值偏移方向与幅度的是高易感智能体相对于图的 <strong>Perron 特征向量</strong>的位置，而不是抵抗力分布的方差。作者通过穷举所有可能的抵抗力水平配置来验证这一理论结论：在抵抗力均值固定的情况下，改变配置位置对流行病阈值的影响最高可达改变方差所带来的影响的 <strong>4 倍</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">随后作者论证这不只是建模产物。在真实部署 MAS 上做的<strong>链式传播诊断</strong>证实，注入到单个智能体的虚假事实可测量地跨越智能体边界传播，且同一线上系统的聚合测量结果与模型的核心预测相符。在理论所识别出的「live cell」区间，即同时具备局部智能体记忆与高抵抗力异质性时，单靠方差几乎无法预测级联规模（<strong>R² = 0.01</strong>），而位置感知的谱暴露度预测效果良好（<strong>pseudo-R² = 0.93</strong>）。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">最后，作者将结果与守卫和监控联系起来，说明重要性加权、位置感知的守卫选择<strong>并非度中心性的变体</strong>，并且在固定评测预算下，位置感知监控在所测试的每个预算档位都降低了级联漏检率。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Placement, Not Variance: Redefining the Axis of Security for Multi-Agent AI Systems · <a href="https://tldr.takara.ai/p/2612.47747">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[83分 · HF Papers] 在生产级 MIP 求解器中实现 LLM 引导的算法开发</title>
+    <link>https://tldr.takara.ai/p/2612.47670</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.47670</guid>
+    <pubDate>Wed, 30 Dec 2026 03:33:06 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">83 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>把 LLM 进化搜索从「写玩具代码」推进到 HiGHS 真实求解器的分支、节点选择与割平面规则上，交付端到端 MIPLIB 实测提升，工程可复用的三点抽象尤其扎实，是一次少见的真生产系统实证。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> 将 HiGHS 中分支、节点选择、割管理共八个决策点暴露为可替换的 C++ 函数，求解时零模型推理开销，LLM 只在离线进化阶段参与，且以树规模和每节点 LP 工作量作为反馈信号</li><li style="margin:6px 0;line-height:1.65;"><strong>训练课程：</strong> 四阶段课程逐步扩大搜索空间（引入新决策点、暴露更多求解器状态、联合重访相互作用的规则），解决了搜索规则彼此纠缠、单点优化易失效的问题</li><li style="margin:6px 0;line-height:1.65;"><strong>实测收益：</strong> MIPLIB 2017 的 240 个实例上，单套进化规则在全部 5 个求解器种子上均优于未改动的 HiGHS，截断求解时间的移位几何均值降低 4.88%，每种子平均多解 4.6 个实例；104 个适应度集外实例平均降低 6.30%，泛化尚可</li><li style="margin:6px 0;line-height:1.65;"><strong>工程启发：</strong> 作者提炼的三要素——可编辑决策点、局部与共享状态可访问、系统级评价标准——是迁移该框架到其他求解器或系统的通用前提，比论文本身的具体规则更有复用价值</li><li style="margin:6px 0;line-height:1.65;"><strong>值得注意的局限：</strong> 提升幅度为个位数百分比级别的几何均值改善，依赖求解器长期运行与大规模基准模式筛选；论文未展示推理时在线适应、跨实例族规则分歧或与商业求解器（Gurobi/CPLEX）的对比</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>摘要译文</strong></p>
+<p style="margin:0 0 13px 0;line-height:1.75;">自动开发混合整数规划（MIP）求解器，需要不断修改彼此相互作用的搜索规则，而这些规则往往与求解器的状态管理紧密交织。我们提出一个让大语言模型（LLM）迭代改进此类规则的框架，并在 HiGHS 中加以实现。我们将分支、节点选择和割平面管理中的<strong>八个决策</strong>暴露为可替换的 C++ 函数，这些函数在<strong>求解时执行而无需模型推理</strong>。一个<strong>四阶段课程</strong>逐步扩大搜索空间：引入新的决策点、暴露更多求解器状态，并对相互作用的规则进行联合重访。端到端的求解器性能决定哪些程序得以晋级，同时 LLM 会收到关于<strong>搜索树规模和每节点 LP 求解工作量</strong>的测量反馈。在 <strong>MIPLIB 2017</strong> 的 <strong>240 个实例</strong>基准上，单套进化得到的规则在全部<strong>五个求解器随机种子</strong>上均优于未修改的 HiGHS，使截断求解时间的<strong>移位几何均值降低 4.88%</strong>，每个种子平均<strong>多解 4.6 个实例</strong>。在适应度集合之外的 <strong>104 个实例</strong>上，平均降低幅度为 <strong>6.30%</strong>。基于在 HiGHS 上的实践经验，我们总结出将该框架迁移到其他系统的三个关键要素：<strong>可编辑的决策点、对局部与共享状态的访问，以及系统级评价标准</strong>。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;"><strong>科研解读</strong></p>
+<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>核心机制</strong>：真正有价值的不是「LLM 写代码」这个壳，而是把求解器内部的分支、节点选择和割管理规则抽象为八个可插拔 C++ 决策函数，使候选程序不必在求解循环中调用模型，从而把 LLM 的参与严格限定在离线进化阶段，保证在线求解的延迟可控。</li><li style="margin:5px 0;line-height:1.7;"><strong>训练课程</strong>：四阶段课程通过逐步引入新决策点、暴露更多共享与局部状态、联合重访相互作用规则来扩大搜索空间，正面应对了 MIP 求解器中各规则耦合、单点优化易相互抵消的难点；这比常见的单轮生成-测试循环更有针对性。</li><li style="margin:5px 0;line-height:1.7;"><strong>实证与泛化</strong>：端到端求解时间作为适应度、树规模与每节点 LP 工作量为中间反馈的设计路径清晰。在 240 个 MIPLIB 2017 实例、五个随机种子上的一致提升（移位几何均值降 4.88%，每种子多解 4.6 例），以及适应度集外 104 个实例上 6.30% 的平均降幅，说明收益并非对适应度集的过拟合，但幅度仍属个位数百分比级别。</li><li style="margin:5px 0;line-height:1.7;"><strong>工程启发与局限</strong>：作者提炼的三要素（可编辑决策点、状态可访问、系统级评价）是迁移到其他系统或求解器的主要参考。尚需注意：论文未报告推理期在线自适应、不同实例族间的规则分歧，也缺少与商业求解器的横向对比，长期维护与规则可解释性仍是开放问题。</li></ul>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Enabling LLM-Guided Algorithm Development in a Production MIP Solver · <a href="https://tldr.takara.ai/p/2612.47670">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
     <title>[85分 · HF Blog] Agentic Resource Discovery 1.0 与 Banyan：把 Agent 接入全球开放数据</title>
@@ -481,6 +517,29 @@ GET https://api.worldbank.org/v2/country/ESP/indicator/GB.XPD.RSDV.GD.ZS;NY.GDP.
 <p style="margin:0 0 13px 0;line-height:1.75;">125,000 个变量<strong>只是世界开放数据的皮毛</strong>——我们希望能得到你的帮助，一起扩充集合、建立新的注册中心。</p>
 <p style="margin:0 0 13px 0;line-height:1.75;">了解更多：ARD 1.0 规范 · AI Catalog 规范 · 开放知识格式（OKF） · ARD 0.5 发布文章</p>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Agentic Resource Discovery 1.0 and Banyan: Connecting Agents to the World&#x27;s Open Data · 已抓取网页原文全文 · <a href="https://huggingface.co/blog/agentic-resource-discovery">查看英文原文 ↗</a></p>]]></description>
+  </item>
+  <item>
+    <title>[80分 · HF Papers] 拜占庭鲁棒联邦学习梯度聚合的机械化形式验证</title>
+    <link>https://tldr.takara.ai/p/2612.46395</link>
+    <guid isPermaLink="true">https://tldr.takara.ai/p/2612.46395</guid>
+    <pubDate>Tue, 29 Dec 2026 11:12:24 GMT</pubDate>
+    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
+<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">80 / 100</span>
+<strong style="font-size:1.0em;">必精读</strong>
+<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">论文精读</span>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>14</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>16</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>15</strong>/20</span></div>
+<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>把Krum、几何中位数、坐标裁剪均值、Bulyan和中心裁剪的逐轮误差界真正在Lean 4里机器证明并打通到几何收敛的硬核形式化工作，附带两个反例定理和攻击实验验证，几乎没有水分。</p>
+<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>核心机制：</strong> Lean4FL基于Lean 4与Mathlib、optlib，为五类拜占庭聚合规则各证一条对任意恶意提交成立的逐轮误差界，并用一个主定理把逐轮一致界转化为到噪声球的几何收敛，库中无未证明步骤、仅用Lean 4三条标准公理。</li><li style="margin:6px 0;line-height:1.65;"><strong>关键量化结果：</strong> Krum在2f+2≤n下无论攻击者如何放置向量误差均有界；裁剪均值误差至多min(√d, n/(n-2f))倍诚实分布散布，不随维度d增长；对σ²-次高斯噪声的诚实梯度给出端到端收敛，T轮后以至少1-2dnT e^{-r²/(2dσ²)}概率成立。</li><li style="margin:6px 0;line-height:1.65;"><strong>实践启发与局限：</strong> 写规范的过程暴露出看似成立实则不成立的命题（含一个在Mathlib约定下空洞成立的Robbins-Siegmund递推）并以Lean 4定理给出两个反例；ALIE、内积操控和最坏情况搜索攻击实验均未突破已证逐轮界，但中心裁剪缺少逐轮一致界、尚不能接入主定理，且结论限于凸/非凸光滑框架下的形式化假设。</li></ul></div>
+</div>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
+<h3 style="margin:0 0 12px 0;font-size:1.15em;">中文摘要全文</h3>
+<p style="margin:0 0 13px 0;line-height:1.75;">在联邦学习中，Krum、几何中位数（geometric median）、坐标裁剪均值（coordinatewise trimmed mean）、Bulyan 和中心裁剪（centered clipping）等拜占庭鲁棒聚合规则，是抵御故障或恶意客户端的标准防线。但它们只有部分理论保证被机器检验过。本文提出 <strong>Lean4FL</strong>，在 <strong>Lean 4</strong> 上基于 Mathlib 与 optlib 对这些保证进行形式化。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">对每一条规则，作者都证明了一条<strong>对任意拜占庭提交均成立的逐轮误差界</strong>，并通过一个主定理，将任何在轮次上一致的这类界（除中心裁剪外）转化为向噪声球的<strong>几何收敛</strong>。其中两条界避开了常见限制：在 n 个客户端中有 f 个拜占庭客户端时，<strong>Krum 在 2f+2 ≤ n 的条件下无论攻击者把向量放在何处，其误差均有界</strong>；裁剪均值的误差至多为诚实梯度散布的 <strong>min(√d, n/(n-2f)) 倍</strong>，因此不会随维度 d 增长。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">针对随机诚实梯度，作者进一步证明了端到端结果：若诚实客户端报告真实梯度加上 σ²-次高斯噪声，且拜占庭客户端可自适应地针对本轮运行、并可能观测到该噪声，则在诚实梯度散布为 r 的情况下，经过 T 轮后，收敛界以至少 <strong>1 − 2dnT·e^(−r²/(2dσ²))</strong> 的概率成立。</p>
+<p style="margin:0 0 13px 0;line-height:1.75;">该库<strong>没有任何未证明的步骤</strong>，仅使用 Lean 4 的三条标准公理。在书写规范的过程中，作者也暴露出若干「看似正确实则不成立」的陈述，其中包括一个在 Mathlib 约定下会被空洞满足的 <strong>Robbins–Siegmund 递推</strong>；文中给出的两个反例本身也是 Lean 4 定理。攻击实验（ALIE、内积操控以及最坏情况搜索）的结果均落在每一条已证明的逐轮界之内。</p>
+<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Mechanized Verification of Byzantine-Resilient Gradient Aggregation in Federated Learning · <a href="https://tldr.takara.ai/p/2612.46395">查看英文原文 ↗</a></p>]]></description>
   </item>
   <item>
     <title>[86分 · LessWrong] 2026年12月20日至23日：一切照旧</title>
@@ -1872,169 +1931,6 @@ note = {www.liquid.ai/blog/lfm3-dflash2},
 <p style="margin:0 0 13px 0;line-height:1.75;"><strong>延伸阅读</strong></p>
 <ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><a href="https://openai.com/research/introducing-openai-voyager">Introducing OpenAI Voyager</a>（发布 · Dec 21, 2026）</li><li style="margin:5px 0;line-height:1.7;"><a href="https://openai.com/research/staying-in-the-loop">Staying in the loop: Measuring human oversight of agent-mediated AI research</a>（研究 · Dec 18, 2026）</li><li style="margin:5px 0;line-height:1.7;"><a href="https://openai.com/research/introducing-gpt-live-1-2">Introducing GPT-Live-1.2 with full-duplex video</a>（发布 · Dec 18, 2026）</li></ul>
 <hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Introducing GPT‑6.2 Cyber and cyber-critical models in Daybreak · 已抓取网页原文全文 · <a href="https://openai.com/index/introducing-gpt-6-2-cyber">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[90分 · Anthropic News] 给AI自我加速踩刹车：Anthropic 14天模型使用等待期的 pilot 全记录</title>
-    <link>https://www.anthropic.com/news/piloting-a-speed-limit</link>
-    <guid isPermaLink="true">https://www.anthropic.com/news/piloting-a-speed-limit</guid>
-    <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">90 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>18</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>稀缺的一手工程实证：Anthropic 把 &#x27;控制 AI 研发速度&#x27; 的政策变成了可量化的内部实验，0.3% vs 12% 的数据让这篇政策稿拥有硬科学般的密度；干货运足，几乎没有水分。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>测算逻辑：</strong> Anthropic 用「任务主要目标」而非任务主体来划分安全与能力工作——目标为「让未来前沿模型更强/更易训练」算能力研究，目标与主要效果为「防害/让模型按意图行为」算安全工作；据此把等待期精准对准 compute multiplier 搜索、加速训练、RL 环境构建、以及「指使其他模型做这些事」四类工作。</li><li style="margin:6px 0;line-height:1.65;"><strong>量化成效：</strong> 等待期内模型 8 的算力使用仅 0.3%（95% CI 0.1%–1.1%）落入被暂停的能力研究方向，对比模型 7 同期约 12%（95% CI 11%–14%），降幅约 98%；违规多为政策边界不清导致的无意识越界，通过 24 小时内裁决 95%+ 的咨询与 AI 代理巡检闭环纠偏。</li><li style="margin:6px 0;line-height:1.65;"><strong>工程边界与制度遗产：</strong> 「成果隔离」在代理网络中无法可靠追踪从而被放弃；作者建议未来按「工作发生的数据隔间」划线——训练隔间内采用更宽、更简单的等待定义，自主研究则不受限；并提议让内部研究员红队测试该政策以找出漏洞，供立法参考。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">11 月 30 日，我们宣布了一个迈向「AI 自我改进速度限制」的小步骤。作为试点，我们采用 14 天等待期：在此期间，新一代前沿模型可以用于安全工作，但不能用于能力研究。如今首个等待期已经完成，我们愿意分享其中的经验教训。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这项试点是我们更大范围努力的一部分——在 AI 越来越多地承担自身研发工作时，让人类保持在决策循环中。<strong>模型在 AI 研发上越强大，就越能更快地构建更好的模型，从而形成一种被称为递归自我改进（RSI）的反馈循环。</strong>如果不受约束，这一过程可能以人类无法及时验证其安全性的速度，催生出能力不断攀升的模型；久而久之，AI 甚至可以在完全脱离人类参与或理解的情况下构建新模型。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>模型迭代越快，我们捕捉问题的窗口就越小。</strong>一个缺陷可能在一代又一代之间悄然传递，留下既更强大、也更难纠正和控制的系统。等待期人为地创造了缓冲空间，让监督得以在 AI 研发提速时跟进。哪怕只是短暂的延迟，也能让我们在新模型被用来改进下一代之前，先花时间研究它。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">然而，落实这种延迟并不简单。能力研究与安全工作往往难以区分，因为它们涉及相似的任务和团队。如果对新模型的访问限制过宽，反而可能拖慢等待期本意为其争取时间的安全工作。因此，在本次试点中，我们设计了一套区分两类工作的政策，并配套了落地流程。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">等待期实现了其核心目标。初步结果显示，在新模型的使用中，<strong>只有 0.3% 直接流入了我们本打算暂停的能力研究类型</strong>；相比之下，上一代前沿模型在使用的前 14 天里，这一比例约为 12%。我们将持续改进做法，并希望我们的经验能帮助其他考虑类似等待期的 AI 开发者，以及考虑将其写入法律的政策制定者。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">决策</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">12 月 3 日，我们完成了新模型的训练，暂称其为 Model 8。我们承诺：任何「推进能力边界」的模型都必须经历等待期，但一开始我们并不确定 Model 8 是否达标。在大多数早期评测中，它的整体能力与 Model 7（在我们 12 月风险更新中描述的_internal_模型）并无明显差异。然而，它在机器学习研究上略胜一筹，在编写 kernels（在 AI 芯片上运行模型的代码）上则大幅领先。鉴于这两项技能都关乎新模型的构建，我们在不确定中选择了克制，启动了 14 天等待期。[注1]</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">hindsight 证明这是正确的决定。后续测试提供了更多证据，表明 Model 8 确实在 AI 研究的某些领域推进了边界。但早期的结果常常混杂不清——我们的就是如此——任何未来的监管都必须明确：哪些模型会触发等待期。[注2]</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">将等待期转化为内部政策</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">试点政策的核心是：延缓对 RSI 贡献最大的能力工作，同时不拖慢关键的安全工作。为了区分两者，我们以每项任务的主要目标为判断标准：如果目标是让未来前沿模型更擅长解决更难的问题，或更快、更便宜地训练，我们将其视为能力研究；如果目标与主要效果是防止伤害、让模型按意图行事，则视为安全工作。<strong>边界有时并不清晰，因为一些安全工作会以外溢的方式提升能力。</strong>例如，教模型何时自主行动、何时向人类求助，会让它更安全，也会让它更好用。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Model 8 通过安全与对齐审查后，被广泛开放给员工用于安全工作；而能力研究则需等待或使用其他模型。实践中，该政策主要延缓了四类能力工作：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>计算乘数（CM）研究。</strong>CM 是指算法与方法上的改进，使我们在同等算力下训练或运行更强大的模型。若新算法能以一半算力达到同等能力，效果约等于算力翻倍。此类增益在代际间累积，是 RSI 的重要推手。新模型不能用于寻找 CM——无论是自动化搜索、优化训练数据、开展实验，还是发展新理论与算法。</li><li style="margin:5px 0;line-height:1.7;"><strong>加速训练。</strong>新模型不能用于编写让训练更快或支持更大规模的 kernels 与优化；但它仍可修复可靠性问题、改进对既有模型的服务。</li><li style="margin:5px 0;line-height:1.7;"><strong>能力导向的环境与数据。</strong>新模型不能用于构建强化学习（RL）环境、让现有环境更难，或设计主要服务于能力推进的数据集。其核心目标为对齐、模型行为、可解释性、安全护栏或安全的环境则被允许。</li><li style="margin:5px 0;line-height:1.7;"><strong>指使其他模型做上述工作。</strong>例如，不能用新模型去管理另一模型对计算乘数的搜索。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">其他工作默认允许，包括数学与科学研究、修复安全问题、构建产品，以及评测 Model 8 本身。我们还允许了一些擦边工作，例如：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>修复奖励欺骗（reward hacks）。</strong>新模型可以修复现有 RL 环境中「奖励作弊而非完成任务」的缺陷。这对提升对齐至关重要，但有时会间接让未来模型更强。</li><li style="margin:5px 0;line-height:1.7;"><strong>代码审查。</strong>新模型可以审查代码（包括研究代码），这能发现 bug 与安全问题，但也会间接造福研究。新模型被禁止提出旨在让未来模型更强能力的变更。</li><li style="margin:5px 0;line-height:1.7;"><strong>理解模型工作机制。</strong>新模型可以开展可解释性研究——观察模型生成响应时的内部过程。这有助于检查安全性，但更深入的理解也能反哺模型改进。</li></ul>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">政策落地</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们主要依靠员工自觉遵循政策，以 AI 代理和自动化监控作为第二道检查。如今 AI 代理已协助我们大量研究工作，这反而让政策一致落地更容易：公司各处的代理读的是同一套规则，会拿分配给它们的任务逐条对照，并在任务违反政策时提醒研究者换用其他模型。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">为了执行并帮助人们理解政策适用范围，我们还做了：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>要求承诺。</strong>员工若要在关键内部研究工具上启用新模型开展项目，必须先签署保证：不会将被暂停的工作交给新模型。</li><li style="margin:5px 0;line-height:1.7;"><strong>裁决模糊案例。</strong>员工与代理可就政策提问，一个小团队在 24 小时内回复了 95% 以上的咨询，并对模糊案例做出裁定。</li><li style="margin:5px 0;line-height:1.7;"><strong>寻找违规行为。</strong>同一团队用 AI 代理群搜索任何偏离政策的工作，并对可疑问题展开调查。发现的违规（如下文所述，大多是轻微且无意的）会要求负责人停止工作，或将其迁移到其他模型。</li><li style="margin:5px 0;line-height:1.7;"><strong>修订政策。</strong>我们根据问题不断迭代。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">并非每个案例都清晰明了，有些需要大量 deliberation。一个挑战来自那些同时推进安全与能力的「灰色地带」工作。对此，我们权衡「加速 RSI 的幅度」与「延迟它会给安全带来的损失」。当能力增益只是间接副作用时，我们通常允许有用的安全工作：例如，Model 8 可以对齐训练中的模型行为打分，但不能判断「哪些训练改动会让它更强」。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们的方法本就不是为了拦住一个执意钻空子的人，但它确实在很大程度上阻止了 Model 8 被用于能力研究，同时让安全工作得以继续。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">试点结果</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">等待期在工程上是可实现的：主要需要一份书面政策、一个小团队负责解释，以及 AI 代理负责合规检查。如我们所料，最大的代价就是等待本身——它打断了正常运营，许多研究员因此两周没能用上能提速工作的模型。我们认为这种方法在 Anthropic 及其他机构都可以复制。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">据估算，等待期内 Model 8 的算力使用只有 0.3% 落入能力工作；而 Model 7 在前 14 天里是 12%，降幅约 98%。[注3] 该估算未计入被允许的工作（如科学研究），其成果日后可能被用于训练（详见下文）。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们发现的大多数违规轻微且无意识。部分源于初始政策的空白：例如，起初并不明确 Model 8 能否用于训练环境的模拟器。一个团队曾短暂使用，规则澄清后便换回其他模型。其他违规则是疏忽——当员工把代理迁移到 Model 8 时，一些进行中的能力工作也一起被带走了，于是我们加了一条提醒：让这类工作留在其他模型上。还有一名研究员起初用 Model 8 构建计算乘数的自动化搜索，虽未意识到政策适用，但在得知后停了下来。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">尽管有些困难，等待期大体达到了预期，也指明了下次如何改进。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">经验教训</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">这一流程提出了几个难题。其一是如何处理被允许工作（如数学与科学研究）的产出——它们本也可用于提升能力。这些领域的成果很有价值，不会直接拔高未来前沿模型的能力，但可以被用来训练新模型，从而间接加快进度。作为折中，我们允许 Model 8 从事数学与科学研究，但<strong>不让其成果进入训练数据</strong>。然而这很难落实：因为 AI 代理可以读取并基于彼此的结果继续工作，要可靠地追踪「哪些成果来自 Model 8」几乎不可能。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">等待期结束时的初步检查没有在训练数据中发现本应隔离的成果，但可能有遗漏，且我们无法保证长期隔绝。[注4] 由于尚无法可靠执行这条规则，等待期结束后我们连同其他「Model 8 工作产出」的限制一起解除，后续模型可以基于这些成果训练。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">对于未来的等待期，我们正在考虑按「工作发生在何处」来划线，以区分「可能用于能力型模型训练的工作」与「纯粹出于研究的工作」。我们早已将团队分置于数字隔间，以限制谁能看到敏感工作。在聚焦模型训练的隔间里，我们可以采用更宽、更简单的「等待清单」定义（例如绝大多数能力相关的数据生成），从而减少人工裁量；而在其他隔间，纯研究则不受这些限制。我们的安全政策将禁止把敏感训练工作转移到另一隔间以规避等待期。细节仍在敲定。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们还考虑让内部研究员「红队测试」该政策——专门寻找不违规却能推进 AI 研发能力的途径。找出任何漏洞，既能帮助我们改进做法，也能为政策制定者写出更严谨的法律提供线索。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">另一个难题是：如何判断哪些模型值得等待期。决定必然基于早期评测，而早期评测可能低估模型。评测若更贴近真实科研，这类判断会容易得多。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结论</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">我们将这次试点视为一次概念验证。它证明：一家前沿实验室可以在不破坏安全与安保工作的前提下，推迟新一代模型在「最能加速 AI 发展」的研究中的使用。这得益于员工努力遵循政策的精神，也得益于我们把政策范围收窄——只按任务的主要目的与效果来判断，并允许那些可能间接帮助能力的安全工作（例如提升模型对「恰当且对齐行为」的判断）。我们认为这是正确的取舍：<strong>等待期最有价值的时刻，正是用它来让未来模型更安全的时候。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这是一次小小的初试：一个模型、14 天、我们自己制定并解释规则。等待期更长、或能力跃升更大时，灰色地带的影响会更显著。随着经验积累与形势变化，我们可能会调整做法——比如在训练隔间内设定更严的规则，或延长未来模型的等待期。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">这次试点展示了等待期在现实中如何运作，也加强了我们谨慎的乐观：要求此类延迟的立法是可行且有效的。立法落地仍有一系列悬而未决的问题，其中最大的是：哪些模型应被纳入等待期（我们的试点覆盖「比 predecessor 更强」的模型，但立法需要一个标准化的度量方式），以及允许使用与禁止使用的边界该如何划定。为了帮助 AI 实验室、政策制定者与评测机构汲取我们的经验，我们公开了一份脱敏的内部政策版本。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">注释</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注1</strong>：我们自 12 月 3 日起计算 14 天。内部政策于 12 月 4 日生效。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注2</strong>：把等待期的「能力门槛」设得过低也有代价：若一个模型只是对齐更好、能力并无实质提升，却要求开发者等待才能用于 AI 研发，这会打击人们切换到对齐更优模型的积极性。我们本希望企业停用存在对齐问题的模型，因此等待期可能需要搭配其他激励措施共同使用。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注3</strong>：我们用 0.3%（95% CI: 0.1%–1.1%）估计 Model 8，用 12%（95% CI: 11%–14%）估计 Model 7。估算法是用一个代理对随机抽取的 transcript 与研究工作进行分类（在用了更多算力的项目上多取样）。这覆盖了我们几乎所有的研究任务，以及除两类 transcript 之外的全部 transcript：（1）主 AI 研发平台之外的工具；（2）非 AI 研发的受限访问项目。两项估算也都剔除了用于持续评测各模型与训练新版本的算力（政策允许此类使用），因为训练与评测的比重随时间漂移，会让两代模型更难比较。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>注4</strong>：我们用一个代理追踪每个数据集与训练环境的来源，确认新模型是否参与其中。范围覆盖新的合成预训练数据、新的微调数据集，以及近期一轮测试中的训练环境。</p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：Piloting a speed limit on AI self-improvement · 已抓取网页原文全文 · <a href="https://www.anthropic.com/news/piloting-a-speed-limit">查看英文原文 ↗</a></p>]]></description>
-  </item>
-  <item>
-    <title>[90分 · Anthropic Research] Anthropic 内部数据：AI 正在怎样改变 AI 研究</title>
-    <link>https://www.anthropic.com/research/ai-changing-ai-research</link>
-    <guid isPermaLink="true">https://www.anthropic.com/research/ai-changing-ai-research</guid>
-    <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
-    <description><![CDATA[<div style="background:rgba(127,127,127,0.08);border:1px solid rgba(127,127,127,0.16);border-left:4px solid #16a34a;border-radius:8px;padding:14px 16px;margin:0 0 20px 0;">
-<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-<span style="display:inline-block;background:#16a34a;color:#fff;font-weight:700;padding:2px 9px;border-radius:999px;font-size:0.92em;">90 / 100</span>
-<strong style="font-size:1.0em;">必精读</strong>
-<span style="font-size:0.8em;opacity:0.75;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">全文精译</span>
-</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px 0;"><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">原创 <strong>18</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">深度 <strong>19</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">相关 <strong>20</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">实践 <strong>17</strong>/20</span><span style="font-size:0.82em;background:rgba(127,127,127,0.12);padding:2px 8px;border-radius:4px;">影响 <strong>16</strong>/20</span></div>
-<p style="margin:0 0 10px 0;line-height:1.65;"><strong>点评：</strong>罕见的高质量一手数据长文：给出 542 个工作流的自动化分级、6 要素授权框架与清晰的「 crisp vs fuzzy 」分工规律，信息密度高、几乎无水分。</p>
-<div style="margin-top:8px;"><strong>核心解读</strong><ul style="margin:6px 0 0 0;padding-left:20px;"><li style="margin:6px 0;line-height:1.65;"><strong>100 倍增长的真相：</strong> 中位研究者 AI Agent 支出增长约 100 倍，但最重度用户（P90）也才 11 倍，呈「漏斗式」分布；核心指标并非全员普涨，而是头部重度使用驱动。</li><li style="margin:6px 0;line-height:1.65;"><strong>「AL4 为主、AL5 缺席」的新型人机分工：</strong> 75% 的分析与构建任务已自动化，但决策任务仅 14%；Agent 缺的关键是 initiative（26%）和 authority（19%），而非能力。</li><li style="margin:6px 0;line-height:1.65;"><strong>「清晰工作加速、模糊工作留人」：</strong> 最清晰工作 78% 达到 AL4，最模糊工作仅 14%；风险分析/缓解工作的自动化明显落后于模型开发，且人力正向其转移。</li><li style="margin:6px 0;line-height:1.65;"><strong>可复用的「六要素」工程方法：</strong> initiative / remit / access / context / capability / authority 为自动化设计提供了可直接检查的清单，也为 AL4→AL5 的细化分级提供了标尺。</li></ul></div>
-</div>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.22);margin:20px 0;"/>
-<h3 style="margin:0 0 12px 0;font-size:1.15em;">全文精译</h3>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">文章主标题：AI 正在怎样改变 AI 研究</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">发布时间：2026 年 12 月 21 日</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 分享了关于 <strong>AI 正在如何改变 AI 研究</strong> 的最新内部数据。该报告建立在其此前关于 <strong>递归自进化（RSI）</strong> 与 AI 发展速度的指标基础上，并包含更全面的数据。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">随着 AI 在其自身发展中扮演越来越重要的角色，公众与政策制定者理解 <strong>AI 研究的范式转变</strong> 变得至关重要。Anthropic 很高兴看到 OpenAI 最近也发布了类似的内部 AI 使用报告，并鼓励更多开发者公开披露。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">主要发现如下：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>中位研究者</strong> 在 AI Agent 上的花费较 1 月增长约 <strong>100 倍</strong>（以 API 标价计）。花费增长最快的是最重度用户：第 90 百分位的研究者花费现在是中位数的 11 倍，而上半年这一倍数仅为四到五倍。</li><li style="margin:5px 0;line-height:1.7;"><strong>人类越来越多地扮演 Agent 管理者</strong>。在大部分 AI 研发（R&amp;D）中，人类负责给出高层方向并监督，AI 执行大部分工作，即所谓的 <strong>自动化等级 4（AL4）</strong>。这种转变因任务类型而异：10 月，约 <strong>75%</strong> 的分析与构建任务（如写代码、解读实验）达到 AL4 或以上，而决策类任务（如选择下一个研究方向）仅 <strong>14%</strong>。<strong>没有任何研究领域实现完全自主。</strong></li><li style="margin:5px 0;line-height:1.7;"><strong>几乎所有研究活动指标都在增长</strong>。11 月，每位贡献者的代码产出量约为 2021–2024 年平均的 <strong>150 倍</strong>；核心训练团队的研究者每周启动的训练运行数量约为 2025 年平均的 <strong>6 倍</strong>；内部渠道的工作痕迹表明，10 月人均完成的工作量是 1 月的数倍。虽然我们不确定这究竟加快了多大程度的能力进步，但表明 <strong>研发流程中的瓶颈正在缓解</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>人类仍然决定大部分 Agent 产出的是否投产</strong>，并在 Agent 卡住时介入，尽管相比 1 月，授权更多、介入更少。员工花在<strong>目标明确（crisp）</strong> 工作（如让软件更快）上的时间占比下降，花在目标<strong>模糊（fuzzy）</strong> 工作上的时间上升。模糊工作自动化程度低得多：10 月，最清晰的工作中有 <strong>78%</strong> 达到 AL4 或以上，而最模糊的工作仅 <strong>14%</strong>。</li><li style="margin:5px 0;line-height:1.7;"><strong>风险缓解</strong>（如模型安全研究）的自动化程度通常低于模型开发，部分原因是其目标更模糊。1 月至 10 月，模型开发投入的人力增长 37%，而风险缓解投入接近 <strong>翻三倍</strong>，增长主要来自安全、误用防护与 Agent 监控。（这些数字尚早于近期将 100 多名员工转至安全与 SECURITY 工作的决定。）</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">总体而言，数据表明 <strong>AI 正在加快研发速度</strong>。随着模型进步，自动化可能进一步加速，即便人类仍主导大部分工作。这也是 Anthropic 在最新 <strong>AI R&amp;D 风险更新</strong> 中决定为自家模型发展“限速”的原因之一，包括<strong>推迟下一次大型预训练运行</strong>（主要是为了加强模型权重安全、推进对齐），并将更多人员调往安全与 SECURITY 工作。大部分分析截至 10 月，因此仅部分反映这一转向。最终目标是：<strong>防止 AI 以人类无法理解与控制的速度改进自身。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">中位研究者在 AI Agent 上的花费在 2026 年增长了约 100 倍</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">图 1 显示了研究、安全与推理团队中 <strong>中位数</strong> 与 <strong>第 90 百分位</strong> 研究者使用 AI Agent 的情况，按 API 标价而非 Anthropic 内部成本计量。使用范围包括 Claude Code、Cowork 与内部 Agent，取前 28 个日历日的平均值。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">自 1 月以来，中位研究者的花费增长约 100 倍。部分内部模型没有标价，因此采用近似假设（如使用最接近的公开模型价格）。在不同假设下，增长区间约为 <strong>60 至 350 倍</strong>，金额变动达两倍以上（附录 E）。花费随不同模型的价格与流行度波动，但底层使用量在一年中大部分时间稳步上升。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 1：每位研究者每天在 AI Agent 上的花费。按 28 天平均的 API 等价日花费，截至 11 月 22 日。虚线为研究者个体使用量；实线叠加团队共享 Agent 的份额。方法见附录 E。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">使用集中在少数“重度用户”身上</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">在研究者中，Agent 花费越来越集中在少数 <strong>“重度用户”</strong> 身上。上半年，第 90 百分位研究者的花费约为中位数的四到五倍。<strong>自 8 月初开始差距扩大</strong>，到 11 月底已达到中位数的 11 倍。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 2：按百分位划分的 Agent 花费。展示第 25、75、90 百分位相对于中位数的倍数，取 28 天平均值。方法见附录 E。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>这提醒我们：报告中的“中位数”极易被重度用户的使用量所拉升。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">人类越来越多担任 Agent 的管理者，没有任何领域完全自动化</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 研发自动化指数（R&amp;D Automation Index）将 AI R&amp;D 划分为 <strong>542 个工作流</strong>，依据 Epoch AI 定义的六个等级评估，从 <strong>无 AI 参与（AL0）到完全自动化（AL5）</strong>：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>AL3</strong>：AI 在人类的密切指导下协同工作。</li><li style="margin:5px 0;line-height:1.7;"><strong>AL4</strong>：人类担任管理者，AI 驱动任务完成。此前称为“AI leads”，但这一简称模糊了 Epoch 完整定义中人类监督的作用：</li></ul>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">“Lead：从高层需求开始端到端地完成大部分任务；人类负责监督、纠偏并批准产出。”</blockquote>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>AL5</strong>：完全自主，端到端几乎或完全没有人类参与。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">到 11 月底，达到 AL4 的 AI R&amp;D 工作占比升至约 <strong>一半</strong>，而 2 月不足 1%、8 月为 26%。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 3：Anthropic 研发自动化指数。每个条形展示 542 个 AI R&amp;D 工作流中各自动化等级的占比，黑线为 AL4 及以上占比，含 90% 置信区间。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>编写代码是最典型的 AL4 案例。</strong> 2026 年 5 月，Claude 已生成并入代码库 80% 以上的代码，当时多为与人逐步协作；如今大部分代码由内部 Agent 编写，人类更像管理者，同时指挥多个 Agent。几乎所有合并的代码变更都由这些 Agent 完成。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 4：由内部 Agent 撰写的已合并代码变更占比。按天统计并入主代码库的变更比例。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>目前没有任何工作流达到 AL5。</strong> 只有当“完全自主成为常态”时，工作流才算 AL5。例如，人类设定了 Agent 的常驻任务，但仍定期审查或调整目标，就不算完全自主。此外，是否算 AL5 也取决于工作切分的粒度：索引中的工作流较宽，一个自动化系统可能只覆盖某个工作流的一部分，或横跨多个仍由人类掌权的工作流。在<strong>单个任务层面</strong>，确实存在 AL5 工作，下文会讨论。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">从“工作痕迹”测量自动化</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为了看清 AI 正在承担哪类工作，Anthropic 创建了一个覆盖全公司的、扩展版的<strong>新数据集</strong>，沿用自动化指数的方法。两者都基于 <strong>“工作痕迹”（work traces）</strong>——人类与 Agent 在内部频道和文档中留下的记录。转录记录显示 Agent 在做什么，而工作痕迹还捕捉 AI 工具之外的活动：人类讨论、工作的来源、以及它影响了什么。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">数据集分阶段构建：每周抽样员工工作、归入工作流、收集每类工作如何完成的证据、按固定标准对每个自动化等级打分。数据采集与评分依赖 Claude Agent 与分类器。在方法基本相同的自动化指数中，Claude 与员工打分的一致性，大致相当于员工彼此之间的一致性。本次分析的数值<strong>尚未校准</strong>，应视为近似值；数据集覆盖了大部分 AI R&amp;D 工作，但遗漏了一些私密频道。本文排除了销售、政策、财务、法律等团队。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图注相关：数据集每周抽样约 200 名员工，将其工作归类为 <strong>5,597 个工作流</strong>，并在 2026 年 1 月、4 月、7 月、10 月四个时点评估自动化等级；同时全程追踪每个工作流中的<strong>典型工作单元</strong>，记录哪些工作由 Agent 完成、人类何时介入。工作流按 1–10 月人类投入的总时间加权，权重跨月固定。本数据集的自动化等级不能与图 3 直接比较，因为两者覆盖的工作范围重叠但定义不同。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">除非另有说明，报告聚焦于 <strong>AI R&amp;D 工作</strong>（模型训练、工具与基础设施建设、模型服务、安全研究与评估），涵盖约 <strong>2,200 个工作流</strong>。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">按研发任务类型看自动化</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">为找出研究中最自动化的部分，Anthropic 采用 Epoch AI 的 <strong>O*NET for AI R&amp;D</strong> 分类法，将 AI R&amp;D 工作分为 62 个任务、六大类型：<strong>决策、设计、构建、运行、分析、沟通</strong>。每个任务是一类工作单元中的一步，如启动一次训练、审查一段代码。对每个被追踪的工作单元，识别其包含的任务并评定自动化等级。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 5：按研发任务类型的自动化等级。（左）各类型任务中达到 AL4 及以上的占比；（右）按自动化等级细分的示例。只有留下内部频道记录的任务可见，单个任务数值粗糙。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">自动化程度因任务类型差异极大。10 月，<strong>分析（78%）、构建（74%）、沟通（70%）、运行（64%）、设计（32%）、决策（14%）</strong> 依次递减。单个任务往往比整个工作流更早达到高自动化等级，因为工作流包含许多自动化速度不一的任务。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">任务级分析还reveals 存在 <strong>AL5 任务</strong>——即没有人类参与的任务。这些多为大型工作单元内的常规步骤：监控运行、修复常见故障、发布状态更新。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>但任务无需完全自动化，AI 也能加速研究。</strong> 例如，编写内核（AI 芯片上的底层代码）的工作大多已处于 AL4：Agent 提出并测试加速方案，人类最终决定哪些上线。有一次，内部模型在不到一天内加速了某个高度优化的内核。Claude 还能仅凭简短描述构建强化学习环境：一名研究者让 Claude 在 three weeks 内生成大量候选环境，经人类筛选后，最终约 <strong>2%</strong> 被用于生产级训练运行。尽管这类案例只占研究总量的一小部分，但其意义超过原始数字所暗示的——<strong>因为按人类耗时加权，而非按对 AI 进步的贡献加权，少数领域的巨大收益可能被平均数低估。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">AI 在<strong>产生想法</strong>方面扮演的角色更小。<strong>“形成核心想法”</strong> 类任务中仅 23% 达到 AL4 或以上，绝大多数重大研究突破的核心洞察仍来自人类。不过，已出现早期迹象表明 Claude 能自主找到好想法，但仍需人类审查、打磨并整合进生产系统。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">研究活动量正在增长</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">随着 AI 承担更多工作，工作量也在增长。虽然研究活动增多不一定意味着进步更快，但这种变化很可能加快研发节奏。关于能力进步速度与 AI 的贡献度估算，可参考其 12 月 AI R&amp;D 风险更新。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">观察显示，增长从研发流程的一端到另一端呈<strong>漏斗式收窄</strong>：1 月至 10 月，中位研究者花费增长约 <strong>100 倍</strong>，每位贡献者的代码行数增长约 <strong>30 倍</strong>，人均完成工作量增长约 <strong>9 倍</strong>。这是一个熟悉的现象：<strong>加快某一环节，有时会把瓶颈移到别处。</strong> Agent 写代码更快了，但代码只是研发的输入之一，后续章节显示，许多工作仍依赖人类。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">系统遥测显示代码与训练运行大幅增多</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">Claude 接管了大部分代码写作后，代码产出迅速增长。11 月，每位贡献者变更的代码行数达到 2021–2024 年 Anthropic 平均水平的约 <strong>150 倍</strong>。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">核心训练团队的研究者每周启动的训练运行数量约为 2025 年 averages 的 <strong>6 倍</strong>；第 90 百分位的研究者增加近 <strong>30 倍</strong>。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 6：每位贡献者的代码行数与每位研究者的训练运行数。（左）活跃贡献者每天新增与删除的行数，相对于 2021–2024 年平均值；（右）核心训练团队活跃研究者每周启动的训练运行数，相对于 2025 年平均值。两者均取对数坐标。方法见附录 E。</blockquote>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">工作痕迹显示完成工作量增多</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">代码变更与训练运行会被自动记录，但大多数工作流没有系统输出记录，因此通过分析内部渠道的工作痕迹来估算工作量。由于 Agent 有时会启动最终无人使用的任务，<strong>只有被完成且被使用（有人要求、参与或批准）的工作单元才算完成</strong>。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 7：自 1 月起人均完成工作量增长。每个面板展示 AI R&amp;D 工作流按增长倍数的分布（对数坐标），覆盖 1 月与目标月份都有完成工作的约 1,100 个工作流。每个工作流基于少数被追踪单元，因此尾部 partly noise。部分工作在这一年变得更容易被观测，某些情况下基线可能被低估。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">按此标准，中位数 AI R&amp;D 工作流中<strong>人均产出自 1 月至 10 月增长约 9 倍</strong>。这一信号比代码变更、训练运行等可验证指标噪音更大，但覆盖了系统不自动记录的分析与运维类工作，是有益的补充。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">10 月，中间一半工作流的增长倍数在 <strong>3 至 25 倍</strong>之间。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">为校验估算是否在合理区间，Anthropic 比较了<strong>同时存在于工作痕迹与系统日志的两类工作</strong>：软件与模型实验。1 月至 10 月，工作痕迹显示软件增长约 11 倍、模型实验增长约 8 倍；系统日志显示每位作者合并代码增长约 16 倍、每位研究者训练运行增长约 4 倍。两种measure 计数方式不同，无需精确一致；部分增长也可能反映如今更多工作留下痕迹。但两个来源都表明：<strong>产出确实增长了数倍。</strong></p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">人类在高层掌舵，正从最清晰的工作中退出</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">即使 AI 承担更多研发工作，它也很少无人指导地单独行动。为理解工作如何转移，Anthropic 考察了人类最可能介入的位置与时间分配。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">Agent 拥有大部分工作的授权，但人类仍负责启动、引导与最终决定</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">要完全自主地完成一个工作单元，Agent 需要六要素：</p>
-<ol style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>主动性（initiative）</strong>：识别需要做什么的意愿；</li><li style="margin:5px 0;line-height:1.7;"><strong>授权（remit）</strong>：接手该工作的权限；</li><li style="margin:5px 0;line-height:1.7;"><strong>访问（access）</strong>：对相关系统的访问权；</li><li style="margin:5px 0;line-height:1.7;"><strong>上下文（context）</strong>：理解问题的背景；</li><li style="margin:5px 0;line-height:1.7;"><strong>能力（capability）</strong>：做好工作的能力；</li><li style="margin:5px 0;line-height:1.7;"><strong>决定权（authority）</strong>：做出发布决定的权限。</li></ol>
-<p style="margin:0 0 13px 0;line-height:1.75;">在每个工作流中，从开始到结束追踪约 5 个工作单元，标记人类何时介入以提供上述某一要素；若某 Agent 在 5 个单元中至少有 4 个无需人类介入即可提供该要素，则计数为“具备该要素”。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 8：自动化的六个要素。每个面板展示 AI R&amp;D 工作流（按员工时间加权）中，Agent 通常在无需人类介入的情况下（5 个样本单元中至少 4 个）具备该要素的占比，含 90% 置信区间。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">与 1 月相比，Agent 对各要素的人类依赖普遍下降，但降幅因要素而异：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>授权（remit）</strong> 增长最显著：1 月仅约 10% 的工作流具备，10 月达 <strong>96%</strong>；</li><li style="margin:5px 0;line-height:1.7;"><strong>访问（access）</strong> 从接近 0 升至 <strong>66%</strong>；</li><li style="margin:5px 0;line-height:1.7;"><strong>能力（capability）</strong> 仅 42%、<strong>上下文（context）</strong> 仅 29%；</li><li style="margin:5px 0;line-height:1.7;"><strong>启动工作的主动性</strong> 为 26%、<strong>发布的决定权</strong> 为 19%，增长最低。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">换言之，即使在 AL4，也很少有工作流可以完全放手：人类通常仍介入并决定什么上线。<strong>能力仍是自动化的约束，而访问与决定权的缺口更多反映的是“我们选择留人类在场”，而非模型的不足。</strong></p>
-<p style="margin:0 0 13px 0;line-height:1.75;">虽然 Agent 很少同时具备全部六要素，但即便具备，也分散在个别单元上，而非整个工作流。10 月，约 <strong>14%</strong> 的工作单元能从头到尾无需人类介入，通常发生在范围宽泛、风险低的请求下（如发布状态报告）；而约 <strong>3%</strong> 具备全部六要素的单元属于高风险任务（如影响生产系统或训练运行的变更），占总单元的 0.4%。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>完全自主仍不是任何一条工作流中的常态</strong>，这也是自动化指数记录不到 AL5 的原因。完全自主往往聚集在特定的工作配置中：同一类工作在某个频道可能几乎完全放手，在另一频道却高度人工，这可能反映采用程度的不均衡。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">通过追踪单元与六要素，Anthropic 正在探索 <strong>AL4 与 AL5 之间的细化等级</strong>，以标记“Agent 可在无人协助下工作，但人类仍决定做什么、发布什么”的临界点。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">自动化始于目标清晰的工作</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">自动化 AI R&amp;D 工作的增加，自然会引发“人类正在把控制权让渡给 AI”的担忧，但风险高低取决于自动化的工作类型。有些工作如“让软件更快”是<strong>清晰（crisp）</strong> 的：目标明确，AI 只需决定最佳实现路径；而设定研究议程这类工作是<strong>模糊（fuzzy）</strong> 的：即使对事实达成一致，仍可能对目标本身有分歧，因此从事这类工作的人也在帮助决定我们的价值观。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">为看清自动化发生在哪里，Anthropic 将 2,200 个 AI R&amp;D 工作流按清晰到模糊排序：让 Claude 在多轮中成对比较若干工作流，再合并为一个总排名。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 9：AI 与人类如何划分清晰与模糊工作。约 2,200 个 AI R&amp;D 工作流，经多次模型比较排序后均分为五组。左：各组中达到 AL4 及以上的工作占比（90% 抽样区间可达 ±7 个百分点）；右：员工时间占比（估计自每周抽样，区间可达 ±2 个百分点）。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;">迄今为止，自动化最集中的是<strong>清晰工作</strong>。10 月，最清晰五分位的工作中有 <strong>78%</strong> 达到 AL4 或以上，最模糊的仅 <strong>14%</strong>。一年中，最清晰工作流的员工时间占比从 24% 降至 13%，最模糊的从 19% 升至 25%（全部变化自 7 月开始）。这一模式符合“<strong>人类把守目标控制权</strong>”的解释，但也可能反映模型当前还做不到什么；模糊工作的自动化也已开始上升。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">风险缓解工作自动化程度较低，且人类正加速投入其中</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">随着 AI 加速模型开发，<strong>降低更强模型风险的工作也必须跟上</strong>。由于许多岗位同时涉及两类工作，仅数各团队人数不足以判断自动化差异；此外，一些能力团队已长时间（尤其在近月）完全转向安全工作。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">为估算员工时间分配，Anthropic 将工作按主要目标分为八个领域，再合并为两组：</p>
-<ul style="margin:10px 0 14px;padding-left:20px;"><li style="margin:5px 0;line-height:1.7;"><strong>模型开发</strong>（能直接加速 AI R&amp;D）：核心训练、Agent harness、研究工具、训练基础设施。</li><li style="margin:5px 0;line-height:1.7;"><strong>风险缓解</strong>（旨在评估或减少危害）：模型安全研究与评估、Agent 监控与隔离、误用防护、安全、社会准备。</li></ul>
-<p style="margin:0 0 13px 0;line-height:1.75;">其他工作（如为客户服务、构建产品、运营公司）不在两组内；政策与法律等范围外团队所做 risk mitigation 工作也不计入。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>这种划分并非唯一正确</strong>，许多岗位既改善模型又提升安全性。例如，训练模型更诚实被算作风险缓解，尽管它也让模型更有用；修复允许奖励黑客的 RL 环境被算作模型开发，尽管它对安全至关重要。为了本次分析，Anthropic 做了取舍，但同一数据也可以用其他方式划分。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 10：从组织架构到工作目标的九月、十月（2026）。条宽表示八个领域的时间占比，占比不足 0.5% 的流转未画出；团队在其他工作上的时间未显示，因此左侧条形不反映团队规模。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>风险缓解的自动化普遍低于模型开发。</strong> 10 月，模型开发工作中 <strong>58%</strong>、风险缓解工作中 <strong>37%</strong> 达到 AL4 或以上。每组内部自动化差异很大，且数值取决于纳入范围：例如分析聚焦于技术工作，排除了对风险缓解同样重要的 AI 政策等领域。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">大部分差异可由<strong>风险缓解的目标更模糊</strong>来解释：当比较模糊程度相当的工作时，差异大部分消失。Anthropic 希望风险缓解能与模型开发同步，自动化差距扩大会让这一目标更难实现。但自动化等级本身并不能说明进展速度，且部分安全工作<strong>出于设计</strong>就让人类参与。</p>
-<blockquote style="margin:14px 0;padding:8px 14px;border-left:3px solid rgba(127,127,127,0.38);opacity:0.9;">图 11：达到 AL4 及以上的工作占比。阴影带显示：若私有空间（数据集未覆盖）的自动化进度领先或落后三个月，数值会如何变化。</blockquote>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>员工时间增长最快的是风险缓解。</strong> 1 月至 10 月，风险缓解投入接近 <strong>翻三倍（+191%）</strong>，模型开发增长 37%。在风险缓解内部，增长不均衡：安全与 Agent 监控/隔离增长约四倍，模型安全研究与评估（含对齐、可解释性、安全测试）约两倍。安全是新增时间的主要来源，其次是 Agent 监控与防护。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">值得注意的是，<strong>风险缓解工作的模糊性并不能完全解释这一转向</strong>：即便在模糊程度相当的工作之间，风险缓解的时间增长也快于模型开发。这一转向与其 12 月风险更新中描述的“将技术人员从模型开发团队调往安全、对齐与防护项目”一致；这些调整仍在进行，数据截止 10 月，未来更新会看得更清楚。</p>
-<h3 style="margin:22px 0 10px;font-size:1.12em;line-height:1.4;">结论</h3>
-<p style="margin:0 0 13px 0;line-height:1.75;">AI 研究仍在持续演化。不久前，研发流程中的决策全部由人类做出，因为只有人类具备足够的情境、视角与判断来做好工作。过去一年中，AI 迅速获得了其中许多能力。随着部分工作流（尤其是问题定义清晰的）自动化程度提高，员工正转向更模糊的问题：目标不那么明确、自动化程度较低。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;">Anthropic 承诺确保<strong>人类保持对 AI 发展的控制</strong>：人类将持续设定研究方向、决定赋予 Agent 多少权限，许多工作仍需人类批准。随着 AI 承担更多日常任务，还需要不依赖人类逐行读代码的监督方式。正在投入的一种方法是<strong>形式化验证</strong>：人类审查一段简短的程序行为规格说明，由 AI 生成代码，并附上机器可检查的证明。</p>
-<p style="margin:0 0 13px 0;line-height:1.75;"><strong>本文价值在于：它用一手数据划清了“自动化正在做什么”与“自动化还做不到什么”的边界——清晰工作被加速、模糊工作被保留，决策权仍握在人类手中。对企业研发管理者而言，六要素框架是可复用的自动化成熟度检查表；对政策与公众而言，这是一份可信的“AI 正在接管研发，但并未脱离人类控制”的证据。</strong></p>
-<hr style="border:none;border-top:1px solid rgba(127,127,127,0.20);margin:24px 0 12px 0;"/><p style="font-size:0.86em;opacity:0.72;line-height:1.6;margin:0;">英文原标题：How AI is changing AI research · 已抓取网页原文全文 · <a href="https://www.anthropic.com/research/ai-changing-ai-research">查看英文原文 ↗</a></p>]]></description>
   </item>
 </channel>
 </rss>
